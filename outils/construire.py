@@ -32,6 +32,7 @@ PLAN = [
     ("Nombres", "/medias/2025/04/arithmetique-1.webp", ["arithmetique"]),
     ("Analyse", "/medias/2025/03/lequation-magique-800.jpg", ["fonctions-derivees-limites"]),
     ("Suites", "/medias/suites/escalier.svg", ["les-suites"]),
+    ("Probabilités", "/medias/probabilites/binomiale.svg", ["les-probabilites"]),
     ("Algèbre linéaire", "/medias/2025/04/image-2-matrice-800.jpg", ["matrices-premiere-partie", "matrices-deuxieme-partie"]),
 ]
 OUTILS = [  # ressources de /aide, affichées sur l'accueil et dans le plan

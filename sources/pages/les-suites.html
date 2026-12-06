@@ -25,7 +25,7 @@
 
 <h2>3. De la récurrence à la formule explicite</h2>
 <p>Pour une suite récurrente linéaire, <code>recurrentversexplicite</code> cherche l'expression de \(u_n\) en fonction de \(n\) (elle s'appuie sur la fonction <code>solve_rec</code> de Maxima) :</p>
-<div class="formules">\[\mathit{recurrentversexplicite}(u_{n+1}=2u_n+3,\ u,\ n,\ [u_0=1])\quad\Rightarrow\quad u_n=2^{n+2}-3\]\[\mathit{recurrentversexplicite}(u_{n+1}=0{,}8u_n+20,\ u,\ n,\ [u_0=50])\quad\Rightarrow\quad u_n=100-50\times0{,}8^n\]\[\mathit{recurrentversexplicite}(u_{n+2}=4u_{n+1}-4u_n,\ u,\ n,\ [u_0=1,\ u_1=4])\quad\Rightarrow\quad u_n=(n+1)\,2^n\]</div>
+<div class="formules">\[\mathit{recurrentversexplicite}(u_{n+1}=2u_n+3,\ u,\ n,\ [u_0=1])\]\[\Rightarrow\quad  u_n=2^{n+2}-3\]\[\mathit{recurrentversexplicite}(u_{n+1}=0{,}8u_n+20,\ u,\ n,\ [u_0=50])\]\[\Rightarrow\quad  u_n=100-50\times0{,}8^n\]\[\mathit{recurrentversexplicite}(u_{n+2}=4u_{n+1}-4u_n,\ u,\ n,\ [u_0=1,\ u_1=4])\]\[\Rightarrow\quad  u_n=(n+1)\,2^n\]</div>
 <p>On vérifie facilement le premier résultat : \(2^{0+2}-3=1=u_0\), et les termes \(1, 5, 13, 29, 61, 125\) trouvés plus haut sont bien ceux de \(2^{n+2}-3\).</p>
 <p>GeoGebra ne propose pas de commande pour passer d'une récurrence à une formule explicite : c'est un des points où Maxima et les macros apportent un vrai plus.</p>
 <p>Fiche d'aide : <a href="/aide/suites/suites-recurrentes/ecriture-explicite.html">Écriture explicite</a></p>

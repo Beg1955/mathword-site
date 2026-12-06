@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les probabilités – Des maths dans Word</title>
+<meta name="description" content="Dénombrement, arbres, variables aléatoires, loi binomiale, lois continues et inégalités de Markov et de Bienaymé-Tchebychev dans Word avec WordMat et les macros Maxima.">
+<link rel="canonical" href="https://mathword.fr/les-probabilites/">
+<meta property="og:title" content="Les probabilités">
+<meta property="og:description" content="Dénombrement, arbres, variables aléatoires, loi binomiale, lois continues et inégalités de Markov et de Bienaymé-Tchebychev dans Word avec WordMat et les macros Maxima.">
+<meta property="og:url" content="https://mathword.fr/les-probabilites/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=fd7cd0ca">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=fd7cd0ca"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Probabilités</p>
+<h1>Les probabilités dans WordMat</h1>
+<p class="date">Publié le 6 décembre 2026</p>
+<figure class="illustration"><img src="../medias/probabilites/binomiale.svg" alt="Diagramme en bâtons de la loi binomiale de paramètres 8 et 1/3" width="480" height="360"></figure>
+
+<p>Les probabilités se prêtent bien au calcul formel : les résultats exacts sous forme de fractions évitent les arrondis, et les calculs répétitifs (coefficients binomiaux, sommes de probabilités, espérances) sont faits sans erreur.</p>
+<p>Maxima sait faire ces calculs, mais ses fonctions sont dispersées et leurs noms anglais ne sont pas toujours faciles à retrouver. Les macros présentées ici regroupent les calculs du lycée et du supérieur sous des noms français. Plusieurs d'entre elles <strong>rédigent la justification</strong>, comme on l'attend dans une copie.</p>
+<p>Chaque partie renvoie à la fiche d'aide de la macro, où les exemples se calculent directement dans la page.</p>
+
+<h2>1. Dénombrement</h2>
+<p><code>combinaisonfactorielle</code> écrit un coefficient binomial avec des factorielles et, avec l'option <code>detail</code>, mène le calcul jusqu'au bout :</p>
+<div class="formules">\[\mathit{combinaisonfactorielle}(5,\ 3,\ \mathit{detail})\]\[\Rightarrow\quad \binom{5}{3}=\frac{5!}{3!\times2!}=\frac{5\times4}{2\times1}=10\]\[\mathit{arrangementfactorielle}(5,\ 3)\]\[\Rightarrow\quad  A_5^3=\frac{5!}{2!}\]</div>
+<p>Pour le triangle de Pascal et la formule du binôme :</p>
+<div class="formules">\[\mathit{lignepascal}(5)=[1,\ 5,\ 10,\ 10,\ 5,\ 1]\]\[\mathit{binome}\big((x+2)^3\big)\]\[\Rightarrow\quad (x+2)^3=\binom{3}{0}x^3+\binom{3}{1}x^2\times2+\binom{3}{2}x\times2^2+\binom{3}{3}2^3\]</div>
+<p>La macro <code>binome</code> écrit le développement avec les coefficients binomiaux, avant toute simplification : c'est l'étape intermédiaire que l'on fait apparaître dans une rédaction.</p>
+<p>Dans GeoGebra, le coefficient binomial s'obtient avec <code>nCr</code> : \(\mathit{nCr}(5,3)=10\).</p>
+<p>Fiches d'aide : <a href="../aide/probabilites/denombrement/combinaisons.html">Combinaisons</a> · <a href="../aide/probabilites/denombrement/arrangements.html">Arrangements</a> · <a href="../aide/probabilites/denombrement/triangle-de-pascal.html">Triangle de Pascal</a> · <a href="../aide/probabilites/denombrement/binome-de-newton.html">Binôme de Newton</a></p>
+
+<h2>2. Arbres de probabilité</h2>
+<p>Une usine fabrique des pièces sur deux machines : \(M_1\) produit 60 % des pièces, dont 2 % sont défectueuses, et \(M_2\) produit les 40 % restants, dont 5 % sont défectueuses. La macro <code>arbredeprobabilite</code> dessine l'arbre directement dans Word :</p>
+<div class="formules">\[\mathit{arbredeprobabilite}\big([0{,}6;\ 0{,}4],\ [[M_1;\ 0{,}02;\ 0{,}98],\ [M_2;\ 0{,}05;\ 0{,}95]]\big)\]</div>
+<figure><img src="../medias/probabilites/arbre-deux-machines.png" alt="Arbre de probabilité : 0,6 vers M1 puis 0,02 et 0,98 ; 0,4 vers M2 puis 0,05 et 0,95 ; au bout de chaque branche, le produit des probabilités" width="1156" height="404" loading="lazy"><figcaption>L'arbre obtenu dans Word, avec le produit des probabilités au bout de chaque branche.</figcaption></figure>
+<p>La formule des probabilités totales donne alors la proportion de pièces défectueuses \(D\), et la formule de Bayes la probabilité qu'une pièce défectueuse vienne de \(M_1\) :</p>
+<div class="formules">\[P(D)=0{,}6\times0{,}02+0{,}4\times0{,}05=0{,}012+0{,}02=0{,}032\]\[P_D(M_1)=\frac{P(M_1\cap D)}{P(D)}=\frac{0{,}012}{0{,}032}=0{,}375\]</div>
+<p>La macro accepte aussi des probabilités littérales (\(p\), \(1-p\)), des arbres à plus de deux niveaux et des branches dont la probabilité est inconnue.</p>
+<p>Fiche d'aide : <a href="../aide/probabilites/arbres/arbre-de-probabilite.html">Arbre de probabilité</a></p>
+
+<h2>3. Variable aléatoire discrète</h2>
+<p>Une variable aléatoire \(X\) prend les valeurs \(-1\), \(0\) et \(2\) avec les probabilités \(\frac13\), \(\frac16\) et \(\frac12\). <code>tableauprobabilite</code> en présente la loi :</p>
+<div class="formules">\[\mathit{tableauprobabilite}\left(X,\ [-1,\ 0,\ 2],\ \left[\tfrac13,\ \tfrac16,\ \tfrac12\right]\right)\]\[=\begin{pmatrix}X&amp;-1&amp;0&amp;2\\P(X=k)&amp;\frac13&amp;\frac16&amp;\frac12\end{pmatrix}\]</div>
+<p><code>momentn</code> et <code>varianceX</code> calculent l'espérance et la variance en écrivant chaque étape :</p>
+<div class="formules">\[E(X)=(-1)\times\frac13+0\times\frac16+2\times\frac12=\frac23\]\[V(X)=E(X^2)-E(X)^2=\frac73-\left(\frac23\right)^2=\frac{17}{9}\]</div>
+<p>Fiches d'aide : <a href="../aide/probabilites/variables-aleatoires/tableau-de-loi.html">Tableau de loi</a> · <a href="../aide/probabilites/variables-aleatoires/esperance-et-moments.html">Espérance et moments</a> · <a href="../aide/probabilites/variables-aleatoires/variance.html">Variance</a></p>
+
+<h2>4. La loi binomiale</h2>
+<p><code>tableaubinomiale</code> donne la loi complète. Pour \(X\sim\mathcal{B}(4\,;\tfrac12)\) :</p>
+<div class="formules">\[\mathit{tableaubinomiale}\left(X,\ 4,\ \tfrac12\right)=\begin{pmatrix}X&amp;0&amp;1&amp;2&amp;3&amp;4\\P(X=k)&amp;\frac1{16}&amp;\frac14&amp;\frac38&amp;\frac14&amp;\frac1{16}\end{pmatrix}\]</div>
+<p><code>probasbinomiale</code> calcule une probabilité ponctuelle, cumulée ou sur un intervalle. Pour \(X\sim\mathcal{B}(8\,;\tfrac13)\), le cas illustré en haut de la page :</p>
+<div class="formules">\[\mathit{probasbinomiale}\left(X,\ 8,\ \tfrac13,\ 5\right)=P(X=5)\]\[P(X=5)=\binom85\left(\frac13\right)^5\left(\frac23\right)^3=\frac{448}{6561}\]\[\mathit{probasbinomiale}\left(X,\ 8,\ \tfrac13,\ 5,\ \mathit{sup}\right)=P(X\geqslant5)=\frac{577}{6561}\]\[\mathit{probasbinomiale}\left(X,\ 8,\ \tfrac13,\ 5,\ [2,5]\right)=P(2\leqslant X\leqslant5)=\frac{5152}{6561}\]</div>
+<p>L'espérance et la variance s'écrivent avec la formule du cours :</p>
+<div class="formules">\[\mathit{Ebinomiale}\left(8,\ \tfrac13\right)\]\[\Rightarrow\quad  E(X)=8\times\frac13=\frac83\]\[\mathit{Vbinomiale}\left(8,\ \tfrac13\right)\]\[\Rightarrow\quad  V(X)=8\times\frac13\times\frac23=\frac{16}9\]</div>
+<p>Dans GeoGebra, on utilise <code>BinomialDist</code> : le dernier argument vaut <code>false</code> pour \(P(X=k)\) et <code>true</code> pour \(P(X\leqslant k)\). Les macros, elles, donnent le résultat exact sous forme de fraction.</p>
+<p>Fiches d'aide : <a href="../aide/probabilites/loi-binomiale/loi-binomiale-tableau-de-loi.html">Tableau de loi</a> · <a href="../aide/probabilites/loi-binomiale/loi-binomiale-probabilites.html">Probabilités</a> · <a href="../aide/probabilites/loi-binomiale/loi-binomiale-esperance.html">Espérance</a> · <a href="../aide/probabilites/loi-binomiale/loi-binomiale-variance.html">Variance</a> · <a href="../aide/probabilites/lois-de-probabilite/lois-discretes.html">Lois discrètes</a></p>
+
+<h2>5. Lois continues</h2>
+<p><code>probabilitecontinue</code> traite les lois uniforme, normale et exponentielle avec la même syntaxe : la loi, ses paramètres, puis l'événement.</p>
+<div class="formules">\[\mathit{probabilitecontinue}\big(\mathit{uniforme},\ [9,25],\ P(X&lt;20)\big)=\frac{11}{16}\]\[\mathit{probabilitecontinue}\big(\mathit{exponentielle},\ 0{,}5,\ P(X&gt;2)\big)=\mathrm{e}^{-1}\approx0{,}368\]</div>
+<p>Pour la loi normale, <strong>le second paramètre est la variance</strong>, comme dans la notation \(\mathcal{N}(\mu\,;\sigma^2)\). Avec \(X\sim\mathcal{N}(17\,;9)\), donc \(\sigma=3\) :</p>
+<div class="formules">\[\mathit{probabilitecontinue}\big(\mathit{normale},\ 17,\ 9,\ P(X&lt;20)\big)\approx0{,}8413\]\[\mathit{probabilitecontinue}\big(\mathit{normale},\ 17,\ 9,\ P(14\leqslant X\leqslant20)\big)\approx0{,}6827\]\[\mathit{probabilitecontinue}\big(\mathit{normale},\ 0,\ 1,\ P(X&gt;1{,}96)\big)\approx0{,}025\]</div>
+<p>On retrouve les valeurs classiques : \(P(\mu-\sigma\leqslant X\leqslant\mu+\sigma)\approx0{,}68\) et le seuil \(1{,}96\) des intervalles de confiance à 95 %. Attention, la commande <code>Normal</code> de GeoGebra attend au contraire l'<em>écart-type</em> \(\sigma=3\).</p>
+<p>Pour une variable à densité quelconque, <code>esperance</code> et <code>variance</code> calculent les intégrales. Avec la densité \(f(x)=2x\) sur \([0\,;1]\) :</p>
+<div class="formules">\[E(X)=\int_0^1x\times2x\,\mathrm{d}x=\frac23\qquad V(X)=\int_0^1x^2\times2x\,\mathrm{d}x-\left(\frac23\right)^2=\frac1{18}\]</div>
+<p>Fiches d'aide : <a href="../aide/probabilites/lois-de-probabilite/lois-continues.html">Lois continues</a> · <a href="../aide/probabilites/lois-de-probabilite/densite.html">Densité</a> · <a href="../aide/probabilites/lois-de-probabilite/fonction-de-repartition.html">Fonction de répartition</a> · <a href="../aide/probabilites/lois-de-probabilite/esperance-et-variance-d-une-variable-a-densite.html">Espérance et variance</a></p>
+
+<h2>6. Inégalités de Markov et de Bienaymé-Tchebychev</h2>
+<p>Les macros <code>markov</code> et <code>tchebychev</code> rédigent la majoration ou la minoration demandée. Si \(X\) est positive d'espérance \(2\) :</p>
+<div class="formules">\[\mathit{markov}\big(X,\ 2,\ P(X\geqslant10)\big)\]</div>
+<blockquote><p>\(X\) est à valeurs positives et \(E(X)=2\) ; l'inégalité de Markov donne \(P(X\geqslant10)\leqslant\dfrac{E(X)}{10}=\dfrac2{10}=\dfrac15\).</p></blockquote>
+<p>Si \(Z\) a pour espérance \(9\) et pour variance \(4\) :</p>
+<div class="formules">\[\mathit{tchebychev}\big(Z,\ 9,\ 4,\ P(6&lt;Z&lt;12)\big)\]</div>
+<blockquote><p>\(6=9-3\) et \(12=9+3\), donc \(P(6&lt;Z&lt;12)=P(|Z-9|&lt;3)\).<br>
+L'inégalité de Bienaymé-Tchebychev donne \(P(|Z-9|\geqslant3)\leqslant\dfrac{V(Z)}{3^2}=\dfrac49\).<br>
+Par l'événement contraire : \(P(6&lt;Z&lt;12)\geqslant1-\dfrac49=\dfrac59\).</p></blockquote>
+<p>Fiches d'aide : <a href="../aide/probabilites/variables-aleatoires/inegalite-de-markov.html">Inégalité de Markov</a> · <a href="../aide/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev.html">Inégalité de Bienaymé-Tchebychev</a></p>
+
+<h2>Pour aller plus loin</h2>
+<ul>
+<li>Pour le supérieur : <a href="../aide/probabilites/lois-de-probabilite/loi-de-y-h-x.html">loi de \(Y=h(X)\)</a>, <a href="../aide/probabilites/lois-de-probabilite/loi-du-maximum-et-du-minimum.html">loi du maximum et du minimum</a>, <a href="../aide/probabilites/lois-de-probabilite/loi-d-une-combinaison-lineaire.html">loi d'une combinaison linéaire</a>, <a href="../aide/probabilites/lois-de-probabilite/loi-donnee-par-une-serie.html">loi donnée par une série</a>, <a href="../aide/probabilites/lois-de-probabilite/convergence-en-loi.html">convergence en loi</a> ;</li>
+<li><a href="../aide/statistiques/simulations/tirages.html">Simuler des tirages</a> avec les macros de statistiques ;</li>
+<li>un exercice complet : <a href="../aide/exercices/simulation-urne.html">simuler des tirages dans une urne</a>.</li>
+</ul>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../les-suites/index.html">← Les suites</a><a href="../matrices-premiere-partie/index.html">Matrices première partie →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>
