@@ -248,7 +248,9 @@ def copier_dossier(src, dst):
 
 
 if __name__ == "__main__":
-    VERSION = date.today().strftime("%Y%m%d")
+    # empreinte de site.css + site.js : change dès que l'un des deux change (les navigateurs rechargent alors)
+    import hashlib
+    VERSION = hashlib.sha1(b"".join((SRC / "assets" / n).read_bytes() for n in ("site.css", "site.js"))).hexdigest()[:8]
     DOCS.mkdir(exist_ok=True)
     for f in ("assets", "medias"):
         copier_dossier(SRC / f, DOCS / f)
