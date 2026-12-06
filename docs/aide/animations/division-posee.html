@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — la division posée</title>
+<meta name="description" content="Animation interactive : la division euclidienne posée chiffre par chiffre (combien de fois, on multiplie, on soustrait, on abaisse), zéros au quotient, et suite après la virgule.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+  --c: 1.15em;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; align-items: end; margin-bottom: 8px; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: 1rem Consolas, ui-monospace, monospace; padding: .4rem .55rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+select { font-family: system-ui, sans-serif; font-size: .92rem; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+label.case { display: flex; gap: 6px; align-items: center; color: var(--texte); font-size: .92rem; }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.boutons button { flex: 1 1 120px; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); }
+.boutons button.principal { background: var(--bleu); color: #fff; }
+.boutons button:disabled { opacity: .4; cursor: default; }
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; align-items: start; }
+.feuille { position: relative; border: 1px solid var(--bord); border-radius: 8px; background: #fff; padding: 18px 16px 22px; overflow-x: auto; min-height: 300px;
+  background-image: linear-gradient(90deg, transparent calc(100% - 1px), #eef2f8 1px), linear-gradient(transparent calc(100% - 1px), #eef2f8 1px); background-size: 1.15em 1.15em; }
+.division { position: relative; display: inline-grid; font: 2rem "Courier New", Consolas, ui-monospace, monospace; line-height: 1.2; grid-auto-rows: 1.25em; }
+.ch { width: var(--c); text-align: center; position: relative; transition: background-color .4s, color .4s; border-radius: 3px; }
+.ch.virgule::after { content: ","; position: absolute; right: -.18em; bottom: -.05em; }
+.ch.virtuel { color: #b8bec9; }
+.ch.tranche { background: #e8eef9; color: var(--bleu); font-weight: 700; }
+.ch.prod { color: #888; border-bottom: 2px solid #555; }
+.ch.moins { color: #888; }
+.ch.reste { color: var(--orange); font-weight: 700; }
+.ch.abaisse { color: var(--violet); font-weight: 700; }
+.ch.nouveau { animation: apparait .5s ease-out; background: #fff3c4; }
+.ch.cache { visibility: hidden; }
+.barre { border-left: 2.5px solid var(--texte); }
+.diviseur { border-bottom: 2.5px solid var(--texte); padding: 0 .3em; font-weight: 700; white-space: nowrap; }
+.quotient { padding: 0 .3em; white-space: nowrap; color: var(--vert); font-weight: 700; }
+.quotient span.nouveau { animation: apparait .5s ease-out; background: #fff3c4; border-radius: 3px; }
+@keyframes apparait { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.vole { position: absolute; z-index: 5; font: 2rem "Courier New", Consolas, ui-monospace, monospace; font-weight: 700; color: var(--violet); pointer-events: none;
+  transition: top .8s cubic-bezier(.45,.05,.35,1), left .8s cubic-bezier(.45,.05,.35,1); }
+.cote { display: flex; flex-direction: column; gap: 10px; }
+.bulle { border: 1px solid var(--bord); border-radius: 8px; background: var(--panneau); padding: 10px 12px; min-height: 120px; font-size: .97rem; }
+.bulle b { color: var(--bleu); }
+.table { border: 1px solid var(--bord); border-radius: 8px; padding: 8px 12px; background: #fff; font: .95rem Consolas, ui-monospace, monospace; }
+.table h3 { margin: 0 0 4px; font: 600 .9rem system-ui, sans-serif; color: #444; }
+.table div { padding: 1px 4px; border-radius: 3px; }
+.table .choisi { background: var(--vert); color: #fff; font-weight: 700; }
+.table .trop { color: var(--rouge); text-decoration: line-through; }
+.conclusion { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: #eaf5f2; border-left: 3px solid var(--vert); display: none; }
+.conclusion.visible { display: block; animation: apparait .5s ease-out; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 720px) { .plan { grid-template-columns: 1fr; } .division, .vole { font-size: 1.5rem; } h1 { font-size: 1.2rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>La division posée</h1>
+  <p class="sous-titre">Combien de fois ? On écrit le chiffre du quotient, on multiplie, on soustrait, on abaisse le chiffre suivant… et on recommence.</p>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Exemple</label>
+      <select id="exemple">
+        <option value="2589|7|0">2 589 ÷ 7</option>
+        <option value="7350|25|0">7 350 ÷ 25</option>
+        <option value="4053|5|0">4 053 ÷ 5 (zéro au quotient)</option>
+        <option value="98765|123|0">98 765 ÷ 123</option>
+        <option value="100|7|4">100 ÷ 7 (après la virgule)</option>
+        <option value="9|4|2">9 ÷ 4 = 2,25 (division exacte)</option>
+        <option value="3|8|3">3 ÷ 8 (dividende plus petit)</option>
+        <option value="">Autres nombres…</option>
+      </select>
+    </div>
+    <div><label for="dividende">dividende</label><input type="text" id="dividende" value="2589" inputmode="numeric" spellcheck="false" autocomplete="off"></div>
+    <div><label for="diviseur">diviseur</label><input type="text" id="diviseur" value="7" inputmode="numeric" spellcheck="false" autocomplete="off"></div>
+    <div>
+      <label for="decimales">chiffres après la virgule : <span id="valDec"></span></label>
+      <input type="range" id="decimales" min="0" max="6" step="1" value="0">
+    </div>
+    <div><label class="case"><input type="checkbox" id="soustractions" checked> écrire les produits</label></div>
+  </div>
+  <div class="message" id="message"></div>
+
+  <div class="boutons">
+    <button type="button" id="precedent">◀ Précédent</button>
+    <button type="button" id="suivant" class="principal">Suivant ▶</button>
+    <button type="button" id="lecture">▶ Lecture</button>
+    <button type="button" id="recommencer">↺ Recommencer</button>
+  </div>
+
+  <div class="plan">
+    <div class="feuille" id="feuille"><div class="division" id="division"></div></div>
+    <div class="cote">
+      <div class="bulle" id="bulle"></div>
+      <div class="table" id="table"></div>
+    </div>
+  </div>
+  <div class="conclusion" id="conclusion"></div>
+  <div class="explication">Chaque étape : <b>1.</b> combien de fois le diviseur va-t-il dans le nombre en cours (on s'aide de sa table) ; <b>2.</b> on écrit ce chiffre au quotient ; <b>3.</b> on multiplie et on soustrait : le reste doit être <b>plus petit que le diviseur</b> ; <b>4.</b> on abaisse le chiffre suivant. Si le diviseur ne va pas dans le nombre, on écrit <b>0 au quotient</b> et on abaisse un chiffre de plus. Après les unités, on peut continuer en ajoutant une virgule au quotient et des zéros au dividende.</div>
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var esp = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); };
+  var etat = { N: 2589, D: 7, p: 0, pas: 0, lecture: null, produits: true };
+  var E = [], Qs = [], Pas = [], R = 0;
+
+  // ---------- Construction de la division ----------
+  // E : éléments de la grille { row, col, txt, cls, pas, from } ; Qs : chiffres du quotient { txt, pas } ; Pas : textes et tables par pas
+  function construire() {
+    var N = etat.N, D = etat.D, p = etat.p, ds = String(N).split("").map(Number), m = ds.length;
+    var chiffres = ds.concat(new Array(p).fill(0)); // les zéros ajoutés après la virgule
+    E = []; Qs = []; Pas = [];
+    var OFF = 1; // une colonne à gauche pour le signe −
+    for (var i = 0; i < m; i++) E.push({ row: 0, col: OFF + i, txt: ds[i], cls: "dvd" + (p > 0 && i === m - 1 ? " virgule" : ""), pas: 0, id: "d" + i });
+    for (i = 0; i < p; i++) E.push({ row: 0, col: OFF + m + i, txt: "0", cls: "virtuel", pas: 0, id: "d" + (m + i) });
+    // première tranche : le plus petit début du dividende qui contient le diviseur
+    var k = 1, P = ds[0];
+    while (P < D && k < m) { P = P * 10 + ds[k]; k++; }
+    var c = OFF + k - 1, rowP = 0, ligne = 0, pas = 0, apresVirgule = false;
+    for (i = 0; i < k; i++) E[i].cls += " tranche-" + 0;
+    Pas.push({ txt: "On pose la division de <b>" + esp(N) + "</b> par <b>" + esp(D) + "</b>. On commence par la <b>première tranche</b> : " + (P >= D ? "le plus petit début du dividende qui contient " + esp(D) + ", c'est <b>" + esp(P) + "</b>." : esp(N) + " est plus petit que " + esp(D) + " : le quotient entier sera 0."), table: null });
+    var index = k; // prochain chiffre à abaisser
+    for (;;) {
+      var q = Math.floor(P / D), prod = q * D, rest = P - prod;
+      // 1. combien de fois ?
+      pas++; Qs.push({ txt: String(q), pas: pas });
+      Pas.push({ txt: "Dans <b>" + esp(P) + "</b>, combien de fois <b>" + esp(D) + "</b> ? " + (q === 0 ? esp(D) + " est plus grand que " + esp(P) + " : <b>0 fois</b>. On écrit <b>0</b> au quotient." :
+        esp(D) + " × " + q + " = " + esp(prod) + " ≤ " + esp(P) + " &lt; " + esp(D * (q + 1)) + " = " + esp(D) + " × " + (q + 1) + " : <b>" + q + " fois</b>. On écrit " + q + " au quotient."), table: { P: P, q: q } });
+      if (q > 0) {
+        var sp = String(prod), sr = String(rest);
+        if (etat.produits) {
+          pas++; ligne++;
+          for (var j = 0; j < sp.length; j++) E.push({ row: ligne, col: c - sp.length + 1 + j, txt: sp[j], cls: "prod", pas: pas });
+          E.push({ row: ligne, col: c - sp.length, txt: "−", cls: "moins", pas: pas });
+          Pas.push({ txt: "On multiplie : " + q + " × " + esp(D) + " = <b>" + esp(prod) + "</b>, qu'on écrit sous " + esp(P) + " pour le soustraire.", table: { P: P, q: q } });
+        }
+        pas++; ligne++;
+        for (j = 0; j < sr.length; j++) E.push({ row: ligne, col: c - sr.length + 1 + j, txt: sr[j], cls: "reste", pas: pas });
+        Pas.push({ txt: "On soustrait : " + esp(P) + " − " + esp(prod) + " = <b>" + esp(rest) + "</b>. Le reste " + esp(rest) + " est bien plus petit que " + esp(D) + " ✓" + (etat.produits ? "" : " (calcul de tête, sans écrire le produit)"), table: { P: P, q: q } });
+        rowP = ligne;
+      }
+      // fini ?
+      if (index >= chiffres.length || (index >= m && rest === 0)) { R = rest; break; }
+      // 2. on abaisse le chiffre suivant
+      pas++;
+      var d = chiffres[index], virgule = index === m;
+      if (virgule) { Qs.push({ txt: ",", pas: pas }); apresVirgule = true; }
+      if (rowP === 0) { // on est encore sur la ligne du dividende : le chiffre est déjà là, on l'ajoute à la tranche
+        Pas.push({ txt: (virgule ? "On a fini la partie entière : on écrit une <b>virgule</b> au quotient et on ajoute un 0 au dividende. " : "") + "On prend aussi le chiffre suivant, <b>" + d + "</b> : le nombre en cours devient <b>" + esp(rest * 10 + d) + "</b>.", table: null });
+        E.push({ row: 0, col: c + 1, txt: String(d), cls: "abaisse surligne", pas: pas, remplace: "d" + index });
+      } else {
+        E.push({ row: rowP, col: c + 1, txt: String(d), cls: "abaisse", pas: pas, from: "d" + index });
+        Pas.push({ txt: (virgule ? "Les chiffres du dividende sont épuisés : on écrit une <b>virgule</b> au quotient et on continue avec des 0. " : "") + "On <b>abaisse</b> le chiffre " + d + " à côté du reste : le nombre en cours est <b>" + esp(rest * 10 + d) + "</b>.", table: null });
+      }
+      P = rest * 10 + d; c++; index++;
+    }
+    pas++;
+    Pas.push({ txt: "", table: null, fin: true });
+    return pas;
+  }
+
+  // ---------- Affichage ----------
+  function quotientTexte() { return Qs.map(function (q) { return q.txt; }).join("").replace(/^0+(?=\d)/, ""); }
+  function afficher(anime) {
+    var div = el("division"), maxCol = 0, maxRow = 0;
+    E.forEach(function (e) { maxCol = Math.max(maxCol, e.col); maxRow = Math.max(maxRow, e.row); });
+    var LC = maxCol + 1;
+    div.style.gridTemplateColumns = "repeat(" + LC + ", var(--c)) .5em auto";
+    var h = "";
+    E.forEach(function (e) {
+      if (e.pas > etat.pas) return;
+      if (e.id && E.some(function (x) { return x.remplace === e.id && x.pas <= etat.pas; })) return; // remplacé par sa version « prise »
+      var cls = "ch " + e.cls + (e.pas === etat.pas && etat.pas > 0 ? " nouveau" : "");
+      // la tranche en cours est surlignée sur la ligne du dividende
+      if (/tranche-0/.test(e.cls) && etat.pas <= 1) cls += " tranche";
+      h += '<div class="' + cls + '" style="grid-row:' + (e.row + 1) + ';grid-column:' + (e.col + 1) + '"' + (e.id ? ' data-id="' + e.id + '"' : "") + (e.from ? ' data-from="' + e.from + '"' : "") + '>' + e.txt + '</div>';
+    });
+    // potence : barre verticale, diviseur souligné, quotient dessous
+    h += '<div class="barre" style="grid-row:1 / span ' + Math.max(2, maxRow + 1) + ';grid-column:' + (LC + 2) + '"></div>';
+    h += '<div class="diviseur" style="grid-row:1;grid-column:' + (LC + 2) + '">' + esp(etat.D) + '</div>';
+    h += '<div class="quotient" style="grid-row:2;grid-column:' + (LC + 2) + '">' + Qs.filter(function (q) { return q.pas <= etat.pas; }).map(function (q, i, t) {
+      return '<span class="' + (q.pas === etat.pas ? "nouveau" : "") + '">' + q.txt + '</span>';
+    }).join("") + '</div>';
+    div.innerHTML = h;
+    var P = Pas[etat.pas] || {};
+    el("bulle").innerHTML = P.fin ? "Terminé ! " + conclusionCourte() : P.txt || "";
+    table(P.table);
+    var fini = etat.pas >= Pas.length - 1;
+    el("precedent").disabled = etat.pas === 0; el("suivant").disabled = fini;
+    el("conclusion").className = "conclusion" + (fini ? " visible" : ""); el("conclusion").innerHTML = fini ? conclusion() : "";
+    if (anime) envol();
+  }
+  // le chiffre abaissé descend de la ligne du dividende
+  function envol() {
+    var div = el("division"), cible = div.querySelector(".ch.nouveau[data-from]");
+    if (!cible) return;
+    var src = div.querySelector('[data-id="' + cible.dataset.from + '"]'); if (!src) return;
+    var bd = div.getBoundingClientRect(), rs = src.getBoundingClientRect(), rc = cible.getBoundingClientRect(), v = document.createElement("div");
+    v.className = "vole"; v.textContent = cible.textContent; v.style.left = (rs.left - bd.left) + "px"; v.style.top = (rs.top - bd.top) + "px"; v.style.width = rs.width + "px"; v.style.textAlign = "center";
+    div.appendChild(v); cible.classList.add("cache"); src.style.color = "#7a4bb0"; void v.offsetWidth;
+    v.style.left = (rc.left - bd.left) + "px"; v.style.top = (rc.top - bd.top) + "px";
+    setTimeout(function () { v.remove(); cible.classList.remove("cache"); src.style.color = ""; }, 850);
+  }
+  function table(t) {
+    var D = etat.D, h = "<h3>Table de " + esp(D) + "</h3>";
+    for (var i = 1; i <= 9; i++) {
+      var cls = t ? (i === t.q ? "choisi" : (i === t.q + 1 ? "trop" : "")) : "";
+      h += '<div class="' + cls + '">' + esp(D) + " × " + i + " = " + esp(D * i) + (t && i === t.q + 1 ? " &gt; " + esp(t.P) : t && i === t.q ? " ≤ " + esp(t.P) : "") + "</div>";
+    }
+    el("table").innerHTML = h;
+  }
+  function conclusionCourte() {
+    var q = quotientTexte();
+    return etat.p === 0 || q.indexOf(",") < 0 ? "Quotient <b>" + q + "</b>, reste <b>" + esp(R) + "</b>." : "Quotient <b>" + q + "</b>" + (R === 0 ? " (division exacte)." : " (valeur approchée).");
+  }
+  function conclusion() {
+    var N = etat.N, D = etat.D, q = quotientTexte();
+    if (q.indexOf(",") < 0) {
+      var Q = Math.floor(N / D), r = N - Q * D;
+      return "<b>Division euclidienne</b> : " + esp(N) + " = " + esp(D) + " × " + esp(Q) + " + " + esp(r) + ", avec 0 ≤ " + esp(r) + " &lt; " + esp(D) + ". Vérification : " + esp(D) + " × " + esp(Q) + " = " + esp(D * Q) + ", et " + esp(D * Q) + " + " + esp(r) + " = " + esp(D * Q + r) + " ✓";
+    }
+    var exact = R === 0;
+    return exact ? "<b>Division exacte</b> : " + esp(N) + " ÷ " + esp(D) + " = <b>" + q.replace(".", ",") + "</b>. Vérification : " + esp(D) + " × " + q + " = " + esp(N) + " ✓"
+      : "<b>Valeur approchée par défaut</b> : " + esp(N) + " ÷ " + esp(D) + " ≈ <b>" + q + "</b> (à " + "0," + "0".repeat(etat.p - 1) + "1 près). Le reste n'est jamais nul : on pourrait continuer indéfiniment" + (D % 2 && D % 5 ? " — le quotient est un nombre décimal illimité, périodique." : ".");
+  }
+  function majCalcul() {
+    var N = etat.N, D = etat.D, lignes = ["division(" + N + "," + D + ",detail)", "quotienteuclidien(" + N + "," + D + ")", "resteeuclidien(" + N + "," + D + ")"];
+    if (etat.p > 0) lignes.push(N + "/" + D + ".0");
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Commandes ----------
+  function changer() {
+    var n = el("dividende").value.replace(/[\s .]/g, ""), d = el("diviseur").value.replace(/[\s .]/g, "");
+    var ok = /^\d{1,9}$/.test(n) && /^\d{1,5}$/.test(d) && +d > 0;
+    el("dividende").classList.toggle("erreur", !ok); el("diviseur").classList.toggle("erreur", !ok);
+    el("message").textContent = ok ? "" : "Dividende : entier positif (au plus 9 chiffres) ; diviseur : entier strictement positif (au plus 5 chiffres).";
+    if (!ok) return;
+    lire(false); etat.N = +n; etat.D = +d; etat.p = +el("decimales").value; etat.produits = el("soustractions").checked;
+    el("valDec").textContent = etat.p; construire(); etat.pas = 0; afficher(false); majCalcul();
+  }
+  function avancer() { if (etat.pas >= Pas.length - 1) return false; etat.pas++; afficher(true); return true; }
+  function lire(oui) {
+    if (etat.lecture) { clearInterval(etat.lecture); etat.lecture = null; }
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) { if (etat.pas >= Pas.length - 1) { etat.pas = 0; afficher(false); } etat.lecture = setInterval(function () { if (!avancer()) lire(false); }, 1900); }
+  }
+  el("suivant").addEventListener("click", function () { lire(false); avancer(); });
+  el("precedent").addEventListener("click", function () { lire(false); if (etat.pas > 0) { etat.pas--; afficher(false); } });
+  el("recommencer").addEventListener("click", function () { lire(false); etat.pas = 0; afficher(false); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("exemple").addEventListener("change", function () { if (!this.value) { el("dividende").focus(); return; } var p = this.value.split("|"); el("dividende").value = p[0]; el("diviseur").value = p[1]; el("decimales").value = p[2]; changer(); });
+  ["dividende", "diviseur"].forEach(function (id) {
+    el(id).addEventListener("change", function () { el("exemple").value = ""; changer(); });
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { el("exemple").value = ""; changer(); } });
+  });
+  el("decimales").addEventListener("input", changer);
+  el("soustractions").addEventListener("change", changer);
+
+  // Paramètres d'adresse : division-posee.html?n=2589&d=7&dec=0 (lecture=1 : lecture automatique)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  if (/^\d+$/.test(params.n || "") && /^\d+$/.test(params.d || "")) { el("dividende").value = params.n; el("diviseur").value = params.d; el("exemple").value = ""; }
+  if (/^[0-6]$/.test(params.dec || "")) el("decimales").value = params.dec;
+  changer();
+  if (params.lecture === "1") lire(true);
+})();
+</script>
+</body>
+</html>

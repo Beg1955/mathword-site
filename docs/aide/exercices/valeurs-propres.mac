@@ -1,0 +1,77 @@
+/*---------------------------------------------------------------
+     VALEURS PROPRES ET SOUS-ESPACES PROPRES (réels ou complexes)
+   valpropres(M)          valeurs propres réelles (comme valpropresR)
+   valpropres(M, R)       idem
+   valpropres(M, C)       valeurs propres complexes (réelles comprises), écrites a + b·%i
+   sep(M, vp)             base du sous-espace propre associé à la valeur propre vp (réelle ou complexe)
+   sep(M) ; sep(M, R)     tous les sous-espaces propres réels : liste de [valeur propre, base]
+   sep(M, C)              tous les sous-espaces propres complexes
+   Les valeurs propres sont données une seule fois chacune, rangées par partie réelle puis partie imaginaire.
+   Quand le polynôme caractéristique n'a pas de racines exprimables (degré 5 ou plus), les racines de ce
+   facteur sont données en valeurs approchées.
+-----------------------------------------------------------------*/
+
+/* l'option demandée : C (ou complexe) pour les complexes, R (ou rien) pour les réels */
+vp_complexe(opt) := member(sremove(" ", string(opt)), ["C", "c", "complexe", "complexes", "CC"])$
+vp_option(opt) := member(sremove(" ", string(opt)), ["C", "c", "complexe", "complexes", "CC", "R", "r", "reel", "reels", "RR"])$
+
+/* écriture simplifiée a + b·%i d'un complexe */
+vp_simplifier(z) := block([w : rectform(z), a, b],
+  a : rootscontract(radcan(realpart(w))), b : rootscontract(radcan(imagpart(w))),
+  if b = 0 then a else a + b*%i)$
+
+/* partie imaginaire numérique (ou false si l'expression contient des lettres) */
+vp_im(z) := block([v : errcatch(float(imagpart(rectform(z))))],
+  if v # [] and numberp(first(v)) then first(v) else false)$
+
+vp_liste(M, complexe) := block(
+  [numer : false, float : false, keepfloat : false, ratprint : false, P, sol, L : [], R : [], im, re, vp_l, z, dejala],
+  if not matrixp(M) or length(M) # length(M[1]) then return(phrase("valpropres : la matrice doit etre carree")),
+  P : polcarac(M, vp_l),
+  /* racines, facteur par facteur (les facteurs non résolus sont traités en valeurs approchées) */
+  for f in (if not atom(factor(P)) and op(factor(P)) = "*" then args(factor(P)) else [factor(P)]) do (
+    if not atom(f) and op(f) = "^" then f : first(args(f)),
+    if not freeof(vp_l, f) then (
+      sol : solve(f = 0, vp_l),
+      if sol = [] or some(lambda([e], not freeof(vp_l, rhs(e))), sol)
+        then for e in allroots(f) do L : endcons(rhs(e), L)
+        else for e in sol do L : endcons(rhs(e), L))),
+  /* tri réel / complexe, sans doublon */
+  for z in L do (
+    im : vp_im(z),
+    z : vp_simplifier(z),
+    if im # false and abs(im) < 1e-10 then z : vp_simplifier(realpart(rectform(z))),
+    if complexe or im = false or abs(im) < 1e-10 then (
+      dejala : false,
+      for y in R do if ratsimp(rectform(y - z)) = 0 then dejala : true,
+      if not dejala then R : endcons(z, R))),
+  /* rangement : partie réelle, puis partie imaginaire (quand c'est numérique) */
+  errcatch(R : sort(R, lambda([u, v], block([a : float(realpart(rectform(u))), b : float(realpart(rectform(v)))],
+      if numberp(a) and numberp(b) then (if abs(a - b) > 1e-10 then a < b else float(imagpart(rectform(u))) < float(imagpart(rectform(v)))) else false)))),
+  R)$
+
+valpropres([args]) := block([M],
+  if length(args) < 1 or length(args) > 2 then return(phrase("valpropres : utiliser valpropres(M) ou valpropres(M, C)")),
+  M : args[1],
+  if length(args) = 2 and not vp_option(args[2]) then return(phrase("valpropres : la deuxieme option est R (reels) ou C (complexes)")),
+  vp_liste(M, length(args) = 2 and vp_complexe(args[2])))$
+
+/* ancien nom, gardé pour les documents existants */
+valpropresR(matrice) := valpropres(matrice)$
+
+/* base du sous-espace propre de vp ; coordonnées complexes écrites a + b·%i */
+sep_base(M, v) := block([B : noyau(M - v*id(length(M)))],
+  if freeof(%i, B) then B else matrixmap(vp_simplifier, B))$
+
+/*SOUS-ESPACE PROPRE*/
+sep([args]) := block([M, n, L, numer : false, float : false],
+  if length(args) < 1 or length(args) > 2 then return(phrase("sep : utiliser sep(M, valeur propre), sep(M) ou sep(M, C)")),
+  M : args[1],
+  if not matrixp(M) or length(M) # length(M[1]) then return(phrase("sep : la matrice doit etre carree")),
+  n : length(M),
+  /* une valeur propre donnée : base du noyau de M - vp.I */
+  if length(args) = 2 and not vp_option(args[2]) then return(sep_base(M, args[2])),
+  /* toutes les valeurs propres (réelles par défaut, complexes avec C) */
+  L : vp_liste(M, length(args) = 2 and vp_complexe(args[2])),
+  if not listp(L) then return(L),
+  map(lambda([v], [v, sep_base(M, v)]), L))$

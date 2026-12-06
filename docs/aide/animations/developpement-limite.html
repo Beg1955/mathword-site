@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — développement limité</title>
+<meta name="description" content="Animation interactive : polynômes de Taylor, approximation locale d'une fonction, reste o((x−a)ⁿ) et position de la courbe par rapport à sa tangente.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; cursor: ew-resize; }
+.formule { font: .98rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 8px 0 2px; padding: 6px 10px; background: #fbfcfe; border: 1px solid #e3e8f0; border-radius: 6px; overflow-x: auto; white-space: nowrap; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-f { color: var(--bleu); } .c-p { color: var(--orange); } .c-t { color: var(--vert); } .c-r { color: var(--rouge); } .c-v { color: var(--violet); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.cache { display: none; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Développement limité et approximation locale</h1>
+  <p class="sous-titre">Près d'un point a, une fonction se laisse approcher par un polynôme : sa tangente d'abord, puis des polynômes de degré de plus en plus grand. Faites glisser le point A.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. La tangente<span>développement à l'ordre 1</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Polynômes de Taylor<span>l'ordre n augmente</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Zoom sur A<span>le reste o((x−a)ⁿ)</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Position / tangente<span>premier terme non nul</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="520" aria-label="Courbe de f, polynôme de Taylor en a et tangente"></canvas></div>
+
+  <div class="formule" id="formule"></div>
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Fonction</label>
+      <select id="exemple">
+        <option value="exp(x)|-3|3">f(x) = eˣ</option>
+        <option value="sin(x)|-7|7">f(x) = sin x</option>
+        <option value="cos(x)|-7|7">f(x) = cos x</option>
+        <option value="ln(1+x)|-0.95|4">f(x) = ln(1 + x)</option>
+        <option value="1/(1-x)|-3|0.95">f(x) = 1/(1 − x)</option>
+        <option value="sqrt(1+x)|-1|5">f(x) = √(1 + x)</option>
+        <option value="atan(x)|-5|5">f(x) = arctan x</option>
+        <option value="tan(x)|-1.5|1.5">f(x) = tan x</option>
+        <option value="x^3-3*x|-2.6|2.6">f(x) = x³ − 3x</option>
+        <option value="x^4|-1.6|1.6">f(x) = x⁴ (premier terme de degré 4)</option>
+        <option value="exp(-x^2)|-3|3">f(x) = e^(−x²)</option>
+        <option value="perso">Autre fonction…</option>
+      </select>
+    </div>
+    <div>
+      <label for="saisie">f(x) =</label>
+      <input type="text" id="saisie" value="exp(x)" spellcheck="false" autocomplete="off">
+      <div class="message" id="message"></div>
+    </div>
+    <div>
+      <label for="curseurA">a = <span id="valA"></span></label>
+      <input type="range" id="curseurA" min="0" max="1000" step="1" value="500">
+    </div>
+    <div id="blocN">
+      <label for="curseurN">ordre n = <span id="valN"></span></label>
+      <input type="range" id="curseurN" min="0" max="9" step="1" value="3">
+    </div>
+    <div id="blocZ" class="cache">
+      <label for="curseurZ">zoom × <span id="valZ"></span></label>
+      <input type="range" id="curseurZ" min="0" max="1000" step="1" value="0">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var N = 12; // ordre maximal des séries calculées
+
+  // ---------- Lecture de f : arbre ----------
+  var FONCS = ["exp", "ln", "log", "sin", "cos", "tan", "sqrt", "atan", "arctan", "abs", "sinh", "cosh"];
+  function normaliser(t) {
+    return String(t).replace(/\s+/g, "").replace(/^f\(x\)=/i, "").replace(/%pi|π/g, "pi").replace(/%e(?![a-z])/g, "e")
+      .replace(/²/g, "^2").replace(/³/g, "^3").replace(/−/g, "-").replace(/×|·/g, "*").replace(/,/g, ".").replace(/\*\*/g, "^");
+  }
+  function analyser(texte) {
+    var s = normaliser(texte);
+    if (!s) throw new Error("expression vide");
+    var J = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/gi);
+    if (!J || J.join("") !== s) throw new Error("caractère non reconnu");
+    // multiplication implicite : 2x, 3(…), x(…), )(…
+    var T = [];
+    J.forEach(function (j, i) {
+      var p = T[T.length - 1];
+      var debut = /^[\d.]/.test(j) || /^[a-z]/i.test(j) || j === "(";
+      var finVal = p !== undefined && (/^[\d.]/.test(p) || p === ")" || (/^[a-z]+$/i.test(p) && FONCS.indexOf(p.toLowerCase()) < 0));
+      if (debut && finVal) T.push("*");
+      T.push(j);
+    });
+    var i = 0;
+    function voir() { return T[i]; }
+    function prendre(x) { if (T[i] !== x) throw new Error("« " + x + " » attendu"); i++; }
+    function expr() { var g = terme(); while (voir() === "+" || voir() === "-") { var o = T[i++]; g = { o: o, a: g, b: terme() }; } return g; }
+    function terme() { var g = unaire(); while (voir() === "*" || voir() === "/") { var o = T[i++]; g = { o: o, a: g, b: unaire() }; } return g; }
+    function unaire() { if (voir() === "-") { i++; return { o: "neg", a: unaire() }; } if (voir() === "+") { i++; return unaire(); } return puissance(); }
+    function puissance() { var g = atome(); if (voir() === "^") { i++; return { o: "^", a: g, b: unaire() }; } return g; }
+    function atome() {
+      var j = T[i++];
+      if (j === undefined) throw new Error("expression incomplète");
+      if (j === "(") { var g = expr(); prendre(")"); return g; }
+      if (/^[\d.]/.test(j)) return { o: "n", v: +j };
+      var m = j.toLowerCase();
+      if (m === "x") return { o: "x" };
+      if (m === "pi") return { o: "n", v: Math.PI };
+      if (m === "e") return { o: "n", v: Math.E };
+      if (FONCS.indexOf(m) >= 0) { prendre("("); var u = expr(); prendre(")"); return { o: "f", f: m === "log" ? "ln" : m === "arctan" ? "atan" : m, a: u }; }
+      throw new Error("« " + j + " » inconnu");
+    }
+    var r = expr();
+    if (i < T.length) throw new Error("« " + T[i] + " » inattendu");
+    return r;
+  }
+  // valeur numérique
+  function valeur(g, x) {
+    switch (g.o) {
+      case "n": return g.v; case "x": return x; case "neg": return -valeur(g.a, x);
+      case "+": return valeur(g.a, x) + valeur(g.b, x); case "-": return valeur(g.a, x) - valeur(g.b, x);
+      case "*": return valeur(g.a, x) * valeur(g.b, x); case "/": return valeur(g.a, x) / valeur(g.b, x);
+      case "^": var u = valeur(g.a, x), p = valeur(g.b, x); return u < 0 && Math.abs(p - Math.round(p)) > 1e-12 ? NaN : Math.pow(u, p);
+      case "f": var v = valeur(g.a, x);
+        switch (g.f) { case "exp": return Math.exp(v); case "ln": return Math.log(v); case "sin": return Math.sin(v); case "cos": return Math.cos(v);
+          case "tan": return Math.tan(v); case "sqrt": return Math.sqrt(v); case "atan": return Math.atan(v); case "abs": return Math.abs(v);
+          case "sinh": return Math.sinh(v); case "cosh": return Math.cosh(v); }
+    }
+    return NaN;
+  }
+  // ---------- Séries tronquées : coefficients de f(a+h) en puissances de h ----------
+  function S(c0) { var s = new Array(N + 1).fill(0); s[0] = c0; return s; }
+  function mul(u, v) { var w = S(0); for (var k = 0; k <= N; k++) { var t = 0; for (var j = 0; j <= k; j++) t += u[j] * v[k - j]; w[k] = t; } return w; }
+  function div(u, v) { if (v[0] === 0) throw new Error("division par 0 en a"); var w = S(0); for (var k = 0; k <= N; k++) { var t = u[k]; for (var j = 1; j <= k; j++) t -= v[j] * w[k - j]; w[k] = t / v[0]; } return w; }
+  function sexp(u) { var w = S(Math.exp(u[0])); for (var k = 1; k <= N; k++) { var t = 0; for (var j = 1; j <= k; j++) t += j * u[j] * w[k - j]; w[k] = t / k; } return w; }
+  function sln(u) { if (!(u[0] > 0)) throw new Error("ln non défini en a"); var w = S(Math.log(u[0])); for (var k = 1; k <= N; k++) { var t = u[k]; for (var j = 1; j < k; j++) t -= j * w[j] * u[k - j] / k; w[k] = t / u[0]; } return w; }
+  function ssincos(u) { var s = S(Math.sin(u[0])), c = S(Math.cos(u[0])); for (var k = 1; k <= N; k++) { var a = 0, b = 0; for (var j = 1; j <= k; j++) { a += j * u[j] * c[k - j]; b -= j * u[j] * s[k - j]; } s[k] = a / k; c[k] = b / k; } return [s, c]; }
+  function ssinhcosh(u) { var s = S(Math.sinh(u[0])), c = S(Math.cosh(u[0])); for (var k = 1; k <= N; k++) { var a = 0, b = 0; for (var j = 1; j <= k; j++) { a += j * u[j] * c[k - j]; b += j * u[j] * s[k - j]; } s[k] = a / k; c[k] = b / k; } return [s, c]; }
+  function spow(u, p) {
+    if (Math.abs(p - Math.round(p)) < 1e-12 && p >= 0) { var w = S(1), q = Math.round(p); for (var n = 0; n < q; n++) w = mul(w, u); return w; }
+    if (u[0] === 0) throw new Error("puissance non dérivable en a");
+    if (u[0] < 0 && Math.abs(p - Math.round(p)) > 1e-12) throw new Error("puissance non définie en a");
+    var r = S(Math.pow(u[0], p));
+    for (var k = 1; k <= N; k++) { var t = 0; for (var j = 1; j <= k; j++) t += (p * j - k + j) * u[j] * r[k - j]; r[k] = t / (k * u[0]); }
+    return r;
+  }
+  function deriv(u) { var w = S(0); for (var k = 0; k < N; k++) w[k] = (k + 1) * u[k + 1]; return w; }
+  function integ(u, c0) { var w = S(c0); for (var k = 1; k <= N; k++) w[k] = u[k - 1] / k; return w; }
+  function serie(g, a) {
+    switch (g.o) {
+      case "n": return S(g.v);
+      case "x": var s = S(a); s[1] = 1; return s;
+      case "neg": return serie(g.a, a).map(function (c) { return -c; });
+      case "+": var u = serie(g.a, a), v = serie(g.b, a); return u.map(function (c, k) { return c + v[k]; });
+      case "-": u = serie(g.a, a); v = serie(g.b, a); return u.map(function (c, k) { return c - v[k]; });
+      case "*": return mul(serie(g.a, a), serie(g.b, a));
+      case "/": return div(serie(g.a, a), serie(g.b, a));
+      case "^":
+        var e = serie(g.b, a);
+        if (e.slice(1).every(function (c) { return c === 0; })) return spow(serie(g.a, a), e[0]);
+        return sexp(mul(e, sln(serie(g.a, a))));
+      case "f":
+        u = serie(g.a, a);
+        switch (g.f) {
+          case "exp": return sexp(u); case "ln": return sln(u);
+          case "sin": return ssincos(u)[0]; case "cos": return ssincos(u)[1];
+          case "tan": var sc = ssincos(u); return div(sc[0], sc[1]);
+          case "sinh": return ssinhcosh(u)[0]; case "cosh": return ssinhcosh(u)[1];
+          case "sqrt": return spow(u, 0.5);
+          case "atan": return integ(div(deriv(u), mul(u, u).map(function (c, k) { return c + (k === 0 ? 1 : 0); })), Math.atan(u[0]));
+          case "abs": if (u[0] === 0) throw new Error("|·| non dérivable en a"); return u.map(function (c) { return u[0] > 0 ? c : -c; });
+        }
+    }
+    throw new Error("calcul impossible");
+  }
+
+  // ---------- État ----------
+  var etat = { g: null, texte: "", x0: -3, x1: 3, a: 0, n: 3, zoom: 1, etape: 1, lecture: false, t: 0, coef: null, err: "" };
+  var vue = { y0: -2, y1: 8 };
+  function f(x) { var y = valeur(etat.g, x); return isFinite(y) ? y : NaN; }
+  function majCoef() {
+    try { etat.coef = serie(etat.g, etat.a); etat.err = ""; if (!etat.coef.every(isFinite)) throw new Error("non dérivable en a"); }
+    catch (e) { etat.coef = null; etat.err = e.message; }
+  }
+  function P(n) { var c = etat.coef, a = etat.a; return function (x) { var h = x - a, s = 0; for (var k = n; k >= 0; k--) s = s * h + c[k]; return s; }; }
+  function cadrer(x0, x1) {
+    var ys = [];
+    for (var i = 0; i <= 400; i++) { var y = f(x0 + (x1 - x0) * i / 400); if (isFinite(y)) ys.push(y); }
+    ys.sort(function (p, q) { return p - q; });
+    if (!ys.length) return { y0: -3, y1: 3 };
+    var b = ys[Math.floor(ys.length * 0.03)], h = ys[Math.floor(ys.length * 0.97)];
+    if (h - b < 1e-9) { b -= 0.5; h += 0.5; }
+    var m = (h - b) * 0.25; return { y0: b - m, y1: h + m };
+  }
+
+  // ---------- Dessin ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var V; // fenêtre courante {x0, x1, y0, y1}
+  function X(x) { return (x - V.x0) / (V.x1 - V.x0) * W; }
+  function Y(y) { return H - (y - V.y0) / (V.y1 - V.y0) * H; }
+  function invX(px) { return V.x0 + px / W * (V.x1 - V.x0); }
+  function pas(e) { var p = Math.pow(10, Math.floor(Math.log10(e / 6))); return e / p > 30 ? p * 5 : e / p > 12 ? p * 2 : p; }
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    if (v !== 0 && Math.abs(v) < 1e-3) { var s0 = v.toExponential(2).replace("e", "·10^").replace("+", ""); return s0.replace(".", ",").replace(/^-/, "−"); }
+    var s = (+v.toFixed(d === undefined ? 4 : d)).toString(); if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function grille() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    var px = pas(V.x1 - V.x0), py = pas(V.y1 - V.y0);
+    ctx.lineWidth = 1; ctx.strokeStyle = "#edf0f5"; ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    var x, y;
+    for (x = Math.ceil(V.x0 / px) * px; x <= V.x1; x += px) { ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), H); ctx.stroke(); }
+    for (y = Math.ceil(V.y0 / py) * py; y <= V.y1; y += py) { ctx.beginPath(); ctx.moveTo(0, Y(y)); ctx.lineTo(W, Y(y)); ctx.stroke(); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    var y0 = Math.min(Math.max(Y(0), 1), H - 1);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
+    if (V.x0 <= 0 && V.x1 >= 0) { ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), H); ctx.stroke(); }
+    var ox = V.x0 <= 0 && V.x1 >= 0 ? X(0) : 12, dec = Math.max(0, -Math.floor(Math.log10(px)));
+    for (x = Math.ceil(V.x0 / px) * px; x <= V.x1; x += px) if (Math.abs(x) > px / 2) ctx.fillText(fmt(x, dec), X(x) + 3, y0 + 14);
+    dec = Math.max(0, -Math.floor(Math.log10(py)));
+    for (y = Math.ceil(V.y0 / py) * py; y <= V.y1; y += py) if (Math.abs(y) > py / 2) ctx.fillText(fmt(y, dec), ox + 4, Y(y) - 3);
+  }
+  function trace(g, couleur, largeur, tirets) {
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.setLineDash(tirets || []); ctx.beginPath();
+    var leve = true, der = null;
+    for (var i = 0; i <= W; i += 2) {
+      var x = invX(i), y = g(x);
+      if (!isFinite(y) || Math.abs(Y(y)) > 20 * H || (der !== null && Math.abs(Y(y) - der) > H)) { leve = true; der = null; continue; }
+      if (leve) { ctx.moveTo(i, Y(y)); leve = false; } else ctx.lineTo(i, Y(y));
+      der = Y(y);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  // zone entre deux courbes, sur [u, v]
+  function zone(g1, g2, u, v, couleur) {
+    ctx.save(); ctx.fillStyle = couleur; ctx.beginPath();
+    var K = 120, i, x, ok = true;
+    for (i = 0; i <= K; i++) { x = u + (v - u) * i / K; var y = g1(x); if (!isFinite(y)) { ok = false; break; } if (i === 0) ctx.moveTo(X(x), Y(y)); else ctx.lineTo(X(x), Y(y)); }
+    for (i = K; i >= 0 && ok; i--) { x = u + (v - u) * i / K; var z = g2(x); if (!isFinite(z)) { ok = false; break; } ctx.lineTo(X(x), Y(z)); }
+    ctx.closePath(); if (ok) ctx.fill(); ctx.restore();
+  }
+  function point(px, py, couleur, nom) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, px + 8, py - 9); }
+  }
+  function legende(lignes) {
+    ctx.save(); ctx.font = "600 13px system-ui, sans-serif";
+    var y = 18;
+    lignes.forEach(function (l) { ctx.fillStyle = l[1]; ctx.fillRect(W - 230, y - 9, 18, 4); ctx.fillText(l[0], W - 205, y - 3); y += 18; });
+    ctx.restore();
+  }
+
+  // ---------- Écriture du polynôme ----------
+  var EXPOSANTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  function exposant(k) { return String(k).split("").map(function (c) { return EXPOSANTS[+c]; }).join(""); }
+  function nombre(v) {
+    // fraction simple reconnue (1/6, −1/120, 17/315…) sinon décimal
+    var D = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 32, 36, 40, 45, 48, 60, 64, 72, 80, 90, 120, 128, 144, 180, 240, 256, 315, 360, 720, 840, 1024, 2520, 2835, 5040, 40320, 155925, 362880, 3628800, 39916800, 479001600];
+    for (var i = 0; i < D.length; i++) { var d = D[i], n = v * d; if (Math.abs(n - Math.round(n)) < 1e-8 * Math.max(1, Math.abs(n)) && Math.abs(Math.round(n)) < 1e6) { n = Math.round(n); return d === 1 ? String(n) : n + "/" + d; } }
+    if (v !== 0 && Math.abs(v) < 1e-3) return fmt(v);
+    return (+v.toPrecision(5)).toString().replace(".", ",");
+  }
+  function variable() { var a = etat.a, r = +a.toFixed(2); return Math.abs(r) < 1e-9 ? "x" : "(x " + (r > 0 ? "− " + fmt(r, 2) : "+ " + fmt(-r, 2)) + ")"; }
+  function ecrire(n, depuis) {
+    var c = etat.coef, X0 = variable(), s = "";
+    for (var k = depuis || 0; k <= n; k++) {
+      if (Math.abs(c[k]) < 1e-10) continue;
+      var v = c[k], neg = v < 0, t = nombre(Math.abs(v)), m;
+      if (k === 0) m = t;
+      else { var p = X0 + (k > 1 ? exposant(k) : ""); m = t === "1" ? p : t + " " + p; }
+      s += s === "" ? (neg ? "−" + m : m) : (neg ? " − " : " + ") + m;
+    }
+    return s === "" ? "0" : s;
+  }
+  function reste(n) { return "o(" + variable() + (n > 1 ? exposant(n) : "") + ")"; }
+  function premierTerme() { for (var k = 2; k <= N; k++) if (Math.abs(etat.coef[k]) > 1e-9) return k; return 0; }
+
+  var COUL = ["#2a7f6f", "#d9822b", "#7a4bb0", "#c0392b", "#b5891c", "#2e86c1", "#8e44ad", "#16a085", "#a04000", "#34495e"];
+
+  function dessiner() {
+    if (!isFinite(f(etat.a))) { var e = (etat.x1 - etat.x0) * 0.01; etat.a = isFinite(f(etat.a + e)) ? etat.a + e : etat.a - e; }
+    majCoef();
+    var a = etat.a, fa = f(a), c = etat.coef, n = etat.n;
+    var form = "", mes = "", texte = "";
+    V = { x0: etat.x0, x1: etat.x1, y0: vue.y0, y1: vue.y1 };
+    if (etat.etape === 3) {
+      var w = (etat.x1 - etat.x0) / 2 / etat.zoom, z = cadrer(a - w, a + w);
+      var hy = Math.max(z.y1 - z.y0, 1e-12) / 2, cy = isFinite(fa) ? fa : (z.y0 + z.y1) / 2;
+      V = { x0: a - w, x1: a + w, y0: cy - hy, y1: cy + hy };
+    }
+    ctx.clearRect(0, 0, W, H);
+    grille();
+    el("blocN").classList.toggle("cache", etat.etape === 1 || etat.etape === 4);
+    el("blocZ").classList.toggle("cache", etat.etape !== 3);
+    if (!c) {
+      trace(f, "#2a5db0", 3);
+      if (isFinite(fa)) point(X(a), Y(fa), "#222", "A");
+      el("formule").textContent = "Pas de développement limité en a = " + fmt(a, 2) + " : " + etat.err + ".";
+      el("mesures").innerHTML = ""; el("explication").innerHTML = "Déplacez A vers un point où f est dérivable.";
+      el("valA").textContent = fmt(a, 2); majCalcul(); return;
+    }
+    var T = P(1);
+    if (etat.etape === 1) {
+      var w1 = (etat.x1 - etat.x0) * 0.2;
+      zone(f, T, Math.max(etat.x0, a - w1), Math.min(etat.x1, a + w1), "rgba(42,127,111,.13)");
+      trace(f, "#2a5db0", 3); trace(T, "#2a7f6f", 2.6);
+      point(X(a), Y(fa), "#222", "A");
+      legende([["courbe de f", "#2a5db0"], ["tangente en A (ordre 1)", "#2a7f6f"]]);
+      form = "f(x) = " + ecrire(1) + " + " + reste(1);
+      var h = (etat.x1 - etat.x0) * 0.05;
+      mes = '<span>a = <b>' + fmt(a, 2) + '</b></span><span>f(a) = <b>' + fmt(fa) + '</b></span><span class="c-t">f′(a) = <b>' + fmt(c[1]) + '</b></span>' +
+        '<span>écart à x = a + ' + fmt(h, 2) + ' : <b>' + fmt(f(a + h) - T(a + h)) + '</b></span>';
+      texte = "À l'ordre 1, le développement limité est l'équation de la <b class='c-t'>tangente</b> : f(x) = f(a) + f′(a)(x − a) + o(x − a). " +
+        "L'écart entre la courbe et la tangente (zone colorée) est <b>négligeable devant x − a</b> : il devient très petit beaucoup plus vite que la distance à a. C'est l'approximation affine.";
+    } else if (etat.etape === 2) {
+      var leg = [["courbe de f", "#2a5db0"]];
+      for (var k = 0; k < n; k++) trace(P(k), "rgba(120,130,150,.35)", 1.4, [5, 5]);
+      var Pn = P(n);
+      var w2 = (etat.x1 - etat.x0) * 0.5;
+      zone(f, Pn, Math.max(etat.x0, a - w2), Math.min(etat.x1, a + w2), "rgba(217,130,43,.12)");
+      trace(f, "#2a5db0", 3); trace(Pn, "#d9822b", 2.8);
+      point(X(a), Y(fa), "#222", "A");
+      leg.push(["polynôme de Taylor Pₙ, n = " + n, "#d9822b"]); if (n > 0) leg.push(["ordres précédents", "rgba(120,130,150,.6)"]);
+      legende(leg);
+      form = "f(x) = " + ecrire(n) + " + " + reste(n);
+      // largeur de l'intervalle où |f − Pn| < 0,01
+      var bon = 0; for (var d = 1; d <= 400; d++) { var dx = (etat.x1 - etat.x0) * d / 800, e1 = Math.abs(f(a + dx) - Pn(a + dx)), e2 = Math.abs(f(a - dx) - Pn(a - dx)); if (!(e1 < 0.01 && e2 < 0.01)) break; bon = dx; }
+      mes = '<span>a = <b>' + fmt(a, 2) + '</b></span><span class="c-p">n = <b>' + n + '</b></span><span>coefficient de (x − a)' + (n > 1 ? exposant(n) : "") + ' : f⁽ⁿ⁾(a)/n! = <b>' + nombre(c[n]) + '</b></span>' +
+        '<span>|f − Pₙ| &lt; 0,01 sur <b>[a − ' + fmt(bon, 2) + ' ; a + ' + fmt(bon, 2) + ']</b></span>';
+      texte = "Le polynôme de Taylor Pₙ(x) = f(a) + f′(a)(x − a) + … + f⁽ⁿ⁾(a)/n! (x − a)ⁿ a les <b>mêmes dérivées que f en a jusqu'à l'ordre n</b>. " +
+        "Quand n augmente, il colle à la courbe sur un intervalle de plus en plus large autour de A (sauf si l'on dépasse le rayon de convergence, comme pour ln(1 + x) au-delà de x = 1). " +
+        "Lancez la lecture : n passe de 0 à 9.";
+    } else if (etat.etape === 3) {
+      var Pz = P(n);
+      trace(f, "#2a5db0", 3); trace(Pz, "#d9822b", 2.4);
+      if (n >= 1) trace(T, "rgba(42,127,111,.7)", 1.6, [6, 5]);
+      point(X(a), Y(fa), "#222", "A");
+      legende([["courbe de f", "#2a5db0"], ["Pₙ, n = " + n, "#d9822b"]].concat(n >= 1 ? [["tangente", "rgba(42,127,111,.8)"]] : []));
+      // écart f − Pₙ : très petit, la soustraction directe perd ses chiffres ; on prend alors la suite de la série
+      var hz = (V.x1 - V.x0) / 4, ez = f(a + hz) - Pz(a + hz), queue = 0;
+      for (var q = N; q > n; q--) queue = queue * hz + c[q];
+      queue *= Math.pow(hz, n + 1);
+      if (Math.abs(ez) < 1e-7 * Math.max(1, Math.abs(fa)) || etat.zoom > 20) ez = queue;
+      form = "f(x) − Pₙ(x) = o(" + variable() + (n > 1 ? exposant(n) : "") + ")   et même   f(x) − Pₙ(x) ≈ " + ecrire(n + 1, n + 1).replace(/^0$/, "0 · (x − a)" + exposant(n + 1));
+      mes = '<span>zoom × <b>' + fmt(etat.zoom, 0) + '</b></span><span>h = x − a = <b>' + fmt(hz) + '</b></span><span class="c-r">f − Pₙ = <b>' + fmt(ez) + '</b></span>' +
+        '<span>(f − Pₙ)/hⁿ = <b>' + fmt(ez / Math.pow(hz, n)) + '</b></span><span>(f − Pₙ)/hⁿ⁺¹ = <b>' + fmt(ez / Math.pow(hz, n + 1)) + '</b></span>';
+      texte = "On zoome sur A (lecture : le zoom va jusqu'à × 1000). La courbe et le polynôme deviennent indiscernables. " +
+        "L'écart f − Pₙ divisé par hⁿ <b>tend vers 0</b> : c'est le sens de <b>o((x − a)ⁿ)</b>. Divisé par hⁿ⁺¹, il tend vers le coefficient suivant f⁽ⁿ⁺¹⁾(a)/(n + 1)! = " + nombre(c[n + 1]) + ".";
+    } else {
+      var p = premierTerme(), cp = p ? c[p] : 0;
+      var pos = !p ? 0 : p % 2 ? 2 : cp > 0 ? 1 : -1;
+      var coul = pos === 1 ? "rgba(42,127,111,.18)" : pos === -1 ? "rgba(192,57,43,.15)" : "rgba(122,75,176,.15)";
+      var w4 = (etat.x1 - etat.x0) * 0.22;
+      zone(f, T, Math.max(etat.x0, a - w4), Math.min(etat.x1, a + w4), coul);
+      trace(f, "#2a5db0", 3); trace(T, "#2a7f6f", 2.6);
+      if (p) trace(function (x) { return T(x) + cp * Math.pow(x - a, p); }, "#7a4bb0", 2, [7, 5]);
+      point(X(a), Y(fa), "#222", "A");
+      legende([["courbe de f", "#2a5db0"], ["tangente en A", "#2a7f6f"]].concat(p ? [["tangente + premier terme", "#7a4bb0"]] : []));
+      var tg = ecrire(1), tgp = /\s[+−]\s|^−/.test(tg) ? "(" + tg + ")" : tg;
+      form = p ? "f(x) − " + tgp + " = " + ecrire(p, p) + " + " + reste(p) : "f est affine : la courbe est sa tangente";
+      var concl = pos === 1 ? "courbe au-dessus de la tangente" : pos === -1 ? "courbe au-dessous de la tangente" : pos === 2 ? "la courbe traverse sa tangente (inflexion)" : "courbe confondue avec la tangente";
+      mes = '<span>a = <b>' + fmt(a, 2) + '</b></span><span class="c-v">premier terme non nul : degré <b>' + (p || "—") + '</b></span>' + (p ? '<span class="c-v">coefficient <b>' + nombre(cp) + '</b></span>' : '') +
+        '<span style="color:' + (pos === 1 ? "#2a7f6f" : pos === -1 ? "#c0392b" : "#7a4bb0") + '"><b>' + concl + '</b></span>';
+      texte = "Au voisinage de a, <b>f(x) − (tangente)</b> a le signe de son premier terme non nul c·(x − a)ᵖ (en pointillés : tangente + ce terme, qui épouse la courbe). " +
+        "Si <b>p est pair</b>, ce terme garde le signe de c : courbe <b class='c-t'>au-dessus</b> (c &gt; 0) ou <b class='c-r'>au-dessous</b> (c &lt; 0) de la tangente. " +
+        "Si <b>p est impair</b>, il change de signe en a : la courbe <b class='c-v'>traverse</b> sa tangente, c'est un point d'inflexion. Essayez x⁴ en 0 (p = 4) ou x³ − 3x en 0 (p = 3).";
+    }
+    el("formule").textContent = form;
+    el("mesures").innerHTML = mes;
+    el("explication").innerHTML = texte;
+    el("valA").textContent = fmt(a, 2); el("valN").textContent = n; el("valZ").textContent = fmt(etat.zoom, 0);
+    majCalcul();
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function versCalculatrice(t) {
+    return normaliser(t).replace(/(\d)(?=[a-z(])/gi, "$1*").replace(/\)(?=[a-z(\d])/gi, ")*").replace(/x(?=\()/g, "x*")
+      .replace(/\bpi\b/g, "%pi").replace(/(^|[^a-z])e(?![a-z])/g, "$1%e").replace(/\bln\(/g, "log(");
+  }
+  function majCalcul() {
+    var ff = versCalculatrice(etat.texte), a = String(+etat.a.toFixed(2));
+    var lignes = ["DL(" + ff + ",x," + a + "," + etat.n + ")", "DL(" + ff + ",x," + a + "," + etat.n + ",details)", "DL(" + ff + ",x," + a + ",position)"];
+    el("calcul").innerHTML = "Avec la calculatrice : " + lignes.map(function (l) { return "<code>" + l.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</code>"; }).join(", ") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Lecture : n augmente (étape 2), zoom (étape 3), A parcourt la courbe (étapes 1 et 4) ----------
+  var dernierT = null, DUREE = 10;
+  function aDe(u) { var m = (etat.x1 - etat.x0) * 0.06; return etat.x0 + m + (etat.x1 - etat.x0 - 2 * m) * u; }
+  function uDe(a) { return (a - aDe(0)) / (aDe(1) - aDe(0)); }
+  function zoomDe(u) { return Math.pow(1000, u); }
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    if (etat.etape === 2) {
+      var n = Math.min(9, Math.floor(etat.t / 1.1));
+      if (n !== etat.n) { etat.n = n; el("curseurN").value = n; dessiner(); }
+      if (etat.t > 12) lire(false);
+    } else if (etat.etape === 3) {
+      var u = Math.min(1, etat.t / 8); etat.zoom = zoomDe(u); el("curseurZ").value = Math.round(u * 1000); dessiner();
+      if (u >= 1) lire(false);
+    } else {
+      var p = (etat.t % (2 * DUREE)) / DUREE, v = p < 1 ? p : 2 - p;
+      etat.a = aDe(v); if (!isFinite(f(etat.a))) etat.t += 0.05;
+      el("curseurA").value = Math.round(v * 1000); dessiner();
+    }
+    if (etat.lecture) requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    etat.lecture = oui; el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    // étapes 1 et 4 : A repart de sa position actuelle
+    if (oui && (etat.etape === 1 || etat.etape === 4)) etat.t = Math.max(0, Math.min(1, uDe(etat.a))) * DUREE;
+    if (oui) { dernierT = null; requestAnimationFrame(boucle); }
+  }
+  function rejouer() {
+    etat.t = 0;
+    if (etat.etape === 2) { etat.n = 0; el("curseurN").value = 0; }
+    if (etat.etape === 3) { etat.zoom = 1; el("curseurZ").value = 0; }
+    dessiner(); lire(true);
+  }
+
+  // ---------- Commandes ----------
+  function nombreTexte(t) { var s = normaliser(t); return s === "2*pi" ? 2 * Math.PI : s === "pi" ? Math.PI : s === "-pi" ? -Math.PI : +s; }
+  function changer(texte, x0, x1) {
+    try {
+      etat.g = analyser(texte); etat.texte = texte;
+      if (x0 !== undefined) { etat.x0 = x0; etat.x1 = x1; }
+      el("saisie").classList.remove("erreur"); el("message").textContent = "";
+      var z = cadrer(etat.x0, etat.x1); vue = z;
+      if (!(etat.a >= etat.x0 && etat.a <= etat.x1) || !isFinite(f(etat.a))) etat.a = Math.max(etat.x0, Math.min(etat.x1, 0));
+      el("curseurA").value = Math.round(Math.max(0, Math.min(1, uDe(etat.a))) * 1000);
+      dessiner();
+    } catch (e) { el("saisie").classList.add("erreur"); el("message").textContent = "Expression non comprise : " + e.message; }
+  }
+  el("exemple").addEventListener("change", function () {
+    if (this.value === "perso") { el("saisie").focus(); return; }
+    var p = this.value.split("|"); el("saisie").value = p[0]; etat.a = 0; changer(p[0], nombreTexte(p[1]), nombreTexte(p[2]));
+  });
+  function saisir() { el("exemple").value = "perso"; changer(el("saisie").value, -4, 4); }
+  el("saisie").addEventListener("change", saisir);
+  el("saisie").addEventListener("keydown", function (e) { if (e.key === "Enter") saisir(); });
+  el("curseurA").addEventListener("input", function () { lire(false); etat.a = aDe(+this.value / 1000); dessiner(); });
+  el("curseurN").addEventListener("input", function () { lire(false); etat.n = +this.value; dessiner(); });
+  el("curseurZ").addEventListener("input", function () { lire(false); etat.zoom = zoomDe(+this.value / 1000); dessiner(); });
+  el("lecture").addEventListener("click", function () { if (!etat.lecture && ((etat.etape === 2 && etat.n >= 9) || (etat.etape === 3 && etat.zoom >= 999))) rejouer(); else lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  function choisirEtape(k) {
+    etat.etape = k;
+    Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === k); });
+    lire(false); etat.t = 0; dessiner();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) { b.addEventListener("click", function () { choisirEtape(+b.dataset.etape); }); });
+  // glisser A (sauf pendant le zoom)
+  var glisse = false;
+  function versA(ev) {
+    if (etat.etape === 3) return;
+    var r = toile.getBoundingClientRect(), x = invX((ev.clientX - r.left) * W / r.width);
+    if (x > etat.x0 && x < etat.x1 && isFinite(f(x))) { etat.a = x; el("curseurA").value = Math.round(Math.max(0, Math.min(1, uDe(x))) * 1000); dessiner(); }
+  }
+  toile.addEventListener("pointerdown", function (ev) { glisse = true; lire(false); toile.setPointerCapture(ev.pointerId); versA(ev); });
+  toile.addEventListener("pointermove", function (ev) { if (glisse) versA(ev); });
+  toile.addEventListener("pointerup", function () { glisse = false; });
+
+  // Paramètres d'adresse : developpement-limite.html?f=cos(x)&a=0&n=4&etape=2&min=-7&max=7 (lecture=1 : démarrer l'animation)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  var e0 = +(params.etape || 1); etat.etape = e0 >= 1 && e0 <= 4 ? e0 : 1;
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === etat.etape); });
+  if (params.n !== undefined && +params.n >= 0 && +params.n <= 9) { etat.n = +params.n; el("curseurN").value = etat.n; }
+  if (params.a !== undefined && isFinite(nombreTexte(params.a))) etat.a = nombreTexte(params.a);
+  if (params.f) {
+    el("saisie").value = params.f;
+    var opt = Array.prototype.find.call(el("exemple").options, function (o) { return o.value.split("|")[0] === params.f; });
+    el("exemple").value = opt ? opt.value : "perso";
+    var mn = params.min !== undefined ? nombreTexte(params.min) : opt ? nombreTexte(opt.value.split("|")[1]) : -4;
+    var mx = params.max !== undefined ? nombreTexte(params.max) : opt ? nombreTexte(opt.value.split("|")[2]) : 4;
+    changer(params.f, mn, mx);
+  } else changer("exp(x)", -3, 3);
+  if (params.lecture === "1") rejouer();
+})();
+</script>
+</body>
+</html>

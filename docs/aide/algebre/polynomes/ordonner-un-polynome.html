@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordonner un polynôme — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Ordonner un polynôme » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Ordonner un polynôme</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Algèbre &gt; Polynômes</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Regrouper les termes, degré, valuation et coefficients, avec des exposants littéraux</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Les commandes ordonner, degre, valuation et coefficient traitent les polynômes dont les exposants sont des entiers ou des expressions littérales comme k ou k − 2 : x²·xᵏ⁻² est reconnu comme xᵏ. C’est le cas des calculs sur l’image de xᵏ par un endomorphisme de ℝ[x].</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Méthode</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Le polynôme est développé, chaque terme est écrit c·xᵉ, puis les termes de même exposant sont regroupés. Les termes sont rangés par exposants décroissants (k avant k − 2). Un coefficient est écrit factorisé quand c’est un produit, par exemple −k(k + 1).</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Syntaxe et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Regrouper les termes</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : ordonner(P, x) ; la variable x peut être omise.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="ordonner(k^2*x^(k-2)-k*x^(k-2)-k^2*x^k-k*x^k,x)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>o</mi><mi>r</mi><mi>d</mi><mi>o</mi><mi>n</mi><mi>n</mi><mi>e</mi><mi>r</mi><mrow><mo>(</mo><mrow><msup><mrow><mi>k</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow></msup><mo>−</mo><mi>k</mi><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow></msup><mo>−</mo><msup><mrow><mi>k</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup><mo>−</mo><mi>k</mi><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup><mo>,</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mi>k</mi><mo>·</mo><mrow><mo>(</mo><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup><mo>+</mo><mi>k</mi><mo>·</mo><mrow><mo>(</mo><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow></msup></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer ordonner(k^2*x^(k-2)-k*x^(k-2)-k^2*x^k-k*x^k,x)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="ordonner((x-a)^2*(x+a))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>o</mi><mi>r</mi><mi>d</mi><mi>o</mi><mi>n</mi><mi>n</mi><mi>e</mi><mi>r</mi><mrow><mo>(</mo><mrow><msup><mrow><mrow><mo>(</mo><mrow><mi>x</mi><mo>−</mo><mi>a</mi></mrow><mo>)</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo>·</mo><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>a</mi></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msup><mo>−</mo><mi>a</mi><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><msup><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>·</mo><mi>x</mi><mo>+</mo><msup><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msup></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer ordonner((x-a)^2*(x+a))">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Image de xᵏ par un endomorphisme</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Avec u(P) = ((1 − x²)P′)′ :</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">u</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mi>P</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>≔</mo><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow><mo>)</mo></mrow><mo>·</mo><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi><mrow><mo>(</mo><mrow><mi>P</mi><mo>,</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>,</mo><mi>x</mi></mrow><mo>)</mo></mrow></math></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="ordonner(diff((1-x^2)*diff((x^k),x),x),x)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>o</mi><mi>r</mi><mi>d</mi><mi>o</mi><mi>n</mi><mi>n</mi><mi>e</mi><mi>r</mi><mrow><mo>(</mo><mrow><mrow><mrow><mi mathvariant="normal">u</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup></mrow><mo>)</mo></mrow></mrow></mrow><mo>,</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mi>k</mi><mo>·</mo><mrow><mo>(</mo><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup><mo>+</mo><mi>k</mi><mo>·</mo><mrow><mo>(</mo><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi><mo>−</mo><mn>2</mn></mrow></msup></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer ordonner(diff((1-x^2)*diff((x^k),x),x),x)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Degré, valuation et coefficient</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : degre(P, x), valuation(P, x) (plus petit exposant) et coefficient(P, x, n) (coefficient de xⁿ, n entier ou littéral). Le degré du polynôme nul est −∞ (minf).</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="degre(diff((1-x^2)*diff((x^k),x),x),x)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>e</mi><mi>g</mi><mi>r</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mrow><mi mathvariant="normal">u</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup></mrow><mo>)</mo></mrow></mrow></mrow><mo>,</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>=</mo><mi>k</mi></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer degre(diff((1-x^2)*diff((x^k),x),x),x)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="coefficient(diff((1-x^2)*diff((x^k),x),x),x,k)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>o</mi><mi>e</mi><mi>f</mi><mi>f</mi><mi>i</mi><mi>c</mi><mi>i</mi><mi>e</mi><mi>n</mi><mi>t</mi><mrow><mo>(</mo><mrow><mrow><mrow><mi mathvariant="normal">u</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup></mrow><mo>)</mo></mrow></mrow></mrow><mo>,</mo><mi>x</mi><mo>,</mo><mi>k</mi></mrow><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mi>k</mi><mo>·</mo><mrow><mo>(</mo><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer coefficient(diff((1-x^2)*diff((x^k),x),x),x,k)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="5" data-saisie="valuation(diff((1-x^2)*diff((x^k),x),x),x)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mrow><mrow><mi mathvariant="normal">u</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mi>k</mi></mrow></msup></mrow><mo>)</mo></mrow></mrow></mrow><mo>,</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>=</mo><mi>k</mi><mo>−</mo><mn>2</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valuation(diff((1-x^2)*diff((x^k),x),x),x)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">À savoir</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Une expression qui n’est pas un polynôme en x (sin(x), 1/x…) est signalée. Le degré trouvé, k, suppose que le coefficient −k(k + 1) n’est pas nul, c’est-à-dire k ≠ 0 et k ≠ −1.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Pour la matrice d’un endomorphisme de ℝₙ[x] à partir de l’image de xᵏ, voir la fiche Matrice d’un endomorphisme de ℝₙ[x].</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 0pt 0"><a href="../../algebre-lineaire/applications-lineaires/matrice-d-un-endomorphisme-de-rn-x.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Matrice d’un endomorphisme de Rn[x]</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="construire-un-polynome.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Construire un polynôme</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="division-euclidienne.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Division euclidienne</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Ordonner un polynôme »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table d'addition — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Table d'addition » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Table d'addition</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Nombres &gt; Espaces quotients</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Table d’addition de Z/nZ</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">tableaddition</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> donne la table d’addition de Z/nZ : la case de la ligne a et de la colonne b contient la classe de a+b, écrite entre 0 et n−1.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Deux entiers a et b sont congrus modulo n (n≥2) quand n divise a−b ; on note a≡b [n]. La classe de a est l’ensemble des entiers congrus à a ; Z/nZ est l’ensemble des n classes, représentées par 0, 1, …, n−1 (le reste de la division euclidienne par n). L’addition et la multiplication des classes se font sur les représentants, en réduisant le résultat modulo n. Chaque ligne de la table d’addition contient une et une seule fois chaque classe : (Z/nZ,+) est un groupe, de neutre 0.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Syntaxe et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Table d’addition</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : tableaddition(n), n entier entre 2 et 60. La première ligne et la première colonne donnent les classes 0, 1, …, n−1.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="tableaddition(4)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑡𝑎𝑏𝑙𝑒𝑎𝑑𝑑𝑖𝑡𝑖𝑜𝑛</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>4</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mtext>+</mtext></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer tableaddition(4)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="tableaddition(6)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑡𝑎𝑏𝑙𝑒𝑎𝑑𝑑𝑖𝑡𝑖𝑜𝑛</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>6</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mtext>+</mtext></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>5</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer tableaddition(6)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">À savoir</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">L’opposé de a se lit dans la table : c’est la classe b telle que la case (a,b) contienne 0, c’est-à-dire n−a pour a non nul.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La table est symétrique par rapport à la diagonale, car l’addition est commutative.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 0pt 0"><a href="table-de-multiplication.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Table de multiplication</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="table-des-puissances.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Table des puissances</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="../arithmetique/reste-euclidien.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Reste euclidien</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Table d'addition »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

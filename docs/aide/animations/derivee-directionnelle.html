@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — dérivée directionnelle</title>
+<meta name="description" content="Animation interactive : on part d'un point A d'une montagne dans la direction d'un vecteur u. La pente rencontrée est la dérivée directionnelle, égale à ∇f(A)·u ; elle est la plus forte dans la direction du gradient et nulle le long d'une ligne de niveau.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #6c4bb4;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2; --grille: #edf0f5; --axe: #8a93a3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 180px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; }
+.formules { font: .92rem Consolas, "Cascadia Mono", ui-monospace, monospace; color: var(--doux); margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.explication.fort { border-left-color: var(--rouge); }
+.explication.plat { border-left-color: var(--vert); }
+.mesures { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.c-gf { color: var(--rouge); } .c-u { color: var(--vert); } .c-sec { color: var(--violet); } .c-niv { color: var(--orange); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+input[type=range]:disabled { opacity: .4; }
+select { width: 100%; font: .95rem system-ui, sans-serif; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; white-space: nowrap; }
+.boutons button.second { background: #fff; color: var(--bleu); }
+.raccourcis { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: .85rem; color: var(--doux); }
+.raccourcis button { font: .9rem system-ui, sans-serif; padding: .3rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--vert); background: #fff; color: var(--vert); }
+.bilan { color: var(--doux); font-size: .92rem; margin: 10px 0 0; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Dérivée directionnelle : partir de A dans la direction u</h1>
+  <p class="sous-titre">f est l'altitude d'une montagne. Depuis le point A, on marche tout droit dans la direction du vecteur unitaire u : quelle pente rencontre-t-on au départ ?</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Couper la montagne<span>φ(t) = f(A + t·u)</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Le taux d'accroissement<span>(φ(h) − φ(0))/h quand h → 0</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Toutes les directions<span>D_u f(A) = ∇f(A)·u</span></button>
+  </div>
+
+  <div class="formules" id="formules"></div>
+  <div class="scene"><canvas id="toile" width="940" height="560" aria-label="Carte à lignes de niveau avec le point A et la direction u ; à droite, le profil de la montagne le long de cette direction et la dérivée directionnelle selon l'angle de u"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="cas">Situation</label>
+      <select id="cas">
+        <option value="1">f(x,y) = x²y au point A(1 ; 2)</option>
+        <option value="2">f(x,y) = x² + y² au point A(1 ; 1)</option>
+        <option value="3">une colline : f(x,y) = 4 − x² − 2y² au point A(1 ; 0,5)</option>
+      </select>
+    </div>
+    <div>
+      <label for="curseurA">direction de u : angle θ = <span id="valA"></span>°</label>
+      <input type="range" id="curseurA" min="0" max="360" step="0.5" value="45">
+    </div>
+    <div>
+      <label for="curseurH">h = <span id="valH"></span> (étape 2)</label>
+      <input type="range" id="curseurH" min="0" max="1" step="0.001" value="0.8">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Tourner u</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+  <div class="raccourcis" id="raccourcis">Orienter u :
+    <button type="button" id="dirGrad">vers ∇f (plus forte montée)</button>
+    <button type="button" id="dirOpp">vers −∇f (plus forte descente)</button>
+    <button type="button" id="dirNiv">le long de la ligne de niveau</button>
+  </div>
+  <p class="bilan" id="bilan"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var CAS = {
+    1: { f: function (x, y) { return x * x * y; }, gf: function (x, y) { return [2 * x * y, x * x]; },
+         A: [1, 2], vue: [-1, 3, 0, 4], niveaux: [-1, 0.5, 1, 2, 3, 4, 6, 9],
+         formules: ["f(x,y) = x²y", "A = (1 ; 2), f(A) = 2", "∇f = (2xy ; x²)", "∇f(A) = (4 ; 1)", "||∇f(A)|| = √17 ≈ 4,123"],
+         bilan: "Avec u = (1 ; 1), non unitaire, la calculatrice donne deriveedirectionnelle(f,[1,2],[1,1]) = 4 + 1 = 5. Avec u unitaire (θ = 45°), on trouve 5/√2 ≈ 3,536 : diviser u par sa norme divise la pente par √2. Dans la direction de ∇f(A) = (4 ; 1), la pente vaut √17 ≈ 4,123, la plus forte possible." },
+    2: { f: function (x, y) { return x * x + y * y; }, gf: function (x, y) { return [2 * x, 2 * y]; },
+         A: [1, 1], vue: [-1, 3, -1, 3], niveaux: [0.5, 1, 2, 3, 4.5, 6, 8],
+         formules: ["f(x,y) = x² + y²", "A = (1 ; 1), f(A) = 2", "∇f = (2x ; 2y)", "∇f(A) = (2 ; 2)", "||∇f(A)|| = 2√2 ≈ 2,828"],
+         bilan: "Les lignes de niveau sont des cercles centrés en O. En A, la plus forte montée s'éloigne de O (θ = 45°, pente 2√2) ; dans la direction (1 ; −1), θ = −45°, on suit le cercle x² + y² = 2 et la pente est nulle : deriveedirectionnelle(x^2+y^2,[1,1],[1,-1]) = 0." },
+    3: { f: function (x, y) { return 4 - x * x - 2 * y * y; }, gf: function (x, y) { return [-2 * x, -4 * y]; },
+         A: [1, 0.5], vue: [-2, 2, -2, 2], niveaux: [-2, -1, 0, 1, 2, 3, 3.5],
+         formules: ["f(x,y) = 4 − x² − 2y²", "A = (1 ; 0,5), f(A) = 2,5", "∇f = (−2x ; −4y)", "∇f(A) = (−2 ; −2)", "||∇f(A)|| = 2√2 ≈ 2,828"],
+         bilan: "Le sommet de la colline est en O. En A, ∇f(A) = (−2 ; −2) pointe vers le haut de la colline (θ = 225°). Remarquez que ∇f n'est pas dirigé exactement vers le sommet : il est perpendiculaire à la ligne de niveau (une ellipse), pas tourné vers O." }
+  };
+
+  var toile = document.getElementById("toile"), ctx = toile.getContext("2d");
+  var el = function (id) { return document.getElementById(id); };
+  var etat = { cas: CAS[1], num: 1, theta: Math.PI / 4, h: 0.8, etape: 1, lecture: false, segNiv: [] };
+
+  // ---------- Outils ----------
+  function fmt(v, n) {
+    if (!isFinite(v)) return "—";
+    var s = v.toFixed(n === undefined ? 3 : n);
+    if (/^-0[.,]?0*$/.test(s)) s = s.slice(1);
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function fp(v, n) { var s = fmt(v, n); return s.charAt(0) === '−' ? '(' + s + ')' : s; }
+  function scal(u, v) { return u[0] * v[0] + u[1] * v[1]; }
+  function norme(u) { return Math.sqrt(scal(u, u)); }
+  function deg(a) { var d = a * 180 / Math.PI % 360; return d < 0 ? d + 360 : d; }
+
+  var CARTE = 560, P = { x0: 610, x1: 925, y0: 62, y1: 262 }, Q = { x0: 610, x1: 925, y0: 352, y1: 492 }, T = 1.5;
+  function MX(x) { var v = etat.cas.vue; return (x - v[0]) / (v[1] - v[0]) * CARTE; }
+  function MY(y) { var v = etat.cas.vue; return CARTE - (y - v[2]) / (v[3] - v[2]) * CARTE; }
+
+  function lignesNiveau(c) {
+    var v = etat.cas.vue, F = etat.cas.f, N = 140, dx = (v[1] - v[0]) / N, dy = (v[3] - v[2]) / N, i, j, val = [];
+    for (i = 0; i <= N; i++) { val[i] = []; for (j = 0; j <= N; j++) val[i][j] = F(v[0] + i * dx, v[2] + j * dy) - c; }
+    var segs = [];
+    for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+      var x0 = v[0] + i * dx, y0 = v[2] + j * dy;
+      var a = val[i][j], b = val[i + 1][j], d = val[i + 1][j + 1], e = val[i][j + 1], pts = [];
+      if ((a < 0) !== (b < 0)) pts.push([x0 + dx * a / (a - b), y0]);
+      if ((b < 0) !== (d < 0)) pts.push([x0 + dx, y0 + dy * b / (b - d)]);
+      if ((e < 0) !== (d < 0)) pts.push([x0 + dx * e / (e - d), y0 + dy]);
+      if ((a < 0) !== (e < 0)) pts.push([x0, y0 + dy * a / (a - e)]);
+      for (var k = 0; k + 1 < pts.length; k += 2) segs.push([MX(pts[k][0]), MY(pts[k][1]), MX(pts[k + 1][0]), MY(pts[k + 1][1])]);
+    }
+    return segs;
+  }
+  function tracerSegs(segs, couleur, largeur, tirets) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.setLineDash(tirets || []);
+    ctx.beginPath();
+    segs.forEach(function (s) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); });
+    ctx.stroke(); ctx.restore();
+  }
+  function fleche(x, y, u, longueur, couleur, nom, epaisseur) {
+    var n = norme(u); if (!(n > 1e-9)) return;
+    var ex = u[0] / n, ey = -u[1] / n, x2 = x + ex * longueur, y2 = y + ey * longueur;
+    ctx.save(); ctx.strokeStyle = couleur; ctx.fillStyle = couleur; ctx.lineWidth = epaisseur || 3;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2 - ex * 8, y2 - ey * 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ex * 13 - ey * 6, y2 - ey * 13 + ex * 6); ctx.lineTo(x2 - ex * 13 + ey * 6, y2 - ey * 13 - ex * 6); ctx.closePath(); ctx.fill();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, x2 + ex * 8 - (ex < 0 ? 24 : 0), y2 + ey * 10 + 5); }
+    ctx.restore();
+  }
+  function point(px, py, couleur, nom, r) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, r || 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, px + 10, py + 18); }
+  }
+
+  function preparer() {
+    var c = etat.cas;
+    etat.segNiv = c.niveaux.map(function (n) { return lignesNiveau(n); });
+    c.alpha = Math.atan2(c.gf(c.A[0], c.A[1])[1], c.gf(c.A[0], c.A[1])[0]);
+    el("formules").innerHTML = c.formules.map(function (s) { return "<span>" + s + "</span>"; }).join("");
+    el("bilan").textContent = c.bilan;
+  }
+  function phi(t) { var c = etat.cas, u = [Math.cos(etat.theta), Math.sin(etat.theta)]; return c.f(c.A[0] + t * u[0], c.A[1] + t * u[1]); }
+  var prof = null;
+  function PXt(t) { return P.x0 + (t + T) / (2 * T) * (P.x1 - P.x0); }
+  function PYv(v) { return P.y1 - (v - prof.ymin) / (prof.ymax - prof.ymin) * (P.y1 - P.y0); }
+
+  // ---------- Dessin ----------
+  function dessiner() {
+    var c = etat.cas, W = toile.width, H = toile.height, th = etat.theta, h = etat.h;
+    var u = [Math.cos(th), Math.sin(th)], A = c.A, gf = c.gf(A[0], A[1]), ng = norme(gf), D = scal(gf, u), f0 = c.f(A[0], A[1]);
+    var cosA = D / ng, plat = Math.abs(cosA) < 0.02, fort = cosA > 0.998, faible = cosA < -0.998;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+
+    // carte
+    var v = c.vue, k;
+    ctx.strokeStyle = "#edf0f5"; ctx.lineWidth = 1;
+    for (k = Math.ceil(v[0]); k <= v[1]; k++) { ctx.beginPath(); ctx.moveTo(MX(k), 0); ctx.lineTo(MX(k), CARTE); ctx.stroke(); }
+    for (k = Math.ceil(v[2]); k <= v[3]; k++) { ctx.beginPath(); ctx.moveTo(0, MY(k)); ctx.lineTo(CARTE, MY(k)); ctx.stroke(); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.2; ctx.beginPath();
+    if (v[2] <= 0 && v[3] >= 0) { ctx.moveTo(0, MY(0)); ctx.lineTo(CARTE, MY(0)); }
+    if (v[0] <= 0 && v[1] >= 0) { ctx.moveTo(MX(0), 0); ctx.lineTo(MX(0), CARTE); }
+    ctx.stroke();
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    var y0 = Math.max(v[2], 0), x0 = Math.max(v[0], 0);
+    for (k = Math.ceil(v[0]); k <= v[1]; k++) if (k) ctx.fillText(k, MX(k) + 3, MY(y0) - 4 + (y0 === 0 ? 18 : 0));
+    for (k = Math.ceil(v[2]); k <= v[3]; k++) if (k) ctx.fillText(k, MX(x0) + 4, MY(k) - 3);
+    etat.segNiv.forEach(function (s) { tracerSegs(s, "#b9c0cc", 1.2, [5, 4]); });
+    // ligne de niveau de A
+    tracerSegs(lignesNiveau(f0), "#d9822b", 2.5);
+    ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = "#d9822b";
+    ctx.fillText("ligne de niveau f = " + fmt(f0, 2) + " passant par A", 10, CARTE - 12);
+
+    // droite A + t·u
+    var px = MX(A[0]), py = MY(A[1]);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+    ctx.strokeStyle = "rgba(42,127,111,.55)"; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath();
+    ctx.moveTo(MX(A[0] - T * u[0]), MY(A[1] - T * u[1])); ctx.lineTo(MX(A[0] + T * u[0]), MY(A[1] + T * u[1])); ctx.stroke(); ctx.restore();
+    var echelle = CARTE / (v[1] - v[0]);
+    if (etat.etape === 3) {
+      fleche(px, py, gf, Math.min(150, 34 * ng), "#c0392b", "∇f(A)");
+      // projection de ∇f sur u : D_u f(A)
+      var pr = [px + D * 34 * u[0], py - D * 34 * u[1]];
+      ctx.save(); ctx.strokeStyle = "rgba(192,57,43,.5)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
+      var gx = px + 34 * gf[0], gy = py - 34 * gf[1];
+      if (34 * ng <= 150) { ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(pr[0], pr[1]); ctx.stroke(); }
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle = "#6c4bb4"; ctx.lineWidth = 5; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(pr[0], pr[1]); ctx.stroke(); ctx.restore();
+    }
+    fleche(px, py, u, echelle, "#2a7f6f", "u");
+    if (etat.etape === 2) {
+      var Bh = [A[0] + h * u[0], A[1] + h * u[1]];
+      point(MX(Bh[0]), MY(Bh[1]), "#6c4bb4", "A + h·u", 6);
+    }
+    point(px, py, "#222", "A");
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0";
+    ctx.fillText("Carte : lignes de niveau de f, direction u (unitaire)", 10, 22);
+    ctx.fillStyle = "#e6ebf3"; ctx.fillRect(CARTE, 0, 2, H);
+
+    // profil φ(t) = f(A + t·u)
+    var pts = [], mn = Infinity, mx = -Infinity;
+    for (var i = 0; i <= 300; i++) { var t = -T + 2 * T * i / 300, val = phi(t); pts.push([t, val]); mn = Math.min(mn, val); mx = Math.max(mx, val); }
+    var marge = (mx - mn) * 0.12 || 1; prof = { ymin: mn - marge, ymax: mx + marge };
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0";
+    ctx.fillText("Profil de la montagne le long de u", P.x0 - 10, 24);
+    ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#666"; ctx.fillText("φ(t) = f(A + t·u)", P.x0 - 10, 44);
+    ctx.strokeStyle = "#cfd6e2"; ctx.lineWidth = 1; ctx.strokeRect(P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0);
+    ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(PXt(0), P.y0); ctx.lineTo(PXt(0), P.y1); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0); ctx.clip();
+    ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2.5; ctx.beginPath();
+    pts.forEach(function (q, i) { if (i) ctx.lineTo(PXt(q[0]), PYv(q[1])); else ctx.moveTo(PXt(q[0]), PYv(q[1])); });
+    ctx.stroke();
+    // tangente en 0 : pente D_u f(A)
+    ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(PXt(-T), PYv(f0 - T * D)); ctx.lineTo(PXt(T), PYv(f0 + T * D)); ctx.stroke();
+    var tx = 0;
+    if (etat.etape === 2 && h > 0) {
+      var ph = phi(h); tx = (ph - f0) / h;
+      ctx.strokeStyle = "#6c4bb4"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
+      ctx.moveTo(PXt(-T), PYv(f0 - T * tx)); ctx.lineTo(PXt(T), PYv(f0 + T * tx)); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+    if (etat.etape === 2 && h > 0) point(PXt(h), PYv(phi(h)), "#6c4bb4", null, 5);
+    point(PXt(0), PYv(f0), "#222", null, 6);
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    ctx.fillText("t = −1,5", P.x0, P.y1 + 15); ctx.fillText("0", PXt(0) - 3, P.y1 + 15); ctx.fillText("t = 1,5", P.x1 - 42, P.y1 + 15);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#2a7f6f";
+    ctx.fillText("en vert : tangente en 0, pente D_u f(A) = " + fmt(D, 3), P.x0, P.y1 + 34);
+    if (etat.etape === 2) { ctx.fillStyle = "#6c4bb4"; ctx.fillText("en violet : sécante, pente " + fmt(tx, 3), P.x0, P.y1 + 52); }
+
+    // étape 3 : D_u f(A) en fonction de θ
+    if (etat.etape === 3) {
+      ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0";
+      ctx.fillText("Pente selon la direction θ de u", Q.x0 - 10, Q.y0 - 22);
+      ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#666";
+      ctx.fillText("D_u f(A) = ||∇f(A)||·cos(θ − θ∇)", Q.x0 - 10, Q.y0 - 5);
+      ctx.strokeStyle = "#cfd6e2"; ctx.lineWidth = 1; ctx.strokeRect(Q.x0, Q.y0, Q.x1 - Q.x0, Q.y1 - Q.y0);
+      var QX = function (d) { return Q.x0 + d / 360 * (Q.x1 - Q.x0); }, QY = function (val) { return (Q.y0 + Q.y1) / 2 - val / (ng * 1.15) * (Q.y1 - Q.y0) / 2; };
+      ctx.strokeStyle = "#8a93a3"; ctx.beginPath(); ctx.moveTo(Q.x0, QY(0)); ctx.lineTo(Q.x1, QY(0)); ctx.stroke();
+      ctx.strokeStyle = "#6c4bb4"; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (i = 0; i <= 360; i++) { var dv = ng * Math.cos(i * Math.PI / 180 - c.alpha); if (i) ctx.lineTo(QX(i), QY(dv)); else ctx.moveTo(QX(i), QY(dv)); }
+      ctx.stroke();
+      ctx.save(); ctx.strokeStyle = "rgba(192,57,43,.5)"; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(QX(deg(c.alpha)), Q.y0); ctx.lineTo(QX(deg(c.alpha)), Q.y1); ctx.stroke(); ctx.restore();
+      point(QX(deg(th)), QY(D), "#222", null, 5);
+      ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+      ctx.fillText("0°", Q.x0, Q.y1 + 14); ctx.fillText("180°", QX(180) - 12, Q.y1 + 14); ctx.fillText("360°", Q.x1 - 26, Q.y1 + 14);
+      ctx.fillStyle = "#c0392b"; ctx.fillText("max " + fmt(ng, 3) + " : u dans le sens de ∇f", Q.x0, Q.y1 + 32);
+      ctx.fillStyle = "#d9822b"; ctx.fillText("zéro : u tangent à la ligne de niveau", Q.x0, Q.y1 + 48);
+    } else {
+      var lg = [["#2a7f6f", "u : la direction de marche"], ["#d9822b", "ligne de niveau passant par A"], ["#2a5db0", "profil φ(t)"]];
+      if (etat.etape === 2) lg.push(["#6c4bb4", "le point A + h·u et la sécante"]);
+      lg.forEach(function (l, i) {
+        ctx.fillStyle = l[0]; ctx.fillRect(Q.x0, Q.y0 + 10 + i * 24, 22, 4);
+        ctx.fillStyle = "#444"; ctx.font = "13px system-ui, sans-serif"; ctx.fillText(l[1], Q.x0 + 30, Q.y0 + 16 + i * 24);
+      });
+    }
+
+    // mesures et explication
+    var mes = '<span class="c-u">u = (<b>' + fmt(u[0], 3) + ' ; ' + fmt(u[1], 3) + '</b>)</span><span>θ = <b>' + fmt(deg(th), 1) + '°</b></span>';
+    if (etat.etape === 2) mes += '<span class="c-sec">(φ(h) − φ(0))/h = <b>' + fmt(tx, 4) + '</b></span>';
+    mes += '<span>D_u f(A) = <b>' + fmt(D, 4) + '</b></span>';
+    if (etat.etape === 3) mes += '<span class="c-gf">∇f(A)·u = ' + fp(gf[0], 0) + '×' + fp(u[0], 3) + ' + ' + fp(gf[1], 0) + '×' + fp(u[1], 3) + '</span>';
+    el("mesures").innerHTML = mes;
+
+    var txt;
+    if (etat.etape === 1) {
+      txt = "On coupe la montagne par le plan vertical qui passe par A et suit la direction <b class='c-u'>u</b> : on obtient le profil φ(t) = f(A + t·u), une fonction d'<b>une</b> variable. La dérivée directionnelle est sa dérivée en 0, la pente de la <b class='c-u'>tangente verte</b> : " + fmt(D, 3) + (plat ? ". Elle est nulle : on part à plat, le long de la ligne de niveau." : D > 0 ? ". Elle est positive : on part en montant." : ". Elle est négative : on part en descendant.") + " Tournez u pour voir le profil changer.";
+    } else if (etat.etape === 2) {
+      txt = "Le point <b class='c-sec'>A + h·u</b> est à la distance h de A. La pente de la <b class='c-sec'>sécante</b> est le taux d'accroissement (φ(h) − φ(0))/h = (f(A + h·u) − f(A))/h = " + fmt(tx, 4) + ". Faites glisser h vers 0 : la sécante se confond avec la tangente verte, et le taux tend vers D_u f(A) = " + fmt(D, 4) + ". C'est la définition : D_u f(A) = lim (f(A + h·u) − f(A))/h quand h → 0.";
+    } else if (fort) {
+      txt = "u a la direction de <b class='c-gf'>∇f(A)</b> : la pente est la plus forte possible, égale à ||∇f(A)|| = " + fmt(ng, 3) + ". Le gradient indique la direction de plus forte montée, et sa norme est cette pente maximale.";
+    } else if (faible) {
+      txt = "u est opposé à <b class='c-gf'>∇f(A)</b> : c'est la plus forte descente, la pente vaut −||∇f(A)|| = " + fmt(-ng, 3) + ".";
+    } else if (plat) {
+      txt = "u est <b>orthogonal</b> à <b class='c-gf'>∇f(A)</b> : il est tangent à la <b class='c-niv'>ligne de niveau</b> qui passe par A, et la pente est nulle. On part en restant à la même altitude.";
+    } else {
+      txt = "f est différentiable : la pente dans la direction u est le produit scalaire <b class='c-gf'>∇f(A)</b>·<b class='c-u'>u</b>, c'est-à-dire la longueur (avec son signe) de la projection de ∇f(A) sur u, en violet sur la carte : D_u f(A) = ||∇f(A)||·cos(angle) = " + fmt(D, 3) + ". Toutes les pentes se lisent sur la courbe de droite : maximum dans la direction de ∇f, nulle le long de la ligne de niveau.";
+    }
+    el("explication").innerHTML = txt;
+    el("explication").classList.toggle("plat", plat);
+    el("explication").classList.toggle("fort", etat.etape === 3 && (fort || faible));
+    el("valA").textContent = fmt(deg(th), 1);
+    el("valH").textContent = fmt(h, 3);
+    el("curseurH").disabled = etat.etape !== 2;
+  }
+
+  // ---------- Animation ----------
+  var dernierT = null;
+  function boucle(ts) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((ts - dernierT) / 1000, 0.05);
+    dernierT = ts;
+    if (etat.etape === 2) {
+      etat.h -= dt * 0.12; if (etat.h < 0.005) etat.h = 1;
+      el("curseurH").value = etat.h;
+    } else {
+      etat.theta = (etat.theta + dt * 2 * Math.PI / 16) % (2 * Math.PI);
+      el("curseurA").value = deg(etat.theta);
+    }
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    etat.lecture = oui;
+    el("lecture").textContent = oui ? "❚❚ Pause" : (etat.etape === 2 ? "▶ h → 0" : "▶ Tourner u");
+    if (oui) requestAnimationFrame(boucle);
+  }
+  function orienter(a) { lire(false); etat.theta = (a + 2 * Math.PI) % (2 * Math.PI); el("curseurA").value = deg(etat.theta); dessiner(); }
+  function rejouer() {
+    if (etat.etape === 2) { etat.h = 1; el("curseurH").value = 1; }
+    else { etat.theta = 0; el("curseurA").value = 0; }
+    dessiner(); lire(true);
+  }
+  function choisirCas(n) { etat.num = n; etat.cas = CAS[n]; el("cas").value = n; preparer(); dessiner(); }
+
+  // ---------- Commandes ----------
+  el("cas").addEventListener("change", function () { lire(false); choisirCas(+this.value); });
+  el("curseurA").addEventListener("input", function () { lire(false); etat.theta = +this.value * Math.PI / 180; dessiner(); });
+  el("curseurH").addEventListener("input", function () { lire(false); etat.h = +this.value; dessiner(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  el("dirGrad").addEventListener("click", function () { orienter(etat.cas.alpha); });
+  el("dirOpp").addEventListener("click", function () { orienter(etat.cas.alpha + Math.PI); });
+  el("dirNiv").addEventListener("click", function () { orienter(etat.cas.alpha - Math.PI / 2); });
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; lire(false); dessiner();
+    });
+  });
+
+  // Glisser sur la carte : u pointe de A vers le pointeur
+  var glisse = false;
+  function versTheta(ev) {
+    var r = toile.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * toile.width, sy = (ev.clientY - r.top) / r.height * toile.height;
+    if (sx > CARTE) return;
+    var A = etat.cas.A, dx = sx - MX(A[0]), dy = MY(A[1]) - sy;
+    if (dx * dx + dy * dy < 25) return;
+    etat.theta = (Math.atan2(dy, dx) + 2 * Math.PI) % (2 * Math.PI); el("curseurA").value = deg(etat.theta); dessiner();
+  }
+  toile.addEventListener("pointerdown", function (ev) { glisse = true; lire(false); toile.setPointerCapture(ev.pointerId); versTheta(ev); });
+  toile.addEventListener("pointermove", function (ev) { if (glisse) versTheta(ev); });
+  toile.addEventListener("pointerup", function () { glisse = false; });
+
+  // Paramètres d'URL : derivee-directionnelle.html?cas=2&etape=3&theta=45&h=0.5
+  var q = new URLSearchParams(location.search);
+  var n0 = +(q.get("cas") || 1);
+  if (q.get("theta") !== null && isFinite(+q.get("theta"))) { etat.theta = (+q.get("theta") % 360 + 360) % 360 * Math.PI / 180; }
+  el("curseurA").value = deg(etat.theta);
+  if (q.get("h") !== null && isFinite(+q.get("h"))) { etat.h = Math.min(Math.max(+q.get("h"), 0), 1); }
+  el("curseurH").value = etat.h;
+  choisirCas(CAS[n0] ? n0 : 1);
+  var e0 = +(q.get("etape") || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 3 ? e0 : 1) + '"]').click();
+})();
+</script>
+</body>
+</html>

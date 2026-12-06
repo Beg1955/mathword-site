@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eléments inversibles — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Eléments inversibles » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Eléments inversibles</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Nombres &gt; Espaces quotients</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Le groupe des inversibles de Z/nZ et l’indicatrice d’Euler</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">inversibles</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> donne les éléments inversibles de Z/nZ et leurs inverses, sous forme d’un tableau à deux lignes : a et a⁻¹. Avec l’option details, elle donne aussi leur nombre φ(n) et vérifie chaque produit.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La classe a est inversible dans Z/nZ si et seulement si PGCD(a,n)=1. Les inversibles forment un groupe pour la multiplication, noté (Z/nZ)*. Leur nombre est l’indicatrice d’Euler φ(n) ; si n=p premier, φ(p)=p−1 ; si n=p^k, φ(n)=p^k−p^(k−1) ; φ(m×n)=φ(m)×φ(n) quand PGCD(m,n)=1.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Syntaxe et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Les inversibles et leurs inverses</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : inversibles(n), n entier au moins égal à 2.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="inversibles(10)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑖𝑛𝑣𝑒𝑟𝑠𝑖𝑏𝑙𝑒𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>10</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mtext>a</mtext></mtd><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>9</mn></mtd></mtr><mtr><mtd><msup><mrow><mi>a</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mtd><mtd><mn>1</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>9</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer inversibles(10)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="inversibles(7)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑖𝑛𝑣𝑒𝑟𝑠𝑖𝑏𝑙𝑒𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mtext>a</mtext></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>6</mn></mtd></mtr><mtr><mtd><msup><mrow><mi>a</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mtd><mtd><mn>1</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>6</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer inversibles(7)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="inversibles(12)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑖𝑛𝑣𝑒𝑟𝑠𝑖𝑏𝑙𝑒𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>12</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mtext>a</mtext></mtd><mtd><mn>1</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>11</mn></mtd></mtr><mtr><mtd><msup><mrow><mi>a</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mtd><mtd><mn>1</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>11</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer inversibles(12)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Avec le calcul</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : inversibles(n, details) : liste des éléments premiers avec n, φ(n), puis chaque produit égal à 1 modulo n (une seule fois pour a et son inverse).</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="inversibles(10,details)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑖𝑛𝑣𝑒𝑟𝑠𝑖𝑏𝑙𝑒𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>10</mn><mo>,</mo><mi>d</mi><mi>e</mi><mi>t</mi><mi>a</mi><mi>i</mi><mi>l</mi><mi>s</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mtext>a.est.inversible.modulo.10.si.et.seulement.si.PGCD(a,10)=1</mtext><mo>;</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>9</mn></mrow><mo>}</mo></mrow><mo>;</mo><mrow><mrow><mi>𝑝ℎ𝑖</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>10</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>4</mn><mo>;</mo><mtext>produits.congrus.a.1.modulo.10</mtext><mo>;</mo><mn>1</mn><mo>·</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo>=</mo><mn>0</mn><mo>·</mo><mn>10</mn><mo>+</mo><mn>1</mn><mo>;</mo><mn>3</mn><mo>·</mo><mn>7</mn><mo>=</mo><mn>21</mn><mo>=</mo><mn>2</mn><mo>·</mo><mn>10</mn><mo>+</mo><mn>1</mn><mo>;</mo><mn>9</mn><mo>·</mo><mn>9</mn><mo>=</mo><mn>81</mn><mo>=</mo><mn>8</mn><mo>·</mo><mn>10</mn><mo>+</mo><mn>1</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer inversibles(10,details)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="inversibles(9,details)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑖𝑛𝑣𝑒𝑟𝑠𝑖𝑏𝑙𝑒𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>9</mn><mo>,</mo><mi>d</mi><mi>e</mi><mi>t</mi><mi>a</mi><mi>i</mi><mi>l</mi><mi>s</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mtext>a.est.inversible.modulo.9.si.et.seulement.si.PGCD(a,9)=1</mtext><mo>;</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>8</mn></mrow><mo>}</mo></mrow><mo>;</mo><mrow><mrow><mi>𝑝ℎ𝑖</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>9</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>6</mn><mo>;</mo><mtext>produits.congrus.a.1.modulo.9</mtext><mo>;</mo><mn>1</mn><mo>·</mo><mn>1</mn><mo>=</mo><mn>1</mn><mo>=</mo><mn>0</mn><mo>·</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>;</mo><mn>2</mn><mo>·</mo><mn>5</mn><mo>=</mo><mn>10</mn><mo>=</mo><mn>1</mn><mo>·</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>;</mo><mn>4</mn><mo>·</mo><mn>7</mn><mo>=</mo><mn>28</mn><mo>=</mo><mn>3</mn><mo>·</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>;</mo><mn>8</mn><mo>·</mo><mn>8</mn><mo>=</mo><mn>64</mn><mo>=</mo><mn>7</mn><mo>·</mo><mn>9</mn><mo>+</mo><mn>1</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer inversibles(9,details)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">À savoir</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Un élément peut être son propre inverse : dans Z/8Z, tous les inversibles 1, 3, 5, 7 le sont.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Les éléments non nuls qui ne sont pas inversibles sont les diviseurs de zéro.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 0pt 0"><a href="inverse-modulo-n.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Inverse modulo n</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="diviseurs-de-zero.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Diviseurs de zéro</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="table-de-multiplication.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Table de multiplication</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="generateurs.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Générateurs</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Eléments inversibles »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

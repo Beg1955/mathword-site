@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lexique des fonctions Maxima — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Lexique des fonctions Maxima » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<style>
+  :root { --texte: #1f2328; --fond: #fff; --accent: #1f4e79; --trait: #d0d7de; --doux: #f6f8fa; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--texte); background: #eef1f5; margin: 0; line-height: 1.5; }
+  .feuille { max-width: 860px; margin: 24px auto; background: var(--fond); padding: 28px 40px 40px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  h1 { color: var(--accent); border-bottom: 3px solid var(--accent); padding-bottom: 6px; margin: 0 0 8px; font-size: 1.9em; }
+  .chapeau { color: #555; font-style: italic; margin: 0 0 12px; }
+  nav.cats { background: var(--doux); padding: 8px 12px; border-radius: 4px; font-size: .95em; }
+  nav.cats a, nav.haut a, .feuille a { color: var(--accent); }
+  #filtre { width: 100%; box-sizing: border-box; font: 1rem system-ui, sans-serif; padding: .5rem .65rem; border: 1px solid var(--trait); border-radius: 6px; margin: 12px 0 4px; }
+  h2 { color: var(--accent); border-bottom: 1px solid var(--trait); padding-bottom: 3px; margin: 28px 0 8px; }
+  .entree { border-left: 4px solid var(--accent); background: #fbfcfe; padding: 6px 14px 4px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .entree h3 { margin: 4px 0; font-size: 1.1em; }
+  .entree h3 code { color: var(--accent); font-size: 1.05em; }
+  .resume { font-weight: normal; color: #444; }
+  .syntaxe code { background: var(--doux); padding: 1px 6px; border-radius: 3px; }
+  .entree p { margin: 4px 0; }
+  code { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: .92em; }
+  table.exemples { border-collapse: collapse; margin: 6px 0; width: 100%; }
+  table.exemples td { padding: 3px 6px; vertical-align: top; border-top: 1px solid #edf0f3; overflow-wrap: anywhere; }
+  table.exemples td:first-child { width: 48%; }
+  td.fleche { width: 1.5em; color: #888; text-align: center; }
+  .affiche { font-size: .85em; color: #777; }
+  .remarque { background: #fff6e5; border-left: 3px solid #d29922; padding: 4px 8px; font-size: .95em; }
+  .usage { font-size: .85em; color: #777; }
+  [hidden] { display: none !important; }
+  #aucun { color: #777; font-style: italic; }
+  nav.haut { margin-bottom: 10px; font-size: .95em; } nav.haut .sep { margin: 0 .4em; color: #999; }
+  @media (max-width: 600px) { .feuille { padding: 16px; margin: 0; } table.exemples td:first-child { width: auto; } }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h1>Lexique des fonctions Maxima</h1>
+<p class="chapeau">Les 217 fonctions et variables de Maxima utilisées dans les macros, expliquées en français avec des exemples calculés par Maxima.
+Pour ceux qui veulent lire ou modifier le code des macros.</p>
+<nav class="cats"><a href="#c-listes">Listes</a> · <a href="#c-ensembles">Ensembles</a> · <a href="#c-matrices">Matrices</a> · <a href="#c-polynomes-et-fractions">Polynômes et fractions</a> · <a href="#c-nombres-et-arithmetique">Nombres et arithmétique</a> · <a href="#c-calcul-et-equations">Calcul et équations</a> · <a href="#c-statistiques">Statistiques</a> · <a href="#c-expressions">Expressions</a> · <a href="#c-chaines-de-caracteres">Chaînes de caractères</a> · <a href="#c-programmation">Programmation</a> · <a href="#c-variables-d-option">Variables d’option</a> · <a href="#c-constantes">Constantes</a></nav>
+<input id="filtre" type="search" placeholder="Tapez le nom d'une fonction ou un mot (liste, matrice, racine…)" aria-label="Rechercher" autocomplete="off">
+<section class="categorie" id="c-listes">
+<h2>Listes</h2>
+<article class="entree" id="f-append" data-cherche="append met des listes bout a bout. listes">
+<h3><code>append</code> <span class="resume">Met des listes bout à bout.</span></h3>
+<p class="syntaxe"><code>append(L1, L2, …)</code></p>
+<p>Renvoie une seule liste formée des éléments de L1, puis de L2, etc.</p>
+<table class="exemples"><tbody>
+<tr><td><code>append([1,2], [3], [4,5])</code></td><td class="fleche">→</td><td><code>[1,2,3,4,5]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, descriptive.mac, equations.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-apply" data-cherche="apply appelle une fonction avec les elements d’une liste comme arguments. listes">
+<h3><code>apply</code> <span class="resume">Appelle une fonction avec les éléments d’une liste comme arguments.</span></h3>
+<p class="syntaxe"><code>apply(f, [a, b, …])</code></p>
+<p>apply(f, [a, b]) calcule f(a, b). Indispensable quand le nombre d’arguments n’est connu qu’au moment du calcul (macros à nombre variable d’arguments).</p>
+<table class="exemples"><tbody>
+<tr><td><code>apply(max, [3,8,1])</code></td><td class="fleche">→</td><td><code>8</code></td></tr>
+<tr><td><code>apply(&quot;+&quot;, [1,2,3,4])</code></td><td class="fleche">→</td><td><code>10</code></td></tr>
+<tr><td><code>apply(matrix, [[1,2],[3,4]])</code></td><td class="fleche">→</td><td><code>matrix([1,2],[3,4])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, alias.mac, arithmetique.mac, descriptive.mac, ensembles.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-cons" data-cherche="cons ajoute un element au debut d’une liste. listes">
+<h3><code>cons</code> <span class="resume">Ajoute un élément au début d’une liste.</span></h3>
+<p class="syntaxe"><code>cons(x, L)</code></p>
+<p>Renvoie la liste L précédée de x (L n’est pas modifiée).</p>
+<table class="exemples"><tbody>
+<tr><td><code>cons(0, [1,2,3])</code></td><td class="fleche">→</td><td><code>[0,1,2,3]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac, listes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-copylist" data-cherche="copylist copie independante d’une liste. listes">
+<h3><code>copylist</code> <span class="resume">Copie indépendante d’une liste.</span></h3>
+<p class="syntaxe"><code>copylist(L)</code></p>
+<p>Renvoie une copie de L : modifier un élément de la copie (L2[1] : …) ne modifie pas l’original.</p>
+<table class="exemples"><tbody>
+<tr><td><code>(L1 : [1,2,3], L2 : copylist(L1), L2[1] : 0, [L1, L2])</code></td><td class="fleche">→</td><td><code>[[1,2,3],[0,2,3]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : analyse.mac, listes.mac</p>
+</article>
+<article class="entree" id="f-create_list" data-cherche="create_list construit une liste avec plusieurs indices. listes">
+<h3><code>create_list</code> <span class="resume">Construit une liste avec plusieurs indices.</span></h3>
+<p class="syntaxe"><code>create_list(expr, x, L1, y, L2, …)</code></p>
+<p>Comme makelist, mais avec autant de variables que l’on veut ; chaque variable parcourt une liste ou un intervalle a, b. Les variables suivantes peuvent dépendre des précédentes.</p>
+<table class="exemples"><tbody>
+<tr><td><code>create_list([i,j], i, 1, 2, j, 1, i)</code></td><td class="fleche">→</td><td><code>[[1,1],[2,1],[2,2]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, listes.mac</p>
+</article>
+<article class="entree" id="f-delete" data-cherche="delete retire un element d’une liste. listes">
+<h3><code>delete</code> <span class="resume">Retire un élément d’une liste.</span></h3>
+<p class="syntaxe"><code>delete(x, L) ; delete(x, L, n)</code></p>
+<p>Retire toutes les occurrences de x dans L ; avec n, seulement les n premières.</p>
+<table class="exemples"><tbody>
+<tr><td><code>delete(2, [1,2,3,2])</code></td><td class="fleche">→</td><td><code>[1,3]</code></td></tr>
+<tr><td><code>delete(2, [1,2,3,2], 1)</code></td><td class="fleche">→</td><td><code>[1,3,2]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, listes.mac</p>
+</article>
+<article class="entree" id="f-emptyp" data-cherche="emptyp teste si une liste, un ensemble ou une matrice est vide. listes">
+<h3><code>emptyp</code> <span class="resume">Teste si une liste, un ensemble ou une matrice est vide.</span></h3>
+<p class="syntaxe"><code>emptyp(x)</code></p>
+<p>Renvoie true pour [], {} ou une matrice sans élément.</p>
+<table class="exemples"><tbody>
+<tr><td><code>emptyp([])</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>emptyp({1})</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac</p>
+</article>
+<article class="entree" id="f-endcons" data-cherche="endcons ajoute un element a la fin d’une liste. listes">
+<h3><code>endcons</code> <span class="resume">Ajoute un élément à la fin d’une liste.</span></h3>
+<p class="syntaxe"><code>endcons(x, L)</code></p>
+<p>Renvoie la liste L suivie de x. Très utilisé dans les boucles pour construire un résultat pas à pas.</p>
+<table class="exemples"><tbody>
+<tr><td><code>endcons(4, [1,2,3])</code></td><td class="fleche">→</td><td><code>[1,2,3,4]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, descriptive.mac, ensembles.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-every" data-cherche="every vrai si tous les elements verifient une condition. listes">
+<h3><code>every</code> <span class="resume">Vrai si tous les éléments vérifient une condition.</span></h3>
+<p class="syntaxe"><code>every(P, L)</code></p>
+<p>Renvoie true si P(x) est vrai pour tous les éléments x de L. Maxima propose aussi some (au moins un).</p>
+<table class="exemples"><tbody>
+<tr><td><code>every(integerp, [1,2,3])</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>every(lambda([x], x &gt; 0), [1,-2,3])</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, descriptive.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-first" data-cherche="first premier element d’une liste. listes">
+<h3><code>first</code> <span class="resume">Premier élément d’une liste.</span></h3>
+<p class="syntaxe"><code>first(L)</code></p>
+<p>Renvoie le premier élément d’une liste (ou le premier argument d’une expression). Erreur si la liste est vide.</p>
+<table class="exemples"><tbody>
+<tr><td><code>first([7,2,9])</code></td><td class="fleche">→</td><td><code>7</code></td></tr>
+<tr><td><code>first(f(a, b))</code></td><td class="fleche">→</td><td><code>a</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-firstn" data-cherche="firstn les n premiers elements d’une liste. listes">
+<h3><code>firstn</code> <span class="resume">Les n premiers éléments d’une liste.</span></h3>
+<p class="syntaxe"><code>firstn(L, n)</code></p>
+<p>Renvoie la liste formée des n premiers éléments de L.</p>
+<table class="exemples"><tbody>
+<tr><td><code>firstn([5,6,7,8], 2)</code></td><td class="fleche">→</td><td><code>[5,6]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-flatten" data-cherche="flatten aplatit une liste de listes. listes">
+<h3><code>flatten</code> <span class="resume">Aplatit une liste de listes.</span></h3>
+<p class="syntaxe"><code>flatten(L)</code></p>
+<p>Retire tous les niveaux de crochets intérieurs.</p>
+<table class="exemples"><tbody>
+<tr><td><code>flatten([[1,2],[3,[4,5]]])</code></td><td class="fleche">→</td><td><code>[1,2,3,4,5]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, geometrie.mac, listes.mac</p>
+</article>
+<article class="entree" id="f-last" data-cherche="last dernier element d’une liste. listes">
+<h3><code>last</code> <span class="resume">Dernier élément d’une liste.</span></h3>
+<p class="syntaxe"><code>last(L)</code></p>
+<p>Renvoie le dernier élément d’une liste ou le dernier argument d’une expression.</p>
+<table class="exemples"><tbody>
+<tr><td><code>last([7,2,9])</code></td><td class="fleche">→</td><td><code>9</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac, listes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-length" data-cherche="length nombre d’elements. listes">
+<h3><code>length</code> <span class="resume">Nombre d’éléments.</span></h3>
+<p class="syntaxe"><code>length(L)</code></p>
+<p>Nombre d’éléments d’une liste, nombre de lignes d’une matrice, ou nombre d’arguments d’une expression.</p>
+<table class="exemples"><tbody>
+<tr><td><code>length([a,b,c])</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+<tr><td><code>length(matrix([1,2],[3,4],[5,6]))</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, alias.mac, analyse.mac, arithmetique.mac, descriptive.mac, ensembles.mac, equations.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-listp" data-cherche="listp teste si x est une liste. listes">
+<h3><code>listp</code> <span class="resume">Teste si x est une liste.</span></h3>
+<p class="syntaxe"><code>listp(x)</code></p>
+<p>Renvoie true si x est une liste [ … ], false sinon. Sert à reconnaître un point [x, y] dans les macros de géométrie.</p>
+<table class="exemples"><tbody>
+<tr><td><code>listp([1,2])</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>listp(matrix([1],[2]))</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, descriptive.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, rationnels.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-lmax" data-cherche="lmax plus grand element d’une liste. listes">
+<h3><code>lmax</code> <span class="resume">Plus grand élément d’une liste.</span></h3>
+<p class="syntaxe"><code>lmax(L)</code></p>
+<p>Équivaut à max appliqué aux éléments de L.</p>
+<table class="exemples"><tbody>
+<tr><td><code>lmax([3,8,1])</code></td><td class="fleche">→</td><td><code>8</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac, matrices.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-lmin" data-cherche="lmin plus petit element d’une liste. listes">
+<h3><code>lmin</code> <span class="resume">Plus petit élément d’une liste.</span></h3>
+<p class="syntaxe"><code>lmin(L)</code></p>
+<p>Équivaut à min appliqué aux éléments de L.</p>
+<table class="exemples"><tbody>
+<tr><td><code>lmin([3,8,1])</code></td><td class="fleche">→</td><td><code>1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-lreduce" data-cherche="lreduce combine les elements d’une liste deux a deux, de gauche a droite. listes">
+<h3><code>lreduce</code> <span class="resume">Combine les éléments d’une liste deux à deux, de gauche à droite.</span></h3>
+<p class="syntaxe"><code>lreduce(f, L) ; lreduce(f, L, init)</code></p>
+<p>Calcule f(…f(f(L[1], L[2]), L[3])…). Utile pour un produit, un PGCD ou une intersection de plusieurs éléments.</p>
+<table class="exemples"><tbody>
+<tr><td><code>lreduce(&quot;*&quot;, [2,3,4])</code></td><td class="fleche">→</td><td><code>24</code></td></tr>
+<tr><td><code>lreduce('gcd, [12,18,30])</code></td><td class="fleche">→</td><td><code>6</code></td></tr>
+</tbody></table>
+<p class="remarque">gcd est aussi le nom d’une variable d’option de Maxima : pour passer la fonction en argument, on écrit ’gcd (avec une apostrophe).</p>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, listes.mac</p>
+</article>
+<article class="entree" id="f-makelist" data-cherche="makelist construit une liste a partir d’une formule. listes">
+<h3><code>makelist</code> <span class="resume">Construit une liste à partir d’une formule.</span></h3>
+<p class="syntaxe"><code>makelist(expr, k, a, b) ; makelist(expr, k, L)</code></p>
+<p>Évalue expr pour k allant de a à b (pas de 1), ou pour k parcourant la liste L.</p>
+<table class="exemples"><tbody>
+<tr><td><code>makelist(k^2, k, 1, 5)</code></td><td class="fleche">→</td><td><code>[1,4,9,16,25]</code></td></tr>
+<tr><td><code>makelist(x+k, k, [a,b])</code></td><td class="fleche">→</td><td><code>[x+a,x+b]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, descriptive.mac, equations.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-map" data-cherche="map applique une fonction a chaque element. listes">
+<h3><code>map</code> <span class="resume">Applique une fonction à chaque élément.</span></h3>
+<p class="syntaxe"><code>map(f, L) ; map(f, L1, L2)</code></p>
+<p>Renvoie la liste des f(x) pour x dans L. Avec plusieurs listes, f reçoit un élément de chacune. f peut être un nom de fonction ou un lambda.</p>
+<table class="exemples"><tbody>
+<tr><td><code>map(sqrt, [1,4,9])</code></td><td class="fleche">→</td><td><code>[1,2,3]</code></td></tr>
+<tr><td><code>map(lambda([x], x^2+1), [1,2,3])</code></td><td class="fleche">→</td><td><code>[2,5,10]</code></td></tr>
+<tr><td><code>map(&quot;+&quot;, [1,2], [10,20])</code></td><td class="fleche">→</td><td><code>[11,22]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, descriptive.mac, ensembles.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, rationnels.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-member" data-cherche="member teste l’appartenance a une liste. listes">
+<h3><code>member</code> <span class="resume">Teste l’appartenance à une liste.</span></h3>
+<p class="syntaxe"><code>member(x, L)</code></p>
+<p>Renvoie true si x est un élément de L (ou d’un ensemble), false sinon.</p>
+<table class="exemples"><tbody>
+<tr><td><code>member(3, [1,2,3])</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>member(x, [a,b])</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, geometrie.mac, listes.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-outermap" data-cherche="outermap applique une fonction a toutes les combinaisons. listes">
+<h3><code>outermap</code> <span class="resume">Applique une fonction à toutes les combinaisons.</span></h3>
+<p class="syntaxe"><code>outermap(f, L1, L2, …)</code></p>
+<p>Renvoie les f(x, y) pour tous les couples (x, y), rangés en listes imbriquées (comme un tableau à double entrée).</p>
+<table class="exemples"><tbody>
+<tr><td><code>outermap(&quot;*&quot;, [1,2], [10,20,30])</code></td><td class="fleche">→</td><td><code>[[10,20,30],[20,40,60]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-rest" data-cherche="rest liste privee de ses premiers (ou derniers) elements. listes">
+<h3><code>rest</code> <span class="resume">Liste privée de ses premiers (ou derniers) éléments.</span></h3>
+<p class="syntaxe"><code>rest(L) ; rest(L, n)</code></p>
+<p>rest(L) retire le premier élément ; rest(L, n) retire les n premiers ; rest(L, -n) retire les n derniers.</p>
+<table class="exemples"><tbody>
+<tr><td><code>rest([1,2,3,4])</code></td><td class="fleche">→</td><td><code>[2,3,4]</code></td></tr>
+<tr><td><code>rest([1,2,3,4], 2)</code></td><td class="fleche">→</td><td><code>[3,4]</code></td></tr>
+<tr><td><code>rest([1,2,3,4], -1)</code></td><td class="fleche">→</td><td><code>[1,2,3]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-reverse" data-cherche="reverse liste dans l’ordre inverse. listes">
+<h3><code>reverse</code> <span class="resume">Liste dans l’ordre inverse.</span></h3>
+<p class="syntaxe"><code>reverse(L)</code></p>
+<p>Renvoie les éléments de L du dernier au premier.</p>
+<table class="exemples"><tbody>
+<tr><td><code>reverse([1,2,3])</code></td><td class="fleche">→</td><td><code>[3,2,1]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+<article class="entree" id="f-second" data-cherche="second deuxieme element d’une liste. listes">
+<h3><code>second</code> <span class="resume">Deuxième élément d’une liste.</span></h3>
+<p class="syntaxe"><code>second(L)</code></p>
+<p>Comme first, mais pour le deuxième élément.</p>
+<table class="exemples"><tbody>
+<tr><td><code>second([7,2,9])</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-sort" data-cherche="sort trie une liste. listes">
+<h3><code>sort</code> <span class="resume">Trie une liste.</span></h3>
+<p class="syntaxe"><code>sort(L) ; sort(L, P)</code></p>
+<p>Trie L dans l’ordre croissant (ordre de Maxima pour les expressions). Avec un prédicat P de deux variables, P(a, b) doit être vrai quand a doit venir avant b.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sort([3,1,2])</code></td><td class="fleche">→</td><td><code>[1,2,3]</code></td></tr>
+<tr><td><code>sort([3,1,2], lambda([a,b], a &gt; b))</code></td><td class="fleche">→</td><td><code>[3,2,1]</code></td></tr>
+<tr><td><code>sort([[2,&quot;b&quot;],[1,&quot;a&quot;]], lambda([p,q], p[1] &lt; q[1]))</code></td><td class="fleche">→</td><td><code>[[1,&quot;a&quot;],[2,&quot;b&quot;]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, descriptive.mac, equations.mac, listes.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-sublist" data-cherche="sublist elements d’une liste qui verifient une condition. listes">
+<h3><code>sublist</code> <span class="resume">Éléments d’une liste qui vérifient une condition.</span></h3>
+<p class="syntaxe"><code>sublist(L, P)</code></p>
+<p>Renvoie la liste des éléments x de L pour lesquels le prédicat P(x) est vrai.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sublist([1,2,3,4,5,6], evenp)</code></td><td class="fleche">→</td><td><code>[2,4,6]</code></td></tr>
+<tr><td><code>sublist([-2,5,0,3], lambda([x], x &gt; 0))</code></td><td class="fleche">→</td><td><code>[5,3]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, listes.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-sublist_indices" data-cherche="sublist_indices positions des elements qui verifient une condition. listes">
+<h3><code>sublist_indices</code> <span class="resume">Positions des éléments qui vérifient une condition.</span></h3>
+<p class="syntaxe"><code>sublist_indices(L, P)</code></p>
+<p>Comme sublist, mais renvoie les rangs des éléments au lieu des éléments eux-mêmes.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sublist_indices([7,2,8,4], evenp)</code></td><td class="fleche">→</td><td><code>[2,3,4]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : analyse.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-third" data-cherche="third troisieme element d’une liste. listes">
+<h3><code>third</code> <span class="resume">Troisième élément d’une liste.</span></h3>
+<p class="syntaxe"><code>third(L)</code></p>
+<p>Comme first, mais pour le troisième élément. Maxima propose de même fourth, fifth… jusqu’à tenth.</p>
+<table class="exemples"><tbody>
+<tr><td><code>third([7,2,9])</code></td><td class="fleche">→</td><td><code>9</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : matrices.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-unique" data-cherche="unique supprime les doublons. listes">
+<h3><code>unique</code> <span class="resume">Supprime les doublons.</span></h3>
+<p class="syntaxe"><code>unique(L)</code></p>
+<p>Renvoie la liste des éléments distincts de L, triés.</p>
+<table class="exemples"><tbody>
+<tr><td><code>unique([3,1,3,2,1])</code></td><td class="fleche">→</td><td><code>[1,2,3]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, descriptive.mac, listes.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-ensembles">
+<h2>Ensembles</h2>
+<article class="entree" id="f-cardinality" data-cherche="cardinality nombre d’elements d’un ensemble. ensembles">
+<h3><code>cardinality</code> <span class="resume">Nombre d’éléments d’un ensemble.</span></h3>
+<p class="syntaxe"><code>cardinality(E)</code></p>
+<p>Renvoie le cardinal de E.</p>
+<table class="exemples"><tbody>
+<tr><td><code>cardinality({a,b,c})</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac</p>
+</article>
+<article class="entree" id="f-cartesian_product" data-cherche="cartesian_product produit cartesien d’ensembles. ensembles">
+<h3><code>cartesian_product</code> <span class="resume">Produit cartésien d’ensembles.</span></h3>
+<p class="syntaxe"><code>cartesian_product(A, B, …)</code></p>
+<p>Renvoie l’ensemble des listes [a, b, …] avec a dans A, b dans B…</p>
+<table class="exemples"><tbody>
+<tr><td><code>cartesian_product({1,2}, {x,y})</code></td><td class="fleche">→</td><td><code>{[1,x],[1,y],[2,x],[2,y]}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+<article class="entree" id="f-cartesian_product_list" data-cherche="cartesian_product_list produit cartesien de listes. ensembles">
+<h3><code>cartesian_product_list</code> <span class="resume">Produit cartésien de listes.</span></h3>
+<p class="syntaxe"><code>cartesian_product_list(L1, L2, …)</code></p>
+<p>Comme cartesian_product, mais avec des listes : l’ordre est conservé et les doublons sont gardés.</p>
+<table class="exemples"><tbody>
+<tr><td><code>cartesian_product_list([1,2], [x,y])</code></td><td class="fleche">→</td><td><code>[[1,x],[1,y],[2,x],[2,y]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+<article class="entree" id="f-equiv_classes" data-cherche="equiv_classes classes d’equivalence. ensembles">
+<h3><code>equiv_classes</code> <span class="resume">Classes d’équivalence.</span></h3>
+<p class="syntaxe"><code>equiv_classes(E, R)</code></p>
+<p>Partage l’ensemble E en classes pour la relation d’équivalence R(x, y).</p>
+<table class="exemples"><tbody>
+<tr><td><code>equiv_classes({1,2,3,4,5,6}, lambda([x,y], mod(x-y, 3) = 0))</code></td><td class="fleche">→</td><td><code>{{1,4},{2,5},{3,6}}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac</p>
+</article>
+<article class="entree" id="f-intersection" data-cherche="intersection intersection d’ensembles. ensembles">
+<h3><code>intersection</code> <span class="resume">Intersection d’ensembles.</span></h3>
+<p class="syntaxe"><code>intersection(E1, E2, …)</code></p>
+<p>Renvoie les éléments communs à tous les ensembles.</p>
+<table class="exemples"><tbody>
+<tr><td><code>intersection({1,2,3}, {2,3,4})</code></td><td class="fleche">→</td><td><code>{2,3}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, ensembles.mac, geometrie.mac</p>
+</article>
+<article class="entree" id="f-listify" data-cherche="listify transforme un ensemble en liste. ensembles">
+<h3><code>listify</code> <span class="resume">Transforme un ensemble en liste.</span></h3>
+<p class="syntaxe"><code>listify(E)</code></p>
+<p>Renvoie la liste des éléments de l’ensemble E (dans l’ordre de l’ensemble).</p>
+<table class="exemples"><tbody>
+<tr><td><code>listify({c,a,b})</code></td><td class="fleche">→</td><td><code>[a,b,c]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, ensembles.mac, geometrie.mac, listes.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-powerset" data-cherche="powerset ensemble des parties. ensembles">
+<h3><code>powerset</code> <span class="resume">Ensemble des parties.</span></h3>
+<p class="syntaxe"><code>powerset(E) ; powerset(E, k)</code></p>
+<p>Renvoie l’ensemble de toutes les parties de E ; avec k, seulement celles à k éléments.</p>
+<table class="exemples"><tbody>
+<tr><td><code>powerset({a,b,c})</code></td><td class="fleche">→</td><td><code>{{},{a},{a,b},{a,b,c},{a,c},{b},{b,c},{c}}</code></td></tr>
+<tr><td><code>powerset({a,b,c}, 2)</code></td><td class="fleche">→</td><td><code>{{a,b},{a,c},{b,c}}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac</p>
+</article>
+<article class="entree" id="f-set_partitions" data-cherche="set_partitions partitions d’un ensemble. ensembles">
+<h3><code>set_partitions</code> <span class="resume">Partitions d’un ensemble.</span></h3>
+<p class="syntaxe"><code>set_partitions(E) ; set_partitions(E, k)</code></p>
+<p>Renvoie l’ensemble des partitions de E ; avec k, seulement celles en k parties.</p>
+<table class="exemples"><tbody>
+<tr><td><code>set_partitions({a,b,c})</code></td><td class="fleche">→</td><td><code>{{{a},{b},{c}},{{a},{b,c}},{{a,b},{c}},{{a,b,c}},{{a,c},{b}}}</code></td></tr>
+<tr><td><code>set_partitions({a,b,c}, 2)</code></td><td class="fleche">→</td><td><code>{{{a},{b,c}},{{a,b},{c}},{{a,c},{b}}}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac</p>
+</article>
+<article class="entree" id="f-setdifference" data-cherche="setdifference difference de deux ensembles. ensembles">
+<h3><code>setdifference</code> <span class="resume">Différence de deux ensembles.</span></h3>
+<p class="syntaxe"><code>setdifference(A, B)</code></p>
+<p>Renvoie les éléments de A qui ne sont pas dans B.</p>
+<table class="exemples"><tbody>
+<tr><td><code>setdifference({1,2,3}, {2,4})</code></td><td class="fleche">→</td><td><code>{1,3}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac, geometrie.mac</p>
+</article>
+<article class="entree" id="f-setify" data-cherche="setify transforme une liste en ensemble. ensembles">
+<h3><code>setify</code> <span class="resume">Transforme une liste en ensemble.</span></h3>
+<p class="syntaxe"><code>setify(L)</code></p>
+<p>Renvoie l’ensemble des éléments de L : les doublons disparaissent et les éléments sont rangés.</p>
+<table class="exemples"><tbody>
+<tr><td><code>setify([3,1,3,2])</code></td><td class="fleche">→</td><td><code>{1,2,3}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, ensembles.mac, geometrie.mac, listes.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-setp" data-cherche="setp teste si x est un ensemble. ensembles">
+<h3><code>setp</code> <span class="resume">Teste si x est un ensemble.</span></h3>
+<p class="syntaxe"><code>setp(x)</code></p>
+<p>Renvoie true si x est un ensemble { … }.</p>
+<table class="exemples"><tbody>
+<tr><td><code>setp({1,2})</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>setp([1,2])</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac, listes.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-stirling2" data-cherche="stirling2 nombre de stirling de seconde espece. ensembles">
+<h3><code>stirling2</code> <span class="resume">Nombre de Stirling de seconde espèce.</span></h3>
+<p class="syntaxe"><code>stirling2(n, k)</code></p>
+<p>Nombre de façons de partager un ensemble à n éléments en k parties non vides.</p>
+<table class="exemples"><tbody>
+<tr><td><code>stirling2(4, 2)</code></td><td class="fleche">→</td><td><code>7</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : alias.mac</p>
+</article>
+<article class="entree" id="f-subsetp" data-cherche="subsetp teste l’inclusion. ensembles">
+<h3><code>subsetp</code> <span class="resume">Teste l’inclusion.</span></h3>
+<p class="syntaxe"><code>subsetp(A, B)</code></p>
+<p>Renvoie true si tous les éléments de A sont dans B.</p>
+<table class="exemples"><tbody>
+<tr><td><code>subsetp({1,2}, {1,2,3})</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac</p>
+</article>
+<article class="entree" id="f-symmdifference" data-cherche="symmdifference difference symetrique. ensembles">
+<h3><code>symmdifference</code> <span class="resume">Différence symétrique.</span></h3>
+<p class="syntaxe"><code>symmdifference(A, B)</code></p>
+<p>Renvoie les éléments qui sont dans un seul des deux ensembles.</p>
+<table class="exemples"><tbody>
+<tr><td><code>symmdifference({1,2,3}, {2,3,4})</code></td><td class="fleche">→</td><td><code>{1,4}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : ensembles.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-matrices">
+<h2>Matrices</h2>
+<article class="entree" id="f-addcol" data-cherche="addcol ajoute une colonne. matrices">
+<h3><code>addcol</code> <span class="resume">Ajoute une colonne.</span></h3>
+<p class="syntaxe"><code>addcol(M, C)</code></p>
+<p>Renvoie M complétée à droite par la colonne (ou la matrice) C.</p>
+<table class="exemples"><tbody>
+<tr><td><code>addcol(matrix([1,2],[3,4]), matrix([5],[6]))</code></td><td class="fleche">→</td><td><code>matrix([1,2,5],[3,4,6])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, alias.mac, geometrie.mac, listes.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-addrow" data-cherche="addrow ajoute une ligne. matrices">
+<h3><code>addrow</code> <span class="resume">Ajoute une ligne.</span></h3>
+<p class="syntaxe"><code>addrow(M, L)</code></p>
+<p>Renvoie M complétée en bas par la ligne (ou la matrice) L.</p>
+<table class="exemples"><tbody>
+<tr><td><code>addrow(matrix([1,2],[3,4]), [5,6])</code></td><td class="fleche">→</td><td><code>matrix([1,2],[3,4],[5,6])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : alias.mac</p>
+</article>
+<article class="entree" id="f-adjoint" data-cherche="adjoint comatrice transposee. matrices">
+<h3><code>adjoint</code> <span class="resume">Comatrice transposée.</span></h3>
+<p class="syntaxe"><code>adjoint(M)</code></p>
+<p>Renvoie la transposée de la matrice des cofacteurs : M·adjoint(M) = det(M)·I.</p>
+<table class="exemples"><tbody>
+<tr><td><code>adjoint(matrix([1,2],[3,4]))</code></td><td class="fleche">→</td><td><code>matrix([4,-2],[-3,1])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-charpoly" data-cherche="charpoly polynome caracteristique. matrices">
+<h3><code>charpoly</code> <span class="resume">Polynôme caractéristique.</span></h3>
+<p class="syntaxe"><code>charpoly(M, x)</code></p>
+<p>Renvoie det(M − x·I).</p>
+<table class="exemples"><tbody>
+<tr><td><code>expand(charpoly(matrix([2,1],[1,2]), x))</code></td><td class="fleche">→</td><td><code>x^2-4*x+3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-coefmatrix" data-cherche="coefmatrix matrice des coefficients d’un systeme lineaire. matrices">
+<h3><code>coefmatrix</code> <span class="resume">Matrice des coefficients d’un système linéaire.</span></h3>
+<p class="syntaxe"><code>coefmatrix([éq1, éq2, …], [x, y, …])</code></p>
+<p>Renvoie la matrice des coefficients des inconnues (sans le second membre).</p>
+<table class="exemples"><tbody>
+<tr><td><code>coefmatrix([2*x+y=1, x-3*y=4], [x,y])</code></td><td class="fleche">→</td><td><code>matrix([2,1],[1,-3])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : matrices.mac</p>
+</article>
+<article class="entree" id="f-col" data-cherche="col colonne d’une matrice. matrices">
+<h3><code>col</code> <span class="resume">Colonne d’une matrice.</span></h3>
+<p class="syntaxe"><code>col(M, j)</code></p>
+<p>Renvoie la colonne j de M, sous forme de matrice colonne.</p>
+<table class="exemples"><tbody>
+<tr><td><code>col(matrix([1,2],[3,4]), 2)</code></td><td class="fleche">→</td><td><code>matrix([2],[4])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-copymatrix" data-cherche="copymatrix copie independante d’une matrice. matrices">
+<h3><code>copymatrix</code> <span class="resume">Copie indépendante d’une matrice.</span></h3>
+<p class="syntaxe"><code>copymatrix(M)</code></p>
+<p>Renvoie une copie de M : modifier un coefficient de la copie ne modifie pas l’original.</p>
+<table class="exemples"><tbody>
+<tr><td><code>(A : matrix([1,2],[3,4]), B : copymatrix(A), B[1,1] : 0, [A, B])</code></td><td class="fleche">→</td><td><code>[matrix([1,2],[3,4]),matrix([0,2],[3,4])]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-determinant" data-cherche="determinant determinant. matrices">
+<h3><code>determinant</code> <span class="resume">Déterminant.</span></h3>
+<p class="syntaxe"><code>determinant(M)</code></p>
+<p>Renvoie le déterminant de la matrice carrée M.</p>
+<table class="exemples"><tbody>
+<tr><td><code>determinant(matrix([1,2],[3,4]))</code></td><td class="fleche">→</td><td><code>-2</code></td></tr>
+<tr><td><code>determinant(matrix([a,b],[c,d]))</code></td><td class="fleche">→</td><td><code>a*d-b*c</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : matrices.mac</p>
+</article>
+<article class="entree" id="f-diag" data-cherche="diag matrice diagonale par blocs. matrices">
+<h3><code>diag</code> <span class="resume">Matrice diagonale par blocs.</span></h3>
+<p class="syntaxe"><code>diag([A, B, …])</code></p>
+<p>Place les matrices (ou nombres) A, B… sur la diagonale. Fonction du paquet diag : load(&quot;diag&quot;).</p>
+<table class="exemples"><tbody>
+<tr><td><code>diag([1, 2, 3])</code></td><td class="fleche">→</td><td><code>matrix([1,0,0],[0,2,0],[0,0,3])</code></td></tr>
+<tr><td><code>diag([matrix([1,2],[3,4]), 5])</code></td><td class="fleche">→</td><td><code>matrix([1,2,0],[3,4,0],[0,0,5])</code></td></tr>
+</tbody></table>
+<p class="remarque">Ne pas confondre avec la fonction diag des macros éventuelles : ici, c’est celle du paquet diag de Maxima.</p>
+<p class="usage">Utilisée dans : matrices.mac</p>
+</article>
+<article class="entree" id="f-genmatrix" data-cherche="genmatrix cree une matrice a partir d’une formule. matrices">
+<h3><code>genmatrix</code> <span class="resume">Crée une matrice à partir d’une formule.</span></h3>
+<p class="syntaxe"><code>genmatrix(f, n, p)</code></p>
+<p>Crée la matrice n×p dont le coefficient (i, j) vaut f(i, j) ; f est souvent un lambda.</p>
+<table class="exemples"><tbody>
+<tr><td><code>genmatrix(lambda([i,j], i+j), 2, 3)</code></td><td class="fleche">→</td><td><code>matrix([2,3,4],[3,4,5])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac, matrices.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-hessian" data-cherche="hessian matrice hessienne. matrices">
+<h3><code>hessian</code> <span class="resume">Matrice hessienne.</span></h3>
+<p class="syntaxe"><code>hessian(f, [x, y, …])</code></p>
+<p>Renvoie la matrice des dérivées partielles secondes de f.</p>
+<table class="exemples"><tbody>
+<tr><td><code>hessian(x^2*y+y^3, [x,y])</code></td><td class="fleche">→</td><td><code>matrix([2*y,2*x],[2*x,6*y])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-ident" data-cherche="ident matrice identite. matrices">
+<h3><code>ident</code> <span class="resume">Matrice identité.</span></h3>
+<p class="syntaxe"><code>ident(n)</code></p>
+<p>Renvoie la matrice identité de taille n.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ident(3)</code></td><td class="fleche">→</td><td><code>matrix([1,0,0],[0,1,0],[0,0,1])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-invert" data-cherche="invert matrice inverse. matrices">
+<h3><code>invert</code> <span class="resume">Matrice inverse.</span></h3>
+<p class="syntaxe"><code>invert(M)</code></p>
+<p>Renvoie l’inverse de la matrice carrée M (erreur si M n’est pas inversible). On peut aussi écrire M^^-1.</p>
+<table class="exemples"><tbody>
+<tr><td><code>invert(matrix([2,1],[1,1]))</code></td><td class="fleche">→</td><td><code>matrix([1,-1],[-1,2])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-list_matrix_entries" data-cherche="list_matrix_entries liste des coefficients. matrices">
+<h3><code>list_matrix_entries</code> <span class="resume">Liste des coefficients.</span></h3>
+<p class="syntaxe"><code>list_matrix_entries(M)</code></p>
+<p>Renvoie la liste des coefficients de M, ligne par ligne. Transforme un vecteur colonne en liste.</p>
+<table class="exemples"><tbody>
+<tr><td><code>list_matrix_entries(matrix([1,2],[3,4]))</code></td><td class="fleche">→</td><td><code>[1,2,3,4]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac</p>
+</article>
+<article class="entree" id="f-matrix" data-cherche="matrix cree une matrice. matrices">
+<h3><code>matrix</code> <span class="resume">Crée une matrice.</span></h3>
+<p class="syntaxe"><code>matrix([ligne1], [ligne2], …)</code></p>
+<p>Chaque argument est une ligne. Un vecteur de la suite est une matrice colonne : matrix([1],[2],[3]).</p>
+<table class="exemples"><tbody>
+<tr><td><code>matrix([1,2],[3,4])</code></td><td class="fleche">→</td><td><code>matrix([1,2],[3,4])</code></td></tr>
+<tr><td><code>matrix([1],[2],[3])</code></td><td class="fleche">→</td><td><code>matrix([1],[2],[3])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, alias.mac, arithmetique.mac, descriptive.mac, ensembles.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-matrix_size" data-cherche="matrix_size dimensions d’une matrice. matrices">
+<h3><code>matrix_size</code> <span class="resume">Dimensions d’une matrice.</span></h3>
+<p class="syntaxe"><code>matrix_size(M)</code></p>
+<p>Renvoie la liste [nombre de lignes, nombre de colonnes].</p>
+<table class="exemples"><tbody>
+<tr><td><code>matrix_size(matrix([1,2,3],[4,5,6]))</code></td><td class="fleche">→</td><td><code>[2,3]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-matrixmap" data-cherche="matrixmap applique une fonction a chaque coefficient. matrices">
+<h3><code>matrixmap</code> <span class="resume">Applique une fonction à chaque coefficient.</span></h3>
+<p class="syntaxe"><code>matrixmap(f, M)</code></p>
+<p>Renvoie la matrice des f(m) pour chaque coefficient m de M.</p>
+<table class="exemples"><tbody>
+<tr><td><code>matrixmap(lambda([t], t^2), matrix([1,2],[3,4]))</code></td><td class="fleche">→</td><td><code>matrix([1,4],[9,16])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, geometrie.mac, nombres.mac, polynomes.mac, rationnels.mac</p>
+</article>
+<article class="entree" id="f-matrixp" data-cherche="matrixp teste si x est une matrice. matrices">
+<h3><code>matrixp</code> <span class="resume">Teste si x est une matrice.</span></h3>
+<p class="syntaxe"><code>matrixp(x)</code></p>
+<p>Renvoie true si x est une matrice. Sert à reconnaître un vecteur (matrice colonne) dans les macros de géométrie.</p>
+<table class="exemples"><tbody>
+<tr><td><code>matrixp(matrix([1],[2]))</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>matrixp([1,2])</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, descriptive.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, rationnels.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-rank" data-cherche="rank rang d’une matrice. matrices">
+<h3><code>rank</code> <span class="resume">Rang d’une matrice.</span></h3>
+<p class="syntaxe"><code>rank(M)</code></p>
+<p>Renvoie le rang de M (nombre maximal de lignes ou de colonnes indépendantes).</p>
+<table class="exemples"><tbody>
+<tr><td><code>rank(matrix([1,2,3],[2,4,6],[1,0,1]))</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-row" data-cherche="row ligne d’une matrice. matrices">
+<h3><code>row</code> <span class="resume">Ligne d’une matrice.</span></h3>
+<p class="syntaxe"><code>row(M, i)</code></p>
+<p>Renvoie la ligne i de M, sous forme de matrice ligne.</p>
+<table class="exemples"><tbody>
+<tr><td><code>row(matrix([1,2],[3,4]), 2)</code></td><td class="fleche">→</td><td><code>matrix([3,4])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : matrices.mac</p>
+</article>
+<article class="entree" id="f-submatrix" data-cherche="submatrix matrice privee de lignes et de colonnes. matrices">
+<h3><code>submatrix</code> <span class="resume">Matrice privée de lignes et de colonnes.</span></h3>
+<p class="syntaxe"><code>submatrix(i1, …, M, j1, …)</code></p>
+<p>Les numéros placés avant M sont les lignes à retirer, ceux placés après sont les colonnes à retirer.</p>
+<table class="exemples"><tbody>
+<tr><td><code>submatrix(1, matrix([1,2,3],[4,5,6],[7,8,9]), 2)</code></td><td class="fleche">→</td><td><code>matrix([4,6],[7,9])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : matrices.mac</p>
+</article>
+<article class="entree" id="f-transpose" data-cherche="transpose transposee. matrices">
+<h3><code>transpose</code> <span class="resume">Transposée.</span></h3>
+<p class="syntaxe"><code>transpose(M)</code></p>
+<p>Échange lignes et colonnes. Transforme un vecteur colonne en ligne et inversement ; transpose d’une liste donne une matrice colonne.</p>
+<table class="exemples"><tbody>
+<tr><td><code>transpose(matrix([1,2,3],[4,5,6]))</code></td><td class="fleche">→</td><td><code>matrix([1,4],[2,5],[3,6])</code></td></tr>
+<tr><td><code>transpose([1,2,3])</code></td><td class="fleche">→</td><td><code>matrix([1],[2],[3])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, descriptive.mac, ensembles.mac, geometrie.mac, listes.mac, matrices.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-zeromatrix" data-cherche="zeromatrix matrice nulle. matrices">
+<h3><code>zeromatrix</code> <span class="resume">Matrice nulle.</span></h3>
+<p class="syntaxe"><code>zeromatrix(n, p)</code></p>
+<p>Renvoie la matrice n×p dont tous les coefficients sont nuls.</p>
+<table class="exemples"><tbody>
+<tr><td><code>zeromatrix(2, 3)</code></td><td class="fleche">→</td><td><code>matrix([0,0,0],[0,0,0])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, listes.mac, matrices.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-polynomes-et-fractions">
+<h2>Polynômes et fractions</h2>
+<article class="entree" id="f-allroots" data-cherche="allroots valeurs approchees de toutes les racines. polynomes et fractions">
+<h3><code>allroots</code> <span class="resume">Valeurs approchées de toutes les racines.</span></h3>
+<p class="syntaxe"><code>allroots(P)</code></p>
+<p>Renvoie toutes les racines (réelles et complexes) du polynôme P, en valeurs approchées.</p>
+<table class="exemples"><tbody>
+<tr><td><code>allroots(x^3-2)</code></td><td class="fleche">→</td><td><code>[x = 1.259921049894873,x = 1.091123635971721*%i-0.6299605249474366,x = (-1.091123635971721*%i)-0.6299605249474366]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-cabs" data-cherche="cabs module d’un nombre complexe. polynomes et fractions">
+<h3><code>cabs</code> <span class="resume">Module d’un nombre complexe.</span></h3>
+<p class="syntaxe"><code>cabs(z)</code></p>
+<p>Renvoie le module de z.</p>
+<table class="exemples"><tbody>
+<tr><td><code>cabs(3-4*%i)</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-coeff" data-cherche="coeff coefficient d’une puissance. polynomes et fractions">
+<h3><code>coeff</code> <span class="resume">Coefficient d’une puissance.</span></h3>
+<p class="syntaxe"><code>coeff(expr, x, n) ; coeff(expr, x)</code></p>
+<p>Renvoie le coefficient de x^n dans expr, qui doit être développée. Avec n = 0, donne le terme sans x. Sert à lire les coefficients d’une équation de droite ou de plan.</p>
+<table class="exemples"><tbody>
+<tr><td><code>coeff(3*x^2+5*x-7, x, 2)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+<tr><td><code>coeff(2*x-3*y+4, y)</code></td><td class="fleche">→</td><td><code>-3</code></td></tr>
+<tr><td><code>coeff(2*x-3*y+4, x, 0)</code></td><td class="fleche">→</td><td><code>4-3*y</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, matrices.mac, polynomes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-collectterms" data-cherche="collectterms regroupe les termes selon une variable. polynomes et fractions">
+<h3><code>collectterms</code> <span class="resume">Regroupe les termes selon une variable.</span></h3>
+<p class="syntaxe"><code>collectterms(expr, x, …)</code></p>
+<p>Met en facteur les puissances de x (puis des variables suivantes).</p>
+<table class="exemples"><tbody>
+<tr><td><code>collectterms(a*x+b*x+c, x)</code></td><td class="fleche">→</td><td><code>(b+a)*x+c</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : systèmes.mac</p>
+</article>
+<article class="entree" id="f-content" data-cherche="content contenu d’un polynome. polynomes et fractions">
+<h3><code>content</code> <span class="resume">Contenu d’un polynôme.</span></h3>
+<p class="syntaxe"><code>content(P, x)</code></p>
+<p>Renvoie [c, Q] où c est le PGCD des coefficients de P et Q = P/c (partie primitive). Sert à simplifier une équation de droite ou de plan.</p>
+<table class="exemples"><tbody>
+<tr><td><code>content(6*x^2+4*x+2, x)</code></td><td class="fleche">→</td><td><code>[2,3*x^2+2*x+1]</code></td></tr>
+<tr><td><code>content(4*x-6*y+8, x)</code></td><td class="fleche">→</td><td><code>[2,(-3*y)+2*x+4]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-denom" data-cherche="denom denominateur. polynomes et fractions">
+<h3><code>denom</code> <span class="resume">Dénominateur.</span></h3>
+<p class="syntaxe"><code>denom(expr)</code></p>
+<p>Renvoie le dénominateur d’une fraction telle qu’elle est écrite.</p>
+<table class="exemples"><tbody>
+<tr><td><code>denom((x+1)/(x-2))</code></td><td class="fleche">→</td><td><code>x-2</code></td></tr>
+<tr><td><code>denom(3/4)</code></td><td class="fleche">→</td><td><code>4</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-divide" data-cherche="divide division euclidienne de polynomes. polynomes et fractions">
+<h3><code>divide</code> <span class="resume">Division euclidienne de polynômes.</span></h3>
+<p class="syntaxe"><code>divide(A, B, x)</code></p>
+<p>Renvoie la liste [quotient, reste] de la division de A par B selon la variable x.</p>
+<table class="exemples"><tbody>
+<tr><td><code>divide(x^3+2*x+1, x^2+1, x)</code></td><td class="fleche">→</td><td><code>[x,x+1]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-eliminate" data-cherche="eliminate elimine des variables d’un systeme. polynomes et fractions">
+<h3><code>eliminate</code> <span class="resume">Élimine des variables d’un système.</span></h3>
+<p class="syntaxe"><code>eliminate([éq1, …], [x, …])</code></p>
+<p>Renvoie des équations (sous forme d’expressions = 0) qui ne contiennent plus les variables indiquées. Sert à passer d’équations paramétriques à des équations cartésiennes.</p>
+<table class="exemples"><tbody>
+<tr><td><code>eliminate([x = 2*t+1, y = 3*t-2], [t])</code></td><td class="fleche">→</td><td><code>[(-2*y)+3*x-7]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-expand" data-cherche="expand developpe. polynomes et fractions">
+<h3><code>expand</code> <span class="resume">Développe.</span></h3>
+<p class="syntaxe"><code>expand(expr)</code></p>
+<p>Développe produits et puissances entières.</p>
+<table class="exemples"><tbody>
+<tr><td><code>expand((x+1)^3)</code></td><td class="fleche">→</td><td><code>x^3+3*x^2+3*x+1</code></td></tr>
+<tr><td><code>expand((a+b)*(a-b))</code></td><td class="fleche">→</td><td><code>a^2-b^2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, geometrie.mac, matrices.mac, nombres.mac, polynomes.mac, rationnels.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-factcomb" data-cherche="factcomb regroupe des factorielles. polynomes et fractions">
+<h3><code>factcomb</code> <span class="resume">Regroupe des factorielles.</span></h3>
+<p class="syntaxe"><code>factcomb(expr)</code></p>
+<p>Combine des factorielles : par exemple (n+1)·n! devient (n+1)!.</p>
+<table class="exemples"><tbody>
+<tr><td><code>factcomb((n+1)*n!)</code></td><td class="fleche">→</td><td><code>(n+1)!</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-factor" data-cherche="factor factorise. polynomes et fractions">
+<h3><code>factor</code> <span class="resume">Factorise.</span></h3>
+<p class="syntaxe"><code>factor(expr)</code></p>
+<p>Factorise un polynôme sur les entiers (ou une fraction rationnelle), ou décompose un entier en facteurs premiers.</p>
+<table class="exemples"><tbody>
+<tr><td><code>factor(x^2-5*x+6)</code></td><td class="fleche">→</td><td><code>(x-3)*(x-2)</code></td></tr>
+<tr><td><code>factor(360)</code></td><td class="fleche">→</td><td><code>2^3*3^2*5</code></td></tr>
+<tr><td><code>factor((x^2-1)/(x^2+2*x+1))</code></td><td class="fleche">→</td><td><code>(x-1)/(x+1)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : analyse.mac, arithmetique.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-gcd" data-cherche="gcd pgcd de deux entiers ou de deux polynomes. polynomes et fractions">
+<h3><code>gcd</code> <span class="resume">PGCD de deux entiers ou de deux polynômes.</span></h3>
+<p class="syntaxe"><code>gcd(a, b)</code></p>
+<p>Renvoie le plus grand commun diviseur. Pour plusieurs éléments : lreduce(gcd, L).</p>
+<table class="exemples"><tbody>
+<tr><td><code>gcd(84, 120)</code></td><td class="fleche">→</td><td><code>12</code></td></tr>
+<tr><td><code>gcd(x^2-1, x^2+2*x+1)</code></td><td class="fleche">→</td><td><code>x+1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, geometrie.mac</p>
+</article>
+<article class="entree" id="f-gcdex" data-cherche="gcdex coefficients de bezout pour des polynomes. polynomes et fractions">
+<h3><code>gcdex</code> <span class="resume">Coefficients de Bézout pour des polynômes.</span></h3>
+<p class="syntaxe"><code>gcdex(A, B, x)</code></p>
+<p>Renvoie [U, V, D] avec U·A + V·B = D, où D est un PGCD de A et B.</p>
+<table class="exemples"><tbody>
+<tr><td><code>gcdex(x^2+1, x+1, x)</code></td><td class="fleche">→</td><td><code>[1/2,-(x-1)/2,1]</code></td></tr>
+</tbody></table>
+<p class="remarque">Pour les entiers, gcdex donne aussi [u, v, d] avec u·a + v·b = d.</p>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-hipow" data-cherche="hipow plus haut degre en x. polynomes et fractions">
+<h3><code>hipow</code> <span class="resume">Plus haut degré en x.</span></h3>
+<p class="syntaxe"><code>hipow(expr, x)</code></p>
+<p>Renvoie la plus grande puissance de x qui apparaît (l’expression doit être développée).</p>
+<table class="exemples"><tbody>
+<tr><td><code>hipow(x^3+2*x-1, x)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, polynomes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-horner" data-cherche="horner ecriture de horner. polynomes et fractions">
+<h3><code>horner</code> <span class="resume">Écriture de Horner.</span></h3>
+<p class="syntaxe"><code>horner(P, x)</code></p>
+<p>Récrit le polynôme sous la forme emboîtée de Horner, la plus économique pour le calculer.</p>
+<table class="exemples"><tbody>
+<tr><td><code>horner(2*x^3-3*x^2+x-5, x)</code></td><td class="fleche">→</td><td><code>x*(x*(2*x-3)+1)-5</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : analyse.mac</p>
+</article>
+<article class="entree" id="f-imagpart" data-cherche="imagpart partie imaginaire. polynomes et fractions">
+<h3><code>imagpart</code> <span class="resume">Partie imaginaire.</span></h3>
+<p class="syntaxe"><code>imagpart(z)</code></p>
+<p>Renvoie la partie imaginaire du nombre complexe z.</p>
+<table class="exemples"><tbody>
+<tr><td><code>imagpart(3-4*%i)</code></td><td class="fleche">→</td><td><code>-4</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-logcontract" data-cherche="logcontract regroupe des logarithmes. polynomes et fractions">
+<h3><code>logcontract</code> <span class="resume">Regroupe des logarithmes.</span></h3>
+<p class="syntaxe"><code>logcontract(expr)</code></p>
+<p>Transforme a·log(x) + log(y) en log(x^a·y).</p>
+<table class="exemples"><tbody>
+<tr><td><code>logcontract(2*log(x) + log(y))</code></td><td class="fleche">→</td><td><code>log(x^2*y)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-lopow" data-cherche="lopow plus petit degre en x. polynomes et fractions">
+<h3><code>lopow</code> <span class="resume">Plus petit degré en x.</span></h3>
+<p class="syntaxe"><code>lopow(expr, x)</code></p>
+<p>Renvoie la plus petite puissance de x qui apparaît.</p>
+<table class="exemples"><tbody>
+<tr><td><code>lopow(x^3+2*x^2, x)</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-minfactorial" data-cherche="minfactorial simplifie des quotients de factorielles. polynomes et fractions">
+<h3><code>minfactorial</code> <span class="resume">Simplifie des quotients de factorielles.</span></h3>
+<p class="syntaxe"><code>minfactorial(expr)</code></p>
+<p>Simplifie les quotients de factorielles dont les arguments diffèrent d’un entier.</p>
+<table class="exemples"><tbody>
+<tr><td><code>minfactorial((n+2)!/n!)</code></td><td class="fleche">→</td><td><code>(n+1)*(n+2)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-num" data-cherche="num numerateur. polynomes et fractions">
+<h3><code>num</code> <span class="resume">Numérateur.</span></h3>
+<p class="syntaxe"><code>num(expr)</code></p>
+<p>Renvoie le numérateur d’une fraction telle qu’elle est écrite (sans la réduire).</p>
+<table class="exemples"><tbody>
+<tr><td><code>num((x+1)/(x-2))</code></td><td class="fleche">→</td><td><code>x+1</code></td></tr>
+<tr><td><code>num(3/4)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-partfrac" data-cherche="partfrac decomposition en elements simples. polynomes et fractions">
+<h3><code>partfrac</code> <span class="resume">Décomposition en éléments simples.</span></h3>
+<p class="syntaxe"><code>partfrac(F, x)</code></p>
+<p>Décompose la fraction rationnelle F en somme d’éléments simples.</p>
+<table class="exemples"><tbody>
+<tr><td><code>partfrac(1/(x^2-1), x)</code></td><td class="fleche">→</td><td><code>1/(2*(x-1))-1/(2*(x+1))</code></td></tr>
+<tr><td><code>partfrac((x+3)/((x-1)*(x+1)^2), x)</code></td><td class="fleche">→</td><td><code>(-1/(x+1))-1/(x+1)^2+1/(x-1)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-poly_reduced_grobner" data-cherche="poly_reduced_grobner base de grobner reduite. polynomes et fractions">
+<h3><code>poly_reduced_grobner</code> <span class="resume">Base de Gröbner réduite.</span></h3>
+<p class="syntaxe"><code>poly_reduced_grobner([P1, P2, …], [x, y, …])</code></p>
+<p>Calcule la base de Gröbner réduite du système de polynômes (paquet grobner). Avec poly_monomial_order : lex, la dernière équation ne contient plus que la dernière variable : c’est l’outil de la macro eliminer.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([poly_monomial_order : lex], poly_reduced_grobner([x+y+z-6, x-y+z-2, 2*x+y-z-1], [x,y,z]))</code></td><td class="fleche">→</td><td><code>[y-2,z-3,x-1]</code></td></tr>
+</tbody></table>
+<p class="remarque">Voir aussi la fiche mathématique « Bases de Gröbner ».</p>
+<p class="usage">Utilisée dans : systèmes.mac</p>
+</article>
+<article class="entree" id="f-polynomialp" data-cherche="polynomialp teste si une expression est un polynome. polynomes et fractions">
+<h3><code>polynomialp</code> <span class="resume">Teste si une expression est un polynôme.</span></h3>
+<p class="syntaxe"><code>polynomialp(expr, [x, …])</code></p>
+<p>Renvoie true si expr est un polynôme (à exposants entiers positifs) des variables données.</p>
+<table class="exemples"><tbody>
+<tr><td><code>polynomialp(3*x^2+1, [x])</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>polynomialp(1/x, [x])</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-psubst" data-cherche="psubst substitution simultanee. polynomes et fractions">
+<h3><code>psubst</code> <span class="resume">Substitution simultanée.</span></h3>
+<p class="syntaxe"><code>psubst([a = b, c = d], expr)</code></p>
+<p>Comme subst, mais toutes les substitutions sont faites en même temps (utile pour échanger deux variables).</p>
+<table class="exemples"><tbody>
+<tr><td><code>psubst([x = y, y = x], x^2 + 2*y)</code></td><td class="fleche">→</td><td><code>y^2+2*x</code></td></tr>
+<tr><td><code>subst([x = y, y = x], x^2 + 2*y)</code></td><td class="fleche">→</td><td><code>x^2+2*x</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-quotient" data-cherche="quotient quotient de la division euclidienne. polynomes et fractions">
+<h3><code>quotient</code> <span class="resume">Quotient de la division euclidienne.</span></h3>
+<p class="syntaxe"><code>quotient(A, B, x)</code></p>
+<p>Premier élément de divide(A, B, x).</p>
+<table class="exemples"><tbody>
+<tr><td><code>quotient(x^3+2*x+1, x^2+1, x)</code></td><td class="fleche">→</td><td><code>x</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, descriptive.mac</p>
+</article>
+<article class="entree" id="f-radcan" data-cherche="radcan simplifie racines, puissances et logarithmes. polynomes et fractions">
+<h3><code>radcan</code> <span class="resume">Simplifie racines, puissances et logarithmes.</span></h3>
+<p class="syntaxe"><code>radcan(expr)</code></p>
+<p>Met sous forme canonique les expressions contenant des racines, des exponentielles et des logarithmes.</p>
+<table class="exemples"><tbody>
+<tr><td><code>radcan(exp(2*log(x)))</code></td><td class="fleche">→</td><td><code>x^2</code></td></tr>
+<tr><td><code>radcan(sqrt(4*x^2))</code></td><td class="fleche">→</td><td><code>2*abs(x)</code></td></tr>
+<tr><td><code>radcan(log(x*y) - log(x))</code></td><td class="fleche">→</td><td><code>log(y)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, matrices.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-rat" data-cherche="rat forme rationnelle canonique. polynomes et fractions">
+<h3><code>rat</code> <span class="resume">Forme rationnelle canonique.</span></h3>
+<p class="syntaxe"><code>rat(expr)</code></p>
+<p>Met expr sous la forme interne « CRE » de Maxima (affichée avec /R/), rapide pour les calculs sur les polynômes. Les nombres décimaux sont convertis en fractions.</p>
+<table class="exemples"><tbody>
+<tr><td><code>rat((x+1)^2)</code></td><td class="fleche">→</td><td><code>x^2+2*x+1</code></td></tr>
+<tr><td><code>rat(0.25)</code></td><td class="fleche">→</td><td><code>1/4</code><div class="affiche">Maxima affiche aussi : <code>rat: replaced 0.25 by 1/4 = 0.25</code></div></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-ratcoeff" data-cherche="ratcoeff coefficient de x^n (apres developpement). polynomes et fractions">
+<h3><code>ratcoeff</code> <span class="resume">Coefficient de x^n (après développement).</span></h3>
+<p class="syntaxe"><code>ratcoeff(expr, x, n)</code></p>
+<p>Comme coeff, mais l’expression est d’abord développée : fonctionne même si elle est écrite sous forme factorisée.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratcoeff((x+1)^3, x, 2)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-ratdenom" data-cherche="ratdenom denominateur apres mise au meme denominateur. polynomes et fractions">
+<h3><code>ratdenom</code> <span class="resume">Dénominateur après mise au même dénominateur.</span></h3>
+<p class="syntaxe"><code>ratdenom(expr)</code></p>
+<p>Réduit expr au même dénominateur puis renvoie le dénominateur.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratdenom(1/x + 1/y)</code></td><td class="fleche">→</td><td><code>x*y</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-ratdisrep" data-cherche="ratdisrep retour a la forme generale. polynomes et fractions">
+<h3><code>ratdisrep</code> <span class="resume">Retour à la forme générale.</span></h3>
+<p class="syntaxe"><code>ratdisrep(expr)</code></p>
+<p>Convertit une expression de forme rat (/R/) en expression ordinaire.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratdisrep(rat(x^2+2*x+1))</code></td><td class="fleche">→</td><td><code>x^2+2*x+1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-ratnumer" data-cherche="ratnumer numerateur apres mise au meme denominateur. polynomes et fractions">
+<h3><code>ratnumer</code> <span class="resume">Numérateur après mise au même dénominateur.</span></h3>
+<p class="syntaxe"><code>ratnumer(expr)</code></p>
+<p>Réduit expr au même dénominateur puis renvoie le numérateur.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratnumer(1/x + 1/y)</code></td><td class="fleche">→</td><td><code>y+x</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-ratnump" data-cherche="ratnump teste si x est un nombre rationnel. polynomes et fractions">
+<h3><code>ratnump</code> <span class="resume">Teste si x est un nombre rationnel.</span></h3>
+<p class="syntaxe"><code>ratnump(x)</code></p>
+<p>Renvoie true pour un entier ou une fraction d’entiers.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratnump(3/4)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>ratnump(sqrt(2))</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-ratsimp" data-cherche="ratsimp simplifie une expression rationnelle. polynomes et fractions">
+<h3><code>ratsimp</code> <span class="resume">Simplifie une expression rationnelle.</span></h3>
+<p class="syntaxe"><code>ratsimp(expr)</code></p>
+<p>Réduit au même dénominateur et simplifie. Avec algebraic : true, simplifie aussi les racines au dénominateur.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratsimp(1/x + 1/(x+1))</code></td><td class="fleche">→</td><td><code>(2*x+1)/(x^2+x)</code></td></tr>
+<tr><td><code>ratsimp((x^2-1)/(x-1))</code></td><td class="fleche">→</td><td><code>x+1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-realpart" data-cherche="realpart partie reelle. polynomes et fractions">
+<h3><code>realpart</code> <span class="resume">Partie réelle.</span></h3>
+<p class="syntaxe"><code>realpart(z)</code></p>
+<p>Renvoie la partie réelle du nombre complexe z.</p>
+<table class="exemples"><tbody>
+<tr><td><code>realpart(3-4*%i)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-rectform" data-cherche="rectform forme algebrique d’un complexe. polynomes et fractions">
+<h3><code>rectform</code> <span class="resume">Forme algébrique d’un complexe.</span></h3>
+<p class="syntaxe"><code>rectform(z)</code></p>
+<p>Écrit z sous la forme a + b·%i.</p>
+<table class="exemples"><tbody>
+<tr><td><code>rectform((1+%i)^2)</code></td><td class="fleche">→</td><td><code>2*%i</code></td></tr>
+<tr><td><code>rectform(1/(1+%i))</code></td><td class="fleche">→</td><td><code>1/2-%i/2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-remainder" data-cherche="remainder reste de la division euclidienne. polynomes et fractions">
+<h3><code>remainder</code> <span class="resume">Reste de la division euclidienne.</span></h3>
+<p class="syntaxe"><code>remainder(A, B, x)</code></p>
+<p>Second élément de divide(A, B, x).</p>
+<table class="exemples"><tbody>
+<tr><td><code>remainder(x^3+2*x+1, x^2+1, x)</code></td><td class="fleche">→</td><td><code>x+1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-trigreduce" data-cherche="trigreduce linearise une expression trigonometrique. polynomes et fractions">
+<h3><code>trigreduce</code> <span class="resume">Linéarise une expression trigonométrique.</span></h3>
+<p class="syntaxe"><code>trigreduce(expr)</code></p>
+<p>Remplace les puissances et produits de sinus et cosinus par des sinus et cosinus d’angles multiples.</p>
+<table class="exemples"><tbody>
+<tr><td><code>trigreduce(cos(x)^2)</code></td><td class="fleche">→</td><td><code>(cos(2*x)+1)/2</code></td></tr>
+<tr><td><code>trigreduce(2*sin(x)*cos(x))</code></td><td class="fleche">→</td><td><code>sin(2*x)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-trigsimp" data-cherche="trigsimp simplifie une expression trigonometrique. polynomes et fractions">
+<h3><code>trigsimp</code> <span class="resume">Simplifie une expression trigonométrique.</span></h3>
+<p class="syntaxe"><code>trigsimp(expr)</code></p>
+<p>Utilise sin² + cos² = 1 pour simplifier.</p>
+<table class="exemples"><tbody>
+<tr><td><code>trigsimp(sin(x)^2 + cos(x)^2)</code></td><td class="fleche">→</td><td><code>1</code></td></tr>
+<tr><td><code>trigsimp(1 - cos(x)^2)</code></td><td class="fleche">→</td><td><code>sin(x)^2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, matrices.mac, polynomes.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-nombres-et-arithmetique">
+<h2>Nombres et arithmétique</h2>
+<article class="entree" id="f-abs" data-cherche="abs valeur absolue. nombres et arithmetique">
+<h3><code>abs</code> <span class="resume">Valeur absolue.</span></h3>
+<p class="syntaxe"><code>abs(x)</code></p>
+<p>Valeur absolue d’un nombre ou d’une expression (module pour un complexe).</p>
+<table class="exemples"><tbody>
+<tr><td><code>abs(-7)</code></td><td class="fleche">→</td><td><code>7</code></td></tr>
+<tr><td><code>abs(3-4*%i)</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, descriptive.mac, geometrie.mac, matrices.mac, polynomes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-acos" data-cherche="acos arc cosinus. nombres et arithmetique">
+<h3><code>acos</code> <span class="resume">Arc cosinus.</span></h3>
+<p class="syntaxe"><code>acos(x)</code></p>
+<p>Angle entre 0 et π dont le cosinus vaut x. Sert au calcul d’angles entre vecteurs.</p>
+<table class="exemples"><tbody>
+<tr><td><code>acos(1/2)</code></td><td class="fleche">→</td><td><code>%pi/3</code></td></tr>
+<tr><td><code>acos(-1)</code></td><td class="fleche">→</td><td><code>%pi</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, matrices.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-asin" data-cherche="asin arc sinus. nombres et arithmetique">
+<h3><code>asin</code> <span class="resume">Arc sinus.</span></h3>
+<p class="syntaxe"><code>asin(x)</code></p>
+<p>Angle entre −π/2 et π/2 dont le sinus vaut x.</p>
+<table class="exemples"><tbody>
+<tr><td><code>asin(1/2)</code></td><td class="fleche">→</td><td><code>%pi/6</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-atan2" data-cherche="atan2 angle d’un point du plan. nombres et arithmetique">
+<h3><code>atan2</code> <span class="resume">Angle d’un point du plan.</span></h3>
+<p class="syntaxe"><code>atan2(y, x)</code></p>
+<p>Angle (entre −π et π) du point de coordonnées (x, y) : attention à l’ordre y, x. Contrairement à atan(y/x), il tient compte du quadrant.</p>
+<table class="exemples"><tbody>
+<tr><td><code>atan2(1, 1)</code></td><td class="fleche">→</td><td><code>%pi/4</code></td></tr>
+<tr><td><code>atan2(1, -1)</code></td><td class="fleche">→</td><td><code>(3*%pi)/4</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-bfloat" data-cherche="bfloat valeur decimale en grande precision. nombres et arithmetique">
+<h3><code>bfloat</code> <span class="resume">Valeur décimale en grande précision.</span></h3>
+<p class="syntaxe"><code>bfloat(expr)</code></p>
+<p>Comme float, mais avec fpprec chiffres significatifs (affichage avec b0).</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([fpprec : 30], bfloat(%pi))</code></td><td class="fleche">→</td><td><code>3.14159265358979323846264338328b0</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : nombres.mac</p>
+</article>
+<article class="entree" id="f-cf" data-cherche="cf fraction continue. nombres et arithmetique">
+<h3><code>cf</code> <span class="resume">Fraction continue.</span></h3>
+<p class="syntaxe"><code>cf(x)</code></p>
+<p>Renvoie la liste des quotients partiels de la fraction continue de x (rationnel ou racine carrée).</p>
+<table class="exemples"><tbody>
+<tr><td><code>cf(45/16)</code></td><td class="fleche">→</td><td><code>[2,1,4,3]</code></td></tr>
+<tr><td><code>cf(sqrt(2))</code></td><td class="fleche">→</td><td><code>[1,2]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : nombres.mac, rationnels.mac</p>
+</article>
+<article class="entree" id="f-cfdisrep" data-cherche="cfdisrep ecrit une fraction continue. nombres et arithmetique">
+<h3><code>cfdisrep</code> <span class="resume">Écrit une fraction continue.</span></h3>
+<p class="syntaxe"><code>cfdisrep(L)</code></p>
+<p>Transforme une liste [a0, a1, …] en fraction continue écrite en étages.</p>
+<table class="exemples"><tbody>
+<tr><td><code>cfdisrep([2,1,4,3])</code></td><td class="fleche">→</td><td><code>2+1/(1+1/(4+1/3))</code></td></tr>
+<tr><td><code>ratsimp(cfdisrep([2,1,4,3]))</code></td><td class="fleche">→</td><td><code>45/16</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : nombres.mac, rationnels.mac</p>
+</article>
+<article class="entree" id="f-cos" data-cherche="cos cosinus. nombres et arithmetique">
+<h3><code>cos</code> <span class="resume">Cosinus.</span></h3>
+<p class="syntaxe"><code>cos(x)</code></p>
+<p>Cosinus de x (en radians), avec les valeurs exactes connues.</p>
+<table class="exemples"><tbody>
+<tr><td><code>cos(%pi/4)</code></td><td class="fleche">→</td><td><code>1/sqrt(2)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, matrices.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-divisors" data-cherche="divisors diviseurs positifs. nombres et arithmetique">
+<h3><code>divisors</code> <span class="resume">Diviseurs positifs.</span></h3>
+<p class="syntaxe"><code>divisors(n)</code></p>
+<p>Renvoie l’ensemble des diviseurs positifs de l’entier n.</p>
+<table class="exemples"><tbody>
+<tr><td><code>divisors(60)</code></td><td class="fleche">→</td><td><code>{1,2,3,4,5,6,10,12,15,20,30,60}</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-entier" data-cherche="entier partie entiere. nombres et arithmetique">
+<h3><code>entier</code> <span class="resume">Partie entière.</span></h3>
+<p class="syntaxe"><code>entier(x)</code></p>
+<p>Ancien nom de floor : plus grand entier inférieur ou égal à x.</p>
+<table class="exemples"><tbody>
+<tr><td><code>entier(7/2)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : nombres.mac</p>
+</article>
+<article class="entree" id="f-evenp" data-cherche="evenp teste si un entier est pair. nombres et arithmetique">
+<h3><code>evenp</code> <span class="resume">Teste si un entier est pair.</span></h3>
+<p class="syntaxe"><code>evenp(n)</code></p>
+<p>Renvoie true si n est un entier pair. Maxima propose aussi oddp (impair).</p>
+<table class="exemples"><tbody>
+<tr><td><code>evenp(10)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>evenp(7)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+<article class="entree" id="f-float" data-cherche="float valeur decimale. nombres et arithmetique">
+<h3><code>float</code> <span class="resume">Valeur décimale.</span></h3>
+<p class="syntaxe"><code>float(expr)</code></p>
+<p>Remplace les nombres exacts par leur valeur décimale (environ 16 chiffres). C’est aussi le nom d’une variable d’option : float : true a le même effet sur tous les calculs.</p>
+<table class="exemples"><tbody>
+<tr><td><code>float(%pi)</code></td><td class="fleche">→</td><td><code>3.141592653589793</code></td></tr>
+<tr><td><code>float(2/3)</code></td><td class="fleche">→</td><td><code>0.6666666666666666</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : equations.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, rationnels.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-floor" data-cherche="floor partie entiere (inferieure). nombres et arithmetique">
+<h3><code>floor</code> <span class="resume">Partie entière (inférieure).</span></h3>
+<p class="syntaxe"><code>floor(x)</code></p>
+<p>Plus grand entier inférieur ou égal à x.</p>
+<table class="exemples"><tbody>
+<tr><td><code>floor(3.7)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+<tr><td><code>floor(-3.7)</code></td><td class="fleche">→</td><td><code>-4</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : nombres.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-inv_mod" data-cherche="inv_mod inverse modulo n. nombres et arithmetique">
+<h3><code>inv_mod</code> <span class="resume">Inverse modulo n.</span></h3>
+<p class="syntaxe"><code>inv_mod(a, n)</code></p>
+<p>Renvoie l’entier b tel que a·b ≡ 1 (mod n), ou false si a n’est pas inversible modulo n.</p>
+<table class="exemples"><tbody>
+<tr><td><code>inv_mod(3, 7)</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+<tr><td><code>inv_mod(4, 8)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-max" data-cherche="max plus grand de plusieurs nombres. nombres et arithmetique">
+<h3><code>max</code> <span class="resume">Plus grand de plusieurs nombres.</span></h3>
+<p class="syntaxe"><code>max(a, b, …)</code></p>
+<p>Renvoie le plus grand des arguments. Pour une liste : lmax(L) ou apply(max, L).</p>
+<table class="exemples"><tbody>
+<tr><td><code>max(3, 8, 1)</code></td><td class="fleche">→</td><td><code>8</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-min" data-cherche="min plus petit de plusieurs nombres. nombres et arithmetique">
+<h3><code>min</code> <span class="resume">Plus petit de plusieurs nombres.</span></h3>
+<p class="syntaxe"><code>min(a, b, …)</code></p>
+<p>Renvoie le plus petit des arguments. Pour une liste : lmin(L).</p>
+<table class="exemples"><tbody>
+<tr><td><code>min(3, 8, 1)</code></td><td class="fleche">→</td><td><code>1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-mod" data-cherche="mod reste modulo n. nombres et arithmetique">
+<h3><code>mod</code> <span class="resume">Reste modulo n.</span></h3>
+<p class="syntaxe"><code>mod(a, n)</code></p>
+<p>Reste de a modulo n, toujours compris entre 0 et n−1 pour n &gt; 0 (même si a est négatif).</p>
+<table class="exemples"><tbody>
+<tr><td><code>mod(17, 5)</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+<tr><td><code>mod(-17, 5)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, listes.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-next_prime" data-cherche="next_prime nombre premier suivant. nombres et arithmetique">
+<h3><code>next_prime</code> <span class="resume">Nombre premier suivant.</span></h3>
+<p class="syntaxe"><code>next_prime(n)</code></p>
+<p>Plus petit nombre premier strictement supérieur à n.</p>
+<table class="exemples"><tbody>
+<tr><td><code>next_prime(100)</code></td><td class="fleche">→</td><td><code>101</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-prev_prime" data-cherche="prev_prime nombre premier precedent. nombres et arithmetique">
+<h3><code>prev_prime</code> <span class="resume">Nombre premier précédent.</span></h3>
+<p class="syntaxe"><code>prev_prime(n)</code></p>
+<p>Plus grand nombre premier strictement inférieur à n.</p>
+<table class="exemples"><tbody>
+<tr><td><code>prev_prime(100)</code></td><td class="fleche">→</td><td><code>97</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-primep" data-cherche="primep teste si un entier est premier. nombres et arithmetique">
+<h3><code>primep</code> <span class="resume">Teste si un entier est premier.</span></h3>
+<p class="syntaxe"><code>primep(n)</code></p>
+<p>Renvoie true si n est un nombre premier.</p>
+<table class="exemples"><tbody>
+<tr><td><code>primep(97)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>primep(91)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+<article class="entree" id="f-primes" data-cherche="primes nombres premiers d’un intervalle. nombres et arithmetique">
+<h3><code>primes</code> <span class="resume">Nombres premiers d’un intervalle.</span></h3>
+<p class="syntaxe"><code>primes(a, b)</code></p>
+<p>Renvoie la liste des nombres premiers compris entre a et b.</p>
+<table class="exemples"><tbody>
+<tr><td><code>primes(10, 40)</code></td><td class="fleche">→</td><td><code>[11,13,17,19,23,29,31,37]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac</p>
+</article>
+<article class="entree" id="f-random" data-cherche="random nombre aleatoire. nombres et arithmetique">
+<h3><code>random</code> <span class="resume">Nombre aléatoire.</span></h3>
+<p class="syntaxe"><code>random(n)</code></p>
+<p>Pour un entier n, renvoie un entier aléatoire entre 0 et n−1 ; pour un décimal x, un décimal aléatoire entre 0 et x.</p>
+<table class="exemples"><tbody>
+<tr><td><code>random(6) + 1</code></td><td class="fleche">→</td><td><code>un entier entre 1 et 6, différent à chaque appel</code></td></tr>
+</tbody></table>
+<p class="remarque">Le résultat change à chaque appel.</p>
+<p class="usage">Utilisée dans : listes.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-round" data-cherche="round arrondi a l’entier le plus proche. nombres et arithmetique">
+<h3><code>round</code> <span class="resume">Arrondi à l’entier le plus proche.</span></h3>
+<p class="syntaxe"><code>round(x)</code></p>
+<p>Arrondit x à l’entier le plus proche.</p>
+<table class="exemples"><tbody>
+<tr><td><code>round(3.5)</code></td><td class="fleche">→</td><td><code>4</code></td></tr>
+<tr><td><code>round(2.4)</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-sign" data-cherche="sign signe d’une expression. nombres et arithmetique">
+<h3><code>sign</code> <span class="resume">Signe d’une expression.</span></h3>
+<p class="syntaxe"><code>sign(expr)</code></p>
+<p>Renvoie pos, neg, zero, pnz (signe inconnu)… en tenant compte des hypothèses déclarées avec assume.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sign(-5)</code></td><td class="fleche">→</td><td><code>neg</code></td></tr>
+<tr><td><code>sign(x^2+1)</code></td><td class="fleche">→</td><td><code>pos</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-sin" data-cherche="sin sinus. nombres et arithmetique">
+<h3><code>sin</code> <span class="resume">Sinus.</span></h3>
+<p class="syntaxe"><code>sin(x)</code></p>
+<p>Sinus de x (en radians), avec les valeurs exactes connues.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sin(%pi/6)</code></td><td class="fleche">→</td><td><code>1/2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-sqrt" data-cherche="sqrt racine carree. nombres et arithmetique">
+<h3><code>sqrt</code> <span class="resume">Racine carrée.</span></h3>
+<p class="syntaxe"><code>sqrt(x)</code></p>
+<p>Racine carrée exacte, simplifiée quand c’est possible.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sqrt(12)</code></td><td class="fleche">→</td><td><code>2*sqrt(3)</code></td></tr>
+<tr><td><code>sqrt(50)</code></td><td class="fleche">→</td><td><code>5*sqrt(2)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, descriptive.mac, geometrie.mac, matrices.mac, polynomes.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-calcul-et-equations">
+<h2>Calcul et équations</h2>
+<article class="entree" id="f-diff" data-cherche="diff derivee. calcul et equations">
+<h3><code>diff</code> <span class="resume">Dérivée.</span></h3>
+<p class="syntaxe"><code>diff(f, x) ; diff(f, x, n)</code></p>
+<p>Dérivée de f par rapport à x (n fois si n est donné).</p>
+<table class="exemples"><tbody>
+<tr><td><code>diff(x^3*sin(x), x)</code></td><td class="fleche">→</td><td><code>3*x^2*sin(x)+x^3*cos(x)</code></td></tr>
+<tr><td><code>diff(x^4, x, 2)</code></td><td class="fleche">→</td><td><code>12*x^2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-ev" data-cherche="ev evalue avec des options. calcul et equations">
+<h3><code>ev</code> <span class="resume">Évalue avec des options.</span></h3>
+<p class="syntaxe"><code>ev(expr, options…)</code></p>
+<p>Évalue expr en appliquant des options (numer, simpsum, nouns…) ou des valeurs (x = 2). La forme abrégée expr, option est très courante.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ev(x^2 + 1, x = 3)</code></td><td class="fleche">→</td><td><code>10</code></td></tr>
+<tr><td><code>ev(sqrt(2), numer)</code></td><td class="fleche">→</td><td><code>1.414213562373095</code></td></tr>
+<tr><td><code>ev('diff(x^2, x), nouns)</code></td><td class="fleche">→</td><td><code>2*x</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, matrices.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-limit" data-cherche="limit limite. calcul et equations">
+<h3><code>limit</code> <span class="resume">Limite.</span></h3>
+<p class="syntaxe"><code>limit(f, x, a) ; limit(f, x, a, plus)</code></p>
+<p>Limite de f quand x tend vers a (a peut être inf ou minf). plus ou minus : limite à droite ou à gauche.</p>
+<table class="exemples"><tbody>
+<tr><td><code>limit(sin(x)/x, x, 0)</code></td><td class="fleche">→</td><td><code>1</code></td></tr>
+<tr><td><code>limit((2*x+1)/(x-3), x, inf)</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+<tr><td><code>limit(1/x, x, 0, plus)</code></td><td class="fleche">→</td><td><code>inf</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-linsolve" data-cherche="linsolve resout un systeme lineaire. calcul et equations">
+<h3><code>linsolve</code> <span class="resume">Résout un système linéaire.</span></h3>
+<p class="syntaxe"><code>linsolve([éq1, …], [x, …])</code></p>
+<p>Renvoie la liste [x = …, y = …]. S’il y a une infinité de solutions, les inconnues libres sont exprimées avec des paramètres %r1, %r2… ; s’il n’y en a pas, la liste est vide.</p>
+<table class="exemples"><tbody>
+<tr><td><code>linsolve([x+y+z = 6, x-y+z = 2, 2*x+y-z = 1], [x,y,z])</code></td><td class="fleche">→</td><td><code>[x = 1,y = 2,z = 3]</code></td></tr>
+<tr><td><code>linsolve([x+y = 1, 2*x+2*y = 2], [x,y])</code></td><td class="fleche">→</td><td><code>[x = 1-%r1,y = %r1]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : alias.mac, geometrie.mac</p>
+</article>
+<article class="entree" id="f-nusum" data-cherche="nusum somme sous forme fermee (algorithme de gosper). calcul et equations">
+<h3><code>nusum</code> <span class="resume">Somme sous forme fermée (algorithme de Gosper).</span></h3>
+<p class="syntaxe"><code>nusum(expr, k, a, n)</code></p>
+<p>Calcule une formule pour la somme de a à n quand le terme est hypergéométrique, ou laisse la somme non calculée s’il n’en existe pas.</p>
+<table class="exemples"><tbody>
+<tr><td><code>nusum(k*2^k, k, 0, n)</code></td><td class="fleche">→</td><td><code>(n-1)*2^(n+1)+2</code></td></tr>
+<tr><td><code>nusum(1/(k*(k+1)), k, 1, n)</code></td><td class="fleche">→</td><td><code>n/(n+1)</code></td></tr>
+</tbody></table>
+<p class="remarque">Voir la fiche mathématique « Algorithme de Gosper ».</p>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-simplify_sum" data-cherche="simplify_sum simplifie une somme (gosper, zeilberger…). calcul et equations">
+<h3><code>simplify_sum</code> <span class="resume">Simplifie une somme (Gosper, Zeilberger…).</span></h3>
+<p class="syntaxe"><code>simplify_sum(expr)</code></p>
+<p>Paquet simplify_sum : essaie plusieurs méthodes pour calculer une somme écrite avec sum ou ’sum, y compris des séries.</p>
+<table class="exemples"><tbody>
+<tr><td><code>simplify_sum(sum(binomial(n,k), k, 0, n))</code></td><td class="fleche">→</td><td><code>2^n</code></td></tr>
+<tr><td><code>simplify_sum(sum(1/k^2, k, 1, inf))</code></td><td class="fleche">→</td><td><code>%pi^2/6</code></td></tr>
+</tbody></table>
+<p class="remarque">Voir la fiche mathématique « Algorithme de Zeilberger ».</p>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-solve" data-cherche="solve resout une equation ou un systeme. calcul et equations">
+<h3><code>solve</code> <span class="resume">Résout une équation ou un système.</span></h3>
+<p class="syntaxe"><code>solve(éq, x) ; solve([éq1, …], [x, …])</code></p>
+<p>Renvoie la liste des solutions sous la forme x = … (ou une liste de listes pour un système). Après l’appel, la variable multiplicities contient les multiplicités.</p>
+<table class="exemples"><tbody>
+<tr><td><code>solve(x^2-5*x+6 = 0, x)</code></td><td class="fleche">→</td><td><code>[x = 3,x = 2]</code></td></tr>
+<tr><td><code>solve([x+y = 3, x-y = 1], [x,y])</code></td><td class="fleche">→</td><td><code>[[x = 2,y = 1]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : alias.mac, equations.mac, geometrie.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-solve_rec" data-cherche="solve_rec forme explicite d’une suite recurrente. calcul et equations">
+<h3><code>solve_rec</code> <span class="resume">Forme explicite d’une suite récurrente.</span></h3>
+<p class="syntaxe"><code>solve_rec(relation, u[n], conditions…)</code></p>
+<p>Paquet solve_rec : résout une relation de récurrence linéaire. Sans conditions initiales, le résultat contient des constantes %k1, %k2…</p>
+<table class="exemples"><tbody>
+<tr><td><code>solve_rec(u[n+1] = 2*u[n] + 3, u[n], u[0] = 1)</code></td><td class="fleche">→</td><td><code>u[n] = 2^(n+2)-3</code></td></tr>
+<tr><td><code>solve_rec(u[n+2] = u[n+1] + u[n], u[n])</code></td><td class="fleche">→</td><td><code>u[n] = ((sqrt(5)-1)^n*%k[1]*(-1)^n)/2^n+((sqrt(5)+1)^n*%k[2])/2^n</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-subst" data-cherche="subst remplace une variable par une valeur. calcul et equations">
+<h3><code>subst</code> <span class="resume">Remplace une variable par une valeur.</span></h3>
+<p class="syntaxe"><code>subst(a = b, expr) ; subst([a = b, …], expr)</code></p>
+<p>Remplace a par b dans expr. Avec une liste, les remplacements sont faits l’un après l’autre (voir psubst pour des remplacements simultanés).</p>
+<table class="exemples"><tbody>
+<tr><td><code>subst(x = 2, x^2 + 3*x)</code></td><td class="fleche">→</td><td><code>10</code></td></tr>
+<tr><td><code>subst([x = 1, y = 2], x + y^2)</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, equations.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-sum" data-cherche="sum somme. calcul et equations">
+<h3><code>sum</code> <span class="resume">Somme.</span></h3>
+<p class="syntaxe"><code>sum(expr, k, a, b)</code></p>
+<p>Somme des expr pour k de a à b. Avec des bornes littérales ou inf, la somme reste non calculée sauf si simpsum est vrai.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sum(k^2, k, 1, 10)</code></td><td class="fleche">→</td><td><code>385</code></td></tr>
+<tr><td><code>sum(k, k, 1, n)</code></td><td class="fleche">→</td><td><code>'sum(k,k,1,n)</code></td></tr>
+<tr><td><code>sum(k, k, 1, n), simpsum</code></td><td class="fleche">→</td><td><code>(n^2+n)/2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, matrices.mac, suites.mac, systèmes.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-statistiques">
+<h2>Statistiques</h2>
+<article class="entree" id="f-central_moment" data-cherche="central_moment moment centre d’ordre k. statistiques">
+<h3><code>central_moment</code> <span class="resume">Moment centré d’ordre k.</span></h3>
+<p class="syntaxe"><code>central_moment(L, k)</code></p>
+<p>Moyenne des (x − moyenne)^k (paquet descriptive). Pour k = 2, c’est la variance.</p>
+<table class="exemples"><tbody>
+<tr><td><code>central_moment([1,2,3,4,5], 2)</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-discrete_freq" data-cherche="discrete_freq valeurs et effectifs. statistiques">
+<h3><code>discrete_freq</code> <span class="resume">Valeurs et effectifs.</span></h3>
+<p class="syntaxe"><code>discrete_freq(L)</code></p>
+<p>Renvoie [valeurs distinctes, effectifs] (paquet descriptive).</p>
+<table class="exemples"><tbody>
+<tr><td><code>discrete_freq([a,b,a,c,a,b])</code></td><td class="fleche">→</td><td><code>[[a,b,c],[3,2,1]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-mean" data-cherche="mean moyenne. statistiques">
+<h3><code>mean</code> <span class="resume">Moyenne.</span></h3>
+<p class="syntaxe"><code>mean(L)</code></p>
+<p>Moyenne d’une liste de nombres (paquet descriptive) ; pour une matrice, moyenne de chaque colonne.</p>
+<table class="exemples"><tbody>
+<tr><td><code>mean([2,4,4,5,5,7,9])</code></td><td class="fleche">→</td><td><code>36/7</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-median" data-cherche="median mediane. statistiques">
+<h3><code>median</code> <span class="resume">Médiane.</span></h3>
+<p class="syntaxe"><code>median(L)</code></p>
+<p>Médiane d’une liste de nombres (paquet descriptive).</p>
+<table class="exemples"><tbody>
+<tr><td><code>median([2,4,4,5,5,7,9])</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+<tr><td><code>median([1,2,3,4])</code></td><td class="fleche">→</td><td><code>5/2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-noncentral_moment" data-cherche="noncentral_moment moment d’ordre k. statistiques">
+<h3><code>noncentral_moment</code> <span class="resume">Moment d’ordre k.</span></h3>
+<p class="syntaxe"><code>noncentral_moment(L, k)</code></p>
+<p>Moyenne des x^k (paquet descriptive).</p>
+<table class="exemples"><tbody>
+<tr><td><code>noncentral_moment([1,2,3,4,5], 2)</code></td><td class="fleche">→</td><td><code>11</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-random_permutation" data-cherche="random_permutation melange une liste. statistiques">
+<h3><code>random_permutation</code> <span class="resume">Mélange une liste.</span></h3>
+<p class="syntaxe"><code>random_permutation(L)</code></p>
+<p>Renvoie les éléments de L dans un ordre aléatoire.</p>
+<table class="exemples"><tbody>
+<tr><td><code>random_permutation([1,2,3,4,5])</code></td><td class="fleche">→</td><td><code>par exemple [3,4,5,2,1]</code></td></tr>
+</tbody></table>
+<p class="remarque">Le résultat change à chaque appel.</p>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+<article class="entree" id="f-subsample" data-cherche="subsample lignes d’un tableau qui verifient une condition. statistiques">
+<h3><code>subsample</code> <span class="resume">Lignes d’un tableau qui vérifient une condition.</span></h3>
+<p class="syntaxe"><code>subsample(M, condition)</code></p>
+<p>M est une matrice de données (une ligne par individu) ; renvoie la matrice des lignes v telles que condition(v) est vrai (paquet descriptive).</p>
+<table class="exemples"><tbody>
+<tr><td><code>subsample(matrix([1,12],[2,25],[3,31]), lambda([v], v[2] &gt; 20))</code></td><td class="fleche">→</td><td><code>matrix([2,25],[3,31])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-transform_sample" data-cherche="transform_sample calcule de nouvelles colonnes. statistiques">
+<h3><code>transform_sample</code> <span class="resume">Calcule de nouvelles colonnes.</span></h3>
+<p class="syntaxe"><code>transform_sample(M, [x, y, …], [expr, …])</code></p>
+<p>Nomme les colonnes de M (x, y…) et renvoie la matrice des colonnes calculées par les formules données (paquet descriptive).</p>
+<table class="exemples"><tbody>
+<tr><td><code>transform_sample(matrix([1,2],[3,4]), [x,y], [x+y, x*y])</code></td><td class="fleche">→</td><td><code>matrix([3,2],[7,12])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-var" data-cherche="var variance. statistiques">
+<h3><code>var</code> <span class="resume">Variance.</span></h3>
+<p class="syntaxe"><code>var(L)</code></p>
+<p>Variance d’une liste de nombres, avec division par n (paquet descriptive). var1 divise par n − 1.</p>
+<table class="exemples"><tbody>
+<tr><td><code>var([2,4,4,5,5,7,9])</code></td><td class="fleche">→</td><td><code>216/49</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, descriptive.mac, equations.mac, polynomes.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-expressions">
+<h2>Expressions</h2>
+<article class="entree" id="f-args" data-cherche="args arguments d’une expression. expressions">
+<h3><code>args</code> <span class="resume">Arguments d’une expression.</span></h3>
+<p class="syntaxe"><code>args(expr)</code></p>
+<p>Renvoie la liste des arguments de l’opérateur principal. args d’une matrice donne la liste de ses lignes.</p>
+<table class="exemples"><tbody>
+<tr><td><code>args(f(x, y))</code></td><td class="fleche">→</td><td><code>[x,y]</code></td></tr>
+<tr><td><code>args(matrix([1,2],[3,4]))</code></td><td class="fleche">→</td><td><code>[[1,2],[3,4]]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, descriptive.mac, ensembles.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-atom" data-cherche="atom teste si x est un atome. expressions">
+<h3><code>atom</code> <span class="resume">Teste si x est un atome.</span></h3>
+<p class="syntaxe"><code>atom(x)</code></p>
+<p>Renvoie true pour un nombre, un symbole ou une chaîne, false pour une expression composée (somme, liste…).</p>
+<table class="exemples"><tbody>
+<tr><td><code>atom(5)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>atom(x)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>atom(x+1)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-buildq" data-cherche="buildq construit une expression en y inserant des valeurs. expressions">
+<h3><code>buildq</code> <span class="resume">Construit une expression en y insérant des valeurs.</span></h3>
+<p class="syntaxe"><code>buildq([a, b, …], expr)</code></p>
+<p>Remplace a, b… dans expr par leurs valeurs, sans évaluer le reste. Utile pour fabriquer un lambda qui contient la valeur d’une variable locale.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([n : 3], buildq([n], lambda([x], x^n)))</code></td><td class="fleche">→</td><td><code>lambda([x],x^3)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac, ensembles.mac</p>
+</article>
+<article class="entree" id="f-equal" data-cherche="equal egalite mathematique. expressions">
+<h3><code>equal</code> <span class="resume">Égalité mathématique.</span></h3>
+<p class="syntaxe"><code>equal(a, b)</code></p>
+<p>S’utilise dans is : is(equal(a, b)) teste si a − b est nul après simplification, alors que a = b compare les écritures.</p>
+<table class="exemples"><tbody>
+<tr><td><code>is((x+1)^2 = x^2+2*x+1)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+<tr><td><code>is(equal((x+1)^2, x^2+2*x+1))</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : analyse.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-floatnump" data-cherche="floatnump teste si x est un nombre decimal. expressions">
+<h3><code>floatnump</code> <span class="resume">Teste si x est un nombre décimal.</span></h3>
+<p class="syntaxe"><code>floatnump(x)</code></p>
+<p>Renvoie true si x est un nombre à virgule flottante.</p>
+<table class="exemples"><tbody>
+<tr><td><code>floatnump(1.5)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>floatnump(3/2)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-freeof" data-cherche="freeof teste si une expression ne contient pas x. expressions">
+<h3><code>freeof</code> <span class="resume">Teste si une expression ne contient pas x.</span></h3>
+<p class="syntaxe"><code>freeof(x, expr)</code></p>
+<p>Renvoie true si x n’apparaît pas dans expr. Plusieurs variables : freeof(x, y, expr).</p>
+<table class="exemples"><tbody>
+<tr><td><code>freeof(z, x^2+y)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>freeof(x, x^2+y)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, geometrie.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-funmake" data-cherche="funmake construit un appel de fonction sans l’evaluer. expressions">
+<h3><code>funmake</code> <span class="resume">Construit un appel de fonction sans l’évaluer.</span></h3>
+<p class="syntaxe"><code>funmake(f, [a, b, …])</code></p>
+<p>Renvoie l’expression f(a, b, …) sans calculer f. Combiné avec nounify, construit une somme non évaluée.</p>
+<table class="exemples"><tbody>
+<tr><td><code>funmake(g, [x, 2])</code></td><td class="fleche">→</td><td><code>g(x,2)</code></td></tr>
+<tr><td><code>funmake(nounify(sum), [k^2, k, 1, n])</code></td><td class="fleche">→</td><td><code>'sum(k^2,k,1,n)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-integerp" data-cherche="integerp teste si x est un entier. expressions">
+<h3><code>integerp</code> <span class="resume">Teste si x est un entier.</span></h3>
+<p class="syntaxe"><code>integerp(x)</code></p>
+<p>Renvoie true si x est un entier explicite.</p>
+<table class="exemples"><tbody>
+<tr><td><code>integerp(12)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>integerp(12.0)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, descriptive.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-is" data-cherche="is evalue une proposition. expressions">
+<h3><code>is</code> <span class="resume">Évalue une proposition.</span></h3>
+<p class="syntaxe"><code>is(proposition)</code></p>
+<p>Renvoie true, false ou unknown. Nécessaire pour tester une égalité mathématique (et pas seulement une écriture identique) avec equal.</p>
+<table class="exemples"><tbody>
+<tr><td><code>is(3 &gt; 2)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>is(x^2 &gt; 0)</code></td><td class="fleche">→</td><td><code>unknown</code></td></tr>
+<tr><td><code>is(equal((x+1)^2, x^2+2*x+1))</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : analyse.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-lhs" data-cherche="lhs membre de gauche. expressions">
+<h3><code>lhs</code> <span class="resume">Membre de gauche.</span></h3>
+<p class="syntaxe"><code>lhs(éq)</code></p>
+<p>Renvoie le membre de gauche d’une équation ou d’une inégalité.</p>
+<table class="exemples"><tbody>
+<tr><td><code>lhs(2*x+1 = 5)</code></td><td class="fleche">→</td><td><code>2*x+1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-listofvars" data-cherche="listofvars variables d’une expression. expressions">
+<h3><code>listofvars</code> <span class="resume">Variables d’une expression.</span></h3>
+<p class="syntaxe"><code>listofvars(expr)</code></p>
+<p>Renvoie la liste des variables qui apparaissent dans expr. Sert à savoir si une équation est dans le plan (x, y) ou dans l’espace (x, y, z).</p>
+<table class="exemples"><tbody>
+<tr><td><code>listofvars(2*x - y + 3*z = 1)</code></td><td class="fleche">→</td><td><code>[x,y,z]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, geometrie.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-mapatom" data-cherche="mapatom teste si x est indivisible pour map. expressions">
+<h3><code>mapatom</code> <span class="resume">Teste si x est indivisible pour map.</span></h3>
+<p class="syntaxe"><code>mapatom(x)</code></p>
+<p>Comme atom, mais vrai aussi pour une variable indicée comme u[1].</p>
+<table class="exemples"><tbody>
+<tr><td><code>mapatom(u[1])</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>atom(u[1])</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, geometrie.mac</p>
+</article>
+<article class="entree" id="f-nounify" data-cherche="nounify forme « nom » d’une fonction. expressions">
+<h3><code>nounify</code> <span class="resume">Forme « nom » d’une fonction.</span></h3>
+<p class="syntaxe"><code>nounify(f)</code></p>
+<p>Renvoie la forme non évaluée (nom) de la fonction f : sert à reconnaître une somme ou une intégrale restée non calculée.</p>
+<table class="exemples"><tbody>
+<tr><td><code>freeof(nounify(sum), 'sum(k, k, 1, n))</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+<tr><td><code>freeof(nounify(sum), n^2)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-numberp" data-cherche="numberp teste si x est un nombre. expressions">
+<h3><code>numberp</code> <span class="resume">Teste si x est un nombre.</span></h3>
+<p class="syntaxe"><code>numberp(x)</code></p>
+<p>Renvoie true pour un entier, une fraction ou un décimal (pas pour %pi ni sqrt(2)).</p>
+<table class="exemples"><tbody>
+<tr><td><code>numberp(3/4)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>numberp(sqrt(2))</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, equations.mac, geometrie.mac, matrices.mac, polynomes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-op" data-cherche="op operateur principal. expressions">
+<h3><code>op</code> <span class="resume">Opérateur principal.</span></h3>
+<p class="syntaxe"><code>op(expr)</code></p>
+<p>Renvoie l’opérateur (ou la fonction) au sommet de l’expression : &quot;+&quot;, &quot;*&quot;, &quot;=&quot;, le nom d’une fonction…</p>
+<table class="exemples"><tbody>
+<tr><td><code>op(a+b)</code></td><td class="fleche">→</td><td><code>&quot;+&quot;</code></td></tr>
+<tr><td><code>op(x = 3)</code></td><td class="fleche">→</td><td><code>&quot;=&quot;</code></td></tr>
+<tr><td><code>op(f(x, y))</code></td><td class="fleche">→</td><td><code>f</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-part" data-cherche="part partie d’une expression. expressions">
+<h3><code>part</code> <span class="resume">Partie d’une expression.</span></h3>
+<p class="syntaxe"><code>part(expr, n) ; part(expr, n, m)</code></p>
+<p>Renvoie le n-ième argument de expr (part(expr, 0) donne l’opérateur) ; plusieurs indices descendent dans l’expression. Pour une liste, part(L, n) = L[n].</p>
+<table class="exemples"><tbody>
+<tr><td><code>part(a*x^2 + b, 1)</code></td><td class="fleche">→</td><td><code>a*x^2</code></td></tr>
+<tr><td><code>part([[1,2],[3,4]], 2, 1)</code></td><td class="fleche">→</td><td><code>3</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : arithmetique.mac, listes.mac</p>
+</article>
+<article class="entree" id="f-rhs" data-cherche="rhs membre de droite. expressions">
+<h3><code>rhs</code> <span class="resume">Membre de droite.</span></h3>
+<p class="syntaxe"><code>rhs(éq)</code></p>
+<p>Renvoie le membre de droite. Très utilisé pour lire les solutions de solve ou linsolve : map(rhs, sol).</p>
+<table class="exemples"><tbody>
+<tr><td><code>rhs(2*x+1 = 5)</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+<tr><td><code>map(rhs, [x = 1, y = 2])</code></td><td class="fleche">→</td><td><code>[1,2]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-scanmap" data-cherche="scanmap applique une fonction a toutes les sous-expressions. expressions">
+<h3><code>scanmap</code> <span class="resume">Applique une fonction à toutes les sous-expressions.</span></h3>
+<p class="syntaxe"><code>scanmap(f, expr)</code></p>
+<p>Parcourt expr de haut en bas et applique f à chaque sous-expression. Sert à repérer tous les termes u[n+k] d’une relation de récurrence.</p>
+<table class="exemples"><tbody>
+<tr><td><code>scanmap(lambda([t], if integerp(t) then 2*t else t), x^2 + 3*y)</code></td><td class="fleche">→</td><td><code>6*y+x^4</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-splice" data-cherche="splice insere les elements d’une liste comme arguments. expressions">
+<h3><code>splice</code> <span class="resume">Insère les éléments d’une liste comme arguments.</span></h3>
+<p class="syntaxe"><code>splice(L)</code></p>
+<p>S’utilise dans buildq : splice(L) est remplacé par les éléments de L séparés par des virgules.</p>
+<table class="exemples"><tbody>
+<tr><td><code>buildq([L : [a,b,c]], f(splice(L)))</code></td><td class="fleche">→</td><td><code>f(a,b,c)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac, ensembles.mac</p>
+</article>
+<article class="entree" id="f-subvarp" data-cherche="subvarp teste si x est une variable indicee. expressions">
+<h3><code>subvarp</code> <span class="resume">Teste si x est une variable indicée.</span></h3>
+<p class="syntaxe"><code>subvarp(x)</code></p>
+<p>Renvoie true pour une écriture comme u[n] ou a[1].</p>
+<table class="exemples"><tbody>
+<tr><td><code>subvarp(u[n])</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>subvarp(u)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-symbolp" data-cherche="symbolp teste si x est un symbole. expressions">
+<h3><code>symbolp</code> <span class="resume">Teste si x est un symbole.</span></h3>
+<p class="syntaxe"><code>symbolp(x)</code></p>
+<p>Renvoie true si x est un nom (variable non affectée).</p>
+<table class="exemples"><tbody>
+<tr><td><code>symbolp(x)</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+<tr><td><code>symbolp(3)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : analyse.mac, geometrie.mac, listes.mac, suites.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-chaines-de-caracteres">
+<h2>Chaînes de caractères</h2>
+<article class="entree" id="f-concat" data-cherche="concat assemble en un nom ou une chaine. chaines de caracteres">
+<h3><code>concat</code> <span class="resume">Assemble en un nom ou une chaîne.</span></h3>
+<p class="syntaxe"><code>concat(a, b, …)</code></p>
+<p>Comme sconcat, mais le résultat est un symbole si le premier argument est un symbole (utile pour fabriquer des noms x1, x2…).</p>
+<table class="exemples"><tbody>
+<tr><td><code>concat(x, 1)</code></td><td class="fleche">→</td><td><code>x1</code></td></tr>
+<tr><td><code>concat(&quot;a&quot;, &quot;b&quot;)</code></td><td class="fleche">→</td><td><code>&quot;ab&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-parse_string" data-cherche="parse_string chaine en expression. chaines de caracteres">
+<h3><code>parse_string</code> <span class="resume">Chaîne en expression.</span></h3>
+<p class="syntaxe"><code>parse_string(chaîne)</code></p>
+<p>Lit la chaîne comme une saisie Maxima et renvoie l’expression (sans l’évaluer).</p>
+<table class="exemples"><tbody>
+<tr><td><code>parse_string(&quot;x^2 + 1&quot;)</code></td><td class="fleche">→</td><td><code>x^2+1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-print" data-cherche="print affiche des valeurs. chaines de caracteres">
+<h3><code>print</code> <span class="resume">Affiche des valeurs.</span></h3>
+<p class="syntaxe"><code>print(a, b, …)</code></p>
+<p>Affiche ses arguments pendant le calcul (utile pour suivre une boucle) et renvoie le dernier.</p>
+<table class="exemples"><tbody>
+<tr><td><code>print(&quot;valeur :&quot;, 2+3)</code></td><td class="fleche">→</td><td><code>5</code><div class="affiche">Maxima affiche aussi : <code>valeur : 5</code></div></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : descriptive.mac</p>
+</article>
+<article class="entree" id="f-sconcat" data-cherche="sconcat assemble en une chaine. chaines de caracteres">
+<h3><code>sconcat</code> <span class="resume">Assemble en une chaîne.</span></h3>
+<p class="syntaxe"><code>sconcat(a, b, …)</code></p>
+<p>Concatène ses arguments (chaînes, nombres, expressions) en une seule chaîne.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sconcat(&quot;rang = &quot;, 3)</code></td><td class="fleche">→</td><td><code>&quot;rang = 3&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, geometrie.mac, matrices.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-simplode" data-cherche="simplode joint une liste de chaines. chaines de caracteres">
+<h3><code>simplode</code> <span class="resume">Joint une liste de chaînes.</span></h3>
+<p class="syntaxe"><code>simplode(L, séparateur)</code></p>
+<p>Assemble les chaînes de L en les séparant par le séparateur (paquet stringproc). Base de la macro phrase.</p>
+<table class="exemples"><tbody>
+<tr><td><code>simplode([&quot;a&quot;,&quot;b&quot;,&quot;c&quot;], &quot;-&quot;)</code></td><td class="fleche">→</td><td><code>&quot;a-b-c&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, alias.mac, polynomes.mac</p>
+</article>
+<article class="entree" id="f-slength" data-cherche="slength longueur d’une chaine. chaines de caracteres">
+<h3><code>slength</code> <span class="resume">Longueur d’une chaîne.</span></h3>
+<p class="syntaxe"><code>slength(chaîne)</code></p>
+<p>Nombre de caractères. Sert à choisir l’écriture la plus courte d’un résultat.</p>
+<table class="exemples"><tbody>
+<tr><td><code>slength(&quot;Maxima&quot;)</code></td><td class="fleche">→</td><td><code>6</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-split" data-cherche="split decoupe une chaine. chaines de caracteres">
+<h3><code>split</code> <span class="resume">Découpe une chaîne.</span></h3>
+<p class="syntaxe"><code>split(chaîne, séparateur)</code></p>
+<p>Renvoie la liste des morceaux de la chaîne (paquet stringproc).</p>
+<table class="exemples"><tbody>
+<tr><td><code>split(&quot;un deux trois&quot;, &quot; &quot;)</code></td><td class="fleche">→</td><td><code>[&quot;un&quot;,&quot;deux&quot;,&quot;trois&quot;]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : alias.mac</p>
+</article>
+<article class="entree" id="f-sremove" data-cherche="sremove supprime un motif d’une chaine. chaines de caracteres">
+<h3><code>sremove</code> <span class="resume">Supprime un motif d’une chaîne.</span></h3>
+<p class="syntaxe"><code>sremove(motif, chaîne)</code></p>
+<p>Renvoie la chaîne sans aucune occurrence du motif.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sremove(&quot; &quot;, &quot;a b c&quot;)</code></td><td class="fleche">→</td><td><code>&quot;abc&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-ssearch" data-cherche="ssearch cherche un motif dans une chaine. chaines de caracteres">
+<h3><code>ssearch</code> <span class="resume">Cherche un motif dans une chaîne.</span></h3>
+<p class="syntaxe"><code>ssearch(motif, chaîne)</code></p>
+<p>Renvoie la position du motif, ou false s’il n’apparaît pas.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ssearch(&quot;ct&quot;, &quot;bissectrice&quot;)</code></td><td class="fleche">→</td><td><code>6</code></td></tr>
+<tr><td><code>ssearch(&quot;z&quot;, &quot;bissectrice&quot;)</code></td><td class="fleche">→</td><td><code>false</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-ssubst" data-cherche="ssubst remplace dans une chaine. chaines de caracteres">
+<h3><code>ssubst</code> <span class="resume">Remplace dans une chaîne.</span></h3>
+<p class="syntaxe"><code>ssubst(nouveau, ancien, chaîne)</code></p>
+<p>Remplace toutes les occurrences de ancien par nouveau.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ssubst(&quot;-&quot;, &quot; &quot;, &quot;a b c&quot;)</code></td><td class="fleche">→</td><td><code>&quot;a-b-c&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-strim" data-cherche="strim retire des caracteres aux extremites. chaines de caracteres">
+<h3><code>strim</code> <span class="resume">Retire des caractères aux extrémités.</span></h3>
+<p class="syntaxe"><code>strim(caractères, chaîne)</code></p>
+<p>Supprime au début et à la fin de la chaîne les caractères indiqués.</p>
+<table class="exemples"><tbody>
+<tr><td><code>strim(&quot; &quot;, &quot;  bonjour  &quot;)</code></td><td class="fleche">→</td><td><code>&quot;bonjour&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : alias.mac</p>
+</article>
+<article class="entree" id="f-string" data-cherche="string expression en chaine. chaines de caracteres">
+<h3><code>string</code> <span class="resume">Expression en chaîne.</span></h3>
+<p class="syntaxe"><code>string(expr)</code></p>
+<p>Renvoie l’écriture de expr sous forme de chaîne de caractères.</p>
+<table class="exemples"><tbody>
+<tr><td><code>string(x^2 + 1)</code></td><td class="fleche">→</td><td><code>&quot;x^2+1&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, geometrie.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-substring" data-cherche="substring extrait une partie d’une chaine. chaines de caracteres">
+<h3><code>substring</code> <span class="resume">Extrait une partie d’une chaîne.</span></h3>
+<p class="syntaxe"><code>substring(chaîne, début, fin)</code></p>
+<p>Renvoie les caractères du rang début jusqu’au rang fin − 1 (sans fin : jusqu’au bout).</p>
+<table class="exemples"><tbody>
+<tr><td><code>substring(&quot;bissectrice&quot;, 1, 4)</code></td><td class="fleche">→</td><td><code>&quot;bis&quot;</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-programmation">
+<h2>Programmation</h2>
+<article class="entree" id="f-alias" data-cherche="alias donne un autre nom a une fonction. programmation">
+<h3><code>alias</code> <span class="resume">Donne un autre nom à une fonction.</span></h3>
+<p class="syntaxe"><code>alias(nouveau, ancien)</code></p>
+<p>Après alias(nouveau, ancien), écrire nouveau revient à écrire ancien. Utilisé dans alias.mac pour les noms français.</p>
+<table class="exemples"><tbody>
+<tr><td><code>alias(produit, product)$ produit(k, k, 1, 5)</code></td><td class="fleche">→</td><td><code>120</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : alias.mac, descriptive.mac, ensembles.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-block" data-cherche="block bloc d’instructions. programmation">
+<h3><code>block</code> <span class="resume">Bloc d’instructions.</span></h3>
+<p class="syntaxe"><code>block([variables locales], instr1, instr2, …)</code></p>
+<p>Exécute les instructions dans l’ordre et renvoie la dernière valeur (ou celle de return). Les variables de la liste sont locales ; on peut leur donner une valeur de départ (n : 0) et changer des options seulement dans le bloc (numer : false).</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([a : 2, b], b : a^2, a + b)</code></td><td class="fleche">→</td><td><code>6</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, descriptive.mac, ensembles.mac, equations.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, rationnels.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-catch" data-cherche="catch point de sortie pour throw. programmation">
+<h3><code>catch</code> <span class="resume">Point de sortie pour throw.</span></h3>
+<p class="syntaxe"><code>catch(instr…)</code></p>
+<p>Exécute les instructions ; si l’une d’elles appelle throw(v), le calcul s’arrête et catch renvoie v.</p>
+<table class="exemples"><tbody>
+<tr><td><code>catch(for k : 1 thru 10 do if k^2 &gt; 20 then throw(k), &quot;aucun&quot;)</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+<article class="entree" id="f-errcatch" data-cherche="errcatch intercepte les erreurs. programmation">
+<h3><code>errcatch</code> <span class="resume">Intercepte les erreurs.</span></h3>
+<p class="syntaxe"><code>errcatch(instr…)</code></p>
+<p>Renvoie [résultat] si le calcul réussit, [] s’il provoque une erreur : la macro peut alors essayer une autre méthode au lieu de s’arrêter.</p>
+<table class="exemples"><tbody>
+<tr><td><code>errcatch(1/2)</code></td><td class="fleche">→</td><td><code>[1/2]</code></td></tr>
+<tr><td><code>errcatch(invert(matrix([1,2],[2,4])))</code></td><td class="fleche">→</td><td><code>[]</code><div class="affiche">Maxima affiche aussi : <code>expt: undefined: 0 to a negative exponent.</code></div></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, polynomes.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-error" data-cherche="error provoque une erreur. programmation">
+<h3><code>error</code> <span class="resume">Provoque une erreur.</span></h3>
+<p class="syntaxe"><code>error(message)</code></p>
+<p>Arrête le calcul avec le message.</p>
+<table class="exemples"><tbody>
+<tr><td><code>errcatch(error(&quot;division par zero&quot;))</code></td><td class="fleche">→</td><td><code>[]</code><div class="affiche">Maxima affiche aussi : <code>division par zero</code></div></td></tr>
+</tbody></table>
+<p class="remarque">Dans WordMat, error affiche toujours une erreur : les macros renvoient plutôt return(phrase(&quot;…&quot;)), sans accents.</p>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, descriptive.mac, geometrie.mac, listes.mac, matrices.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-lambda" data-cherche="lambda fonction sans nom. programmation">
+<h3><code>lambda</code> <span class="resume">Fonction sans nom.</span></h3>
+<p class="syntaxe"><code>lambda([x, …], expr)</code></p>
+<p>Définit une fonction anonyme, à utiliser directement dans map, sublist, sort, every…</p>
+<table class="exemples"><tbody>
+<tr><td><code>lambda([x], x^2)(5)</code></td><td class="fleche">→</td><td><code>25</code></td></tr>
+<tr><td><code>map(lambda([x, y], x*y), [1,2], [3,4])</code></td><td class="fleche">→</td><td><code>[3,8]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, analyse.mac, arithmetique.mac, descriptive.mac, ensembles.mac, geometrie.mac, listes.mac, matrices.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-load" data-cherche="load charge un paquet ou un fichier. programmation">
+<h3><code>load</code> <span class="resume">Charge un paquet ou un fichier.</span></h3>
+<p class="syntaxe"><code>load(&quot;paquet&quot;)</code></p>
+<p>Charge un paquet de Maxima (descriptive, grobner, solve_rec…) ou un fichier de macros .mac.</p>
+<table class="exemples"><tbody>
+<tr><td><code>load(&quot;solve_rec&quot;)</code></td><td class="fleche">→</td><td><code>chemin du fichier chargé</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, alias.mac, descriptive.mac, matrices.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-local" data-cherche="local rend locale une fonction. programmation">
+<h3><code>local</code> <span class="resume">Rend locale une fonction.</span></h3>
+<p class="syntaxe"><code>local(f)</code></p>
+<p>Dans un block, les définitions de la fonction f (et ses propriétés) cessent à la sortie du bloc.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([], local(g), g(x) := x^2, g(3))</code></td><td class="fleche">→</td><td><code>9</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-return" data-cherche="return sort d’un bloc ou d’une boucle. programmation">
+<h3><code>return</code> <span class="resume">Sort d’un bloc ou d’une boucle.</span></h3>
+<p class="syntaxe"><code>return(valeur)</code></p>
+<p>Dans un block, termine le bloc et renvoie la valeur. Dans une boucle for, ne sort que de la boucle.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([], for k : 1 thru 10 do if k^2 &gt; 20 then return(k))</code></td><td class="fleche">→</td><td><code>5</code></td></tr>
+</tbody></table>
+<p class="remarque">Dans les macros, un return dans une boucle sort seulement de la boucle : on utilise un drapeau ou catch/throw pour sortir de la fonction.</p>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, arithmetique.mac, descriptive.mac, ensembles.mac, equations.mac, geometrie.mac, listes.mac, matrices.mac, nombres.mac, polynomes.mac, rationnels.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-throw" data-cherche="throw sortie immediate vers catch. programmation">
+<h3><code>throw</code> <span class="resume">Sortie immédiate vers catch.</span></h3>
+<p class="syntaxe"><code>throw(valeur)</code></p>
+<p>Interrompt le calcul et renvoie la valeur au catch le plus proche, même depuis l’intérieur de boucles imbriquées.</p>
+<table class="exemples"><tbody>
+<tr><td><code>catch(map(lambda([x], if x &lt; 0 then throw(x) else x), [3,-2,5]))</code></td><td class="fleche">→</td><td><code>-2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : listes.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-variables-d-option">
+<h2>Variables d’option</h2>
+<article class="entree" id="f-algebraic" data-cherche="algebraic simplification des nombres algebriques. variables d’option">
+<h3><code>algebraic</code> <span class="resume">Simplification des nombres algébriques.</span></h3>
+<p class="syntaxe"><code>algebraic : true</code></p>
+<p>Avec algebraic : true, ratsimp rend rationnels les dénominateurs contenant des racines.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratsimp(1/(sqrt(2)+1))</code></td><td class="fleche">→</td><td><code>1/(sqrt(2)+1)</code></td></tr>
+<tr><td><code>block([algebraic : true], ratsimp(1/(sqrt(2)+1)))</code></td><td class="fleche">→</td><td><code>sqrt(2)-1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-domain" data-cherche="domain domaine des simplifications. variables d’option">
+<h3><code>domain</code> <span class="resume">Domaine des simplifications.</span></h3>
+<p class="syntaxe"><code>domain : real ; domain : complex</code></p>
+<p>Avec real (valeur par défaut), sqrt(x^2) se simplifie en abs(x) ; avec complex, Maxima ne fait pas cette simplification.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([domain : real], sqrt(x^2))</code></td><td class="fleche">→</td><td><code>abs(x)</code></td></tr>
+<tr><td><code>block([domain : complex], sqrt(x^2))</code></td><td class="fleche">→</td><td><code>sqrt(x^2)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-errormsg" data-cherche="errormsg supprime l’affichage des messages d’erreur. variables d’option">
+<h3><code>errormsg</code> <span class="resume">Supprime l’affichage des messages d’erreur.</span></h3>
+<p class="syntaxe"><code>errormsg : false</code></p>
+<p>Avec false, les erreurs interceptées par errcatch n’affichent plus leur message.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([errormsg : false], errcatch(1/0))</code></td><td class="fleche">→</td><td><code>[]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-fpprec" data-cherche="fpprec nombre de chiffres de bfloat. variables d’option">
+<h3><code>fpprec</code> <span class="resume">Nombre de chiffres de bfloat.</span></h3>
+<p class="syntaxe"><code>fpprec : n</code></p>
+<p>Précision (nombre de chiffres significatifs) des calculs en grande précision avec bfloat. Par défaut 16.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([fpprec : 25], bfloat(1/3))</code></td><td class="fleche">→</td><td><code>3.333333333333333333333333b-1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : nombres.mac</p>
+</article>
+<article class="entree" id="f-functions" data-cherche="functions liste des fonctions definies. variables d’option">
+<h3><code>functions</code> <span class="resume">Liste des fonctions définies.</span></h3>
+<p class="syntaxe"><code>functions</code></p>
+<p>Contient la liste des fonctions définies par l’utilisateur (avec :=). Sert à tester si une macro est chargée, par exemple phrase.</p>
+<table class="exemples"><tbody>
+<tr><td><code>(g(x) := x+1, member(g, map(op, functions)))</code></td><td class="fleche">→</td><td><code>true</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac</p>
+</article>
+<article class="entree" id="f-globalsolve" data-cherche="globalsolve affectation des solutions. variables d’option">
+<h3><code>globalsolve</code> <span class="resume">Affectation des solutions.</span></h3>
+<p class="syntaxe"><code>globalsolve : false</code></p>
+<p>Si globalsolve vaut true, solve et linsolve affectent les solutions aux inconnues. Les macros le mettent à false pour ne pas modifier x, y, z.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([globalsolve : false], linsolve([x+y = 2, x-y = 0], [x,y]))</code></td><td class="fleche">→</td><td><code>[x = 1,y = 1]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-keepfloat" data-cherche="keepfloat garde les decimaux dans rat et ratsimp. variables d’option">
+<h3><code>keepfloat</code> <span class="resume">Garde les décimaux dans rat et ratsimp.</span></h3>
+<p class="syntaxe"><code>keepfloat : true</code></p>
+<p>Avec keepfloat : true, rat et ratsimp n’écrivent plus les décimaux sous forme de fractions.</p>
+<table class="exemples"><tbody>
+<tr><td><code>ratsimp(0.5*x + 0.25*x)</code></td><td class="fleche">→</td><td><code>(3*x)/4</code><div class="affiche">Maxima affiche aussi : <code>rat: replaced 0.75 by 3/4 = 0.75</code></div></td></tr>
+<tr><td><code>block([keepfloat : true], ratsimp(0.5*x + 0.25*x))</code></td><td class="fleche">→</td><td><code>0.75*x</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-linsolvewarn" data-cherche="linsolvewarn supprime l’avertissement de linsolve. variables d’option">
+<h3><code>linsolvewarn</code> <span class="resume">Supprime l’avertissement de linsolve.</span></h3>
+<p class="syntaxe"><code>linsolvewarn : false</code></p>
+<p>Supprime le message « Dependent equations eliminated » quand le système contient des équations redondantes.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([linsolvewarn : false], linsolve([x+y = 1, 2*x+2*y = 2, x-y = 0], [x,y]))</code></td><td class="fleche">→</td><td><code>[x = 1/2,y = 1/2]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-multiplicities" data-cherche="multiplicities multiplicites des solutions de solve. variables d’option">
+<h3><code>multiplicities</code> <span class="resume">Multiplicités des solutions de solve.</span></h3>
+<p class="syntaxe"><code>multiplicities</code></p>
+<p>Après un appel à solve, contient la liste des multiplicités des solutions trouvées.</p>
+<table class="exemples"><tbody>
+<tr><td><code>(solve((x-1)^2*(x+2) = 0, x), multiplicities)</code></td><td class="fleche">→</td><td><code>[1,2]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-nouns" data-cherche="nouns evalue les formes non calculees. variables d’option">
+<h3><code>nouns</code> <span class="resume">Évalue les formes non calculées.</span></h3>
+<p class="syntaxe"><code>expr, nouns</code></p>
+<p>Option de ev : calcule les opérations restées sous forme « nom » (’diff, ’sum, ’integrate…).</p>
+<table class="exemples"><tbody>
+<tr><td><code>'diff(x^3, x)</code></td><td class="fleche">→</td><td><code>'diff(x^3,x,1)</code></td></tr>
+<tr><td><code>ev('diff(x^3, x), nouns)</code></td><td class="fleche">→</td><td><code>3*x^2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-numer" data-cherche="numer calcul en valeurs decimales. variables d’option">
+<h3><code>numer</code> <span class="resume">Calcul en valeurs décimales.</span></h3>
+<p class="syntaxe"><code>numer : true ; expr, numer</code></p>
+<p>Quand numer vaut true, les fonctions et constantes sont évaluées en décimal. WordMat l’active pour le calcul numérique : les macros le remettent à false dans leur block pour calculer en exact.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sqrt(2), numer</code></td><td class="fleche">→</td><td><code>1.414213562373095</code></td></tr>
+<tr><td><code>block([numer : false], sqrt(2)+1)</code></td><td class="fleche">→</td><td><code>sqrt(2)+1</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, polynomes.mac, suites.mac, systèmes.mac</p>
+</article>
+<article class="entree" id="f-poly_monomial_order" data-cherche="poly_monomial_order ordre des monomes pour les bases de grobner. variables d’option">
+<h3><code>poly_monomial_order</code> <span class="resume">Ordre des monômes pour les bases de Gröbner.</span></h3>
+<p class="syntaxe"><code>poly_monomial_order : lex</code></p>
+<p>Choisit l’ordre utilisé par le paquet grobner : lex (lexicographique, pour éliminer les variables une à une), grlex, grevlex…</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([poly_monomial_order : lex], poly_reduced_grobner([x^2+y^2-5, x-y-1], [x,y]))</code></td><td class="fleche">→</td><td><code>[(-y)+x-1,y^2+y-2]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : systèmes.mac</p>
+</article>
+<article class="entree" id="f-programmode" data-cherche="programmode resultats de solve sans affichage intermediaire. variables d’option">
+<h3><code>programmode</code> <span class="resume">Résultats de solve sans affichage intermédiaire.</span></h3>
+<p class="syntaxe"><code>programmode : true</code></p>
+<p>Avec true (par défaut), solve et linsolve renvoient leurs solutions sous forme de liste ; avec false, ils les affichent dans des étiquettes %t.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([programmode : true], solve(x^2 = 4, x))</code></td><td class="fleche">→</td><td><code>[x = -2,x = 2]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+<article class="entree" id="f-radexpand" data-cherche="radexpand simplification des racines de produits et de puissances. variables d’option">
+<h3><code>radexpand</code> <span class="resume">Simplification des racines de produits et de puissances.</span></h3>
+<p class="syntaxe"><code>radexpand : true ; radexpand : all</code></p>
+<p>true (par défaut) : sqrt(x^2) donne abs(x) ; all : sqrt(x^2) donne x et sqrt(4*x) donne 2*sqrt(x) ; false : aucune simplification.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([radexpand : all], sqrt(x^2))</code></td><td class="fleche">→</td><td><code>x</code></td></tr>
+<tr><td><code>block([radexpand : true], sqrt(x^2))</code></td><td class="fleche">→</td><td><code>abs(x)</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-ratprint" data-cherche="ratprint supprime le message de conversion des decimaux. variables d’option">
+<h3><code>ratprint</code> <span class="resume">Supprime le message de conversion des décimaux.</span></h3>
+<p class="syntaxe"><code>ratprint : false</code></p>
+<p>Quand rat convertit un décimal en fraction, Maxima affiche « rat: replaced 0.5 by 1/2 » ; ratprint : false supprime ce message.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([ratprint : false], rat(0.5))</code></td><td class="fleche">→</td><td><code>1/2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-scalarmatrixp" data-cherche="scalarmatrixp garde les matrices 1×1. variables d’option">
+<h3><code>scalarmatrixp</code> <span class="resume">Garde les matrices 1×1.</span></h3>
+<p class="syntaxe"><code>scalarmatrixp : false</code></p>
+<p>Par défaut (true), une matrice 1×1 issue d’un produit est remplacée par son unique coefficient ; avec false, elle reste une matrice.</p>
+<table class="exemples"><tbody>
+<tr><td><code>matrix([1,2]) . matrix([3],[4])</code></td><td class="fleche">→</td><td><code>11</code></td></tr>
+<tr><td><code>block([scalarmatrixp : false], matrix([1,2]) . matrix([3],[4]))</code></td><td class="fleche">→</td><td><code>matrix([11])</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : Algebre_lineaire.mac, matrices.mac</p>
+</article>
+<article class="entree" id="f-simpsum" data-cherche="simpsum simplification des sommes. variables d’option">
+<h3><code>simpsum</code> <span class="resume">Simplification des sommes.</span></h3>
+<p class="syntaxe"><code>simpsum : true ; expr, simpsum</code></p>
+<p>Avec simpsum, sum calcule les sommes usuelles (puissances, géométriques) même avec des bornes littérales.</p>
+<table class="exemples"><tbody>
+<tr><td><code>sum(k^2, k, 1, n)</code></td><td class="fleche">→</td><td><code>'sum(k^2,k,1,n)</code></td></tr>
+<tr><td><code>sum(k^2, k, 1, n), simpsum</code></td><td class="fleche">→</td><td><code>(2*n^3+3*n^2+n)/6</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : suites.mac</p>
+</article>
+<article class="entree" id="f-solve_inconsistent_error" data-cherche="solve_inconsistent_error systeme impossible sans erreur. variables d’option">
+<h3><code>solve_inconsistent_error</code> <span class="resume">Système impossible sans erreur.</span></h3>
+<p class="syntaxe"><code>solve_inconsistent_error : false</code></p>
+<p>Avec false, un système linéaire impossible renvoie [] au lieu de provoquer une erreur.</p>
+<table class="exemples"><tbody>
+<tr><td><code>block([solve_inconsistent_error : false], linsolve([x+y = 1, x+y = 2], [x,y]))</code></td><td class="fleche">→</td><td><code>[]</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : geometrie.mac</p>
+</article>
+</section>
+<section class="categorie" id="c-constantes">
+<h2>Constantes</h2>
+<article class="entree" id="f-done" data-cherche="done valeur « termine ». constantes">
+<h3><code>done</code> <span class="resume">Valeur « terminé ».</span></h3>
+<p class="syntaxe"><code>done</code></p>
+<p>Symbole renvoyé par une boucle for qui se termine normalement, ou par return(done) dans une macro.</p>
+<table class="exemples"><tbody>
+<tr><td><code>for k : 1 thru 3 do k</code></td><td class="fleche">→</td><td><code>done</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : matrices.mac</p>
+</article>
+<article class="entree" id="f-pc-i" data-cherche="%i l’unite imaginaire i. constantes">
+<h3><code>%i</code> <span class="resume">L’unité imaginaire i.</span></h3>
+<p class="syntaxe"><code>%i</code></p>
+<p>Nombre complexe tel que %i^2 = −1.</p>
+<table class="exemples"><tbody>
+<tr><td><code>%i^2</code></td><td class="fleche">→</td><td><code>-1</code></td></tr>
+<tr><td><code>rectform((2+%i)*(1-%i))</code></td><td class="fleche">→</td><td><code>3-%i</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : polynomes.mac</p>
+</article>
+<article class="entree" id="f-inf" data-cherche="inf plus l’infini. constantes">
+<h3><code>inf</code> <span class="resume">Plus l’infini.</span></h3>
+<p class="syntaxe"><code>inf</code></p>
+<p>S’utilise comme borne (sum, limit) : +∞. minf désigne −∞.</p>
+<table class="exemples"><tbody>
+<tr><td><code>limit(1/x, x, inf)</code></td><td class="fleche">→</td><td><code>0</code></td></tr>
+<tr><td><code>sum(1/2^k, k, 0, inf), simpsum</code></td><td class="fleche">→</td><td><code>2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : equations.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-minf" data-cherche="minf moins l’infini. constantes">
+<h3><code>minf</code> <span class="resume">Moins l’infini.</span></h3>
+<p class="syntaxe"><code>minf</code></p>
+<p>Désigne −∞ dans limit, comme borne d’intervalle ou de somme.</p>
+<table class="exemples"><tbody>
+<tr><td><code>limit(exp(x), x, minf)</code></td><td class="fleche">→</td><td><code>0</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : equations.mac, suites.mac</p>
+</article>
+<article class="entree" id="f-pc-pi" data-cherche="%pi le nombre π. constantes">
+<h3><code>%pi</code> <span class="resume">Le nombre π.</span></h3>
+<p class="syntaxe"><code>%pi</code></p>
+<p>Constante π, gardée exacte (float(%pi) donne sa valeur décimale).</p>
+<table class="exemples"><tbody>
+<tr><td><code>float(%pi)</code></td><td class="fleche">→</td><td><code>3.141592653589793</code></td></tr>
+<tr><td><code>cos(%pi/3)</code></td><td class="fleche">→</td><td><code>1/2</code></td></tr>
+</tbody></table>
+<p class="usage">Utilisée dans : matrices.mac, polynomes.mac</p>
+</article>
+</section>
+<p id="aucun" hidden>Aucune fonction ne correspond.</p>
+<p class="usage">Lexique mis à jour le 11/10/2026 à partir des fichiers listes.mac, alias.mac, arithmetique.mac, geometrie.mac, nombres.mac, analyse.mac, equations.mac, suites.mac, Algebre_lineaire.mac, systèmes.mac, rationnels.mac, matrices.mac, polynomes.mac, ensembles.mac, descriptive.mac.</p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<script>
+const filtre = document.getElementById('filtre');
+filtre.addEventListener('input', () => {
+  const q = filtre.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let n = 0;
+  document.querySelectorAll('[data-cherche]').forEach(e => { const ok = !q || e.dataset.cherche.includes(q); e.hidden = !ok; if (ok) n++; });
+  document.querySelectorAll('section.categorie').forEach(s => { s.hidden = !!q && !s.querySelector('[data-cherche]:not([hidden])'); });
+  document.getElementById('aucun').hidden = n > 0;
+});
+</script>
+</body>
+</html>

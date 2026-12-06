@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer une matrice — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Créer une matrice » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Créer une matrice</span></p>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Calcul matriciel &nbsp;&gt;  Outils &nbsp;&nbsp; </span></p>
+<h3 style="margin:0pt 0 0pt 0"><span style="color:#2E74B5;font-size:13pt;font-family:'Times New Roman',Carlito,'Segoe UI',Arial,sans-serif">Créer une matrice</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="color:#000000;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La fonction </span><span style="font-weight:bold;color:#000000;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">creematrice</span><span style="color:#000000;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> permet de créer une matrice à partir d’une expression comprenant deux variables (qui ne sont pas à préciser). </span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Les vecteurs ligne et les vecteurs colonne sont des matrices particulières.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Argument et Exemples</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La syntaxe de creematrice est variable :</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">creematrice(f(var1,var2),var1,borne inf1,borne sup1,var2, borne inf2,borne sup2)</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">borne sup1 - borne inf1 + 1 donne le nombre de lignes</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">borne sup2 - borne inf2 + 1 donne le nombre de colonnes</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="creematrice(2*a+b,a,2,4,b,1,6)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>r</mi><mi>e</mi><mi>e</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mn>2</mn><mi>a</mi><mo>+</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo>,</mo><mn>2,4</mn><mo>,</mo><mi>b</mi><mo>,</mo><mn>1,6</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>5</mn></mtd><mtd><mn>6</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>8</mn></mtd><mtd><mn>9</mn></mtd><mtd><mn>10</mn></mtd></mtr><mtr><mtd><mn>7</mn></mtd><mtd><mn>8</mn></mtd><mtd><mn>9</mn></mtd><mtd><mn>10</mn></mtd><mtd><mn>11</mn></mtd><mtd><mn>12</mn></mtd></mtr><mtr><mtd><mn>9</mn></mtd><mtd><mn>10</mn></mtd><mtd><mn>11</mn></mtd><mtd><mn>12</mn></mtd><mtd><mn>13</mn></mtd><mtd><mn>14</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer creematrice(2*a+b,a,2,4,b,1,6)">▶</button></span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">creematrice(f(var1,var2),var1,liste1 ,var2, liste2)</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La longueur de liste1 est égale au nombre de lignes, celle de liste2 au nombre de colonnes.</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="creematrice(2*a+b,a,[2,-3,2,5],b,[3,7])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>r</mi><mi>e</mi><mi>e</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mn>2</mn><mi>a</mi><mo>+</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo>,</mo><mrow><mo>[</mo><mrow><mn>2</mn><mo>,</mo><mo>−</mo><mn>3,2</mn><mo>,</mo><mn>5</mn></mrow><mo>]</mo></mrow><mo>,</mo><mi>b</mi><mo>,</mo><mo>[</mo><mn>3,7</mn><mo>]</mo></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>7</mn></mtd><mtd><mn>11</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>7</mn></mtd><mtd><mn>11</mn></mtd></mtr><mtr><mtd><mn>13</mn></mtd><mtd><mn>17</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer creematrice(2*a+b,a,[2,-3,2,5],b,[3,7])">▶</button></span></p>
+<p class="liste" style="margin:11pt 0 4pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">On peut avoir une notation hybride</span></p>
+<p style="margin:2pt 0 6pt 0;padding-left:36pt;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="creematrice(2*a+b,a,[2,-3,2,5],b,2,4)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>r</mi><mi>e</mi><mi>e</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mn>2</mn><mi>a</mi><mo>+</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo>,</mo><mrow><mo>[</mo><mrow><mn>2</mn><mo>,</mo><mo>−</mo><mn>3,2</mn><mo>,</mo><mn>5</mn></mrow><mo>]</mo></mrow><mo>,</mo><mi>b</mi><mo>,</mo><mn>2,4</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>6</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>4</mn></mtd><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mn>12</mn></mtd><mtd><mn>13</mn></mtd><mtd><mn>14</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer creematrice(2*a+b,a,[2,-3,2,5],b,2,4)">▶</button></span></p>
+<p class="liste" style="margin:11pt 0 4pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Pour une matrice colonne, on peut écrire par exemple :</span></p>
+<p style="margin:2pt 0 6pt 0;padding-left:36pt;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="creematrice(a,a,1,4,b,[0])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>r</mi><mi>e</mi><mi>e</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>a</mi><mo>,</mo><mi>a</mi><mo>,</mo><mn>1,4</mn><mo>,</mo><mi>b</mi><mo>,</mo><mo>[</mo><mn>0</mn><mo>]</mo></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer creematrice(a,a,1,4,b,[0])">▶</button></span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">À savoir</span></p>
+<p style="margin:0pt 0 6pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La macro s'insère dans un champ mathématique ; complète l'argument entre les parenthèses, puis lance le calcul WordMat comme d'habitude.</span></p>
+<p style="margin:0pt 0 6pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande matrice accepte les mêmes arguments et construit aussi des matrices particulières : fiche Construire une matrice.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:11pt 0 4pt 0"><a href="liste-vers-matrice.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Liste vers matrice</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="construire-une-matrice.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Construire une matrice</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Créer une matrice »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

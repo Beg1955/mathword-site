@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valeur approchée — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Valeur approchée » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Valeur approchée</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Nombres &gt; Nombres réels</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Valeur approchée</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">valeurapprochee</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> donne la valeur approchée d’un nombre (ou de chaque nombre d’une liste) avec un nombre fixé de chiffres après la virgule : arrondi, valeur par défaut ou valeur par excès.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Syntaxe</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">valeurapprochee(x, n)</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> : arrondi de x avec n chiffres après la virgule (le plus proche).</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">valeurapprochee(x, n, defaut)</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> : valeur approchée par défaut (troncature) ; on peut aussi écrire troncature ou 0.</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">valeurapprochee(x, n, exces)</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> : valeur approchée par excès ; on peut aussi écrire 2 (et arrondi ou 1 pour l’arrondi).</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">x peut être une liste de nombres. Avec n = 0, le résultat est un entier.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Arrondis.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="valeurapprochee(%pi,1)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>π</mi><mo>,</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>=</mo><mn>3.1</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee(%pi,1)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="valeurapprochee(%pi,2)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>π</mi><mo>,</mo><mn>2</mn></mrow><mo>)</mo></mrow><mo>=</mo><mn>3.14</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee(%pi,2)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="valeurapprochee(sqrt(2),3)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><msqrt><mn>2</mn></msqrt><mo>,</mo><mn>3</mn></mrow><mo>)</mo></mrow><mo>=</mo><mn>1.414</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee(sqrt(2),3)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="valeurapprochee(2/3,2)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><mfrac><mrow><mn>2</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>,</mo><mn>2</mn></mrow><mo>)</mo></mrow><mo>=</mo><mn>0.67</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee(2/3,2)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="valeurapprochee(e^10,0)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><msup><mrow><mi>e</mi></mrow><mrow><mn>10</mn></mrow></msup><mo>,</mo><mn>0</mn></mrow><mo>)</mo></mrow><mo>=</mo><mn>22026</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee(e^10,0)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Par défaut et par excès : un encadrement.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="5" data-saisie="valeurapprochee(%pi,2,defaut)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>π</mi><mo>,</mo><mn>2</mn><mo>,</mo><mi>d</mi><mi>e</mi><mi>f</mi><mi>a</mi><mi>u</mi><mi>t</mi></mrow><mo>)</mo></mrow><mo>=</mo><mn>3.14</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee(%pi,2,defaut)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="6" data-saisie="valeurapprochee(%pi,2,exces)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>π</mi><mo>,</mo><mn>2</mn><mo>,</mo><mi>e</mi><mi>x</mi><mi>c</mi><mi>e</mi><mi>s</mi></mrow><mo>)</mo></mrow><mo>=</mo><mn>3.15</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee(%pi,2,exces)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Une liste de nombres.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="7" data-saisie="valeurapprochee([%pi,e,sqrt(2),1/7],3)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi><mi>a</mi><mi>l</mi><mi>e</mi><mi>u</mi><mi>r</mi><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>c</mi><mi>h</mi><mi>e</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mi>π</mi><mo>,</mo><mi>e</mi><mo>,</mo><msqrt><mn>2</mn></msqrt><mo>,</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>7</mn></mrow></mfrac></mrow><mo>]</mo></mrow><mo>,</mo><mn>3</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mn>3.142</mn><mo>,</mo><mn>2.718</mn><mo>,</mo><mn>1.414</mn><mo>,</mo><mn>0.143</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer valeurapprochee([%pi,e,sqrt(2),1/7],3)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">À savoir</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Le calcul est exact : valeurapprochee(1.005,2) donne 1,01 (une calculatrice qui travaille en binaire peut donner 1).</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Un nombre exactement au milieu est arrondi en s’éloignant de 0 : valeurapprochee(2.5,0) donne 3 et valeurapprochee(-2.5,0) donne −3.</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Un zéro final n’est pas écrit : valeurapprochee(2.999,2) donne 3,0.</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">L’ancienne écriture valeurapprochee(x, n, 0), valeurapprochee(x, n, 1) ou valeurapprochee(x, n, 2) reste valable, ainsi que valapproch.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 4pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Valeur rationnelle, </span><a href="fractions-continues.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Fractions continues</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Valeur approchée »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

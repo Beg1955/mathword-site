@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — la réflexion</title>
+<meta name="description" content="Animation interactive : image d'un point par la réflexion (symétrie) par rapport à une droite, orthogonale ou parallèlement à une direction, image d'une figure et d'un cercle, réflexion appliquée deux fois, matrice d'une réflexion (valeurs propres 1 et −1).">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 150px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.explication p { margin: 0 0 6px; } .explication p:last-child { margin-bottom: 0; }
+.explication a { color: var(--vert); font-weight: 600; }
+.cb { color: var(--bleu); font-weight: 600; } .cv { color: var(--vert); font-weight: 600; } .co { color: var(--orange); font-weight: 600; }
+.cr { color: var(--rouge); font-weight: 600; } .cp { color: var(--violet); font-weight: 600; }
+.mat { display: inline-grid; grid-template-columns: auto auto; gap: 0 .7em; padding: 0 .4em; margin: 0 .15em; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 7px; vertical-align: middle; text-align: center; line-height: 1.25; font-size: .92em; }
+.mat.col { grid-template-columns: auto; }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input.erreur { border-color: var(--rouge) !important; background: #fdf1f0 !important; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.astuce { color: var(--doux); font-size: .85rem; margin: 6px 0 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>La réflexion</h1>
+  <p class="sous-titre">Le reflet de chaque point de l'autre côté d'une droite miroir, orthogonalement ou suivant une direction donnée.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Image d'un point<span>P milieu de [MM′]</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Image d'une figure<span>la figure se retourne</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Image d'un cercle<span>cercle ou ellipse</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Deux fois de suite<span>retour au point de départ</span></button>
+    <button type="button" data-etape="5" aria-pressed="false">5. Matrice<span>valeurs propres 1 et −1</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="600" aria-label="Miroir, direction, figure et son image par la réflexion"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="modele">Exemple</label>
+      <select id="modele">
+        <option value="2x-y=-1|orthogonale">orthogonale par rapport à y = 2x + 1</option>
+        <option value="x-y=0|orthogonale">orthogonale par rapport à y = x</option>
+        <option value="y=0|orthogonale">orthogonale par rapport à (Ox)</option>
+        <option value="x+y=5|orthogonale">orthogonale par rapport à x + y = 5</option>
+        <option value="y=0|1,1">par rapport à (Ox), parallèlement à u(1 ; 1)</option>
+        <option value="x-2y=0|1,1">par rapport à x − 2y = 0, parallèlement à u(1 ; 1)</option>
+        <option value="">— personnalisée —</option>
+      </select>
+    </div>
+    <div>
+      <label for="base">Miroir D (équation de droite)</label>
+      <input type="text" id="base" spellcheck="false" autocomplete="off" placeholder="x+y=1">
+    </div>
+    <div>
+      <label for="direction">Direction (vecteur x,y ou « orthogonale »)</label>
+      <input type="text" id="direction" spellcheck="false" autocomplete="off" placeholder="orthogonale">
+    </div>
+    <div>
+      <label for="figure">Figure (étapes 2 et 4)</label>
+      <select id="figure">
+        <option value="triangle">triangle ABC</option>
+        <option value="drapeau">lettre F</option>
+        <option value="carre">carré</option>
+      </select>
+      <label for="cercle" style="margin-top:6px">Cercle (centre x,y ; rayon)</label>
+      <input type="text" id="cercle" spellcheck="false" autocomplete="off" placeholder="3,0 ; 2">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+      <button type="button" id="recadrer" class="second" title="Adapter le cadre">⤢</button>
+    </div>
+  </div>
+  <div class="message" id="message"></div>
+  <p class="astuce">Faites glisser le point M (étapes 1 et 4, il s'accroche aux demi-unités) et les sommets du triangle (étape 2, coordonnées entières). Les coefficients acceptent les fractions (1/2) et les décimaux (0.5).</p>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var toile = el("toile"), ctx = toile.getContext("2d");
+  var W = toile.width, H = toile.height;
+  var COUL = { bleu: "#2a5db0", vert: "#2a7f6f", rouge: "#c0392b", orange: "#d9822b", violet: "#7a4bb0", gris: "#8a94a6" };
+
+  // ---------- Fractions exactes ----------
+  function pgcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a; }
+  function ppcm(a, b) { return a / pgcd(a, b) * b; }
+  function F(n, d) {
+    if (d === undefined) d = 1;
+    if (!d) throw new Error("division par zéro");
+    if (d < 0) { n = -n; d = -d; }
+    var g = pgcd(n, d) || 1;
+    return { n: n / g, d: d / g };
+  }
+  var Q = {
+    add: function (a, b) { return F(a.n * b.d + b.n * a.d, a.d * b.d); },
+    sub: function (a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); },
+    mul: function (a, b) { return F(a.n * b.n, a.d * b.d); },
+    div: function (a, b) { return F(a.n * b.d, a.d * b.n); },
+    neg: function (a) { return F(-a.n, a.d); },
+    abs: function (a) { return F(Math.abs(a.n), a.d); },
+    eq: function (a, b) { return a.n === b.n && a.d === b.d; },
+    val: function (a) { return a.n / a.d; },
+    calc: function (a) { return a.d === 1 ? String(a.n) : a.n + "/" + a.d; },
+    joli: function (a) {
+      var d = a.d, k = 0;
+      while (d % 10 === 0) { d /= 10; k++; } while (d % 2 === 0) { d /= 2; k++; } while (d % 5 === 0) { d /= 5; k++; }
+      var s = (d === 1 && k <= 3) ? String(+(a.n / a.d).toFixed(k)).replace(".", ",") : Q.calc(a);
+      return s.replace(/-/g, "−");
+    }
+  };
+  var UN = F(1), ZERO = F(0), MOINS_UN = F(-1);
+  function lireNombre(s) {
+    s = String(s).trim().replace(/−/g, "-").replace(",", ".");
+    var m = /^([-+]?)(\d+)\/(\d+)$/.exec(s);
+    if (m) return F((m[1] === "-" ? -1 : 1) * +m[2], +m[3]);
+    m = /^([-+]?)(\d*)(?:\.(\d+))?$/.exec(s);
+    if (!m || (!m[2] && !m[3])) throw new Error("« " + s + " » n'est pas un nombre");
+    var dec = m[3] || "";
+    if (dec.length > 3) throw new Error("au plus 3 décimales");
+    if (+(m[2] || "0") > 50) throw new Error("nombres entre −50 et 50");
+    var p = Math.pow(10, dec.length);
+    return F((m[1] === "-" ? -1 : 1) * (+(m[2] || "0") * p + +(dec || "0")), p);
+  }
+  // équation de droite « a x + b y = c » : [a, b, c] à coefficients entiers premiers entre eux
+  function lireDroite(texte) {
+    var s = String(texte).replace(/\s+/g, "").replace(/−/g, "-").replace(/[×·]/g, "*").replace(/,/g, ".").toLowerCase();
+    var cotes = s.split("=");
+    if (cotes.length !== 2 || !cotes[0] || !cotes[1]) throw new Error("écrivez une équation, par exemple x+y=1");
+    var lin = function (cote) {
+      var r = [ZERO, ZERO, ZERO];
+      if (!/^[+-]/.test(cote)) cote = "+" + cote;
+      var termes = cote.match(/[+-][^+-]+/g);
+      if (!termes || termes.join("") !== cote) throw new Error("« " + cote + " » illisible");
+      termes.forEach(function (t) {
+        var m = /^([+-])(\d+(?:\.\d+)?(?:\/\d+)?)?\*?([xy])?(?:\/(\d+(?:\.\d+)?))?$/.exec(t);
+        if (!m || (!m[2] && !m[3])) throw new Error("terme « " + t + " » illisible");
+        var c = m[2] ? lireNombre(m[2]) : UN;
+        if (m[4]) c = Q.div(c, lireNombre(m[4]));
+        if (m[1] === "-") c = Q.neg(c);
+        var i = m[3] === "x" ? 0 : m[3] === "y" ? 1 : 2;
+        r[i] = Q.add(r[i], c);
+      });
+      return r;
+    };
+    var g = lin(cotes[0]), d = lin(cotes[1]);
+    var e = [Q.sub(g[0], d[0]), Q.sub(g[1], d[1]), Q.sub(d[2], g[2])];
+    if (!e[0].n && !e[1].n) throw new Error("ce n'est pas l'équation d'une droite");
+    var L = e.reduce(function (m, q) { return ppcm(m, q.d); }, 1);
+    var z = e.map(function (q) { return q.n * (L / q.d); });
+    var p = z.reduce(pgcd, 0) || 1; z = z.map(function (v) { return v / p; });
+    if (z[0] < 0 || (!z[0] && z[1] < 0)) z = z.map(function (v) { return -v; });
+    return z.map(function (v) { return F(v); });
+  }
+  function droiteCalc(e) { // « x-2*y=-1 »
+    var s = "", t = [[e[0], "x"], [e[1], "y"]];
+    t.forEach(function (c) {
+      var v = c[0]; if (!v.n) return;
+      var abs = Q.calc(Q.abs(v)), corps = abs === "1" ? c[1] : abs + "*" + c[1];
+      s += s ? (v.n < 0 ? "-" : "+") + corps : (v.n < 0 ? "-" : "") + corps;
+    });
+    return s + "=" + Q.calc(e[2]);
+  }
+  function droiteTxt(e) { return droiteCalc(e).replace(/\*/g, "").replace(/-/g, " − ").replace(/\+/g, " + ").replace(/=/g, " = ").replace(/^ − /, "−").replace("=  − ", "= −"); }
+
+  // ---------- État ----------
+  var etat = {
+    base: null, dir: null, ortho: true, etape: 1, t: 1, lecture: false,
+    M: [F(2), F(3)], tri: [[F(2), F(0)], [F(5), F(1)], [F(3), F(3)]], figure: "triangle",
+    cercle: { c: [F(3), F(0)], r: F(2) }, vue: { cx: 0, cy: 0, s: 40 }
+  };
+  var FIGS = {
+    drapeau: [[0, 0], [0.5, 0], [0.5, 1], [1.5, 1], [1.5, 1.5], [0.5, 1.5], [0.5, 2], [2, 2], [2, 2.5], [0, 2.5]],
+    carre: [[1, 1], [3, 1], [3, 3], [1, 3]]
+  };
+  function sommetsFigure() {
+    if (etat.figure === "triangle") return etat.tri;
+    return FIGS[etat.figure].map(function (p) { return [F(Math.round(p[0] * 2) + 4, 2), F(Math.round(p[1] * 2) - 2, 2)]; });
+  }
+  // direction effective (vecteur normal si orthogonale) et a·u
+  function u() { return etat.ortho ? [etat.base[0], etat.base[1]] : etat.dir; }
+  function ps(p, q) { return Q.add(Q.mul(p[0], q[0]), Q.mul(p[1], q[1])); }
+  function nu() { return ps(etat.base, u()); }
+  // t tel que P = M − t·u soit sur D : t = (a·M − c)/(a·u) ; image M′ = M − 2t·u
+  function tPar(M) { return Q.div(Q.sub(ps(etat.base, M), etat.base[2]), nu()); }
+  function proj(M) { var t = tPar(M), v = u(); return [Q.sub(M[0], Q.mul(t, v[0])), Q.sub(M[1], Q.mul(t, v[1]))]; }
+  function refl(M) { var t = Q.mul(F(2), tPar(M)), v = u(); return [Q.sub(M[0], Q.mul(t, v[0])), Q.sub(M[1], Q.mul(t, v[1]))]; }
+  // matrice A et vecteur B : M′ = A·M + B (affinité de rapport −1)
+  function matrice() {
+    var n = etat.base, v = u(), w = Q.div(F(2), nu());
+    var A = [[Q.sub(UN, Q.mul(w, Q.mul(v[0], n[0]))), Q.neg(Q.mul(w, Q.mul(v[0], n[1])))],
+             [Q.neg(Q.mul(w, Q.mul(v[1], n[0]))), Q.sub(UN, Q.mul(w, Q.mul(v[1], n[1])))]];
+    var B = [Q.mul(w, Q.mul(n[2], v[0])), Q.mul(w, Q.mul(n[2], v[1]))];
+    return { A: A, B: B };
+  }
+  // équation de l'image du cercle (la réflexion est sa propre réciproque) : coefficients entiers [x², xy, y², x, y, 1]
+  function imageCercle() {
+    var c = etat.cercle, m = matrice(), A = m.A, B = m.B;
+    var al = A[0][0], be = A[0][1], ga = Q.sub(B[0], c.c[0]), de = A[1][0], ep = A[1][1], ze = Q.sub(B[1], c.c[1]);
+    var co = [Q.add(Q.mul(al, al), Q.mul(de, de)), Q.mul(F(2), Q.add(Q.mul(al, be), Q.mul(de, ep))), Q.add(Q.mul(be, be), Q.mul(ep, ep)),
+              Q.mul(F(2), Q.add(Q.mul(al, ga), Q.mul(de, ze))), Q.mul(F(2), Q.add(Q.mul(be, ga), Q.mul(ep, ze))),
+              Q.sub(Q.add(Q.mul(ga, ga), Q.mul(ze, ze)), Q.mul(c.r, c.r))];
+    var L = co.reduce(function (m2, q) { return ppcm(m2, q.d); }, 1);
+    var z = co.map(function (q) { return q.n * (L / q.d); }), g = z.reduce(pgcd, 0) || 1;
+    z = z.map(function (v) { return v / g; });
+    if (z[0] < 0) z = z.map(function (v) { return -v; });
+    return z;
+  }
+  function polyTxt(z, calc) { // ordre de la calculatrice : x², xy, x, y², y, constante
+    var ordre = [[z[0], calc ? "x^2" : "x²"], [z[1], calc ? "x*y" : "xy"], [z[3], "x"], [z[2], calc ? "y^2" : "y²"], [z[4], "y"], [z[5], ""]];
+    var s = "";
+    ordre.forEach(function (t) {
+      var v = t[0]; if (!v) return;
+      var a = Math.abs(v), corps = t[1] ? (a === 1 ? t[1] : a + (calc ? "*" : "") + t[1]) : String(a);
+      s += s ? (v < 0 ? (calc ? "-" : " − ") : (calc ? "+" : " + ")) + corps : (v < 0 ? (calc ? "-" : "−") : "") + corps;
+    });
+    return s + " = 0";
+  }
+  var fl = function (p) { return { x: Q.val(p[0]), y: Q.val(p[1]) }; };
+  var ptTxt = function (p) { return "(" + Q.joli(p[0]) + " ; " + Q.joli(p[1]) + ")"; };
+  var ptCalc = function (p) { return "[" + Q.calc(p[0]) + "," + Q.calc(p[1]) + "]"; };
+  // point « en route » : k = 1 (point de départ), k = 0 (sur le miroir), k = −1 (image)
+  function imageF(p, k) {
+    var n = etat.base.map(Q.val), v = u().map(Q.val), d = n[0] * v[0] + n[1] * v[1];
+    var t = (n[0] * p.x + n[1] * p.y - n[2]) / d, P = { x: p.x - t * v[0], y: p.y - t * v[1] };
+    return { x: P.x + k * (p.x - P.x), y: P.y + k * (p.y - P.y) };
+  }
+  function pointDroite(e) { return e[1].n ? [ZERO, Q.div(e[2], e[1])] : [Q.div(e[2], e[0]), ZERO]; }
+  function longueur(p, q) { return Math.hypot(Q.val(p[0]) - Q.val(q[0]), Q.val(p[1]) - Q.val(q[1])); }
+  function aire(T) { return Math.abs(Q.val(Q.sub(Q.mul(Q.sub(T[1][0], T[0][0]), Q.sub(T[2][1], T[0][1])), Q.mul(Q.sub(T[2][0], T[0][0]), Q.sub(T[1][1], T[0][1]))))) / 2; }
+  var dec = function (x) { return (Math.round(x * 1000) / 1000).toString().replace(".", ","); };
+
+  // ---------- Écran ----------
+  function px(p) { var v = etat.vue; return { x: W / 2 + (p.x - v.cx) * v.s, y: H / 2 - (p.y - v.cy) * v.s }; }
+  function unites(q) { var v = etat.vue; return { x: v.cx + (q.x - W / 2) / v.s, y: v.cy - (q.y - H / 2) / v.s }; }
+  function recadrer() {
+    var pts = [{ x: 0, y: 0 }];
+    var ajoute = function (p) { pts.push(p); pts.push(imageF(p, -1)); };
+    if (etat.etape === 1 || etat.etape === 4 && etat.figure === "point") ajoute(fl(etat.M));
+    else if (etat.etape === 3) { var c = fl(etat.cercle.c), r = Q.val(etat.cercle.r); for (var i = 0; i < 24; i++) ajoute({ x: c.x + r * Math.cos(i * Math.PI / 12), y: c.y + r * Math.sin(i * Math.PI / 12) }); }
+    else if (etat.etape === 5) {
+      var n5 = etat.base.map(Q.val), O5 = imageF({ x: 0, y: 0 }, 0), v5 = u().map(Q.val), nb5 = Math.hypot(n5[0], n5[1]), nd5 = Math.hypot(v5[0], v5[1]);
+      [-3, 3].forEach(function (i) { [-3, 3].forEach(function (j) {
+        pts.push({ x: O5.x - i * n5[1] / nb5 + j * v5[0] / nd5, y: O5.y + i * n5[0] / nb5 + j * v5[1] / nd5 });
+      }); });
+    }
+    else { sommetsFigure().map(fl).forEach(ajoute); if (etat.etape === 4) ajoute(fl(etat.M)); }
+    var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var s = Math.min((W - 120) / Math.max(x1 - x0, 2), (H - 110) / Math.max(y1 - y0, 2));
+    etat.vue = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(8, Math.min(60, s)) };
+  }
+
+  // ---------- Dessin ----------
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+  function lisse(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function trait(p, q, coul, ep, pointille, alpha) {
+    var a = px(p), b = px(q);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = coul; ctx.lineWidth = ep || 1.5; ctx.setLineDash(pointille ? [6, 5] : []);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+  }
+  function droiteInf(p, dir, coul, ep, pointille, alpha) {
+    var n = Math.hypot(dir.x, dir.y), L = 4000 / etat.vue.s / n;
+    trait({ x: p.x - L * dir.x, y: p.y - L * dir.y }, { x: p.x + L * dir.x, y: p.y + L * dir.y }, coul, ep, pointille, alpha);
+  }
+  function texte(s, q, coul, taille, gras) {
+    ctx.save(); ctx.font = (gras ? "600 " : "") + (taille || 15) + "px system-ui, 'Segoe UI', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s, q.x, q.y);
+    ctx.fillStyle = coul; ctx.fillText(s, q.x, q.y); ctx.restore();
+  }
+  function point(p, coul, nom, dx, dy, rayon, alpha) {
+    var a = px(p);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.fillStyle = coul; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(a.x, a.y, rayon || 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+    if (nom) texte(nom, { x: a.x + (dx === undefined ? 13 : dx), y: a.y + (dy === undefined ? -12 : dy) }, coul, 15, true);
+  }
+  // point nommé, étiquette placée du côté opposé au point « de »
+  function pointLoin(p, de, coul, nom, rayon, alpha) {
+    var a = px(p), b = px(de), d = { x: a.x - b.x, y: a.y - b.y }, n = Math.hypot(d.x, d.y);
+    if (n < 1) { d = { x: 1, y: -1 }; n = Math.SQRT2; }
+    point(p, coul, nom, d.x / n * 20, d.y / n * 20, rayon, alpha);
+  }
+  // petit trait de codage (longueurs égales) au milieu de [p,q]
+  function codage(p, q, coul, nb) {
+    var a = px(p), b = px(q), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d = { x: b.x - a.x, y: b.y - a.y }, n = Math.hypot(d.x, d.y);
+    if (n < 20) return;
+    var w = { x: d.x / n, y: d.y / n }, o = { x: -w.y * 7, y: w.x * 7 };
+    ctx.save(); ctx.strokeStyle = coul; ctx.lineWidth = 2;
+    for (var i = 0; i < (nb || 2); i++) {
+      var c = { x: m.x + w.x * (i - ((nb || 2) - 1) / 2) * 5, y: m.y + w.y * (i - ((nb || 2) - 1) / 2) * 5 };
+      ctx.beginPath(); ctx.moveTo(c.x - o.x, c.y - o.y); ctx.lineTo(c.x + o.x, c.y + o.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function fleche(p, q, coul, ep, nom, cote) {
+    var a = px(p), b = px(q), d = { x: b.x - a.x, y: b.y - a.y }, n = Math.hypot(d.x, d.y);
+    if (n < 2) return;
+    var w = { x: d.x / n, y: d.y / n }, t = Math.min(12, n * 0.45);
+    ctx.save(); ctx.strokeStyle = coul; ctx.fillStyle = coul; ctx.lineWidth = ep || 2.5;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x - w.x * t * 0.8, b.y - w.y * t * 0.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - w.x * t - w.y * t * 0.45, b.y - w.y * t + w.x * t * 0.45);
+    ctx.lineTo(b.x - w.x * t + w.y * t * 0.45, b.y - w.y * t - w.x * t * 0.45);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    var c = (cote || 1) * 16, f = cote < 0 ? 0.78 : 0.45;
+    if (nom) texte(nom, { x: a.x + (b.x - a.x) * f + w.y * c, y: a.y + (b.y - a.y) * f - w.x * c }, coul, 14, true);
+  }
+  function polygone(pts, trace, remp, ep, alpha, pointille) {
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.beginPath(); pts.forEach(function (p, i) { var q = px(p); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.closePath();
+    if (remp) { ctx.fillStyle = remp; ctx.fill(); }
+    if (trace) { ctx.strokeStyle = trace; ctx.lineWidth = ep || 2; ctx.setLineDash(pointille ? [6, 5] : []); ctx.stroke(); }
+    ctx.restore();
+  }
+  // flèche circulaire indiquant le sens de parcours A → B → C (orientation)
+  function sens(T, coul) {
+    var g = { x: (T[0].x + T[1].x + T[2].x) / 3, y: (T[0].y + T[1].y + T[2].y) / 3 }, c = px(g);
+    var aire2 = (T[1].x - T[0].x) * (T[2].y - T[0].y) - (T[2].x - T[0].x) * (T[1].y - T[0].y), direct = aire2 > 0;
+    var r = 11, a0 = direct ? 0.3 : 2 * Math.PI - 0.3, a1 = direct ? 2 * Math.PI - 0.9 : 0.9;
+    ctx.save(); ctx.strokeStyle = coul; ctx.fillStyle = coul; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(c.x, c.y, r, -a0, -a1, direct); ctx.stroke();
+    var bx = c.x + r * Math.cos(-a1), by = c.y + r * Math.sin(-a1), tg = direct ? -1 : 1;
+    var tx = -Math.sin(-a1) * tg, ty = Math.cos(-a1) * tg;
+    ctx.beginPath(); ctx.moveTo(bx + tx * 6, by + ty * 6); ctx.lineTo(bx - ty * 4, by + tx * 4); ctx.lineTo(bx + ty * 4, by - tx * 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function grille() {
+    var s = etat.vue.s, pas = s >= 22 ? 1 : s >= 10 ? 2 : 5;
+    var g = unites({ x: 0, y: H }), d = unites({ x: W, y: 0 });
+    ctx.save(); ctx.lineWidth = 1;
+    for (var x = Math.ceil(g.x); x <= d.x; x++) { var X = px({ x: x, y: 0 }).x; ctx.strokeStyle = x === 0 ? "#9aa5b8" : (x % pas ? "#f4f6f9" : "#e6eaf1"); ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke(); }
+    for (var y = Math.ceil(g.y); y <= d.y; y++) { var Y = px({ x: 0, y: y }).y; ctx.strokeStyle = y === 0 ? "#9aa5b8" : (y % pas ? "#f4f6f9" : "#e6eaf1"); ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y); ctx.stroke(); }
+    ctx.fillStyle = "#8a94a6"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var o = px({ x: 0, y: 0 }), ly = clamp(o.y + 3, 2, H - 14), lx = clamp(o.x - 4, 14, W - 2);
+    for (x = Math.ceil(g.x / pas) * pas; x <= d.x; x += pas) if (x) ctx.fillText(x, px({ x: x, y: 0 }).x, ly);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (y = Math.ceil(g.y / pas) * pas; y <= d.y; y += pas) if (y) ctx.fillText(y, lx, px({ x: 0, y: y }).y);
+    ctx.restore();
+  }
+  function dessinerMiroir() {
+    var n = etat.base.map(Q.val), P0 = fl(pointDroite(etat.base)), dir = { x: -n[1], y: n[0] };
+    droiteInf(P0, dir, COUL.vert, 3.5, false, 1);
+    var nd = Math.hypot(dir.x, dir.y), c = unites({ x: W / 2, y: H / 2 });
+    var tt = ((c.x - P0.x) * dir.x + (c.y - P0.y) * dir.y) / nd / nd, Q0 = { x: P0.x + tt * dir.x, y: P0.y + tt * dir.y };
+    texte("miroir D", placeEtiquette(Q0, dir, nd), COUL.vert, 14, true);
+  }
+  // position de l'étiquette d'une droite (point Q0, direction dir de norme nd) : loin des points de la figure
+  function aEviter() {
+    var L = [etat.M, refl(etat.M), proj(etat.M), etat.cercle.c, refl(etat.cercle.c)];
+    sommetsFigure().forEach(function (p) { L.push(p, refl(p)); });
+    return L.map(function (p) { return px(fl(p)); });
+  }
+  function placeEtiquette(Q0, dir, nd) {
+    var ev = aEviter(), mieux = null, score = -1;
+    [0.38, -0.38, 0.25, -0.25, 0.12, -0.12].forEach(function (f) {
+      var e2 = px({ x: Q0.x + dir.x / nd * (W * f / etat.vue.s), y: Q0.y + dir.y / nd * (W * f / etat.vue.s) });
+      var q = { x: clamp(e2.x, 40, W - 140), y: clamp(e2.y - 14, 100, H - 14) };
+      var m = Math.min.apply(null, ev.map(function (a) { return Math.hypot(a.x - q.x, a.y - q.y); }));
+      if (m > score + 30) { score = m; mieux = q; }
+    });
+    return mieux;
+  }
+  function vignetteDirection() {
+    var v = u().map(Q.val), n = Math.hypot(v[0], v[1]), c = { x: W - 60, y: 46 }, L = 28;
+    ctx.save(); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.strokeStyle = "#cfd6e2"; ctx.beginPath(); ctx.rect(W - 112, 8, 104, 76); ctx.fill(); ctx.stroke(); ctx.restore();
+    texte("direction d", { x: c.x, y: 20 }, COUL.violet, 12, true);
+    var a = { x: c.x - v[0] / n * L, y: c.y + 8 + v[1] / n * L }, b = { x: c.x + v[0] / n * L, y: c.y + 8 - v[1] / n * L };
+    ctx.save(); ctx.strokeStyle = COUL.violet; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+  }
+  function dessinerFigure(kk, avecNoms) {
+    var v = u().map(Q.val), dirv = { x: v[0], y: v[1] };
+    var S = sommetsFigure().map(fl), I = S.map(function (p) { return imageF(p, kk); });
+    S.forEach(function (p, i) { droiteInf(p, dirv, COUL.violet, 1, true, 0.3); trait(p, I[i], COUL.violet, 1.4, false, 0.55); });
+    polygone(S, COUL.bleu, "rgba(42,93,176,.10)", 2);
+    polygone(I, COUL.orange, "rgba(217,130,43,.18)", 2.6);
+    if (etat.figure === "triangle") {
+      if (avecNoms) { sens(S, COUL.bleu); if (kk < -0.99) sens(I, COUL.orange); }
+      S.forEach(function (p, i) { point(p, COUL.bleu, "ABC"[i], -12, -12, 5.5); point(I[i], COUL.orange, kk < -0.99 ? "ABC"[i] + "′" : "", 14, -12, 4.5); });
+    }
+  }
+
+  function dessiner() {
+    ctx.clearRect(0, 0, W, H);
+    grille();
+    if (!etat.base) return;
+    var e = etat.etape, t = etat.t, v = u().map(Q.val), dirv = { x: v[0], y: v[1] };
+    dessinerMiroir();
+    vignetteDirection();
+    if (e === 1) {
+      var M = fl(etat.M), P = fl(proj(etat.M)), Mi = fl(refl(etat.M)), a1 = lisse(seg(t, 0, 0.25)), a2 = lisse(seg(t, 0.3, 0.9));
+      if (a1 > 0) droiteInf(M, dirv, COUL.violet, 1.6, true, 0.8 * a1);
+      if (a2 > 0) {
+        var kk = 1 - 2 * a2, G = imageF(M, kk);
+        trait(M, G, COUL.bleu, 2.2);
+        if (kk <= 0) { var nD = etat.base.map(Q.val); pointLoin(P, { x: P.x + nD[1], y: P.y - nD[0] }, COUL.vert, "P", 5); }
+        pointLoin(G, M, COUL.orange, a2 >= 1 ? "M′" : "", 6);
+        if (a2 >= 1) { codage(M, P, COUL.bleu, 2); codage(P, Mi, COUL.bleu, 2); }
+      }
+      pointLoin(M, P, COUL.bleu, "M", 6);
+    } else if (e === 2) {
+      dessinerFigure(1 - 2 * lisse(seg(t, 0.1, 0.9)), true);
+    } else if (e === 3) {
+      var c = fl(etat.cercle.c), r = Q.val(etat.cercle.r), kk3 = 1 - 2 * lisse(seg(t, 0.1, 0.85)), C = [], E = [];
+      for (var i = 0; i <= 120; i++) { var p = { x: c.x + r * Math.cos(i * Math.PI / 60), y: c.y + r * Math.sin(i * Math.PI / 60) }; C.push(p); E.push(imageF(p, kk3)); }
+      for (i = 0; i < 12; i++) { var q = C[i * 10]; trait(q, imageF(q, kk3), COUL.violet, 1.2, false, 0.5); }
+      polygone(C, COUL.bleu, "rgba(42,93,176,.08)", 2);
+      polygone(E, COUL.orange, "rgba(217,130,43,.16)", 2.6);
+      point(c, COUL.bleu, "Ω", -12, -12, 4.5); point(imageF(c, kk3), COUL.orange, kk3 < -0.99 ? "Ω′" : "", 14, -12, 4.5);
+    } else if (e === 4) {
+      // aller (k : 1 → −1) puis retour (k : −1 → 1)
+      var aller = lisse(seg(t, 0.05, 0.45)), retour = lisse(seg(t, 0.55, 0.95)), kk4 = 1 - 2 * aller + 2 * retour;
+      dessinerFigure(kk4, false);
+      var M4 = fl(etat.M), G4 = imageF(M4, kk4), Mi4 = fl(refl(etat.M));
+      trait(M4, Mi4, COUL.violet, 1.4, true, 0.6);
+      point(Mi4, COUL.orange, "M′", 14, -12, 4.5, 0.5);
+      point(G4, COUL.rouge, "", 0, 0, 6.5);
+      pointLoin(M4, Mi4, COUL.bleu, t >= 0.95 ? "M = M″" : "M", 6);
+      var lbl = t < 0.5 ? "1re réflexion : M → M′" : "2e réflexion : M′ → M″ = M";
+      ctx.save(); ctx.font = "600 15px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(lbl, 16, 26); ctx.fillStyle = COUL.rouge; ctx.fillText(lbl, 16, 26); ctx.restore();
+    } else if (e === 5) {
+      var kk5 = 1 - 2 * lisse(seg(t, 0.1, 0.9)), O = fl(proj([F(0), F(0)])), n = etat.base.map(Q.val);
+      var bb = { x: -n[1], y: n[0] }, nbb = Math.hypot(bb.x, bb.y); bb = { x: bb.x / nbb, y: bb.y / nbb };
+      var nd = Math.hypot(dirv.x, dirv.y), d = { x: dirv.x / nd, y: dirv.y / nd };
+      var R = 3, pt = function (i, j, k) { return { x: O.x + i * bb.x + j * k * d.x, y: O.y + i * bb.y + j * k * d.y }; };
+      for (var j = -R; j <= R; j++) {
+        trait(pt(-R, j, 1), pt(R, j, 1), COUL.gris, 1, true, 0.45); trait(pt(j, -R, 1), pt(j, R, 1), COUL.gris, 1, true, 0.45);
+        trait(pt(-R, j, kk5), pt(R, j, kk5), "rgba(42,93,176,.55)", 1.3); trait(pt(j, -R, kk5), pt(j, R, kk5), "rgba(122,75,176,.5)", 1.3);
+      }
+      dessinerMiroir();
+      fleche(O, pt(2, 0, 1), "#14532d", 4, "v", 1);
+      fleche(O, pt(0, 2, 1), COUL.gris, 2, "", 1);
+      if (Math.abs(kk5) > 0.03) fleche(O, pt(0, 2, kk5), COUL.violet, 3.4, kk5 < -0.99 ? "−u" : "u", -1);
+      point(O, COUL.vert, "", 0, 0, 4);
+    }
+  }
+
+  // ---------- Textes ----------
+  function matHTML(A) { return "<span class=\"mat\">" + [A[0][0], A[0][1], A[1][0], A[1][1]].map(function (q) { return "<span>" + Q.joli(q) + "</span>"; }).join("") + "</span>"; }
+  function colHTML(B) { return "<span class=\"mat col\"><span>" + Q.joli(B[0]) + "</span><span>" + Q.joli(B[1]) + "</span></span>"; }
+  function dirCalc() { return etat.ortho ? "" : ",vecteur(" + Q.calc(etat.dir[0]) + "," + Q.calc(etat.dir[1]) + ")"; }
+  function lin(l, b) {
+    var s = "";
+    [[l[0], "x"], [l[1], "y"], [b, ""]].forEach(function (t) {
+      var v = t[0]; if (!v.n) return;
+      var a = Q.joli(Q.abs(v)), corps = t[1] ? (a === "1" ? t[1] : a + t[1]) : a;
+      s += s ? (v.n < 0 ? " − " : " + ") + corps : (v.n < 0 ? "−" : "") + corps;
+    });
+    return s || "0";
+  }
+  function cercleCalc() {
+    var c = etat.cercle, t = function (v, a) { return a.n ? "(" + v + (a.n > 0 ? "-" : "+") + Q.calc(Q.abs(a)) + ")^2" : v + "^2"; };
+    return t("x", c.c[0]) + "+" + t("y", c.c[1]) + "=" + Q.calc(Q.mul(c.r, c.r));
+  }
+  function expliquer() {
+    var e = etat.etape, s = "", base = droiteTxt(etat.base), n = etat.base, v = u();
+    if (e === 1) {
+      var P = proj(etat.M), Mi = refl(etat.M), tt = tPar(etat.M);
+      s = "<p>La <b>réflexion</b> par rapport au miroir <span class=\"cv\">D : " + base + "</span>, " + (etat.ortho ? "<b>orthogonale</b>" : "parallèlement à la <span class=\"cp\">direction u" + ptTxt(v) + "</span>") +
+        ", associe à <span class=\"cb\">M</span> le point <span class=\"co\">M′</span> de la droite passant par M " + (etat.ortho ? "et perpendiculaire à D" : "et dirigée par u") + ", situé de l'autre côté de D à la même distance : le point <span class=\"cv\">P</span> où cette droite coupe D est le <b>milieu de [MM′]</b>.</p>" +
+        "<p>Calcul : D a pour équation a·X = c avec a" + ptTxt(n) + " ; t = (a·M − c)/(a·u) = " + Q.joli(tt) + ", P = M − t·u et <b>M′ = M − 2t·u</b>. Ici <span class=\"cv\">P" + ptTxt(P) + "</span> et <span class=\"co\">M′" + ptTxt(Mi) + "</span>." +
+        (etat.ortho ? " Pour une réflexion orthogonale, u = a : c'est la symétrie orthogonale d'axe D." : "") + "</p>";
+    } else if (e === 2) {
+      var T = sommetsFigure(), I = T.map(refl);
+      var L1 = [longueur(T[0], T[1]), longueur(T[1], T[2]), longueur(T[2], T[0])], L2 = [longueur(I[0], I[1]), longueur(I[1], I[2]), longueur(I[2], I[0])];
+      s = "<p>Chaque point traverse le miroir parallèlement à la direction : la figure se <b>retourne</b>. Les points de D ne bougent pas, et l'<b>orientation est inversée</b> : si on tourne de A à B à C dans le sens direct, on tourne de A′ à B′ à C′ dans le sens indirect.</p>" +
+        (etat.ortho ? "<p>Une réflexion orthogonale est une <b>isométrie</b> : elle conserve les longueurs (" + (etat.figure === "triangle" ? "AB = A′B′ ≈ " + dec(L2[0]) + ", BC = B′C′ ≈ " + dec(L2[1]) + ", CA = C′A′ ≈ " + dec(L2[2]) : "la figure garde sa forme") + "), les angles (géométriques) et les aires.</p>"
+          : "<p>Une réflexion oblique conserve l'alignement, les milieux et les <b>aires</b> (|k| = 1), mais <b>pas les longueurs</b>" + (etat.figure === "triangle" ? " : AB ≈ " + dec(L1[0]) + " mais A′B′ ≈ " + dec(L2[0]) + ", tandis que les aires restent égales à " + dec(aire(T)) : "") + ".</p>");
+    } else if (e === 3) {
+      var c = etat.cercle, z = imageCercle(), Oc = refl(c.c);
+      s = "<p>L'image du cercle de centre Ω" + ptTxt(c.c) + " et de rayon " + Q.joli(c.r) + " a pour équation <span class=\"co\">" + polyTxt(z, false) + "</span> : on remplace M par son image M′ dans l'équation du cercle, car la réflexion est sa propre réciproque.</p>" +
+        (etat.ortho ? "<p>C'est encore un <b>cercle</b>, de centre <span class=\"co\">Ω′" + ptTxt(Oc) + "</span> (l'image du centre) et de même rayon " + Q.joli(c.r) + " : une réflexion orthogonale conserve les distances.</p>"
+          : "<p>Avec une direction oblique, l'image est une <b>ellipse</b> de centre <span class=\"co\">Ω′" + ptTxt(Oc) + "</span> : les distances ne sont pas conservées, mais l'aire l'est (π × " + Q.joli(c.r) + "² = " + Q.joli(Q.mul(c.r, c.r)) + "π).</p>");
+    } else if (e === 4) {
+      s = "<p>Appliquée deux fois, la réflexion ramène chaque point à sa place : M → M′ → M″ = M. On dit qu'elle est <b>involutive</b> : <b>s∘s = id</b>, et elle est sa propre réciproque (s⁻¹ = s).</p>" +
+        "<p>Les <b>points fixes</b> sont exactement ceux du miroir D. Les droites parallèles à la direction sont globalement invariantes (chacune est retournée sur elle-même), et pour une réflexion orthogonale la distance au miroir est conservée.</p>";
+    } else if (e === 5) {
+      var m = matrice(), A = m.A, vb = [n[1], Q.neg(n[0])];
+      if (vb[0].n < 0 || (!vb[0].n && vb[1].n < 0)) vb = [Q.neg(vb[0]), Q.neg(vb[1])];
+      s = "<p>En coordonnées : <b>M′ = A·M + B</b> avec A = " + matHTML(A) + " et B = " + colHTML(m.B) + ", soit x′ = " + lin(A[0], m.B[0]) + " et y′ = " + lin(A[1], m.B[1]) + ".</p>" +
+        "<p>Un vecteur <span class=\"cv\">v" + ptTxt(vb) + "</span> du miroir est inchangé : <b>Av = v</b> (valeur propre 1). Le vecteur <span class=\"cp\">u" + ptTxt(v) + "</span> de la direction est retourné : <b>Au = −u</b> (valeur propre −1). Donc <b>det A = −1</b> (l'orientation est inversée, les aires conservées) et <b>A² = I</b>." +
+        (etat.ortho ? " Pour une réflexion orthogonale, A est de plus <b>symétrique et orthogonale</b> : c'est matrice(reflexion, [" + Q.calc(n[0]) + "," + Q.calc(n[1]) + "])." : "") + "</p>" +
+        "<p><a href=\"valeurs-propres.html?m=" + [A[0][0], A[0][1], A[1][0], A[1][1]].map(Q.calc).join(",") + "&amp;etape=3\">▶ Voir les valeurs propres de A dans l'animation « Valeurs propres et vecteurs propres »</a></p>";
+    }
+    el("explication").innerHTML = s;
+  }
+  function mesures() {
+    var h = "<span class=\"cv\">D : " + droiteTxt(etat.base) + "</span><span class=\"cp\">direction : " + (etat.ortho ? "orthogonale" : "u" + ptTxt(etat.dir)) + "</span>";
+    if (etat.etape === 1 || etat.etape === 4) h += "<span class=\"cb\">M" + ptTxt(etat.M) + "</span><span class=\"co\">M′" + ptTxt(refl(etat.M)) + "</span>";
+    if (etat.etape === 2 && etat.figure === "triangle") h += "<span>" + etat.tri.map(function (p, i) { return "ABC"[i] + "′" + ptTxt(refl(p)); }).join(" ") + "</span>";
+    el("mesures").innerHTML = h;
+  }
+  function calculatrice() {
+    var e = etat.etape, B = droiteCalc(etat.base), d = dirCalc(), L = [];
+    var rf = function (obj) { return "reflexion(" + obj + "," + B + d + ")"; };
+    if (e === 1) L = [rf(ptCalc(etat.M))];
+    else if (e === 2) L = [rf("[" + sommetsFigure().map(ptCalc).join(",") + "]")];
+    else if (e === 3) L = [rf(cercleCalc())];
+    else if (e === 4) L = [rf(ptCalc(etat.M)), rf(rf(ptCalc(etat.M)))];
+    else {
+      var A = matrice().A, Ms = "matrice([" + Q.calc(A[0][0]) + "," + Q.calc(A[0][1]) + "],[" + Q.calc(A[1][0]) + "," + Q.calc(A[1][1]) + "])";
+      L = [rf("[x,y]"), "det(" + Ms + ")", "valpropres(" + Ms + ")", Ms + "^2"];
+      if (etat.ortho) L.push("matrice(reflexion,[" + Q.calc(etat.base[0]) + "," + Q.calc(etat.base[1]) + "])");
+    }
+    el("calcul").innerHTML = "Dans la calculatrice : " + L.map(function (l) { return "<code>" + l + "</code>"; }).join(" ; ") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(L)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+  function majTextes() { if (!etat.base) return; expliquer(); mesures(); calculatrice(); }
+
+  // ---------- Animation ----------
+  var dernier = null;
+  function duree() { return [0, 4500, 4000, 4500, 6000, 4000][etat.etape]; }
+  function boucle(ts) {
+    if (!etat.lecture) { dernier = null; return; }
+    if (dernier !== null) etat.t = Math.min(1, etat.t + (ts - dernier) / duree());
+    dernier = ts; dessiner();
+    if (etat.t >= 1) { etat.lecture = false; dernier = null; majBouton(); return; }
+    requestAnimationFrame(boucle);
+  }
+  function majBouton() { el("lecture").textContent = etat.lecture ? "⏸ Pause" : "▶ Lecture"; }
+  function jouer(zero) { if (zero || etat.t >= 1) etat.t = 0; etat.lecture = true; dernier = null; majBouton(); requestAnimationFrame(boucle); }
+  function choisirEtape(n) {
+    etat.etape = n;
+    document.querySelectorAll(".etapes button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.etape === n)); });
+    recadrer(); majTextes(); jouer(true);
+  }
+
+  // ---------- Saisie ----------
+  function message(s) { el("message").textContent = s || ""; }
+  function appliquer(baseT, dirT, garderVue) {
+    var base = lireDroite(baseT), ortho = /^\s*(orth|perp|$)/i.test(dirT), dir = null;
+    if (!ortho) {
+      var p = String(dirT).replace(/[()\[\]]/g, "").split(/\s*[;,]\s*|\s+/).filter(Boolean);
+      if (p.length !== 2) throw new Error("direction : deux coordonnées x,y, ou « orthogonale »");
+      dir = p.map(lireNombre);
+      if (!dir[0].n && !dir[1].n) throw new Error("le vecteur de direction est nul");
+      if (!Q.add(Q.mul(base[0], dir[0]), Q.mul(base[1], dir[1])).n) throw new Error("la direction est parallèle au miroir");
+    }
+    etat.base = base; etat.ortho = ortho; etat.dir = dir;
+    el("base").value = droiteCalc(base).replace(/\*/g, ""); el("direction").value = ortho ? "orthogonale" : Q.calc(dir[0]) + "," + Q.calc(dir[1]);
+    ["base", "direction"].forEach(function (id) { el(id).classList.remove("erreur"); });
+    message("");
+    var v = el("base").value + "|" + el("direction").value, s = el("modele");
+    s.value = Array.prototype.some.call(s.options, function (o) { return o.value === v; }) ? v : "";
+    if (!garderVue) recadrer();
+    majTextes(); dessiner();
+  }
+  function saisie(id) {
+    try { appliquer(el("base").value, el("direction").value); jouer(true); }
+    catch (err) { if (id) el(id).classList.add("erreur"); message(err.message); }
+  }
+  ["base", "direction"].forEach(function (id) {
+    el(id).addEventListener("change", function () { saisie(id); });
+    el(id).addEventListener("keydown", function (ev) { if (ev.key === "Enter") saisie(id); });
+  });
+  el("modele").addEventListener("change", function () { if (!this.value) return; var p = this.value.split("|"); try { appliquer(p[0], p[1]); jouer(true); } catch (err) { message(err.message); } });
+  el("figure").addEventListener("change", function () { etat.figure = this.value; if (etat.etape !== 2 && etat.etape !== 4) choisirEtape(2); else { recadrer(); majTextes(); jouer(true); } });
+  function lireCercle(texte) {
+    var p = String(texte).split(";"), c = p[0].split(",").map(lireNombre), r = lireNombre(p[1]);
+    if (c.length !== 2 || r.n <= 0) throw new Error("cercle : centre x,y ; rayon positif");
+    return { c: c, r: r };
+  }
+  el("cercle").addEventListener("change", function () {
+    try {
+      etat.cercle = lireCercle(this.value); this.classList.remove("erreur"); message("");
+      if (etat.etape !== 3) choisirEtape(3); else { recadrer(); majTextes(); jouer(true); }
+    } catch (err) { this.classList.add("erreur"); message(err.message || "cercle : centre x,y ; rayon"); }
+  });
+  document.querySelectorAll(".etapes button").forEach(function (b) { b.addEventListener("click", function () { choisirEtape(+b.dataset.etape); }); });
+  el("lecture").addEventListener("click", function () { if (etat.lecture) { etat.lecture = false; majBouton(); } else jouer(false); });
+  el("rejouer").addEventListener("click", function () { jouer(true); });
+  el("recadrer").addEventListener("click", function () { recadrer(); dessiner(); });
+
+  // glisser M (étapes 1 et 4) ou un sommet du triangle (étape 2)
+  var prise = null;
+  function cible(ev) { var r = toile.getBoundingClientRect(); return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height }; }
+  function sous(c) {
+    var proche = function (p) { var a = px(fl(p)); return Math.hypot(a.x - c.x, a.y - c.y) < 16; };
+    if ((etat.etape === 1 || etat.etape === 4) && proche(etat.M)) return "M";
+    if (etat.etape === 2 && etat.figure === "triangle") for (var i = 0; i < 3; i++) if (proche(etat.tri[i])) return i;
+    return null;
+  }
+  toile.addEventListener("pointerdown", function (ev) {
+    prise = sous(cible(ev));
+    if (prise === null) return;
+    etat.lecture = false; etat.t = 1; majBouton();
+    toile.setPointerCapture(ev.pointerId); toile.style.cursor = "grabbing"; ev.preventDefault();
+  });
+  toile.addEventListener("pointermove", function (ev) {
+    var c = cible(ev);
+    if (prise === null) { toile.style.cursor = sous(c) !== null ? "grab" : "default"; return; }
+    var w = unites(c), p = prise === "M" ? [F(Math.round(w.x * 2), 2), F(Math.round(w.y * 2), 2)] : [F(Math.round(w.x)), F(Math.round(w.y))];
+    if (prise === "M") etat.M = p; else etat.tri[prise] = p;
+    majTextes(); dessiner();
+  });
+  function lacher() { if (prise !== null) { prise = null; toile.style.cursor = "grab"; } }
+  toile.addEventListener("pointerup", lacher);
+  toile.addEventListener("pointercancel", lacher);
+
+  // ---------- Démarrage (réglages : ?base=y=x&dir=1,1&M=2,3&cercle=3,0;2&figure=drapeau&etape=2&anim=0) ----------
+  var prm = new URLSearchParams(location.search);
+  var brut = function (nom) { var m = new RegExp("[?&]" + nom + "=([^&]*)").exec(location.search); return m ? decodeURIComponent(m[1]) : null; };
+  var b0 = brut("base") || "2x-y=-1", d0 = prm.get("dir") || "orthogonale";
+  if (["triangle", "drapeau", "carre"].indexOf(prm.get("figure")) >= 0) { etat.figure = prm.get("figure"); el("figure").value = etat.figure; }
+  if (prm.get("M")) { try { var m0 = prm.get("M").split(",").map(lireNombre); if (m0.length === 2) etat.M = m0; } catch (err) {} }
+  if (prm.get("cercle")) { try { etat.cercle = lireCercle(prm.get("cercle")); } catch (err) {} }
+  el("cercle").value = Q.calc(etat.cercle.c[0]) + "," + Q.calc(etat.cercle.c[1]) + " ; " + Q.calc(etat.cercle.r);
+  etat.etape = clamp(parseInt(prm.get("etape"), 10) || 1, 1, 5);
+  try { appliquer(b0, d0); } catch (err) { appliquer("2x-y=-1", "orthogonale"); }
+  choisirEtape(etat.etape);
+  if (prm.get("anim") === "0") { etat.lecture = false; etat.t = 1; majBouton(); dessiner(); }
+})();
+</script>
+</body>
+</html>

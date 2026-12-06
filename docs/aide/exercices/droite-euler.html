@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mw-theme" content="Géométrie">
+<title>La droite d'Euler — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « La droite d'Euler » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p class="ex-tete">Exercice · Géométrie · Lycée, première année du supérieur</p>
+<h1>La droite d'Euler</h1>
+<p class="notions"><b>Notions :</b> centre de gravité, orthocentre, centre du cercle circonscrit, alignement, vecteurs colinéaires, démonstration en coordonnées. <b>Macros :</b> <code>centregravite</code>, <code>orthocentre</code>, <code>centrecerclecirconscrit</code>, <code>testalignement</code>, <code>vecteur</code>, <code>simplifier</code>.</p>
+<p class="donnees"><span>Données <b id="num-variante">1</b> sur 20 : chaque jeu de données a sa propre correction, calculée par les macros.</span><button type="button" id="autres-donnees">Autres données</button></p>
+<div id="variantes">
+<div class="variante haut" data-n="1" data-figure="{&quot;A&quot;:&quot;4,-6&quot;,&quot;B&quot;:&quot;2,4&quot;,&quot;C&quot;:&quot;0,1&quot;,&quot;boite&quot;:[-6,12.20087712549569,-7.20087712549569,6.20087712549569]}">
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(4 ; −6), B(2 ; 4) et C(0 ; 1).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="2" data-figure="{&quot;A&quot;:&quot;-5,3&quot;,&quot;B&quot;:&quot;5,-2&quot;,&quot;C&quot;:&quot;-6,-2&quot;,&quot;boite&quot;:[-7.20087712549569,6.20087712549569,-7.20087712549569,6.20087712549569]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−5 ; 3), B(5 ; −2) et C(−6 ; −2).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="3" data-figure="{&quot;A&quot;:&quot;3,5&quot;,&quot;B&quot;:&quot;-1,-6&quot;,&quot;C&quot;:&quot;-1,6&quot;,&quot;boite&quot;:[-7.4074642560068265,6.6574642560068265,-7.0324642560068265,7.0324642560068265]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(3 ; 5), B(−1 ; −6) et C(−1 ; 6).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="4" data-figure="{&quot;A&quot;:&quot;-1,-1&quot;,&quot;B&quot;:&quot;0,2&quot;,&quot;C&quot;:&quot;-3,5&quot;,&quot;boite&quot;:[-8.035533905932738,4,-3.0355339059327378,6.035533905932738]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−1 ; −1), B(0 ; 2) et C(−3 ; 5).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="5" data-figure="{&quot;A&quot;:&quot;1,4&quot;,&quot;B&quot;:&quot;5,5&quot;,&quot;C&quot;:&quot;5,1&quot;,&quot;boite&quot;:[-0.20194101601103753,6.9519410160110375,-0.5769410160110375,6.5769410160110375]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(1 ; 4), B(5 ; 5) et C(5 ; 1).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="6" data-figure="{&quot;A&quot;:&quot;5,-6&quot;,&quot;B&quot;:&quot;2,4&quot;,&quot;C&quot;:&quot;4,0&quot;,&quot;boite&quot;:[-31.500440135388196,37.5,-24.625440135388196,12.875440135388196]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(5 ; −6), B(2 ; 4) et C(4 ; 0).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="7" data-figure="{&quot;A&quot;:&quot;1,0&quot;,&quot;B&quot;:&quot;5,2&quot;,&quot;C&quot;:&quot;4,6&quot;,&quot;boite&quot;:[-2.6025880213480503,7.333333333333333,-1.1025880213480503,7.769254688014717]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(1 ; 0), B(5 ; 2) et C(4 ; 6).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="8" data-figure="{&quot;A&quot;:&quot;0,-2&quot;,&quot;B&quot;:&quot;4,6&quot;,&quot;C&quot;:&quot;0,-5&quot;,&quot;boite&quot;:[-23,27.0862523283024,-17.5862523283024,10.5862523283024]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(0 ; −2), B(4 ; 6) et C(0 ; −5).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="9" data-figure="{&quot;A&quot;:&quot;-2,-4&quot;,&quot;B&quot;:&quot;-2,6&quot;,&quot;C&quot;:&quot;0,-2&quot;,&quot;boite&quot;:[-11.830951894845299,7,-5.8309518948453,7.8309518948453]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−2 ; −4), B(−2 ; 6) et C(0 ; −2).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="10" data-figure="{&quot;A&quot;:&quot;2,2&quot;,&quot;B&quot;:&quot;-1,-1&quot;,&quot;C&quot;:&quot;5,0&quot;,&quot;boite&quot;:[-2.0016124838541645,6.201612483854165,-5.201612483854165,4.2]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(2 ; 2), B(−1 ; −1) et C(5 ; 0).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="11" data-figure="{&quot;A&quot;:&quot;1,5&quot;,&quot;B&quot;:&quot;-3,2&quot;,&quot;C&quot;:&quot;1,-4&quot;,&quot;boite&quot;:[-4.5,6.7569390943299865,-5.0069390943299865,6.0069390943299865]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(1 ; 5), B(−3 ; 2) et C(1 ; −4).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="12" data-figure="{&quot;A&quot;:&quot;-2,-6&quot;,&quot;B&quot;:&quot;0,-2&quot;,&quot;C&quot;:&quot;-4,2&quot;,&quot;boite&quot;:[-9.6794682701351,3.6666666666666665,-7.6794682701351,3.0128016034684326]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−2 ; −6), B(0 ; −2) et C(−4 ; 2).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="13" data-figure="{&quot;A&quot;:&quot;5,-5&quot;,&quot;B&quot;:&quot;-3,-1&quot;,&quot;C&quot;:&quot;2,-5&quot;,&quot;boite&quot;:[-4.658910531638176,11.658910531638176,-16,10.158910531638176]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(5 ; −5), B(−3 ; −1) et C(2 ; −5).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="14" data-figure="{&quot;A&quot;:&quot;5,-2&quot;,&quot;B&quot;:&quot;4,4&quot;,&quot;C&quot;:&quot;5,2&quot;,&quot;boite&quot;:[-9.300735254367723,18,-7.800735254367722,7.800735254367722]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(5 ; −2), B(4 ; 4) et C(5 ; 2).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="15" data-figure="{&quot;A&quot;:&quot;2,3&quot;,&quot;B&quot;:&quot;-6,-3&quot;,&quot;C&quot;:&quot;-4,0&quot;,&quot;boite&quot;:[-15.5,14.327822185373186,-18.077822185373186,15]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(2 ; 3), B(−6 ; −3) et C(−4 ; 0).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="16" data-figure="{&quot;A&quot;:&quot;-4,6&quot;,&quot;B&quot;:&quot;2,-6&quot;,&quot;C&quot;:&quot;5,0&quot;,&quot;boite&quot;:[-9.51040864149498,7.5,-8.13540864149498,7.385408641494981]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−4 ; 6), B(2 ; −6) et C(5 ; 0).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="17" data-figure="{&quot;A&quot;:&quot;-2,0&quot;,&quot;B&quot;:&quot;1,0&quot;,&quot;C&quot;:&quot;0,-5&quot;,&quot;boite&quot;:[-4.245906043549196,3.245906043549196,-6.045906043549196,1.4459060435491962]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−2 ; 0), B(1 ; 0) et C(0 ; −5).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="18" data-figure="{&quot;A&quot;:&quot;-4,0&quot;,&quot;B&quot;:&quot;5,3&quot;,&quot;C&quot;:&quot;3,-5&quot;,&quot;boite&quot;:[-5.0072999610218005,7.189118142839982,-6.370936324658164,5.825481779203619]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−4 ; 0), B(5 ; 3) et C(3 ; −5).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="19" data-figure="{&quot;A&quot;:&quot;-2,2&quot;,&quot;B&quot;:&quot;-1,2&quot;,&quot;C&quot;:&quot;2,5&quot;,&quot;boite&quot;:[-6.035533905932738,3.0355339059327378,-3,10.035533905932738]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(−2 ; 2), B(−1 ; 2) et C(2 ; 5).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="20" data-figure="{&quot;A&quot;:&quot;1,5&quot;,&quot;B&quot;:&quot;1,-5&quot;,&quot;C&quot;:&quot;0,4&quot;,&quot;boite&quot;:[-9,12.403124237432849,-7.4031242374328485,7.4031242374328485]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé, on considère les points A(1 ; 5), B(1 ; −5) et C(0 ; 4).</p>
+<ol>
+<li>Déterminer les coordonnées du centre de gravité G, de l'orthocentre H et du centre O du cercle circonscrit au triangle ABC.</li>
+<li>Montrer que les points O, G et H sont alignés et donner une équation de la droite qui les porte.</li>
+<li>Vérifier que <span style="white-space:nowrap">OH⃗ = 3 OG⃗</span>.</li>
+<li>Démontrer que ce résultat est vrai pour <em>tout</em> triangle.</li>
+</ol>
+</div>
+
+</div>
+<section class="figure">
+<h2>Figure</h2>
+<div id="ggb-figure" class="ggb"></div>
+
+<p class="legende" id="ggb-legende">La figure suit les données affichées. Déplacez A, B ou C : G, H et O sont recalculés et restent alignés sur la droite d'Euler (en rouge).</p>
+</section>
+<div class="variante bas" data-n="1" data-figure="{&quot;A&quot;:&quot;4,-6&quot;,&quot;B&quot;:&quot;2,4&quot;,&quot;C&quot;:&quot;0,1&quot;,&quot;boite&quot;:[-6,12.20087712549569,-7.20087712549569,6.20087712549569]}">
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([4,-6],[2,4],[0,1])"><code>centregravite([4,-6],[2,4],[0,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([4,-6],[2,4],[0,1])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([4,-6],[2,4],[0,1])"><code>orthocentre([4,-6],[2,4],[0,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([4,-6],[2,4],[0,1])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([4,-6],[2,4],[0,1])"><code>centrecerclecirconscrit([4,-6],[2,4],[0,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([4,-6],[2,4],[0,1])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([2,-(1/3)],[-5,0],[11/2,-(1/2)])"><code>testalignement([2,-(1/3)],[-5,0],[11/2,-(1/2)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([2,-(1/3)],[-5,0],[11/2,-(1/2)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([11/2,-(1/2)],[-5,0])-3*vecteur([11/2,-(1/2)],[2,-(1/3)])"><code>vecteur([11/2,-(1/2)],[-5,0])-3*vecteur([11/2,-(1/2)],[2,-(1/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([11/2,-(1/2)],[-5,0])-3*vecteur([11/2,-(1/2)],[2,-(1/3)])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B4%2C-6%5D%2C%5B2%2C4%5D%2C%5B0%2C1%5D)%22%2C%22H%20%3A%20orthocentre(%5B4%2C-6%5D%2C%5B2%2C4%5D%2C%5B0%2C1%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B4%2C-6%5D%2C%5B2%2C4%5D%2C%5B0%2C1%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(2 ; −(1/3)), H(−5 ; 0), O(11/2 ; −(1/2)).</li>
+<li>OG⃗ = (−(7/2) ; 1/6) et OH⃗ = (−(21/2) ; 1/2) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation x + 21y + 5 = 0.</li>
+<li>OH⃗ = (−(21/2) ; 1/2) = 3 × (−(7/2) ; 1/6) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="2" data-figure="{&quot;A&quot;:&quot;-5,3&quot;,&quot;B&quot;:&quot;5,-2&quot;,&quot;C&quot;:&quot;-6,-2&quot;,&quot;boite&quot;:[-7.20087712549569,6.20087712549569,-7.20087712549569,6.20087712549569]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-5,3],[5,-2],[-6,-2])"><code>centregravite([-5,3],[5,-2],[-6,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-5,3],[5,-2],[-6,-2])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-5,3],[5,-2],[-6,-2])"><code>orthocentre([-5,3],[5,-2],[-6,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-5,3],[5,-2],[-6,-2])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-5,3],[5,-2],[-6,-2])"><code>centrecerclecirconscrit([-5,3],[5,-2],[-6,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-5,3],[5,-2],[-6,-2])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-2,-(1/3)],[-5,0],[-(1/2),-(1/2)])"><code>testalignement([-2,-(1/3)],[-5,0],[-(1/2),-(1/2)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-2,-(1/3)],[-5,0],[-(1/2),-(1/2)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(1/2),-(1/2)],[-5,0])-3*vecteur([-(1/2),-(1/2)],[-2,-(1/3)])"><code>vecteur([-(1/2),-(1/2)],[-5,0])-3*vecteur([-(1/2),-(1/2)],[-2,-(1/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(1/2),-(1/2)],[-5,0])-3*vecteur([-(1/2),-(1/2)],[-2,-(1/3)])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-5%2C3%5D%2C%5B5%2C-2%5D%2C%5B-6%2C-2%5D)%22%2C%22H%20%3A%20orthocentre(%5B-5%2C3%5D%2C%5B5%2C-2%5D%2C%5B-6%2C-2%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-5%2C3%5D%2C%5B5%2C-2%5D%2C%5B-6%2C-2%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−2 ; −(1/3)), H(−5 ; 0), O(−(1/2) ; −(1/2)).</li>
+<li>OG⃗ = (−(3/2) ; 1/6) et OH⃗ = (−(9/2) ; 1/2) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation x + 9y + 5 = 0.</li>
+<li>OH⃗ = (−(9/2) ; 1/2) = 3 × (−(3/2) ; 1/6) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="3" data-figure="{&quot;A&quot;:&quot;3,5&quot;,&quot;B&quot;:&quot;-1,-6&quot;,&quot;C&quot;:&quot;-1,6&quot;,&quot;boite&quot;:[-7.4074642560068265,6.6574642560068265,-7.0324642560068265,7.0324642560068265]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([3,5],[-1,-6],[-1,6])"><code>centregravite([3,5],[-1,-6],[-1,6])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([3,5],[-1,-6],[-1,6])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([3,5],[-1,-6],[-1,6])"><code>orthocentre([3,5],[-1,-6],[-1,6])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([3,5],[-1,-6],[-1,6])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([3,5],[-1,-6],[-1,6])"><code>centrecerclecirconscrit([3,5],[-1,-6],[-1,6])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([3,5],[-1,-6],[-1,6])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([1/3,5/3],[7/4,5],[-(3/8),0])"><code>testalignement([1/3,5/3],[7/4,5],[-(3/8),0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([1/3,5/3],[7/4,5],[-(3/8),0])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(3/8),0],[7/4,5])-3*vecteur([-(3/8),0],[1/3,5/3])"><code>vecteur([-(3/8),0],[7/4,5])-3*vecteur([-(3/8),0],[1/3,5/3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(3/8),0],[7/4,5])-3*vecteur([-(3/8),0],[1/3,5/3])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B3%2C5%5D%2C%5B-1%2C-6%5D%2C%5B-1%2C6%5D)%22%2C%22H%20%3A%20orthocentre(%5B3%2C5%5D%2C%5B-1%2C-6%5D%2C%5B-1%2C6%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B3%2C5%5D%2C%5B-1%2C-6%5D%2C%5B-1%2C6%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(1/3 ; 5/3), H(7/4 ; 5), O(−(3/8) ; 0).</li>
+<li>OG⃗ = (17/24 ; 5/3) et OH⃗ = (17/8 ; 5) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 40x − 17y + 15 = 0.</li>
+<li>OH⃗ = (17/8 ; 5) = 3 × (17/24 ; 5/3) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="4" data-figure="{&quot;A&quot;:&quot;-1,-1&quot;,&quot;B&quot;:&quot;0,2&quot;,&quot;C&quot;:&quot;-3,5&quot;,&quot;boite&quot;:[-8.035533905932738,4,-3.0355339059327378,6.035533905932738]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-1,-1],[0,2],[-3,5])"><code>centregravite([-1,-1],[0,2],[-3,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-1,-1],[0,2],[-3,5])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-1,-1],[0,2],[-3,5])"><code>orthocentre([-1,-1],[0,2],[-3,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-1,-1],[0,2],[-3,5])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-1,-1],[0,2],[-3,5])"><code>centrecerclecirconscrit([-1,-1],[0,2],[-3,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-1,-1],[0,2],[-3,5])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-(4/3),2],[3,3],[-(7/2),3/2])"><code>testalignement([-(4/3),2],[3,3],[-(7/2),3/2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-(4/3),2],[3,3],[-(7/2),3/2])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(7/2),3/2],[3,3])-3*vecteur([-(7/2),3/2],[-(4/3),2])"><code>vecteur([-(7/2),3/2],[3,3])-3*vecteur([-(7/2),3/2],[-(4/3),2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(7/2),3/2],[3,3])-3*vecteur([-(7/2),3/2],[-(4/3),2])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-1%2C-1%5D%2C%5B0%2C2%5D%2C%5B-3%2C5%5D)%22%2C%22H%20%3A%20orthocentre(%5B-1%2C-1%5D%2C%5B0%2C2%5D%2C%5B-3%2C5%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-1%2C-1%5D%2C%5B0%2C2%5D%2C%5B-3%2C5%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−(4/3) ; 2), H(3 ; 3), O(−(7/2) ; 3/2).</li>
+<li>OG⃗ = (13/6 ; 1/2) et OH⃗ = (13/2 ; 3/2) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 3x − 13y + 30 = 0.</li>
+<li>OH⃗ = (13/2 ; 3/2) = 3 × (13/6 ; 1/2) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="5" data-figure="{&quot;A&quot;:&quot;1,4&quot;,&quot;B&quot;:&quot;5,5&quot;,&quot;C&quot;:&quot;5,1&quot;,&quot;boite&quot;:[-0.20194101601103753,6.9519410160110375,-0.5769410160110375,6.5769410160110375]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([1,4],[5,5],[5,1])"><code>centregravite([1,4],[5,5],[5,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([1,4],[5,5],[5,1])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([1,4],[5,5],[5,1])"><code>orthocentre([1,4],[5,5],[5,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([1,4],[5,5],[5,1])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([1,4],[5,5],[5,1])"><code>centrecerclecirconscrit([1,4],[5,5],[5,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([1,4],[5,5],[5,1])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([11/3,10/3],[17/4,4],[27/8,3])"><code>testalignement([11/3,10/3],[17/4,4],[27/8,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([11/3,10/3],[17/4,4],[27/8,3])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([27/8,3],[17/4,4])-3*vecteur([27/8,3],[11/3,10/3])"><code>vecteur([27/8,3],[17/4,4])-3*vecteur([27/8,3],[11/3,10/3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([27/8,3],[17/4,4])-3*vecteur([27/8,3],[11/3,10/3])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B1%2C4%5D%2C%5B5%2C5%5D%2C%5B5%2C1%5D)%22%2C%22H%20%3A%20orthocentre(%5B1%2C4%5D%2C%5B5%2C5%5D%2C%5B5%2C1%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B1%2C4%5D%2C%5B5%2C5%5D%2C%5B5%2C1%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(11/3 ; 10/3), H(17/4 ; 4), O(27/8 ; 3).</li>
+<li>OG⃗ = (7/24 ; 1/3) et OH⃗ = (7/8 ; 1) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 8x − 7y − 6 = 0.</li>
+<li>OH⃗ = (7/8 ; 1) = 3 × (7/24 ; 1/3) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="6" data-figure="{&quot;A&quot;:&quot;5,-6&quot;,&quot;B&quot;:&quot;2,4&quot;,&quot;C&quot;:&quot;4,0&quot;,&quot;boite&quot;:[-31.500440135388196,37.5,-24.625440135388196,12.875440135388196]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([5,-6],[2,4],[4,0])"><code>centregravite([5,-6],[2,4],[4,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([5,-6],[2,4],[4,0])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([5,-6],[2,4],[4,0])"><code>orthocentre([5,-6],[2,4],[4,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([5,-6],[2,4],[4,0])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([5,-6],[2,4],[4,0])"><code>centrecerclecirconscrit([5,-6],[2,4],[4,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([5,-6],[2,4],[4,0])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([11/3,-(2/3)],[73/2,39/4],[-(51/4),-(47/8)])"><code>testalignement([11/3,-(2/3)],[73/2,39/4],[-(51/4),-(47/8)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([11/3,-(2/3)],[73/2,39/4],[-(51/4),-(47/8)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(51/4),-(47/8)],[73/2,39/4])-3*vecteur([-(51/4),-(47/8)],[11/3,-(2/3)])"><code>vecteur([-(51/4),-(47/8)],[73/2,39/4])-3*vecteur([-(51/4),-(47/8)],[11/3,-(2/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(51/4),-(47/8)],[73/2,39/4])-3*vecteur([-(51/4),-(47/8)],[11/3,-(2/3)])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B5%2C-6%5D%2C%5B2%2C4%5D%2C%5B4%2C0%5D)%22%2C%22H%20%3A%20orthocentre(%5B5%2C-6%5D%2C%5B2%2C4%5D%2C%5B4%2C0%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B5%2C-6%5D%2C%5B2%2C4%5D%2C%5B4%2C0%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(11/3 ; −(2/3)), H(73/2 ; 39/4), O(−(51/4) ; −(47/8)).</li>
+<li>OG⃗ = (197/12 ; 125/24) et OH⃗ = (197/4 ; 125/8) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 125x − 394y − 721 = 0.</li>
+<li>OH⃗ = (197/4 ; 125/8) = 3 × (197/12 ; 125/24) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="7" data-figure="{&quot;A&quot;:&quot;1,0&quot;,&quot;B&quot;:&quot;5,2&quot;,&quot;C&quot;:&quot;4,6&quot;,&quot;boite&quot;:[-2.6025880213480503,7.333333333333333,-1.1025880213480503,7.769254688014717]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([1,0],[5,2],[4,6])"><code>centregravite([1,0],[5,2],[4,6])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([1,0],[5,2],[4,6])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([1,0],[5,2],[4,6])"><code>orthocentre([1,0],[5,2],[4,6])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([1,0],[5,2],[4,6])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([1,0],[5,2],[4,6])"><code>centrecerclecirconscrit([1,0],[5,2],[4,6])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([1,0],[5,2],[4,6])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([10/3,8/3],[19/3,4/3],[11/6,10/3])"><code>testalignement([10/3,8/3],[19/3,4/3],[11/6,10/3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([10/3,8/3],[19/3,4/3],[11/6,10/3])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([11/6,10/3],[19/3,4/3])-3*vecteur([11/6,10/3],[10/3,8/3])"><code>vecteur([11/6,10/3],[19/3,4/3])-3*vecteur([11/6,10/3],[10/3,8/3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([11/6,10/3],[19/3,4/3])-3*vecteur([11/6,10/3],[10/3,8/3])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B1%2C0%5D%2C%5B5%2C2%5D%2C%5B4%2C6%5D)%22%2C%22H%20%3A%20orthocentre(%5B1%2C0%5D%2C%5B5%2C2%5D%2C%5B4%2C6%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B1%2C0%5D%2C%5B5%2C2%5D%2C%5B4%2C6%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(10/3 ; 8/3), H(19/3 ; 4/3), O(11/6 ; 10/3).</li>
+<li>OG⃗ = (3/2 ; −(2/3)) et OH⃗ = (9/2 ; −2) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 12x + 27y − 112 = 0.</li>
+<li>OH⃗ = (9/2 ; −2) = 3 × (3/2 ; −(2/3)) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="8" data-figure="{&quot;A&quot;:&quot;0,-2&quot;,&quot;B&quot;:&quot;4,6&quot;,&quot;C&quot;:&quot;0,-5&quot;,&quot;boite&quot;:[-23,27.0862523283024,-17.5862523283024,10.5862523283024]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,-2],[4,6],[0,-5])"><code>centregravite([0,-2],[4,6],[0,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,-2],[4,6],[0,-5])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,-2],[4,6],[0,-5])"><code>orthocentre([0,-2],[4,6],[0,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,-2],[4,6],[0,-5])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,-2],[4,6],[0,-5])"><code>centrecerclecirconscrit([0,-2],[4,6],[0,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,-2],[4,6],[0,-5])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([4/3,-(1/3)],[-22,6],[13,-(7/2)])"><code>testalignement([4/3,-(1/3)],[-22,6],[13,-(7/2)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([4/3,-(1/3)],[-22,6],[13,-(7/2)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([13,-(7/2)],[-22,6])-3*vecteur([13,-(7/2)],[4/3,-(1/3)])"><code>vecteur([13,-(7/2)],[-22,6])-3*vecteur([13,-(7/2)],[4/3,-(1/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([13,-(7/2)],[-22,6])-3*vecteur([13,-(7/2)],[4/3,-(1/3)])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C-2%5D%2C%5B4%2C6%5D%2C%5B0%2C-5%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C-2%5D%2C%5B4%2C6%5D%2C%5B0%2C-5%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C-2%5D%2C%5B4%2C6%5D%2C%5B0%2C-5%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(4/3 ; −(1/3)), H(−22 ; 6), O(13 ; −(7/2)).</li>
+<li>OG⃗ = (−(35/3) ; 19/6) et OH⃗ = (−35 ; 19/2) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 19x + 70y − 2 = 0.</li>
+<li>OH⃗ = (−35 ; 19/2) = 3 × (−(35/3) ; 19/6) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="9" data-figure="{&quot;A&quot;:&quot;-2,-4&quot;,&quot;B&quot;:&quot;-2,6&quot;,&quot;C&quot;:&quot;0,-2&quot;,&quot;boite&quot;:[-11.830951894845299,7,-5.8309518948453,7.8309518948453]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-2,-4],[-2,6],[0,-2])"><code>centregravite([-2,-4],[-2,6],[0,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-2,-4],[-2,6],[0,-2])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-2,-4],[-2,6],[0,-2])"><code>orthocentre([-2,-4],[-2,6],[0,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-2,-4],[-2,6],[0,-2])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-2,-4],[-2,6],[0,-2])"><code>centrecerclecirconscrit([-2,-4],[-2,6],[0,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-2,-4],[-2,6],[0,-2])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-(4/3),0],[6,-2],[-5,1])"><code>testalignement([-(4/3),0],[6,-2],[-5,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-(4/3),0],[6,-2],[-5,1])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-5,1],[6,-2])-3*vecteur([-5,1],[-(4/3),0])"><code>vecteur([-5,1],[6,-2])-3*vecteur([-5,1],[-(4/3),0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-5,1],[6,-2])-3*vecteur([-5,1],[-(4/3),0])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-2%2C-4%5D%2C%5B-2%2C6%5D%2C%5B0%2C-2%5D)%22%2C%22H%20%3A%20orthocentre(%5B-2%2C-4%5D%2C%5B-2%2C6%5D%2C%5B0%2C-2%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-2%2C-4%5D%2C%5B-2%2C6%5D%2C%5B0%2C-2%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−(4/3) ; 0), H(6 ; −2), O(−5 ; 1).</li>
+<li>OG⃗ = (11/3 ; −1) et OH⃗ = (11 ; −3) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 3x + 11y + 4 = 0.</li>
+<li>OH⃗ = (11 ; −3) = 3 × (11/3 ; −1) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="10" data-figure="{&quot;A&quot;:&quot;2,2&quot;,&quot;B&quot;:&quot;-1,-1&quot;,&quot;C&quot;:&quot;5,0&quot;,&quot;boite&quot;:[-2.0016124838541645,6.201612483854165,-5.201612483854165,4.2]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([2,2],[-1,-1],[5,0])"><code>centregravite([2,2],[-1,-1],[5,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([2,2],[-1,-1],[5,0])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([2,2],[-1,-1],[5,0])"><code>orthocentre([2,2],[-1,-1],[5,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([2,2],[-1,-1],[5,0])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([2,2],[-1,-1],[5,0])"><code>centrecerclecirconscrit([2,2],[-1,-1],[5,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([2,2],[-1,-1],[5,0])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([2,1/3],[9/5,16/5],[21/10,-(11/10)])"><code>testalignement([2,1/3],[9/5,16/5],[21/10,-(11/10)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([2,1/3],[9/5,16/5],[21/10,-(11/10)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([21/10,-(11/10)],[9/5,16/5])-3*vecteur([21/10,-(11/10)],[2,1/3])"><code>vecteur([21/10,-(11/10)],[9/5,16/5])-3*vecteur([21/10,-(11/10)],[2,1/3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([21/10,-(11/10)],[9/5,16/5])-3*vecteur([21/10,-(11/10)],[2,1/3])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B2%2C2%5D%2C%5B-1%2C-1%5D%2C%5B5%2C0%5D)%22%2C%22H%20%3A%20orthocentre(%5B2%2C2%5D%2C%5B-1%2C-1%5D%2C%5B5%2C0%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B2%2C2%5D%2C%5B-1%2C-1%5D%2C%5B5%2C0%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(2 ; 1/3), H(9/5 ; 16/5), O(21/10 ; −(11/10)).</li>
+<li>OG⃗ = (−(1/10) ; 43/30) et OH⃗ = (−(3/10) ; 43/10) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 43x + 3y − 87 = 0.</li>
+<li>OH⃗ = (−(3/10) ; 43/10) = 3 × (−(1/10) ; 43/30) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="11" data-figure="{&quot;A&quot;:&quot;1,5&quot;,&quot;B&quot;:&quot;-3,2&quot;,&quot;C&quot;:&quot;1,-4&quot;,&quot;boite&quot;:[-4.5,6.7569390943299865,-5.0069390943299865,6.0069390943299865]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([1,5],[-3,2],[1,-4])"><code>centregravite([1,5],[-3,2],[1,-4])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([1,5],[-3,2],[1,-4])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([1,5],[-3,2],[1,-4])"><code>orthocentre([1,5],[-3,2],[1,-4])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([1,5],[-3,2],[1,-4])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([1,5],[-3,2],[1,-4])"><code>centrecerclecirconscrit([1,5],[-3,2],[1,-4])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([1,5],[-3,2],[1,-4])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-(1/3),1],[-(7/2),2],[5/4,1/2])"><code>testalignement([-(1/3),1],[-(7/2),2],[5/4,1/2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-(1/3),1],[-(7/2),2],[5/4,1/2])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([5/4,1/2],[-(7/2),2])-3*vecteur([5/4,1/2],[-(1/3),1])"><code>vecteur([5/4,1/2],[-(7/2),2])-3*vecteur([5/4,1/2],[-(1/3),1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([5/4,1/2],[-(7/2),2])-3*vecteur([5/4,1/2],[-(1/3),1])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B1%2C5%5D%2C%5B-3%2C2%5D%2C%5B1%2C-4%5D)%22%2C%22H%20%3A%20orthocentre(%5B1%2C5%5D%2C%5B-3%2C2%5D%2C%5B1%2C-4%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B1%2C5%5D%2C%5B-3%2C2%5D%2C%5B1%2C-4%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−(1/3) ; 1), H(−(7/2) ; 2), O(5/4 ; 1/2).</li>
+<li>OG⃗ = (−(19/12) ; 1/2) et OH⃗ = (−(19/4) ; 3/2) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 6x + 19y − 17 = 0.</li>
+<li>OH⃗ = (−(19/4) ; 3/2) = 3 × (−(19/12) ; 1/2) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="12" data-figure="{&quot;A&quot;:&quot;-2,-6&quot;,&quot;B&quot;:&quot;0,-2&quot;,&quot;C&quot;:&quot;-4,2&quot;,&quot;boite&quot;:[-9.6794682701351,3.6666666666666665,-7.6794682701351,3.0128016034684326]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-2,-6],[0,-2],[-4,2])"><code>centregravite([-2,-6],[0,-2],[-4,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-2,-6],[0,-2],[-4,2])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-2,-6],[0,-2],[-4,2])"><code>orthocentre([-2,-6],[0,-2],[-4,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-2,-6],[0,-2],[-4,2])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-2,-6],[0,-2],[-4,2])"><code>centrecerclecirconscrit([-2,-6],[0,-2],[-4,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-2,-6],[0,-2],[-4,2])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-2,-2],[8/3,-(4/3)],[-(13/3),-(7/3)])"><code>testalignement([-2,-2],[8/3,-(4/3)],[-(13/3),-(7/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-2,-2],[8/3,-(4/3)],[-(13/3),-(7/3)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(13/3),-(7/3)],[8/3,-(4/3)])-3*vecteur([-(13/3),-(7/3)],[-2,-2])"><code>vecteur([-(13/3),-(7/3)],[8/3,-(4/3)])-3*vecteur([-(13/3),-(7/3)],[-2,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(13/3),-(7/3)],[8/3,-(4/3)])-3*vecteur([-(13/3),-(7/3)],[-2,-2])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-2%2C-6%5D%2C%5B0%2C-2%5D%2C%5B-4%2C2%5D)%22%2C%22H%20%3A%20orthocentre(%5B-2%2C-6%5D%2C%5B0%2C-2%5D%2C%5B-4%2C2%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-2%2C-6%5D%2C%5B0%2C-2%5D%2C%5B-4%2C2%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−2 ; −2), H(8/3 ; −(4/3)), O(−(13/3) ; −(7/3)).</li>
+<li>OG⃗ = (7/3 ; 1/3) et OH⃗ = (7 ; 1) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation x − 7y − 12 = 0.</li>
+<li>OH⃗ = (7 ; 1) = 3 × (7/3 ; 1/3) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="13" data-figure="{&quot;A&quot;:&quot;5,-5&quot;,&quot;B&quot;:&quot;-3,-1&quot;,&quot;C&quot;:&quot;2,-5&quot;,&quot;boite&quot;:[-4.658910531638176,11.658910531638176,-16,10.158910531638176]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([5,-5],[-3,-1],[2,-5])"><code>centregravite([5,-5],[-3,-1],[2,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([5,-5],[-3,-1],[2,-5])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([5,-5],[-3,-1],[2,-5])"><code>orthocentre([5,-5],[-3,-1],[2,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([5,-5],[-3,-1],[2,-5])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([5,-5],[-3,-1],[2,-5])"><code>centrecerclecirconscrit([5,-5],[-3,-1],[2,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([5,-5],[-3,-1],[2,-5])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([4/3,-(11/3)],[-3,-15],[7/2,2])"><code>testalignement([4/3,-(11/3)],[-3,-15],[7/2,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([4/3,-(11/3)],[-3,-15],[7/2,2])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([7/2,2],[-3,-15])-3*vecteur([7/2,2],[4/3,-(11/3)])"><code>vecteur([7/2,2],[-3,-15])-3*vecteur([7/2,2],[4/3,-(11/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([7/2,2],[-3,-15])-3*vecteur([7/2,2],[4/3,-(11/3)])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B5%2C-5%5D%2C%5B-3%2C-1%5D%2C%5B2%2C-5%5D)%22%2C%22H%20%3A%20orthocentre(%5B5%2C-5%5D%2C%5B-3%2C-1%5D%2C%5B2%2C-5%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B5%2C-5%5D%2C%5B-3%2C-1%5D%2C%5B2%2C-5%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(4/3 ; −(11/3)), H(−3 ; −15), O(7/2 ; 2).</li>
+<li>OG⃗ = (−(13/6) ; −(17/3)) et OH⃗ = (−(13/2) ; −17) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 34x − 13y − 93 = 0.</li>
+<li>OH⃗ = (−(13/2) ; −17) = 3 × (−(13/6) ; −(17/3)) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="14" data-figure="{&quot;A&quot;:&quot;5,-2&quot;,&quot;B&quot;:&quot;4,4&quot;,&quot;C&quot;:&quot;5,2&quot;,&quot;boite&quot;:[-9.300735254367723,18,-7.800735254367722,7.800735254367722]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([5,-2],[4,4],[5,2])"><code>centregravite([5,-2],[4,4],[5,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([5,-2],[4,4],[5,2])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([5,-2],[4,4],[5,2])"><code>orthocentre([5,-2],[4,4],[5,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([5,-2],[4,4],[5,2])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([5,-2],[4,4],[5,2])"><code>centrecerclecirconscrit([5,-2],[4,4],[5,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([5,-2],[4,4],[5,2])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([14/3,4/3],[17,4],[-(3/2),0])"><code>testalignement([14/3,4/3],[17,4],[-(3/2),0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([14/3,4/3],[17,4],[-(3/2),0])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(3/2),0],[17,4])-3*vecteur([-(3/2),0],[14/3,4/3])"><code>vecteur([-(3/2),0],[17,4])-3*vecteur([-(3/2),0],[14/3,4/3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(3/2),0],[17,4])-3*vecteur([-(3/2),0],[14/3,4/3])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B5%2C-2%5D%2C%5B4%2C4%5D%2C%5B5%2C2%5D)%22%2C%22H%20%3A%20orthocentre(%5B5%2C-2%5D%2C%5B4%2C4%5D%2C%5B5%2C2%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B5%2C-2%5D%2C%5B4%2C4%5D%2C%5B5%2C2%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(14/3 ; 4/3), H(17 ; 4), O(−(3/2) ; 0).</li>
+<li>OG⃗ = (37/6 ; 4/3) et OH⃗ = (37/2 ; 4) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 8x − 37y + 12 = 0.</li>
+<li>OH⃗ = (37/2 ; 4) = 3 × (37/6 ; 4/3) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="15" data-figure="{&quot;A&quot;:&quot;2,3&quot;,&quot;B&quot;:&quot;-6,-3&quot;,&quot;C&quot;:&quot;-4,0&quot;,&quot;boite&quot;:[-15.5,14.327822185373186,-18.077822185373186,15]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([2,3],[-6,-3],[-4,0])"><code>centregravite([2,3],[-6,-3],[-4,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([2,3],[-6,-3],[-4,0])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([2,3],[-6,-3],[-4,0])"><code>orthocentre([2,3],[-6,-3],[-4,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([2,3],[-6,-3],[-4,0])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([2,3],[-6,-3],[-4,0])"><code>centrecerclecirconscrit([2,3],[-6,-3],[-4,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([2,3],[-6,-3],[-4,0])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-(8/3),0],[-(29/2),14],[13/4,-7])"><code>testalignement([-(8/3),0],[-(29/2),14],[13/4,-7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-(8/3),0],[-(29/2),14],[13/4,-7])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([13/4,-7],[-(29/2),14])-3*vecteur([13/4,-7],[-(8/3),0])"><code>vecteur([13/4,-7],[-(29/2),14])-3*vecteur([13/4,-7],[-(8/3),0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([13/4,-7],[-(29/2),14])-3*vecteur([13/4,-7],[-(8/3),0])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B2%2C3%5D%2C%5B-6%2C-3%5D%2C%5B-4%2C0%5D)%22%2C%22H%20%3A%20orthocentre(%5B2%2C3%5D%2C%5B-6%2C-3%5D%2C%5B-4%2C0%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B2%2C3%5D%2C%5B-6%2C-3%5D%2C%5B-4%2C0%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−(8/3) ; 0), H(−(29/2) ; 14), O(13/4 ; −7).</li>
+<li>OG⃗ = (−(71/12) ; 7) et OH⃗ = (−(71/4) ; 21) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 84x + 71y + 224 = 0.</li>
+<li>OH⃗ = (−(71/4) ; 21) = 3 × (−(71/12) ; 7) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="16" data-figure="{&quot;A&quot;:&quot;-4,6&quot;,&quot;B&quot;:&quot;2,-6&quot;,&quot;C&quot;:&quot;5,0&quot;,&quot;boite&quot;:[-9.51040864149498,7.5,-8.13540864149498,7.385408641494981]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-4,6],[2,-6],[5,0])"><code>centregravite([-4,6],[2,-6],[5,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-4,6],[2,-6],[5,0])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-4,6],[2,-6],[5,0])"><code>orthocentre([-4,6],[2,-6],[5,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-4,6],[2,-6],[5,0])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-4,6],[2,-6],[5,0])"><code>centrecerclecirconscrit([-4,6],[2,-6],[5,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-4,6],[2,-6],[5,0])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([1,0],[13/2,3/4],[-(7/4),-(3/8)])"><code>testalignement([1,0],[13/2,3/4],[-(7/4),-(3/8)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([1,0],[13/2,3/4],[-(7/4),-(3/8)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(7/4),-(3/8)],[13/2,3/4])-3*vecteur([-(7/4),-(3/8)],[1,0])"><code>vecteur([-(7/4),-(3/8)],[13/2,3/4])-3*vecteur([-(7/4),-(3/8)],[1,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(7/4),-(3/8)],[13/2,3/4])-3*vecteur([-(7/4),-(3/8)],[1,0])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-4%2C6%5D%2C%5B2%2C-6%5D%2C%5B5%2C0%5D)%22%2C%22H%20%3A%20orthocentre(%5B-4%2C6%5D%2C%5B2%2C-6%5D%2C%5B5%2C0%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-4%2C6%5D%2C%5B2%2C-6%5D%2C%5B5%2C0%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(1 ; 0), H(13/2 ; 3/4), O(−(7/4) ; −(3/8)).</li>
+<li>OG⃗ = (11/4 ; 3/8) et OH⃗ = (33/4 ; 9/8) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 3x − 22y − 3 = 0.</li>
+<li>OH⃗ = (33/4 ; 9/8) = 3 × (11/4 ; 3/8) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="17" data-figure="{&quot;A&quot;:&quot;-2,0&quot;,&quot;B&quot;:&quot;1,0&quot;,&quot;C&quot;:&quot;0,-5&quot;,&quot;boite&quot;:[-4.245906043549196,3.245906043549196,-6.045906043549196,1.4459060435491962]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-2,0],[1,0],[0,-5])"><code>centregravite([-2,0],[1,0],[0,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-2,0],[1,0],[0,-5])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-2,0],[1,0],[0,-5])"><code>orthocentre([-2,0],[1,0],[0,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-2,0],[1,0],[0,-5])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-2,0],[1,0],[0,-5])"><code>centrecerclecirconscrit([-2,0],[1,0],[0,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-2,0],[1,0],[0,-5])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-(1/3),-(5/3)],[0,-(2/5)],[-(1/2),-(23/10)])"><code>testalignement([-(1/3),-(5/3)],[0,-(2/5)],[-(1/2),-(23/10)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-(1/3),-(5/3)],[0,-(2/5)],[-(1/2),-(23/10)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(1/2),-(23/10)],[0,-(2/5)])-3*vecteur([-(1/2),-(23/10)],[-(1/3),-(5/3)])"><code>vecteur([-(1/2),-(23/10)],[0,-(2/5)])-3*vecteur([-(1/2),-(23/10)],[-(1/3),-(5/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(1/2),-(23/10)],[0,-(2/5)])-3*vecteur([-(1/2),-(23/10)],[-(1/3),-(5/3)])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-2%2C0%5D%2C%5B1%2C0%5D%2C%5B0%2C-5%5D)%22%2C%22H%20%3A%20orthocentre(%5B-2%2C0%5D%2C%5B1%2C0%5D%2C%5B0%2C-5%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-2%2C0%5D%2C%5B1%2C0%5D%2C%5B0%2C-5%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−(1/3) ; −(5/3)), H(0 ; −(2/5)), O(−(1/2) ; −(23/10)).</li>
+<li>OG⃗ = (1/6 ; 19/30) et OH⃗ = (1/2 ; 19/10) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 19x − 5y − 2 = 0.</li>
+<li>OH⃗ = (1/2 ; 19/10) = 3 × (1/6 ; 19/30) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="18" data-figure="{&quot;A&quot;:&quot;-4,0&quot;,&quot;B&quot;:&quot;5,3&quot;,&quot;C&quot;:&quot;3,-5&quot;,&quot;boite&quot;:[-5.0072999610218005,7.189118142839982,-6.370936324658164,5.825481779203619]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-4,0],[5,3],[3,-5])"><code>centregravite([-4,0],[5,3],[3,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-4,0],[5,3],[3,-5])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-4,0],[5,3],[3,-5])"><code>orthocentre([-4,0],[5,3],[3,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-4,0],[5,3],[3,-5])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-4,0],[5,3],[3,-5])"><code>centrecerclecirconscrit([-4,0],[5,3],[3,-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-4,0],[5,3],[3,-5])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([4/3,-(2/3)],[20/11,-(16/11)],[12/11,-(3/11)])"><code>testalignement([4/3,-(2/3)],[20/11,-(16/11)],[12/11,-(3/11)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([4/3,-(2/3)],[20/11,-(16/11)],[12/11,-(3/11)])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([12/11,-(3/11)],[20/11,-(16/11)])-3*vecteur([12/11,-(3/11)],[4/3,-(2/3)])"><code>vecteur([12/11,-(3/11)],[20/11,-(16/11)])-3*vecteur([12/11,-(3/11)],[4/3,-(2/3)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([12/11,-(3/11)],[20/11,-(16/11)])-3*vecteur([12/11,-(3/11)],[4/3,-(2/3)])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-4%2C0%5D%2C%5B5%2C3%5D%2C%5B3%2C-5%5D)%22%2C%22H%20%3A%20orthocentre(%5B-4%2C0%5D%2C%5B5%2C3%5D%2C%5B3%2C-5%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-4%2C0%5D%2C%5B5%2C3%5D%2C%5B3%2C-5%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(4/3 ; −(2/3)), H(20/11 ; −(16/11)), O(12/11 ; −(3/11)).</li>
+<li>OG⃗ = (8/33 ; −(13/33)) et OH⃗ = (8/11 ; −(13/11)) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 13x + 8y − 12 = 0.</li>
+<li>OH⃗ = (8/11 ; −(13/11)) = 3 × (8/33 ; −(13/33)) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="19" data-figure="{&quot;A&quot;:&quot;-2,2&quot;,&quot;B&quot;:&quot;-1,2&quot;,&quot;C&quot;:&quot;2,5&quot;,&quot;boite&quot;:[-6.035533905932738,3.0355339059327378,-3,10.035533905932738]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([-2,2],[-1,2],[2,5])"><code>centregravite([-2,2],[-1,2],[2,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([-2,2],[-1,2],[2,5])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([-2,2],[-1,2],[2,5])"><code>orthocentre([-2,2],[-1,2],[2,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([-2,2],[-1,2],[2,5])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([-2,2],[-1,2],[2,5])"><code>centrecerclecirconscrit([-2,2],[-1,2],[2,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([-2,2],[-1,2],[2,5])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([-(1/3),3],[2,-2],[-(3/2),11/2])"><code>testalignement([-(1/3),3],[2,-2],[-(3/2),11/2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([-(1/3),3],[2,-2],[-(3/2),11/2])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([-(3/2),11/2],[2,-2])-3*vecteur([-(3/2),11/2],[-(1/3),3])"><code>vecteur([-(3/2),11/2],[2,-2])-3*vecteur([-(3/2),11/2],[-(1/3),3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([-(3/2),11/2],[2,-2])-3*vecteur([-(3/2),11/2],[-(1/3),3])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B-2%2C2%5D%2C%5B-1%2C2%5D%2C%5B2%2C5%5D)%22%2C%22H%20%3A%20orthocentre(%5B-2%2C2%5D%2C%5B-1%2C2%5D%2C%5B2%2C5%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B-2%2C2%5D%2C%5B-1%2C2%5D%2C%5B2%2C5%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(−(1/3) ; 3), H(2 ; −2), O(−(3/2) ; 11/2).</li>
+<li>OG⃗ = (7/6 ; −(5/2)) et OH⃗ = (7/2 ; −(15/2)) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 15x + 7y − 16 = 0.</li>
+<li>OH⃗ = (7/2 ; −(15/2)) = 3 × (7/6 ; −(5/2)) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="20" data-figure="{&quot;A&quot;:&quot;1,5&quot;,&quot;B&quot;:&quot;1,-5&quot;,&quot;C&quot;:&quot;0,4&quot;,&quot;boite&quot;:[-9,12.403124237432849,-7.4031242374328485,7.4031242374328485]}" hidden>
+
+<h2>Avec les macros</h2>
+<p>Questions 1 à 3 : cliquez ▶ sur chaque étape.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([1,5],[1,-5],[0,4])"><code>centregravite([1,5],[1,-5],[0,4])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([1,5],[1,-5],[0,4])">▶</button></span><span class="dit">G, moyenne des coordonnées des sommets.</span></li>
+<li><span class="exemple" data-saisie="orthocentre([1,5],[1,-5],[0,4])"><code>orthocentre([1,5],[1,-5],[0,4])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([1,5],[1,-5],[0,4])">▶</button></span><span class="dit">H, intersection des hauteurs.</span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([1,5],[1,-5],[0,4])"><code>centrecerclecirconscrit([1,5],[1,-5],[0,4])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([1,5],[1,-5],[0,4])">▶</button></span><span class="dit">O, intersection des médiatrices.</span></li>
+<li><span class="exemple" data-saisie="testalignement([2/3,4/3],[-8,4],[5,0])"><code>testalignement([2/3,4/3],[-8,4],[5,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer testalignement([2/3,4/3],[-8,4],[5,0])">▶</button></span><span class="dit">Les points sont alignés : la macro renvoie l'équation de la droite qui les porte (elle renverrait « faux » sinon).</span></li>
+<li><span class="exemple" data-saisie="vecteur([5,0],[-8,4])-3*vecteur([5,0],[2/3,4/3])"><code>vecteur([5,0],[-8,4])-3*vecteur([5,0],[2/3,4/3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer vecteur([5,0],[-8,4])-3*vecteur([5,0],[2/3,4/3])">▶</button></span><span class="dit">Vecteur nul : OH⃗ = 3 OG⃗.</span></li>
+</ul>
+<p>Dans la calculatrice, on peut nommer les points et réutiliser les résultats :</p>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B1%2C5%5D%2C%5B1%2C-5%5D%2C%5B0%2C4%5D)%22%2C%22H%20%3A%20orthocentre(%5B1%2C5%5D%2C%5B1%2C-5%5D%2C%5B0%2C4%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B1%2C5%5D%2C%5B1%2C-5%5D%2C%5B0%2C4%5D)%22%2C%22testalignement(G%2CH%2CO)%22%2C%22vecteur(O%2CH)-3*vecteur(O%2CG)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<p>Question 4 : on choisit le repère pour simplifier les calculs, A(0 ; 0), B(a ; 0), C(b ; c) avec c ≠ 0. Les macros calculent avec des lettres :</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="centregravite([0,0],[a,0],[b,c])"><code>centregravite([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centregravite([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="orthocentre([0,0],[a,0],[b,c])"><code>orthocentre([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer orthocentre([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="centrecerclecirconscrit([0,0],[a,0],[b,c])"><code>centrecerclecirconscrit([0,0],[a,0],[b,c])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer centrecerclecirconscrit([0,0],[a,0],[b,c])">▶</button></span></li>
+<li><span class="exemple" data-saisie="simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))"><code>simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier(vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),orthocentre([0,0],[a,0],[b,c]))-3*vecteur(centrecerclecirconscrit([0,0],[a,0],[b,c]),centregravite([0,0],[a,0],[b,c])))">▶</button></span><span class="dit"><code>simplifier</code> : le vecteur est nul quels que soient a, b et c.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22G%20%3A%20centregravite(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22H%20%3A%20orthocentre(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22O%20%3A%20centrecerclecirconscrit(%5B0%2C0%5D%2C%5Ba%2C0%5D%2C%5Bb%2Cc%5D)%22%2C%22simplifier(vecteur(O%2CH)-3*vecteur(O%2CG))%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>G(2/3 ; 4/3), H(−8 ; 4), O(5 ; 0).</li>
+<li>OG⃗ = (−(13/3) ; 4/3) et OH⃗ = (−13 ; 4) sont colinéaires, donc O, G, H sont alignés, sur la droite d'équation 4x + 13y − 20 = 0.</li>
+<li>OH⃗ = (−13 ; 4) = 3 × (−(13/3) ; 4/3) = 3 OG⃗.</li>
+<li>Avec A(0 ; 0), B(a ; 0), C(b ; c) : G((a+b)/3 ; c/3), H(b ; b(a−b)/c), O(a/2 ; (b²−ab+c²)/(2c)). Le calcul de OH⃗ − 3 OG⃗ donne le vecteur nul pour toutes les valeurs de a, b, c : la relation est générale. Si le triangle n'est pas équilatéral, O ≠ G et les trois points sont sur une même droite, la <b>droite d'Euler</b> ; si le triangle est équilatéral, O = G = H.</li>
+</ol>
+</details>
+</div>
+</div>
+<p class="aretenir"><b>À retenir.</b> La même suite de macros sert deux fois : avec des nombres pour <em>constater</em>, avec des lettres pour <em>démontrer</em>. Le calcul formel fait le travail fastidieux ; le choix du repère reste une idée mathématique.</p>
+<p class="voir aretenir"><b>Fiches d'aide :</b> <a href="../geometrie/points/centre-de-gravite.html">Centre de gravité</a> · <a href="../geometrie/points/orthocentre.html">Orthocentre</a> · <a href="../geometrie/points/centre-du-cercle-circonscrit.html">Centre du cercle circonscrit</a> · <a href="../geometrie/tests/test-d-alignement.html">Test d'alignement</a> · <a href="../geometrie/vecteur/vecteur.html">Vecteur</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur une étape, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="https://www.geogebra.org/apps/deployggb.js"></script>
+<script>
+(function () {
+  var donnees = null, api = null, anim = null, minuterie = null;
+  var cmd = function (c) { return api.evalCommandGetLabels(c) || ''; };
+  var el = document.getElementById('ggb-figure');
+  var outils = {
+    // cadre du plan, agrandi pour garder un repère orthonormé
+    cadre: function (b) {
+      var lx = b[1] - b[0], ly = b[3] - b[2], r = el.clientWidth / el.clientHeight;
+      if (lx / ly < r) { var dx = (ly * r - lx) / 2; b = [b[0] - dx, b[1] + dx, b[2], b[3]]; } else { var dy = (lx / r - ly) / 2; b = [b[0], b[1], b[2] - dy, b[3] + dy]; }
+      api.setCoordSystem(b[0], b[1], b[2], b[3]);
+    },
+    cadre3D: function (b) { api.setCoordSystem(b[0], b[1], b[2], b[3], b[4], b[5]); },
+    style: function (nom, couleur, taille, etiquette) {
+      if (couleur) api.setColor(nom, couleur[0], couleur[1], couleur[2]);
+      if (taille) { if (api.getObjectType(nom) === 'point') api.setPointSize(nom, taille); else api.setLineThickness(nom, taille); }
+      api.setLabelVisible(nom, !!etiquette);
+    }
+  };
+  var dessinerFigure = function (d, api, cmd, outils) {
+      cmd('A=(' + d.A + ')'); cmd('B=(' + d.B + ')'); cmd('C=(' + d.C + ')');
+      var t = cmd('tri=Polygon(A,B,C)').split(',');
+      t.slice(1).forEach(function (s) { api.setLabelVisible(s, false); api.setColor(s, 40, 40, 40); });
+      api.setFilling('tri', 0.06);
+      cmd('G=TriangleCenter(A,B,C,2)'); cmd('O=TriangleCenter(A,B,C,3)'); cmd('H=TriangleCenter(A,B,C,4)');
+      cmd('cercle=Circle(O,A)');
+      cmd('euler=Line(O,H)');
+      api.setColor('cercle', 150, 150, 150); api.setLineStyle('cercle', 1); api.setLabelVisible('cercle', false);
+      api.setColor('euler', 200, 30, 30); api.setLineThickness('euler', 6); api.setLabelVisible('euler', false);
+      [['G', 0, 128, 0], ['H', 48, 84, 150], ['O', 160, 90, 0]].forEach(function (p) { api.setColor(p[0], p[1], p[2], p[3]); api.setPointSize(p[0], 5); api.setLabelVisible(p[0], true); api.setFixed(p[0], true, false); });
+      ['A', 'B', 'C'].forEach(function (p) { api.setLabelVisible(p, true); api.setPointSize(p, 5); });
+      outils.cadre(d.boite);
+    };
+  function valeur(v) {
+    if (!anim || !api) return;
+    v = Math.max(anim.min, Math.min(anim.max, v));
+    api.setValue(anim.nom, v);
+    document.getElementById('ggb-curseur').value = v;
+    document.getElementById('ggb-valeur').textContent = anim.nom + ' = ' + (anim.pas < 1 ? v.toFixed(2) : v);
+  }
+  function arreter() { if (minuterie) { clearInterval(minuterie); minuterie = null; } var b = document.getElementById('ggb-jouer'); if (b) b.textContent = '▶ Animer'; }
+  function dessiner() {
+    arreter();
+    api.newConstruction();
+    dessinerFigure(donnees, api, cmd, outils);
+    if (anim) valeur(anim.min);
+  }
+  window.mwFigure = function (d) { donnees = d; if (api) dessiner(); };
+  if (typeof GGBApplet === 'undefined') { document.getElementById('ggb-legende').textContent = 'La figure GeoGebra demande une connexion internet.'; el.style.display = 'none'; return; }
+  if (anim) {
+    var curseur = document.getElementById('ggb-curseur'), jouer = document.getElementById('ggb-jouer');
+    curseur.addEventListener('input', function () { arreter(); valeur(+curseur.value); });
+    jouer.addEventListener('click', function () {
+      if (minuterie) { arreter(); return; }
+      var v = +curseur.value; if (v >= anim.max) v = anim.min - anim.pas;
+      jouer.textContent = '❚❚ Pause';
+      minuterie = setInterval(function () { v = Math.round((v + anim.pas) * 1000) / 1000; valeur(v); if (v >= anim.max) arreter(); }, anim.delai);
+    });
+  }
+  new GGBApplet({ appName: 'classic', width: el.clientWidth, height: el.clientHeight, perspective: 'G', language: 'fr',
+    showToolBar: false, showAlgebraInput: false, showMenuBar: false, showResetIcon: false, enableRightClick: false,
+    enableShiftDragZoom: true, showZoomButtons: true,
+    appletOnLoad: function (a) { api = a; api.setGridVisible(true); if (anim) document.getElementById('ggb-anim').hidden = false; if (donnees) dessiner(); } }, true).inject('ggb-figure');
+})();
+</script>
+<script>
+// une variante au hasard (ou celle de l'adresse : …#donnees=7) ; « Autres données » passe à la suivante
+(function () {
+  const boite = document.getElementById('variantes');
+  const toutes = [...boite.querySelectorAll('.variante')];
+  const nb = Math.max(...toutes.map(v => +v.dataset.n));
+  const montrer = n => {
+    toutes.forEach(v => { v.hidden = +v.dataset.n !== n; });
+    document.getElementById('num-variante').textContent = n;
+    history.replaceState(null, '', '#donnees=' + n);
+    const visibles = toutes.filter(v => !v.hidden);
+    const champ = document.getElementById('saisie'), premier = visibles.map(v => v.querySelector('.exemple')).find(x => x);
+    if (champ && premier) { champ.value = ''; champ.placeholder = premier.dataset.saisie; }
+    const f = visibles.find(v => v.dataset.figure);
+    if (f && window.mwFigure) window.mwFigure(JSON.parse(f.dataset.figure));
+  };
+  const m = /donnees=(\d+)/.exec(location.hash);
+  let n = m && +m[1] >= 1 && +m[1] <= nb ? +m[1] : 1 + Math.floor(Math.random() * nb);
+  montrer(n);
+  document.getElementById('autres-donnees').addEventListener('click', () => { n = n % nb + 1; montrer(n); });
+})();
+</script>
+<script src="../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

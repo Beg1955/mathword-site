@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — valeurs propres et vecteurs propres</title>
+<meta name="description" content="Animation interactive : une matrice 2×2 comme transformation du plan, la recherche des directions invariantes, les valeurs et vecteurs propres, la base propre et les puissances de la matrice (itérations).">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 150px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.explication p { margin: 0 0 6px; } .explication p:last-child { margin-bottom: 0; }
+.c1 { color: var(--vert); font-weight: 600; } .c2 { color: var(--violet); font-weight: 600; } .co { color: var(--orange); font-weight: 600; }
+.cr { color: var(--rouge); font-weight: 600; } .cb { color: var(--bleu); font-weight: 600; }
+.mat { display: inline-grid; grid-template-columns: auto auto; gap: 0 .7em; padding: 0 .4em; margin: 0 .15em; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 7px; vertical-align: middle; text-align: center; line-height: 1.25; font-size: .92em; }
+.mat.col { grid-template-columns: auto; }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input.erreur { border-color: var(--rouge) !important; background: #fdf1f0 !important; }
+.saisieM { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-left: 2px solid var(--doux); border-right: 2px solid var(--doux); border-radius: 9px; padding: 3px 6px; }
+.saisieM input { text-align: center; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.astuce { color: var(--doux); font-size: .85rem; margin: 6px 0 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Valeurs propres et vecteurs propres</h1>
+  <p class="sous-titre">Une matrice transforme le plan ; ses vecteurs propres sont les directions qu'elle ne fait pas tourner, ses valeurs propres disent de combien elle les étire.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Une transformation<span>la matrice agit sur le plan</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Directions invariantes<span>quand MX reste sur la droite de X</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Éléments propres<span>MV = λV</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Base propre<span>la matrice devient diagonale</span></button>
+    <button type="button" data-etape="5" aria-pressed="false">5. Puissances<span>Xₙ₊₁ = M Xₙ</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="600" aria-label="Plan, figure et ses images par la matrice"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="modele">Exemple</label>
+      <select id="modele">
+        <option value="1,1,1/2,3/2|-1,2">étirement et contraction (λ = 2 et ½)</option>
+        <option value="2,1,1,2|2,-1">matrice symétrique (λ = 3 et 1)</option>
+        <option value="0,1,2,-1|1,2">valeur propre négative (λ = −2 et 1)</option>
+        <option value="9/10,1/5,1/10,4/5|0,3">chaîne de Markov (λ = 1 et 0,7)</option>
+        <option value="1/2,3/10,1/5,3/5|-2,3">contraction (λ = 0,8 et 0,3)</option>
+        <option value="1,1,1,0|1,0">suite de Fibonacci (nombre d'or)</option>
+        <option value="1/5,2/5,2/5,4/5|-2,2">projection (λ = 1 et 0)</option>
+        <option value="1,1,0,1|1,2">cisaillement (non diagonalisable)</option>
+        <option value="3/2,0,0,3/2|1,2">homothétie (λ double)</option>
+        <option value="0,-1,1,0|2,1">quart de tour (pas de valeur propre réelle)</option>
+        <option value="4/5,-1/2,1/2,4/5|3,0">rotation et contraction (spirale)</option>
+        <option value="">— personnalisée —</option>
+      </select>
+    </div>
+    <div>
+      <label>Matrice M</label>
+      <div class="saisieM">
+        <input type="text" id="ma" aria-label="coefficient ligne 1 colonne 1" spellcheck="false" autocomplete="off">
+        <input type="text" id="mb" aria-label="coefficient ligne 1 colonne 2" spellcheck="false" autocomplete="off">
+        <input type="text" id="mc" aria-label="coefficient ligne 2 colonne 1" spellcheck="false" autocomplete="off">
+        <input type="text" id="md" aria-label="coefficient ligne 2 colonne 2" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="message" id="message"></div>
+    </div>
+    <div>
+      <label for="x0">Vecteur de départ X₀ (x,y)</label>
+      <input type="text" id="x0" spellcheck="false" autocomplete="off" placeholder="1,2">
+      <div class="message" id="messageX"></div>
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+  <p class="astuce">Aux étapes 4 et 5, faites glisser le point X₀ (il s'accroche aux demi-unités). Les coefficients acceptent les fractions (1/2) et les décimaux (0.9).</p>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var toile = el("toile"), ctx = toile.getContext("2d");
+  var W = toile.width, H = toile.height;
+  var COUL = { bleu: "#2a5db0", vert: "#2a7f6f", rouge: "#c0392b", orange: "#d9822b", violet: "#7a4bb0", gris: "#8a94a6" };
+
+  // ---------- Fractions exactes ----------
+  function pgcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a; }
+  function ppcm(a, b) { return a / pgcd(a, b) * b; }
+  function F(n, d) {
+    if (d === undefined) d = 1;
+    if (!d) throw new Error("division par zéro");
+    if (d < 0) { n = -n; d = -d; }
+    var g = pgcd(n, d) || 1;
+    return { n: n / g, d: d / g };
+  }
+  var Q = {
+    add: function (a, b) { return F(a.n * b.d + b.n * a.d, a.d * b.d); },
+    sub: function (a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); },
+    mul: function (a, b) { return F(a.n * b.n, a.d * b.d); },
+    div: function (a, b) { return F(a.n * b.d, a.d * b.n); },
+    neg: function (a) { return F(-a.n, a.d); },
+    eq: function (a, b) { return a.n === b.n && a.d === b.d; },
+    val: function (a) { return a.n / a.d; },
+    calc: function (a) { return a.d === 1 ? String(a.n) : a.n + "/" + a.d; },
+    // écriture lisible : décimale si le dénominateur ne contient que 2 et 5 (au plus 3 décimales)
+    joli: function (a) {
+      var d = a.d, k = 0;
+      while (d % 10 === 0) { d /= 10; k++; } while (d % 2 === 0) { d /= 2; k++; } while (d % 5 === 0) { d /= 5; k++; }
+      var s = (d === 1 && k <= 3) ? String(+(a.n / a.d).toFixed(k)).replace(".", ",") : Q.calc(a);
+      return s.replace(/-/g, "−");
+    }
+  };
+  function lireNombre(s) {
+    s = String(s).trim().replace(/−/g, "-").replace(",", ".");
+    var m = /^(-?)(\d+)\/(\d+)$/.exec(s);
+    if (m) return F((m[1] ? -1 : 1) * +m[2], +m[3]);
+    m = /^([-+]?)(\d*)(?:\.(\d+))?$/.exec(s);
+    if (!m || (!m[2] && !m[3])) throw new Error("« " + s + " » n'est pas un nombre");
+    var dec = m[3] || "";
+    if (dec.length > 3) throw new Error("au plus 3 décimales");
+    var p = Math.pow(10, dec.length);
+    if (Math.abs(+(m[2] || "0")) > 50) throw new Error("coefficients entre −50 et 50");
+    return F((m[1] === "-" ? -1 : 1) * (+(m[2] || "0") * p + +(dec || "0")), p);
+  }
+
+  // ---------- Nombres p + q√r (p, q fractions, r entier sans facteur carré) ----------
+  function Sq(p, q, r) { return { p: p, q: q || F(0), r: r || 1 }; }
+  function sqVal(s) { return Q.val(s.p) + Q.val(s.q) * Math.sqrt(s.r); }
+  function sqEntier(s) { // écriture (P + K√r)/L
+    var L = ppcm(s.p.d, s.q.d);
+    return { P: s.p.n * L / s.p.d, K: s.q.n * L / s.q.d, L: L };
+  }
+  function sqTxt(s) {
+    if (!s.q.n || s.r === 1) return Q.joli(s.r === 1 ? Q.add(s.p, s.q) : s.p);
+    var e = sqEntier(s), rad = (Math.abs(e.K) === 1 ? "" : Math.abs(e.K)) + "√" + s.r;
+    var num = e.P ? e.P + (e.K < 0 ? " − " : " + ") + rad : (e.K < 0 ? "−" : "") + rad;
+    if (e.L === 1) return num.replace(/-/g, "−");
+    return ((e.P ? "(" + num + ")" : num) + "/" + e.L).replace(/-/g, "−");
+  }
+  function sqCalc(s) {
+    if (!s.q.n || s.r === 1) return Q.calc(s.r === 1 ? Q.add(s.p, s.q) : s.p);
+    var e = sqEntier(s), rad = (Math.abs(e.K) === 1 ? "" : Math.abs(e.K) + "*") + "sqrt(" + s.r + ")";
+    var num = e.P ? e.P + (e.K < 0 ? "-" : "+") + rad : (e.K < 0 ? "-" : "") + rad;
+    return e.L === 1 ? num : "(" + num + ")/" + e.L;
+  }
+  // √(fraction ≥ 0) = (k/d)·√r
+  function racine(f) {
+    if (!f.n) return { c: F(0), r: 1 };
+    var N = f.n * f.d, k = 1;
+    for (var i = 2; i * i <= N; i++) while (N % (i * i) === 0) { N /= i * i; k *= i; }
+    return { c: F(k, f.d), r: N };
+  }
+
+  // ---------- Éléments propres d'une matrice 2×2 ----------
+  function analyser(M) {
+    var a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
+    var tr = Q.add(a, d), det = Q.sub(Q.mul(a, d), Q.mul(b, c));
+    var delta = Q.sub(Q.mul(tr, tr), Q.mul(F(4), det));
+    var res = { tr: tr, det: det, delta: delta, a: a, b: b, c: c, d: d };
+    var demi = Q.mul(tr, F(1, 2));
+    if (delta.n < 0) {
+      var rc = racine(Q.neg(delta));
+      res.type = "complexe";
+      res.re = demi; res.im = Sq(F(0), Q.mul(rc.c, F(1, 2)), rc.r);
+      res.module = Math.sqrt(Q.val(det));
+      res.angle = Math.atan2(sqVal(res.im), Q.val(demi));
+      return res;
+    }
+    var rt = racine(delta), s = Q.mul(rt.c, F(1, 2));
+    var l1 = Sq(demi, s, rt.r), l2 = Sq(demi, Q.neg(s), rt.r);
+    if (rt.r === 1) { l1 = Sq(Q.add(demi, s)); l2 = Sq(Q.sub(demi, s)); }
+    if (!delta.n) {
+      res.l = [l1];
+      res.type = (!b.n && !c.n) ? "homothetie" : "double";
+      res.v = [vecteurPropre(res, l1)];
+    } else {
+      res.type = "deux";
+      // λ₁ : la plus grande en valeur absolue (dominante)
+      if (Math.abs(sqVal(l2)) > Math.abs(sqVal(l1)) + 1e-12) { var t = l1; l1 = l2; l2 = t; }
+      res.l = [l1, l2];
+      res.v = [vecteurPropre(res, l1), vecteurPropre(res, l2)];
+      res.dominante = Math.abs(Math.abs(sqVal(l1)) - Math.abs(sqVal(l2))) > 1e-12;
+    }
+    res.vf = res.v.map(function (v) { return { x: sqVal(v[0]), y: sqVal(v[1]) }; });
+    res.lf = res.l.map(sqVal);
+    res.rationnel = rt.r === 1;
+    return res;
+  }
+  function vecteurPropre(e, l) {
+    var v;
+    if (e.b.n) v = [Sq(e.b), Sq(Q.sub(l.p, e.a), l.q, l.r)];
+    else if (e.c.n) v = [Sq(Q.sub(l.p, e.d), l.q, l.r), Sq(e.c)];
+    else v = (Q.eq(l.p, e.a) && !l.q.n) ? [Sq(F(1)), Sq(F(0))] : [Sq(F(0)), Sq(F(1))];
+    // coefficients entiers premiers entre eux
+    var L = [v[0].p.d, v[0].q.d, v[1].p.d, v[1].q.d].reduce(ppcm, 1);
+    var ent = v.map(function (s) { return [s.p.n * L / s.p.d, s.q.n * L / s.q.d]; });
+    var g = [ent[0][0], ent[0][1], ent[1][0], ent[1][1]].reduce(pgcd, 0) || 1;
+    var signe = 1, v0 = sqVal(v[0]);
+    if (v0 < -1e-12 || (Math.abs(v0) < 1e-12 && sqVal(v[1]) < 0)) signe = -1;
+    return ent.map(function (c, i) { return Sq(F(signe * c[0], g), F(signe * c[1], g), v[i].r); });
+  }
+  function complexeTxt(E) { // a ± ib
+    var im = sqTxt(E.im), re = E.re.n ? Q.joli(E.re) + " ± " : "± ";
+    return re + (im === "1" ? "i" : "i·" + im);
+  }
+  function vecTxt(v) { return "(" + sqTxt(v[0]) + " ; " + sqTxt(v[1]) + ")"; }
+  function vecCalc(v) { return "matrice([" + sqCalc(v[0]) + "],[" + sqCalc(v[1]) + "])"; }
+
+  // ---------- État ----------
+  var etat = { M: null, X0: null, E: null, etape: 1, t: 1, lecture: false, s: 40, N: 12 };
+  function Mf() { var M = etat.M; return [[Q.val(M[0][0]), Q.val(M[0][1])], [Q.val(M[1][0]), Q.val(M[1][1])]]; }
+  function appl(m, p) { return { x: m[0][0] * p.x + m[0][1] * p.y, y: m[1][0] * p.x + m[1][1] * p.y }; }
+  function interp(m, u) { return [[1 - u + u * m[0][0], u * m[0][1]], [u * m[1][0], 1 - u + u * m[1][1]]]; }
+  function mulM(m, n) { return [[m[0][0] * n[0][0] + m[0][1] * n[1][0], m[0][0] * n[0][1] + m[0][1] * n[1][1]], [m[1][0] * n[0][0] + m[1][1] * n[1][0], m[1][0] * n[0][1] + m[1][1] * n[1][1]]]; }
+  var I2 = [[1, 0], [0, 1]];
+  function X0f() { return { x: Q.val(etat.X0[0]), y: Q.val(etat.X0[1]) }; }
+
+  // la figure : un « F » (non symétrique, pour voir l'orientation)
+  var FIG = [[0, 0], [0.45, 0], [0.45, 0.8], [1.05, 0.8], [1.05, 1.2], [0.45, 1.2], [0.45, 1.6], [1.3, 1.6], [1.3, 2], [0, 2]]
+    .map(function (p) { return { x: p[0] + 0.3, y: p[1] + 0.2 }; });
+
+  // ---------- Écran ----------
+  function px(p) { return { x: W / 2 + p.x * etat.s, y: H / 2 - p.y * etat.s }; }
+  function unites(q) { return { x: (q.x - W / 2) / etat.s, y: -(q.y - H / 2) / etat.s }; }
+  function echellePour(pts, max) {
+    var mx = 0.5, my = 0.5;
+    pts.forEach(function (p) { if (isFinite(p.x) && isFinite(p.y)) { mx = Math.max(mx, Math.abs(p.x)); my = Math.max(my, Math.abs(p.y)); } });
+    return Math.max(0.02, Math.min(max || 60, (W / 2 - 45) / mx, (H / 2 - 40) / my));
+  }
+  function cadrer() {
+    var m = Mf(), pts = [], i;
+    FIG.forEach(function (p) { pts.push(p, appl(m, p)); });
+    for (i = 0; i < 16; i++) { var c = { x: 2 * Math.cos(i * Math.PI / 8), y: 2 * Math.sin(i * Math.PI / 8) }; pts.push(c, appl(m, c)); }
+    if (etat.etape >= 4) { var x = X0f(); pts.push(x, appl(m, x)); }
+    etat.s = echellePour(pts, 70);
+  }
+
+  // ---------- Dessin ----------
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+  function lisse(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function trait(p, q, coul, ep, pointille, alpha) {
+    var a = px(p), b = px(q);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = coul; ctx.lineWidth = ep || 1.5; ctx.setLineDash(pointille ? [6, 5] : []);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+  }
+  function droiteVect(v, coul, ep, alpha, pointille) {
+    var n = Math.hypot(v.x, v.y); if (n < 1e-12) return;
+    var L = 3000 / etat.s, u = { x: v.x / n * L, y: v.y / n * L };
+    trait({ x: -u.x, y: -u.y }, u, coul, ep, pointille, alpha);
+  }
+  function texte(s, q, coul, taille, gras, align) {
+    ctx.save(); ctx.font = (gras ? "600 " : "") + (taille || 15) + "px system-ui, 'Segoe UI', sans-serif";
+    ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s, q.x, q.y);
+    ctx.fillStyle = coul; ctx.fillText(s, q.x, q.y); ctx.restore();
+  }
+  function fleche(p, q, coul, ep, alpha, nom) {
+    var a = px(p), b = px(q), d = { x: b.x - a.x, y: b.y - a.y }, n = Math.hypot(d.x, d.y);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = coul; ctx.fillStyle = coul; ctx.lineWidth = ep || 2.5;
+    if (n >= 2) {
+      var u = { x: d.x / n, y: d.y / n }, t = Math.min(12, n * 0.45);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x - u.x * t * 0.8, b.y - u.y * t * 0.8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - u.x * t - u.y * t * 0.45, b.y - u.y * t + u.x * t * 0.45);
+      ctx.lineTo(b.x - u.x * t + u.y * t * 0.45, b.y - u.y * t - u.x * t * 0.45);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    if (nom) {
+      var e = n >= 2 ? { x: d.x / n, y: d.y / n } : { x: 0.7, y: -0.7 };
+      texte(nom, { x: b.x + e.x * 16 - e.y * 8, y: b.y + e.y * 16 + e.x * 8 }, coul, 15, true);
+    }
+  }
+  function point(p, coul, nom, rayon, alpha, dx, dy) {
+    var a = px(p);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.fillStyle = coul; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(a.x, a.y, rayon || 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+    if (nom) texte(nom, { x: a.x + (dx === undefined ? 14 : dx), y: a.y + (dy === undefined ? -12 : dy) }, coul, 15, true);
+  }
+  function polygone(pts, trace, remp, ep, alpha) {
+    if (!pts.length) return;
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.beginPath(); pts.forEach(function (p, i) { var q = px(p); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.closePath();
+    if (remp) { ctx.fillStyle = remp; ctx.fill(); }
+    if (trace) { ctx.strokeStyle = trace; ctx.lineWidth = ep || 2; ctx.stroke(); }
+    ctx.restore();
+  }
+  function grilleFixe() {
+    var s = etat.s, pas = 1;
+    // pas « rond » (1, 2, 5 × 10ᵏ) d'au moins 40 pixels
+    for (var k = 0; pas * s < 40 && k < 30; k++) pas = [1, 2, 5][(k + 1) % 3] * Math.pow(10, Math.floor((k + 1) / 3));
+    var g = unites({ x: 0, y: H }), d = unites({ x: W, y: 0 });
+    ctx.save(); ctx.lineWidth = 1;
+    for (var x = Math.ceil(g.x / pas) * pas; x <= d.x; x += pas) {
+      var X = px({ x: x, y: 0 }).x; ctx.strokeStyle = x === 0 ? "#9aa5b8" : "#edf0f5";
+      ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke();
+    }
+    for (var y = Math.ceil(g.y / pas) * pas; y <= d.y; y += pas) {
+      var Y = px({ x: 0, y: y }).y; ctx.strokeStyle = y === 0 ? "#9aa5b8" : "#edf0f5";
+      ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y); ctx.stroke();
+    }
+    ctx.fillStyle = "#8a94a6"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var o = px({ x: 0, y: 0 });
+    for (x = Math.ceil(g.x / pas) * pas; x <= d.x; x += pas) if (x) ctx.fillText(x, px({ x: x, y: 0 }).x, o.y + 3);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (y = Math.ceil(g.y / pas) * pas; y <= d.y; y += pas) if (y) ctx.fillText(y, o.x - 4, px({ x: 0, y: y }).y);
+    ctx.restore();
+  }
+  // image d'un quadrillage (directions u, v ; pas 1) par la matrice m
+  function grilleImage(m, u, v, coul, alpha, n) {
+    n = n || 8;
+    for (var k = -n; k <= n; k++) {
+      var p1 = { x: k * u.x - n * v.x, y: k * u.y - n * v.y }, p2 = { x: k * u.x + n * v.x, y: k * u.y + n * v.y };
+      var q1 = { x: k * v.x - n * u.x, y: k * v.y - n * u.y }, q2 = { x: k * v.x + n * u.x, y: k * v.y + n * u.y };
+      trait(appl(m, p1), appl(m, p2), coul, k ? 1 : 1.6, false, alpha);
+      trait(appl(m, q1), appl(m, q2), coul, k ? 1 : 1.6, false, alpha);
+    }
+  }
+  function lam(i) { return "λ" + (i ? "₂" : "₁"); }
+  function vnom(i) { return "V" + (i ? "₂" : "₁"); }
+  var CV = [COUL.vert, COUL.violet];
+  function droitesPropres(alpha, ep) {
+    var E = etat.E; if (!E.vf) return;
+    if (E.type === "homothetie") return;
+    E.vf.forEach(function (v, i) { droiteVect(v, CV[i], ep || 2, alpha); });
+  }
+  function unitaire(v) { var n = Math.hypot(v.x, v.y) || 1; return { x: v.x / n, y: v.y / n }; }
+
+  function etape1(t) {
+    var u = lisse(seg(t, 0.1, 0.9)), m = interp(Mf(), u);
+    grilleImage(m, { x: 1, y: 0 }, { x: 0, y: 1 }, "rgba(42,93,176,.28)", 1);
+    polygone(FIG, COUL.gris, "rgba(138,148,166,.12)", 1.5, 0.8);
+    var carre = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }].map(function (p) { return appl(m, p); });
+    polygone(carre, null, "rgba(42,93,176,.14)");
+    polygone(FIG.map(function (p) { return appl(m, p); }), COUL.orange, "rgba(217,130,43,.18)", 2.4);
+    fleche({ x: 0, y: 0 }, appl(m, { x: 1, y: 0 }), COUL.rouge, 3, 1, u > 0.98 ? "M·E₁" : "E₁");
+    fleche({ x: 0, y: 0 }, appl(m, { x: 0, y: 1 }), COUL.bleu, 3, 1, u > 0.98 ? "M·E₂" : "E₂");
+  }
+  function etape2(t) {
+    var E = etat.E, m = Mf(), th = Math.PI * lisse(seg(t, 0.03, 0.97)), R = 2;
+    // cercle et son image (ellipse)
+    var cer = [], ell = [], trace = [];
+    for (var i = 0; i <= 120; i++) {
+      var a = i * Math.PI / 60, p = { x: R * Math.cos(a), y: R * Math.sin(a) };
+      cer.push(p); ell.push(appl(m, p));
+    }
+    polygone(cer, "rgba(42,93,176,.35)", null, 1.2);
+    polygone(ell, "rgba(217,130,43,.35)", null, 1.2);
+    for (i = 0; i <= 90; i++) { var b = th * i / 90, q = { x: R * Math.cos(b), y: R * Math.sin(b) }; trace.push(appl(m, q)); }
+    ctx.save(); ctx.strokeStyle = COUL.orange; ctx.lineWidth = 2.5; ctx.beginPath();
+    trace.forEach(function (p, k) { var z = px(p); if (k) ctx.lineTo(z.x, z.y); else ctx.moveTo(z.x, z.y); }); ctx.stroke(); ctx.restore();
+    // directions propres déjà rencontrées
+    if (E.vf && E.type !== "homothetie") E.vf.forEach(function (v, k) {
+      var phi = Math.atan2(v.y, v.x); if (phi < 0) phi += Math.PI; if (phi >= Math.PI - 1e-9) phi -= Math.PI;
+      if (phi <= th + 1e-9) {
+        var proche = Math.abs(th - phi) < 0.09;
+        droiteVect(v, CV[k], proche ? 3.5 : 2, proche ? 1 : 0.8);
+        var w = unitaire(v), pos = px({ x: w.x * R * 1.9, y: w.y * R * 1.9 });
+        texte(lam(k) + " = " + sqTxt(E.l[k]), pos, CV[k], 15, true);
+      }
+    });
+    var v = { x: R * Math.cos(th), y: R * Math.sin(th) }, w = appl(m, v);
+    var col = Math.abs(v.x * w.y - v.y * w.x) < 0.06 * R * (Math.hypot(w.x, w.y) + 0.3);
+    fleche({ x: 0, y: 0 }, v, COUL.bleu, 3, 1, "X");
+    fleche({ x: 0, y: 0 }, w, col ? COUL.vert : COUL.orange, 3, 1, "MX");
+  }
+  function etape3(t) {
+    var E = etat.E, u = lisse(seg(t, 0.1, 0.9)), m = interp(Mf(), u), R = 2;
+    droitesPropres(0.55, 2);
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6, p = { x: R * Math.cos(a), y: R * Math.sin(a) };
+      fleche({ x: 0, y: 0 }, appl(m, p), "rgba(138,148,166,.75)", 1.6);
+    }
+    if (E.vf && E.type !== "homothetie") E.vf.forEach(function (v, k) {
+      var w = unitaire(v), p = { x: w.x * R, y: w.y * R }, q = appl(m, p);
+      fleche({ x: 0, y: 0 }, q, CV[k], 3.4, 1, u > 0.98 ? lam(k) + vnom(k) : vnom(k));
+    });
+    if (E.type === "homothetie") fleche({ x: 0, y: 0 }, appl(m, { x: R, y: 0 }), COUL.vert, 3.4, 1, "λX");
+  }
+  function etape4(t) {
+    var E = etat.E, u = lisse(seg(t, 0.1, 0.9)), mm = Mf(), m = interp(mm, u), x0 = X0f();
+    if (E.type !== "deux") {
+      grilleImage(m, { x: 1, y: 0 }, { x: 0, y: 1 }, "rgba(42,93,176,.25)", 1);
+      droitesPropres(0.7, 2.2);
+      fleche({ x: 0, y: 0 }, appl(m, x0), COUL.orange, 3, 1, u > 0.98 ? "MX₀" : "X₀");
+      return;
+    }
+    var u1 = E.vf[0], u2 = E.vf[1];
+    grilleImage(m, u1, u2, "rgba(42,93,176,.25)", 1, 10);
+    droitesPropres(0.75, 2.2);
+    var co = coordonneesPropres();
+    var A = { x: co.a * u1.x, y: co.a * u1.y }, B = { x: co.b * u2.x, y: co.b * u2.y };
+    var Ai = appl(m, A), Bi = appl(m, B), Xi = appl(m, x0);
+    trait(Ai, Xi, COUL.gris, 1.3, true); trait(Bi, Xi, COUL.gris, 1.3, true);
+    fleche({ x: 0, y: 0 }, Ai, CV[0], 3.2, 1, u > 0.98 ? "λ₁αV₁" : "αV₁");
+    fleche({ x: 0, y: 0 }, Bi, CV[1], 3.2, 1, u > 0.98 ? "λ₂βV₂" : "βV₂");
+    fleche({ x: 0, y: 0 }, Xi, COUL.orange, 3.2, 1, u > 0.98 ? "MX₀" : "X₀");
+    point(Xi, COUL.orange, "", 6);
+  }
+  function suite() {
+    var m = Mf(), X = [X0f()], P = I2, fig = [FIG];
+    var limite = 20 * Math.max(1, Math.hypot(X[0].x, X[0].y)); // au-delà, la vue serait écrasée
+    for (var k = 1; k <= etat.N; k++) {
+      var p = appl(m, X[k - 1]);
+      if (!isFinite(p.x) || Math.hypot(p.x, p.y) > 1e9) break;
+      if (k > 4 && Math.hypot(X[k - 1].x, X[k - 1].y) > limite) break;
+      X.push(p); P = mulM(m, P); fig.push(FIG.map(function (q) { return appl(P, q); }));
+    }
+    return { X: X, fig: fig };
+  }
+  function etape5(t) {
+    var E = etat.E, S = suite(), n = S.X.length - 1, kf = t * n, k = Math.floor(kf), f = kf - k;
+    if (k >= n) { k = n; f = 0; }
+    var lin = function (p, q) { return { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }; };
+    var cour = f && k < n ? lin(S.X[k], S.X[k + 1]) : S.X[k];
+    var figc = f && k < n ? S.fig[k].map(function (p, i) { return lin(p, S.fig[k + 1][i]); }) : S.fig[k];
+    // cadre : trajectoire parcourue + figure courante
+    var pts = S.X.slice(0, k + 1).concat([cour]).concat(figc).concat(FIG);
+    etat.s = echellePour(pts, 70);
+    grilleFixe();
+    droitesPropres(0.6, 2);
+    polygone(FIG, COUL.gris, "rgba(138,148,166,.1)", 1.2, 0.7);
+    polygone(figc, COUL.orange, "rgba(217,130,43,.16)", 2.2);
+    ctx.save(); ctx.strokeStyle = COUL.bleu; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath();
+    S.X.slice(0, k + 1).concat([cour]).forEach(function (p, i) { var z = px(p); if (i) ctx.lineTo(z.x, z.y); else ctx.moveTo(z.x, z.y); });
+    ctx.stroke(); ctx.restore();
+    for (var i = 0; i <= k; i++) point(S.X[i], COUL.bleu, i <= 3 || i === k ? "X" + indice(i) : "", 4, 0.35 + 0.65 * (i + 1) / (k + 1));
+    point(cour, COUL.rouge, "", 6);
+    encart(S.X.slice(0, k + 1).concat(f ? [cour] : []));
+    etat.kCourant = k;
+  }
+  function indice(n) { return String(n).replace(/\d/g, function (c) { return "₀₁₂₃₄₅₆₇₈₉"[c]; }); }
+  // encart : directions des Xₙ sur le cercle unité
+  function encart(X) {
+    var E = etat.E, c = { x: W - 82, y: 82 }, r = 58;
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,.93)"; ctx.strokeStyle = "#cfd6e2"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.rect(c.x - r - 18, c.y - r - 22, 2 * r + 36, 2 * r + 36); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#c5ccd8"; ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 2 * Math.PI); ctx.stroke();
+    ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = COUL.gris; ctx.textAlign = "center"; ctx.fillText("directions de Xₙ", c.x, c.y - r - 10);
+    if (E.vf && E.type !== "homothetie") E.vf.forEach(function (v, i) {
+      var w = unitaire(v); ctx.strokeStyle = CV[i]; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.moveTo(c.x - w.x * r, c.y + w.y * r); ctx.lineTo(c.x + w.x * r, c.y - w.y * r); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    X.forEach(function (p, i) {
+      var n = Math.hypot(p.x, p.y); if (n < 1e-14) return;
+      var z = { x: c.x + p.x / n * r, y: c.y - p.y / n * r };
+      ctx.fillStyle = i === X.length - 1 ? COUL.rouge : "rgba(42,93,176," + (0.25 + 0.75 * (i + 1) / X.length) + ")";
+      ctx.beginPath(); ctx.arc(z.x, z.y, i === X.length - 1 ? 4.5 : 3.2, 0, 2 * Math.PI); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function dessiner() {
+    ctx.clearRect(0, 0, W, H);
+    if (etat.etape === 5) { etape5(etat.t); return; }
+    grilleFixe();
+    [etape1, etape2, etape3, etape4][etat.etape - 1](etat.t);
+  }
+
+  // ---------- Textes ----------
+  function matHTML(M) { return "<span class=\"mat\">" + [M[0][0], M[0][1], M[1][0], M[1][1]].map(function (q) { return "<span>" + Q.joli(q) + "</span>"; }).join("") + "</span>"; }
+  function colHTML(x, y) { return "<span class=\"mat col\"><span>" + x + "</span><span>" + y + "</span></span>"; }
+  function num(x, k) { if (Math.abs(x) < 1e-12) x = 0; return String(+x.toFixed(k === undefined ? 3 : k)).replace(".", ",").replace("-", "−"); }
+  function coordonneesPropres() { // X₀ = α u₁ + β u₂ avec u₁, u₂ les vecteurs propres (flottants, non normalisés)
+    var E = etat.E, u1 = E.vf[0], u2 = E.vf[1], x = X0f(), D = u1.x * u2.y - u1.y * u2.x;
+    return { a: (x.x * u2.y - x.y * u2.x) / D, b: (u1.x * x.y - u1.y * x.x) / D };
+  }
+  function coordonneesExactes() {
+    var E = etat.E; if (!E.rationnel) return null;
+    var v = E.v.map(function (w) { return [w[0].p, w[1].p]; }), x = etat.X0;
+    var D = Q.sub(Q.mul(v[0][0], v[1][1]), Q.mul(v[0][1], v[1][0]));
+    return { a: Q.div(Q.sub(Q.mul(x[0], v[1][1]), Q.mul(x[1], v[1][0])), D), b: Q.div(Q.sub(Q.mul(v[0][0], x[1]), Q.mul(v[0][1], x[0])), D) };
+  }
+  function polyTxt(E) {
+    var t = Q.neg(E.tr), s = "λ²";
+    if (t.n) s += (t.n < 0 ? " − " : " + ") + (Math.abs(t.n) === 1 && t.d === 1 ? "" : Q.joli(F(Math.abs(t.n), t.d))) + "λ";
+    if (E.det.n) s += (E.det.n < 0 ? " − " : " + ") + Q.joli(F(Math.abs(E.det.n), E.det.d));
+    return s;
+  }
+  function expliquer() {
+    var E = etat.E, e = etat.etape, M = etat.M, s = "";
+    var det = Q.val(E.det);
+    if (e === 1) {
+      s = "<p>La matrice M = " + matHTML(M) + " associe à chaque vecteur X du plan le vecteur MX. Ses <b>colonnes</b> sont les images des vecteurs de base : " +
+        "<span class=\"cr\">ME₁ = " + colHTML(Q.joli(M[0][0]), Q.joli(M[1][0])) + "</span> et <span class=\"cb\">ME₂ = " + colHTML(Q.joli(M[0][1]), Q.joli(M[1][1])) + "</span>. " +
+        "Le quadrillage devient un quadrillage de parallélogrammes et la figure <span class=\"co\">F</span> est transformée.</p>" +
+        "<p>Le carré unité devient un parallélogramme d'aire |det M| = " + Q.joli(F(Math.abs(E.det.n), E.det.d)) + " : toutes les aires sont multipliées par ce nombre" +
+        (det < 0 ? ", et comme det M < 0 l'orientation est inversée (le F est retourné)." : det === 0 ? " : le plan est écrasé sur une droite." : ".") + "</p>";
+    } else if (e === 2) {
+      s = "<p>Le vecteur <span class=\"cb\">X</span> tourne ; son image <span class=\"co\">MX</span> décrit une ellipse. En général MX n'a pas la direction de X : la matrice fait tourner les vecteurs.</p>";
+      if (E.type === "complexe") s += "<p>Ici <b>MX n'est jamais colinéaire à X</b> : aucune direction n'est conservée. La matrice n'a pas de valeur propre réelle (Δ = " + Q.joli(E.delta) + " &lt; 0) : elle contient une rotation.</p>";
+      else if (E.type === "homothetie") s += "<p>Ici MX est toujours colinéaire à X : toutes les directions sont conservées, c'est une <b>homothétie</b> de rapport " + sqTxt(E.l[0]) + ".</p>";
+      else s += "<p>Mais pour certaines directions, MX reste sur la droite de X : MX = λX. Ce sont les <b>directions propres</b>" +
+        (E.type === "double" ? " ; ici il n'y en a qu'une, de rapport λ = " + sqTxt(E.l[0]) + "." : " ; ici il y en a deux, de rapports <span class=\"c1\">λ₁ = " + sqTxt(E.l[0]) + "</span> et <span class=\"c2\">λ₂ = " + sqTxt(E.l[1]) + "</span>.") + "</p>";
+    } else if (e === 3) {
+      s = "<p>Un <b>vecteur propre</b> V ≠ 0 vérifie MV = λV : M ne le fait pas tourner, elle le multiplie par la <b>valeur propre</b> λ (étirement si |λ| &gt; 1, contraction si |λ| &lt; 1, retournement si λ &lt; 0, écrasement si λ = 0).</p>" +
+        "<p>MV = λV équivaut à (M − λI)V = 0 avec V ≠ 0, donc det(M − λI) = 0 : les valeurs propres sont les racines du <b>polynôme caractéristique</b> " + polyTxt(E) + " (λ² − tr(M)·λ + det(M)), de discriminant Δ = " + Q.joli(E.delta) + ".</p>";
+      if (E.type === "deux") s += "<p><span class=\"c1\">λ₁ = " + sqTxt(E.l[0]) + "</span>, vecteur propre <span class=\"c1\">V₁ = " + vecTxt(E.v[0]) + "</span> ; <span class=\"c2\">λ₂ = " + sqTxt(E.l[1]) + "</span>, vecteur propre <span class=\"c2\">V₂ = " + vecTxt(E.v[1]) + "</span>. Tous les autres vecteurs (en gris) tournent.</p>";
+      else if (E.type === "double") s += "<p>Valeur propre double λ = " + sqTxt(E.l[0]) + ", mais une seule droite propre, dirigée par <span class=\"c1\">" + vecTxt(E.v[0]) + "</span> : la matrice n'est <b>pas diagonalisable</b>.</p>";
+      else if (E.type === "homothetie") s += "<p>Valeur propre double λ = " + sqTxt(E.l[0]) + " et tout vecteur non nul est propre : M = λI.</p>";
+      else s += "<p>Δ &lt; 0 : les valeurs propres sont complexes, " + complexeTxt(E) + ", de module " + num(E.module) + ". Pas de vecteur propre réel : tous les vecteurs tournent.</p>";
+    } else if (e === 4) {
+      if (E.type === "deux") {
+        var ex = coordonneesExactes(), co = coordonneesPropres();
+        var a = ex ? Q.joli(ex.a) : "≈ " + num(co.a), b = ex ? Q.joli(ex.b) : "≈ " + num(co.b);
+        s = "<p>Dans la <b>base propre</b> (<span class=\"c1\">V₁</span>, <span class=\"c2\">V₂</span>), la matrice agit très simplement : elle multiplie la première coordonnée par <span class=\"c1\">λ₁ = " + sqTxt(E.l[0]) + "</span> et la seconde par <span class=\"c2\">λ₂ = " + sqTxt(E.l[1]) + "</span>. Le quadrillage propre est seulement étiré ou contracté le long de chaque direction.</p>" +
+          "<p>X₀ = α V₁ + β V₂ avec α = " + a + " et β = " + b + ", donc <span class=\"co\">MX₀ = λ₁α V₁ + λ₂β V₂</span>.</p>" +
+          "<p>Avec P = (V₁ V₂), on a P⁻¹MP = D = " + "<span class=\"mat\"><span>" + sqTxt(E.l[0]) + "</span><span>0</span><span>0</span><span>" + sqTxt(E.l[1]) + "</span></span> : M est <b>diagonalisable</b>, M = PDP⁻¹.</p>";
+      } else if (E.type === "double") s = "<p>Une seule direction propre : on ne peut pas former de base de vecteurs propres, M n'est <b>pas diagonalisable</b>. Le quadrillage ordinaire est cisaillé le long de la droite propre.</p>";
+      else if (E.type === "homothetie") s = "<p>M = λI est déjà diagonale dans toute base : chaque vecteur est multiplié par " + sqTxt(E.l[0]) + ".</p>";
+      else s = "<p>Pas de base propre réelle. Dans une base bien choisie, M est le produit d'une <b>rotation</b> d'angle ±" + num(E.angle * 180 / Math.PI, 1) + "° et d'un facteur " + num(E.module) + " (le module des valeurs propres complexes).</p>";
+    } else if (e === 5) {
+      s = "<p>On itère : X₁ = MX₀, X₂ = MX₁ = M²X₀, …, <b>Xₙ = MⁿX₀</b>. La figure F devient MⁿF.</p>";
+      if (E.type === "deux") {
+        var l1 = E.lf[0], l2 = E.lf[1], co5 = coordonneesPropres();
+        s += "<p>Dans la base propre : <b>Xₙ = α·λ₁ⁿ V₁ + β·λ₂ⁿ V₂</b>, et Mⁿ = PDⁿP⁻¹ où Dⁿ ne demande que les puissances λ₁ⁿ et λ₂ⁿ.</p>";
+        if (Math.abs(co5.a) < 1e-12) s += "<p>Ici X₀ est sur la droite de V₂ (α = 0) : tous les Xₙ y restent, multipliés par λ₂ à chaque pas.</p>";
+        else if (!E.dominante) s += "<p>|λ₁| = |λ₂| : aucune direction ne l'emporte, la suite oscille entre deux directions.</p>";
+        else {
+          s += "<p>Comme |λ₂/λ₁| &lt; 1, le terme en λ₂ⁿ devient négligeable devant celui en λ₁ⁿ : la <b>direction de Xₙ tend vers celle de V₁</b> (voir l'encart) et la figure s'aplatit sur la droite propre dominante. Le rapport ‖Xₙ₊₁‖/‖Xₙ‖ tend vers |λ₁| = " + num(Math.abs(l1)) + ".</p>";
+          if (Math.abs(l1 - 1) < 1e-12) s += "<p>λ₁ = 1 : Xₙ <b>converge</b> vers α V₁, un état stable (MX = X) : c'est l'état d'équilibre d'une chaîne de Markov.</p>";
+          else if (Math.abs(l1) < 1) s += "<p>|λ₁| &lt; 1 : Xₙ tend vers 0, en arrivant le long de la direction de V₁.</p>";
+          else s += "<p>|λ₁| &gt; 1 : ‖Xₙ‖ croît comme |λ₁|ⁿ" + (l1 < 0 ? " ; λ₁ &lt; 0 : Xₙ change de côté à chaque pas." : ".") + "</p>";
+        }
+      } else if (E.type === "homothetie") s += "<p>Mⁿ = λⁿI : Xₙ = λⁿX₀ reste sur la droite de X₀.</p>";
+      else if (E.type === "double") s += "<p>Une seule direction propre et λ = " + sqTxt(E.l[0]) + " double : la direction de Xₙ tend lentement (comme 1/n) vers la droite propre.</p>";
+      else s += "<p>Valeurs propres complexes : à chaque pas, Xₙ tourne d'environ " + num(E.angle * 180 / Math.PI, 1) + "° et sa « taille » est multipliée par " + num(E.module) + " en moyenne : " +
+        (Math.abs(E.module - 1) < 1e-12 ? "la suite tourne sans s'éloigner ni se rapprocher." : E.module < 1 ? "une <b>spirale</b> qui converge vers 0." : "une <b>spirale</b> qui s'éloigne.") + " Aucune direction limite.</p>";
+    }
+    el("explication").innerHTML = s;
+  }
+  function mesures() {
+    var E = etat.E, h = "<span>M = " + matHTML(etat.M) + "</span><span>tr = " + Q.joli(E.tr) + "</span><span>det = " + Q.joli(E.det) + "</span>";
+    if (etat.etape >= 2) {
+      if (E.type === "complexe") h += "<span>λ = " + complexeTxt(E) + "</span>";
+      else E.l.forEach(function (l, i) { h += "<span class=\"" + (i ? "c2" : "c1") + "\">" + (E.l.length > 1 ? lam(i) : "λ") + " = " + sqTxt(l) + (etat.etape >= 3 ? (E.type === "homothetie" ? " ; tout vecteur non nul est propre" : " ; " + (E.l.length > 1 ? vnom(i) : "V") + " = " + vecTxt(E.v[i])) : "") + "</span>"; });
+    }
+    if (etat.etape >= 4) h += "<span class=\"co\">X₀ = (" + Q.joli(etat.X0[0]) + " ; " + Q.joli(etat.X0[1]) + ")</span>";
+    if (etat.etape === 5) {
+      var S = suite(), k = Math.min(etat.kCourant || 0, S.X.length - 1), X = S.X[k];
+      h += "<span class=\"cr\">X" + indice(k) + " ≈ (" + num(X.x) + " ; " + num(X.y) + ")</span>";
+      if (k > 0) { var r = Math.hypot(X.x, X.y) / Math.hypot(S.X[k - 1].x, S.X[k - 1].y); if (isFinite(r)) h += "<span>‖X" + indice(k) + "‖/‖X" + indice(k - 1) + "‖ ≈ " + num(r) + "</span>"; }
+    }
+    el("mesures").innerHTML = h;
+  }
+  function calculatrice() {
+    var E = etat.E, e = etat.etape, M = etat.M;
+    var Ms = "matrice([" + Q.calc(M[0][0]) + "," + Q.calc(M[0][1]) + "],[" + Q.calc(M[1][0]) + "," + Q.calc(M[1][1]) + "])";
+    var X = "matrice([" + Q.calc(etat.X0[0]) + "],[" + Q.calc(etat.X0[1]) + "])", L = [];
+    var vp = "valpropres(" + Ms + (E.type === "complexe" ? ",C" : "") + ")";
+    if (e === 1) L = [Ms + "*matrice([1],[0])", Ms + "*matrice([0],[1])", "det(" + Ms + ")"];
+    else if (e === 2 || e === 3) {
+      L = ["polycaracteristique(" + Ms + ",x)", vp];
+      if (E.type !== "complexe") E.l.forEach(function (l) { L.push("sousespacepropre(" + Ms + "," + sqCalc(l) + ")"); });
+      if (e === 3 && E.type !== "complexe") L.push(Ms + "*" + vecCalc(E.v[0]));
+    } else if (e === 4) {
+      if (E.type === "deux") {
+        var P = "matrice([" + sqCalc(E.v[0][0]) + "," + sqCalc(E.v[1][0]) + "],[" + sqCalc(E.v[0][1]) + "," + sqCalc(E.v[1][1]) + "])";
+        L = [vp, "sousespacepropre(" + Ms + "," + sqCalc(E.l[0]) + ")", "sousespacepropre(" + Ms + "," + sqCalc(E.l[1]) + ")", P + "^(-1)*" + Ms + "*" + P];
+      } else L = [vp, Ms + "*" + X];
+    } else L = [vp, Ms + "^10", Ms + "^10*" + X];
+    el("calcul").innerHTML = "Dans la calculatrice : " + L.map(function (l) { return "<code>" + l + "</code>"; }).join(" ; ") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(L)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+  function majTextes() { expliquer(); mesures(); calculatrice(); }
+
+  // ---------- Animation ----------
+  var dernier = null;
+  function duree() { return [0, 4000, 7000, 4000, 4500, 9000][etat.etape]; }
+  function boucle(ts) {
+    if (!etat.lecture) { dernier = null; return; }
+    if (dernier !== null) etat.t = Math.min(1, etat.t + (ts - dernier) / duree());
+    dernier = ts;
+    var k = etat.kCourant;
+    dessiner();
+    if (etat.etape === 5 && etat.kCourant !== k) mesures();
+    if (etat.t >= 1) { etat.lecture = false; dernier = null; majBouton(); mesures(); return; }
+    requestAnimationFrame(boucle);
+  }
+  function majBouton() { el("lecture").textContent = etat.lecture ? "⏸ Pause" : "▶ Lecture"; }
+  function jouer(depuisZero) {
+    if (depuisZero || etat.t >= 1) etat.t = 0;
+    etat.lecture = true; dernier = null; majBouton(); requestAnimationFrame(boucle);
+  }
+  function choisirEtape(n) {
+    etat.etape = n;
+    document.querySelectorAll(".etapes button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.etape === n)); });
+    if (n < 5) cadrer();
+    majTextes(); jouer(true);
+  }
+
+  // ---------- Saisie ----------
+  var champs = ["ma", "mb", "mc", "md"];
+  function fixer(M, X0) {
+    etat.M = M; if (X0) etat.X0 = X0; etat.E = analyser(M);
+    champs.forEach(function (id, i) { el(id).value = Q.calc(M[i >> 1][i & 1]); el(id).classList.remove("erreur"); });
+    el("x0").value = Q.calc(etat.X0[0]) + "," + Q.calc(etat.X0[1]); el("x0").classList.remove("erreur");
+    el("message").textContent = ""; el("messageX").textContent = "";
+    var v = champs.map(function (id) { return el(id).value; }).join(",") + "|" + el("x0").value, s = el("modele");
+    s.value = Array.prototype.some.call(s.options, function (o) { return o.value === v; }) ? v : "";
+    if (etat.etape < 5) cadrer();
+    majTextes(); dessiner();
+  }
+  function lireModele(v) {
+    var p = v.split("|"), c = p[0].split(",").map(lireNombre), x = p[1].split(",").map(lireNombre);
+    return { M: [[c[0], c[1]], [c[2], c[3]]], X: x };
+  }
+  function saisieM() {
+    try {
+      var c = champs.map(function (id) { try { return lireNombre(el(id).value); } catch (err) { el(id).classList.add("erreur"); throw err; } });
+      fixer([[c[0], c[1]], [c[2], c[3]]]); jouer(true);
+    } catch (err) { el("message").textContent = err.message; }
+  }
+  function saisieX() {
+    try {
+      var p = el("x0").value.replace(/[()\[\]]/g, "").split(/\s*[;,]\s*|\s+/).filter(Boolean);
+      if (p.length !== 2) throw new Error("deux coordonnées x,y attendues");
+      fixer(etat.M, p.map(lireNombre)); jouer(true);
+    } catch (err) { el("x0").classList.add("erreur"); el("messageX").textContent = err.message; }
+  }
+  champs.forEach(function (id) {
+    el(id).addEventListener("change", saisieM);
+    el(id).addEventListener("keydown", function (ev) { if (ev.key === "Enter") saisieM(); });
+  });
+  el("x0").addEventListener("change", saisieX);
+  el("x0").addEventListener("keydown", function (ev) { if (ev.key === "Enter") saisieX(); });
+  el("modele").addEventListener("change", function () { if (this.value) { var m = lireModele(this.value); fixer(m.M, m.X); jouer(true); } });
+  document.querySelectorAll(".etapes button").forEach(function (b) { b.addEventListener("click", function () { choisirEtape(+b.dataset.etape); }); });
+  el("lecture").addEventListener("click", function () { if (etat.lecture) { etat.lecture = false; majBouton(); } else jouer(false); });
+  el("rejouer").addEventListener("click", function () { jouer(true); });
+
+  // glisser X₀ (étapes 4 et 5)
+  var prise = false;
+  function cible(ev) { var r = toile.getBoundingClientRect(); return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height }; }
+  function surX0(c) { if (etat.etape < 4) return false; var a = px(X0f()); return Math.hypot(a.x - c.x, a.y - c.y) < 16; }
+  toile.addEventListener("pointerdown", function (ev) {
+    var c = cible(ev);
+    if (!surX0(c)) return;
+    etat.t = 0; etat.lecture = false; majBouton(); dessiner();
+    prise = true; toile.setPointerCapture(ev.pointerId); toile.style.cursor = "grabbing"; ev.preventDefault();
+  });
+  toile.addEventListener("pointermove", function (ev) {
+    var c = cible(ev);
+    if (!prise) { toile.style.cursor = surX0(c) ? "grab" : "default"; return; }
+    var u = unites(c), x = Math.round(u.x * 2), y = Math.round(u.y * 2);
+    if (!x && !y) return;
+    var n = [F(x, 2), F(y, 2)];
+    if (Q.eq(n[0], etat.X0[0]) && Q.eq(n[1], etat.X0[1])) return;
+    etat.X0 = n;
+    var s = etat.s; fixer(etat.M); etat.s = s; dessiner();
+  });
+  function lacher() { if (prise) { prise = false; toile.style.cursor = "grab"; jouer(true); } }
+  toile.addEventListener("pointerup", lacher);
+  toile.addEventListener("pointercancel", lacher);
+
+  // ---------- Démarrage (réglages : ?m=1,1,1/2,3/2&x=1,2&etape=3) ----------
+  var prm = new URLSearchParams(location.search), init = lireModele(el("modele").options[0].value);
+  try { if (prm.get("m")) { var cm = prm.get("m").split(",").map(lireNombre); if (cm.length === 4) init.M = [[cm[0], cm[1]], [cm[2], cm[3]]]; } } catch (err) { /* ignoré */ }
+  try { if (prm.get("x")) { var cx = prm.get("x").split(",").map(lireNombre); if (cx.length === 2) init.X = cx; } } catch (err) { /* ignoré */ }
+  etat.etape = clamp(parseInt(prm.get("etape"), 10) || 1, 1, 5);
+  fixer(init.M, init.X);
+  choisirEtape(etat.etape);
+  if (prm.get("anim") === "0") { etat.lecture = false; etat.t = 1; majBouton(); dessiner(); mesures(); } // figure finale, sans animation
+})();
+</script>
+</body>
+</html>

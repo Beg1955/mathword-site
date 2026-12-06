@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nombres premiers — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Nombres premiers » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Nombres premiers</span></p>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Nombres &nbsp;› &nbsp;Arithmétique</span></p>
+<h3 style="margin:0pt 0 0pt 0"><span style="color:#2E74B5;font-size:13pt;font-family:'Times New Roman',Carlito,'Segoe UI',Arial,sans-serif">Nombres premiers</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">premiers(a,b)</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> retourne les nombres premiers compris entre a et b</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 6pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Un entier </span><span style="font-style:italic;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">p ≥ 2</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> est premier lorsque ses seuls diviseurs positifs sont 1 et </span><span style="font-style:italic;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">p</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">. L'ensemble renvoyé est :</span></p>
+<p style="margin:2pt 0 10pt 0;text-align:center"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mtext>{ a≤ p ≤ b  :  p premier }</mtext></math></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Argument et Exemples</span></p>
+<p class="liste" style="margin:0pt 0 6pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Nombres premiers</span></p>
+<p style="margin:0pt 0 6pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : premiers(a,b), a et b étant deux entiers naturels</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="premiers(23,67)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mi>r</mi><mi>e</mi><mi>m</mi><mi>i</mi><mi>e</mi><mi>r</mi><mi>s</mi><mrow><mo>(</mo><mrow><mn>23,67</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mn>23</mn><mo>,</mo><mi> </mi><mn>29</mn><mo>,</mo><mi> </mi><mn>31</mn><mo>,</mo><mi> </mi><mn>37</mn><mo>,</mo><mi> </mi><mn>41</mn><mo>,</mo><mi> </mi><mn>43</mn><mo>,</mo><mi> </mi><mn>47</mn><mo>,</mo><mi> </mi><mn>53</mn><mo>,</mo><mi> </mi><mn>59</mn><mo>,</mo><mi> </mi><mn>61</mn><mo>,</mo><mi> </mi><mn>67</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer premiers(23,67)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="premiers(1,100)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mi>r</mi><mi>e</mi><mi>m</mi><mi>i</mi><mi>e</mi><mi>r</mi><mi>s</mi><mrow><mo>(</mo><mrow><mn>1,100</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mn>2</mn><mo>,</mo><mi> </mi><mn>3</mn><mo>,</mo><mi> </mi><mn>5</mn><mo>,</mo><mi> </mi><mn>7</mn><mo>,</mo><mi> </mi><mn>11</mn><mo>,</mo><mi> </mi><mn>13</mn><mo>,</mo><mi> </mi><mn>17</mn><mo>,</mo><mi> </mi><mn>19</mn><mo>,</mo><mi> </mi><mn>23</mn><mo>,</mo><mi> </mi><mn>29</mn><mo>,</mo><mi> </mi><mn>31</mn><mo>,</mo><mi> </mi><mn>37</mn><mo>,</mo><mi> </mi><mn>41</mn><mo>,</mo><mi> </mi><mn>43</mn><mo>,</mo><mi> </mi><mn>47</mn><mo>,</mo><mi> </mi><mn>53</mn><mo>,</mo><mi> </mi><mn>59</mn><mo>,</mo><mi> </mi><mn>61</mn><mo>,</mo><mi> </mi><mn>67</mn><mo>,</mo><mi> </mi><mn>71</mn><mo>,</mo><mi> </mi><mn>73</mn><mo>,</mo><mi> </mi><mn>79</mn><mo>,</mo><mi> </mi><mn>83</mn><mo>,</mo><mi> </mi><mn>89</mn><mo>,</mo><mi> </mi><mn>97</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer premiers(1,100)">▶</button></span></p>
+<p style="margin:0pt 0 6pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Nombre de premiers inférieurs ou égaux à n (fonction de comptage) :</span></p>
+<p style="margin:2pt 0 8pt 0;text-align:center"><span style="color:#1F3864;font-size:12pt;font-family:'Cambria Math',Carlito,'Segoe UI',Arial,sans-serif">π(n) = longueur( premiers(1,n) )</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="longueur(premiers(1,100))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi><mi>o</mi><mi>n</mi><mi>g</mi><mi>u</mi><mi>e</mi><mi>u</mi><mi>r</mi><mrow><mo>(</mo><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>m</mi><mi>i</mi><mi>e</mi><mi>r</mi><mi>s</mi><mrow><mo>(</mo><mrow><mn>1,100</mn></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mn>25</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer longueur(premiers(1,100))">▶</button></span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 6pt 0"><span style="color:#1F3864;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Estpremier</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">.</span></p>
+<p style="margin:0pt 0 6pt 0">&nbsp;</p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Nombres premiers »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplifications et Equations – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/simplifications-et-equations/">
+<meta property="og:title" content="Simplifications et Equations">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/simplifications-et-equations/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Équations et inéquations</p>
+<h1>Simplifications et Equations</h1>
+<p class="date">Publié le 3 avril 2025</p>
+<figure class="illustration"><img src="../medias/2025/04/simplification-equation-800.jpg" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous présente diverses simplifications et équations dans WordMat. </p><p>Elle permet en particulier de découvrir le raccourci clavier ALT + L qui conduit à la résolution d’équation.</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=dyVw4P-WShc" data-youtube="dyVw4P-WShc" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/dyVw4P-WShc/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>Cette vidéo aborde les calculs du point de vue de Maxima essentiellement. Il convient de les reprendre un peu avec GeoGebra.</p><p>Commençons par l’exemple de la fraction rationnelle donnée dans le film :</p>
+<div class="formules">\[\mathit{simplify}\left(\frac{(x-1)^2}{(x+1)(x+2)}\right)=\frac{(x-1)^2}{(x+1)(x+2)}\]\[\mathit{factor}\left(\frac{(x-1)^2}{(x+1)(x+2)}\right)=\frac{(x-1)^2}{(x+1)(x+2)}\]</div>
+<p>Expand retourne aussi un résultat bien différent de celui obtenu par Maxima.</p>
+<div class="formules">\[\mathit{expand}\left(\frac{(x-1)^2}{(x+1)(x+2)}\right)=\frac{x^2-2x+1}{x^2+3x+2}\]</div>
+<p>En ce qui concerne les fractions rationnelles, Maxima a bien plus d’efficacité que Geogebra, comme on peut le voir dans la vidéo.</p>
+<p>Nous avons vu que Maxima ne parvenait pas à résoudre l’équation </p>
+<p><img alt="\sin (x)=\frac{1}{2} \cdot \cos (x)" loading="lazy" src="http://s0.wp.com/latex.php?latex=%5Csin+%28x%29%3D%5Cfrac%7B1%7D%7B2%7D+%5Ccdot+%5Ccos+%28x%29&amp;bg=ffffff&amp;fg=000&amp;s=0&amp;c=20201002"/>. </p>
+<p>Nous allons voir comment la résoudre en deux étapes.</p><p>Première étape : on remplace le sinus</p>
+<div class="formules">\[\mathit{subst}\left(\cos(x)\cdot\tan(x),\sin(x),\sin(x)=\frac{1}{2}\cdot\cos\ (x)\right)\]\[\cos(x)\cdot\tan(x)=\frac{\cos(x)}{2}\]</div>
+<p>On résout l’équation obtenue</p>
+<div class="formules">\[\mathit{solve}\left(\cos(x)\cdot\tan(x)=\frac{\cos(x)}{2},x\right)\]\[\left[x=\tan^{-1}\left(\frac{1}{2}\right),x=\frac{\pi}{2}\right]\]</div>
+<p class="bouton-lien"><a class="bouton plein" href="../plan-du-site/index.html">Retour au plan du site</a></p>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../equations/index.html">← Equations</a><a href="../inequations-premiere-partie/index.html">Inéquations Première partie →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

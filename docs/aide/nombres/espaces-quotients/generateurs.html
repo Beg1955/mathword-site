@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateurs — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Générateurs » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Générateurs</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Nombres &gt; Espaces quotients</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Générateurs du groupe des inversibles (racines primitives)</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">generateurs</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> donne les générateurs du groupe des inversibles de Z/nZ, aussi appelés racines primitives modulo n : les éléments dont les puissances donnent tous les inversibles. La liste est vide quand ce groupe n’est pas cyclique.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">g est un générateur quand son ordre est égal à φ(n). Le groupe des inversibles de Z/nZ est cyclique (il a des générateurs) si et seulement si n vaut 2, 4, p^k ou 2p^k, avec p premier impair. Il y a alors φ(φ(n)) générateurs.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Syntaxe et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Générateurs</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : generateurs(n), n entier au moins égal à 2.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="generateurs(7)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑔𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑢𝑟𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mn>3</mn><mo>,</mo><mn>5</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer generateurs(7)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="generateurs(13)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑔𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑢𝑟𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>13</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mn>2</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>11</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer generateurs(13)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="generateurs(8)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑔𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑢𝑟𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>8</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>[</mo><mrow /><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer generateurs(8)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Avec le calcul</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : generateurs(n, details) : φ(n), puis l’ordre de chaque inversible.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="generateurs(7,details)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑔𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑢𝑟𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>7</mn><mo>,</mo><mi>d</mi><mi>e</mi><mi>t</mi><mi>a</mi><mi>i</mi><mi>l</mi><mi>s</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mrow><mi>𝑝ℎ𝑖</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>6</mn><mo>;</mo><mtext>ordre.de.chaque.inversible</mtext><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>1</mn><mo>,</mo><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>1</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>2</mn><mo>,</mo><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>3</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>3</mn><mo>,</mo><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>6</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>4</mn><mo>,</mo><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>3</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>5</mn><mo>,</mo><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>6</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>6</mn><mo>,</mo><mn>7</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>2</mn><mo>;</mo><mtext>les.generateurs.sont.les.elements.d.ordre.6</mtext><mo>;</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>3</mn><mo>,</mo><mn>5</mn></mrow><mo>}</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer generateurs(7,details)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="generateurs(8,details)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑔𝑒𝑛𝑒𝑟𝑎𝑡𝑒𝑢𝑟𝑠</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>8</mn><mo>,</mo><mi>d</mi><mi>e</mi><mi>t</mi><mi>a</mi><mi>i</mi><mi>l</mi><mi>s</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mrow><mi>𝑝ℎ𝑖</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>8</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>4</mn><mo>;</mo><mtext>ordre.de.chaque.inversible</mtext><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>1</mn><mo>,</mo><mn>8</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>1</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>3</mn><mo>,</mo><mn>8</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>2</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>5</mn><mo>,</mo><mn>8</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>2</mn><mo>;</mo><mrow><mrow><mi>𝑜𝑟𝑑𝑟𝑒𝑚𝑜𝑑𝑢𝑙𝑜</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mn>7</mn><mo>,</mo><mn>8</mn></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>2</mn><mo>;</mo><mtext>aucun.element.d.ordre.4.donc.le.groupe.des.inversibles.n.est.pas.cyclique</mtext></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer generateurs(8,details)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">À savoir</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Si g est un générateur, les autres générateurs sont les g^k avec PGCD(k,φ(n))=1.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 0pt 0"><a href="ordre-modulo-n.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Ordre modulo n</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="table-des-puissances.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Table des puissances</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="elements-inversibles.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Eléments inversibles</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Générateurs »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

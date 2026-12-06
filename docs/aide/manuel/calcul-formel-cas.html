@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcul formel (CAS) — Manuel de WordMat</title>
+<meta name="description" content="Calcul formel (CAS) : manuel de WordMat en français.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+body { padding-bottom: 24px; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 8pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.feuille h2 { font-size: 14pt; margin-top: 16pt; }
+.feuille h3 { font-size: 12pt; }
+.feuille p { margin: 0 0 7pt; line-height: 1.4; }
+.feuille math[display="block"] { margin: 6pt 0; }
+.feuille table.tableau { margin: 8pt 0; width: 100%; font-size: 10pt; }
+.feuille table.tableau th, .feuille table.tableau td { border: 1px solid #bbb; padding: 3pt 5pt; vertical-align: middle; font-weight: normal; text-align: left; }
+.feuille table.tableau p { margin: 0; }
+.tableau-defilant { overflow-x: auto; }
+.arbre, .arbre ul { list-style: none; margin: 0; padding-left: 0; }
+.arbre ul { padding-left: 16pt; }
+.arbre li { margin: 3pt 0; }
+.arbre > li { border-bottom: 1px solid #e3e7ee; padding: 4pt 0; }
+.arbre summary { cursor: pointer; }
+.arbre > li > a, .arbre > li > span, .arbre > li > details > summary > * { font-weight: bold; }
+.arbre a[aria-current] { background: #e3ecf8; border-radius: 3px; padding: 0 3px; text-decoration: none; }
+.avenir { color: #9aa0a6; }
+.complet { color: var(--bleu); }
+.partiel { color: #4a5262; }
+.compte { font: 600 .75rem system-ui, sans-serif; color: #8a6d1f; background: #f6efd9; border-radius: 9px; padding: 1px 7px; margin-left: 4px; vertical-align: middle; }
+.compte.plein { color: #1f6b3a; background: #dff2e5; }
+.arbre li[hidden] { display: none; }
+#filtre { width: 100%; font: 1rem system-ui, sans-serif; padding: .5rem .65rem; border: 1px solid var(--bord); border-radius: 6px; margin: 10pt 0 6pt; }
+.legende { font-size: 10pt; color: #666; }
+details.menu { margin: -.6cm 0 .8cm; font: .9rem system-ui, sans-serif; }
+details.menu > summary { cursor: pointer; color: var(--bleu); font-weight: 600; }
+details.menu .arbre { margin-top: 6pt; max-height: 60vh; overflow: auto; border: 1px solid #e3e7ee; border-radius: 6px; padding: 4pt 10pt; }
+nav.suite { display: flex; justify-content: space-between; gap: 1em; margin-top: 1cm; padding-top: 8pt; border-top: 1px solid #e3e7ee; font: .9rem system-ui, sans-serif; }
+nav.suite a { color: var(--bleu); text-decoration: none; }
+nav.suite a:hover { text-decoration: underline; }
+@media (max-width: 700px) { details.menu { margin: 0 0 12px; } }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="index.html">← Sommaire du manuel</a><span class="sep">·</span><a href="../index.html">Aide des macros</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">mathword.fr</a></nav>
+<details class="menu"><summary>Aller à une autre page du manuel</summary>
+<ul class="arbre">
+<li data-cherche="preface"><a href="preface.html">Préface</a></li>
+<li data-cherche="prise en main rapide"><a href="prise-en-main-rapide.html">1. Prise en main rapide</a></li>
+<li data-cherche="champs mathematiques (editeur d'equations) vue d'ensemble des raccourcis dans les champs mathematiques"><details><summary><a href="champs-mathematiques.html">2. Champs mathématiques (éditeur d'équations)</a> <span class="compte plein">1/1</span></summary>
+<ul>
+<li><a href="vue-d-ensemble-des-raccourcis-dans-les-champs-mathematiques.html">Vue d'ensemble des raccourcis dans les champs mathématiques</a></li>
+</ul></details></li>
+<li data-cherche="raccourcis clavier"><a href="raccourcis-clavier.html">3. Raccourcis clavier</a></li>
+<li data-cherche="parametres calcul formel (cas) notation sauvegarde avance"><details open><summary><span class="complet" title="Toutes les sous-parties sont disponibles">4. Paramètres</span> <span class="compte plein">4/4</span></summary>
+<ul>
+<li><a href="calcul-formel-cas.html" aria-current="page">Calcul formel (CAS)</a></li>
+<li><a href="notation.html">Notation</a></li>
+<li><a href="sauvegarde.html">Sauvegarde</a></li>
+<li><a href="avance.html">Avancé</a></li>
+</ul></details></li>
+<li data-cherche="calcul logarithmes signes de multiplication implicites reduire"><details><summary><a href="calcul.html">5. Calcul</a> <span class="compte plein">3/3</span></summary>
+<ul>
+<li><a href="logarithmes.html">Logarithmes</a></li>
+<li><a href="signes-de-multiplication-implicites.html">Signes de multiplication implicites</a></li>
+<li><a href="reduire.html">Réduire</a></li>
+</ul></details></li>
+<li data-cherche="resolution d'equations equations trigonometriques exemples d'equations que wordmath sait resoudre : inequations resolution de systemes d'equations tester vrai/faux"><details><summary><a href="resolution-d-equations.html">6. Résolution d'équations</a> <span class="compte">1/5</span></summary>
+<ul>
+<li><a href="equations-trigonometriques.html">Équations trigonométriques</a></li>
+<li><span class="avenir" title="Page à venir">Exemples d'équations que Wordmath sait résoudre :</span></li>
+<li><span class="avenir" title="Page à venir">Inéquations</span></li>
+<li><span class="avenir" title="Page à venir">Résolution de systèmes d'équations</span></li>
+<li><span class="avenir" title="Page à venir">Tester vrai/faux</span></li>
+</ul></details></li>
+<li data-cherche="definitions champs de definition definitions temporaires fonctions definies par morceaux constantes physiques hypotheses"><details><summary><span class="avenir" title="Page à venir">7. Définitions</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Champs de définition</span></li>
+<li><span class="avenir" title="Page à venir">Définitions temporaires</span></li>
+<li><span class="avenir" title="Page à venir">Fonctions définies par morceaux</span></li>
+<li><span class="avenir" title="Page à venir">Constantes physiques</span></li>
+<li><span class="avenir" title="Page à venir">Hypothèses</span></li>
+</ul></details></li>
+<li data-cherche="graphiques geogebra gnuplot graph excel champ de pentes (champ de directions) graphiques 3d solide de revolution graphiques statistiques donnees serie d'observations non groupees serie d'observations groupees test d'adequation (gof) ajustement d'histogramme droite de henry et diagramme qq comparaison de graphiques"><details><summary><span class="avenir" title="Page à venir">8. Graphiques</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">GeoGebra</span></li>
+<li><span class="avenir" title="Page à venir">GnuPlot</span></li>
+<li><span class="avenir" title="Page à venir">Graph</span></li>
+<li><span class="avenir" title="Page à venir">Excel</span></li>
+<li><span class="avenir" title="Page à venir">Champ de pentes (champ de directions)</span></li>
+<li><span class="avenir" title="Page à venir">Graphiques 3D</span>
+<ul>
+<li><span class="avenir" title="Page à venir">Solide de révolution</span></li>
+</ul></li>
+<li><span class="avenir" title="Page à venir">Graphiques statistiques</span>
+<ul>
+<li><span class="avenir" title="Page à venir">Données</span></li>
+<li><span class="avenir" title="Page à venir">Série d'observations non groupées</span></li>
+<li><span class="avenir" title="Page à venir">Série d'observations groupées</span></li>
+<li><span class="avenir" title="Page à venir">Test d'adéquation (GOF)</span></li>
+<li><span class="avenir" title="Page à venir">Ajustement d'histogramme</span></li>
+<li><span class="avenir" title="Page à venir">Droite de Henry et diagramme QQ</span></li>
+<li><span class="avenir" title="Page à venir">Comparaison de graphiques</span></li>
+</ul></li>
+</ul></details></li>
+<li data-cherche="regression regression dans word regression dans excel regression sinusoidale regression definie par l'utilisateur"><details><summary><span class="avenir" title="Page à venir">9. Régression</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Régression dans Word</span></li>
+<li><span class="avenir" title="Page à venir">Régression dans Excel</span></li>
+<li><span class="avenir" title="Page à venir">Régression sinusoïdale</span></li>
+<li><span class="avenir" title="Page à venir">Régression définie par l'utilisateur</span></li>
+</ul></details></li>
+<li data-cherche="probabilites denombrement, loi binomiale et tests loi normale ꭓ² loi et tests χ² - test loi de student (loi t)"><details><summary><span class="avenir" title="Page à venir">10. Probabilités</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Dénombrement, loi binomiale et tests</span></li>
+<li><span class="avenir" title="Page à venir">Loi normale</span></li>
+<li><span class="avenir" title="Page à venir">ꭓ² loi et tests</span>
+<ul>
+<li><span class="avenir" title="Page à venir">χ² - Test</span></li>
+</ul></li>
+<li><span class="avenir" title="Page à venir">Loi de Student (loi t)</span></li>
+</ul></details></li>
+<li data-cherche="analyse calcul differentiel calcul integral limites"><details><summary><span class="avenir" title="Page à venir">11. Analyse</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Calcul différentiel</span></li>
+<li><span class="avenir" title="Page à venir">Calcul intégral</span></li>
+<li><span class="avenir" title="Page à venir">Limites</span></li>
+</ul></details></li>
+<li data-cherche="equations differentielles equations differentielles couplees"><details><summary><span class="avenir" title="Page à venir">12. Équations différentielles</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Équations différentielles couplées</span></li>
+</ul></details></li>
+<li data-cherche="vecteurs"><span class="avenir" title="Page à venir">13. Vecteurs</span></li>
+<li data-cherche="matrices"><span class="avenir" title="Page à venir">14. Matrices</span></li>
+<li data-cherche="nombres complexes"><span class="avenir" title="Page à venir">15. Nombres complexes</span></li>
+<li data-cherche="formulaire"><span class="avenir" title="Page à venir">16. Formulaire</span></li>
+<li data-cherche="listes"><span class="avenir" title="Page à venir">17. Listes</span></li>
+<li data-cherche="symboles de somme et de produit"><span class="avenir" title="Page à venir">18. Symboles de somme et de produit</span></li>
+<li data-cherche="resolution de triangles"><span class="avenir" title="Page à venir">19. Résolution de triangles</span></li>
+<li data-cherche="unites"><span class="avenir" title="Page à venir">20. Unités</span></li>
+<li data-cherche="fonctions speciales fonction w de lambert"><details><summary><span class="avenir" title="Page à venir">21. Fonctions spéciales</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Fonction W de Lambert</span></li>
+</ul></details></li>
+<li data-cherche="programmation / champs de code langage de programmation"><details><summary><span class="avenir" title="Page à venir">22. Programmation / champs de code</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Langage de programmation</span></li>
+</ul></details></li>
+<li data-cherche="latex convertir des champs mathematiques en latex modele latex word comme editeur pour miktex"><details><summary><span class="avenir" title="Page à venir">23. Latex</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Convertir des champs mathématiques en LaTeX</span></li>
+<li><span class="avenir" title="Page à venir">Modèle LaTeX</span></li>
+<li><span class="avenir" title="Page à venir">Word comme éditeur pour MiKTeX</span></li>
+</ul></details></li>
+<li data-cherche="equations numerotees"><span class="avenir" title="Page à venir">24. Équations numérotées</span></li>
+<li data-cherche="de word a html"><span class="avenir" title="Page à venir">25. De Word à HTML</span></li>
+<li data-cherche="astuces pour aller plus vite"><span class="avenir" title="Page à venir">26. Astuces pour aller plus vite</span></li>
+<li data-cherche="differences entre mac et windows"><span class="avenir" title="Page à venir">27. Différences entre Mac et Windows</span></li>
+<li data-cherche="programmes externes"><span class="avenir" title="Page à venir">28. Programmes externes</span></li>
+<li data-cherche="debogage"><span class="avenir" title="Page à venir">29. Débogage</span></li>
+<li data-cherche="conseils pour le technicien installation problemes d'antivirus ou wordmath est-il installe ?"><details><summary><span class="avenir" title="Page à venir">30. Conseils pour le technicien</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Installation</span></li>
+<li><span class="avenir" title="Page à venir">Problèmes d'antivirus</span></li>
+<li><span class="avenir" title="Page à venir">Où Wordmath est-il installé ?</span></li>
+</ul></details></li>
+</ul>
+</details>
+<h1 id="calcul-formel-cas">Calcul formel (CAS)</h1>
+<p>Les paramètres de Wordmath sont accessibles par le menu, à gauche. On peut y modifier rapidement les réglages les plus courants, ou cliquer sur la roue dentée pour voir toutes les options. Le raccourci par défaut pour ouvrir les paramètres est <strong>Alt + J</strong>.</p>
+<p>Voici une partie des réglages possibles dans Wordmath, mais pas tous. Beaucoup sont décrits dans les sections où ils interviennent. Les onglets <em>Graph, Unités, Équation num. et Code</em> ont chacun leur propre section plus loin.</p>
+<p>La plupart des calculs de Wordmath sont effectués par un logiciel mathématique sous-jacent, un logiciel de calcul formel (CAS, pour Computer Algebra System). Cet onglet permet de choisir le logiciel de calcul formel et de le régler.</p>
+<p><strong>Nombre de chiffres<br />
+</strong>On indique directement dans le menu comment Wordmat doit compter les chiffres :</p>
+<ul>
+<li><p>Un nombre de chiffres après la virgule</p></li>
+<li><p>Chiffres significatifs</p></li>
+<li><p>Notation scientifique</p></li>
+</ul>
+<p>Le nombre de chiffres peut aller de 2 à 16.</p>
+<p><img  style="width:2.00184in;height:1.03869in" / src="images/calcul-formel-cas-image1.png"></p>
+<p>Dans les exemples ci-dessous, le nombre de chiffres est fixé à 4 et le calcul est fait avec chacun des 3 réglages :</p>
+<p>Nombre de décimales : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>123</mn><mo>,</mo><mn>456789</mn><mo>=</mo><mn>123</mn><mo>,</mo><mn>4568</mn></mrow></math></p>
+<p>Chiffres significatifs : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>123</mn><mo>,</mo><mn>456789</mn><mo>=</mo><mn>123</mn><mo>,</mo><mn>5</mn></mrow></math></p>
+<p>Notation scientifique : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>123</mn><mo>,</mo><mn>456789</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>235</mn><mo>⋅</mo><msup><mn>10</mn><mn>2</mn></msup></mrow></math></p>
+<p>Si vous choisissez les chiffres significatifs, Wordmat passe automatiquement en notation scientifique quand c'est nécessaire.</p>
+<p>Une erreur fréquente consiste à combiner chiffres significatifs et petit nombre de chiffres.</p>
+<p>Par exemple, avec 2 chiffres, le résultat s'affiche en notation scientifique dès qu'il dépasse 100.</p>
+<p>Exemple :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>134</mn><mo>+</mo><mn>1</mn><mo>≈</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>⋅</mo><msup><mn>10</mn><mn>2</mn></msup></mrow></math></p>
+<p>Si ce n'est pas ce que vous voulez, augmentez le nombre de chiffres ou passez à « Nombre de décimales ».</p>
+<p><strong>Exact ou numérique</strong><strong><br />
+</strong>Wordmat propose trois façons d'afficher les résultats :</p>
+<p><strong>Numérique</strong> Essaie toujours de donner le résultat sous forme décimale. C'est le réglage par défaut.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>π</mi><mo>⋅</mo><msup><mn>3</mn><mn>2</mn></msup><mo>=</mo><mn>28.27433</mn></mrow></math></p>
+<p><strong>Exact</strong> Le résultat est donné de façon exacte. Les calculs se font avec des fractions et des nombres irrationnels, sans arrondi décimal.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn></mrow><mn>4</mn></mfrac><mo>⋅</mo><mi>π</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mo>⋅</mo><mi>π</mi></mrow><mn>4</mn></mfrac></mrow></math></p>
+<blockquote>
+<p>Il y a cependant des exceptions où des nombres décimaux interviennent. Si l'expression à calculer contient des nombres décimaux, le résultat est aussi donné en nombres décimaux.</p>
+</blockquote>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.2</mn><mo>⋅</mo><mfrac><mn>3</mn><mn>4</mn></mfrac><mo>=</mo><mn>0.9</mn></mrow></math></p>
+<blockquote>
+<p>Utilisez donc des fractions et des nombres irrationnels si vous voulez calculer de façon exacte.<br />
+Wordmath peut aussi ramener à des nombres décimaux des expressions exactes très compliquées qui prendraient sinon beaucoup de place dans le document.<br />
+<em>Remarque</em> : le mode exact simplifie l'expression de façon plus poussée que les modes auto et numérique, au risque, dans de rares cas, d'un calcul très long. Appuyez alors sur Arrêter et réessayez en auto ou en numérique.</p>
+</blockquote>
+<p><strong>Auto</strong> Avec ce réglage, Wordmath se comporte un peu différemment selon que vous appuyez sur <strong>Calculer</strong> ou sur <strong>Résoudre l'équation</strong>.<br />
+. Pour un calcul, il donne en général le résultat exact et le résultat numérique, sauf s'ils sont identiques.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>π</mi><mo>⋅</mo><msup><mn>3.1</mn><mn>2</mn></msup><mo>=</mo><mn>9.61</mn><mo>⋅</mo><mi>π</mi><mo>≈</mo><mn>30.1907054</mn></mrow></math></p>
+<blockquote>
+<p>Pour une résolution d'équation, il donne en général le résultat exact, mais il tolère des expressions moins longues qu'en mode exact avant de les ramener à des nombres décimaux. De même, si l'expression contient des nombres décimaux, le résultat est donné en nombre décimal.</p>
+</blockquote>
+<div class="tableau-defilant"><table class="tableau">
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 90%" />
+</colgroup>
+<thead>
+<tr>
+<th><img  style="width:0.41661in;height:0.79157in" / src="images/calcul-formel-cas-image2.png"></th>
+<th>On passe d'une forme de résultat à l'autre directement dans le menu.<br />
+A - Auto<br />
+E - Exact<br />
+N - Numérique</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<div class="tableau-defilant"><table class="tableau">
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 1%" />
+<col style="width: 63%" />
+</colgroup>
+<thead>
+<tr>
+<th colspan="2"><img  style="width:2.17678in;height:0.94643in" / src="images/calcul-formel-cas-image3.png"></th>
+<th>On peut aussi définir un raccourci clavier pour passer d'une forme à l'autre. Cliquez sur Raccourcis dans le menu et affectez par exemple <strong>Alt + N</strong> à « Changer numérique/exact ». Des appuis successifs sur Alt+N font alors défiler les trois réglages, et le réglage choisi s'affiche brièvement au milieu de l'écran.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img  style="width:1.88095in;height:1.06105in" / src="images/calcul-formel-cas-image4.png"></td>
+<td colspan="2">Lors de la résolution d'une équation, une fenêtre s'ouvre ; à droite, on peut modifier quelques réglages, notamment passer d'exact à numérique. Un réglage modifié ici ne vaut que pour la résolution en cours. Le réglage général n'est donc pas modifié.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Unité d'angle (radians/degrés)<br />
+</strong>Wordmat calcule aussi bien en degrés qu'en radians. Cela se règle avec ce bouton du menu :</p>
+<div class="tableau-defilant"><table class="tableau">
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr>
+<th><img  style="width:1in;height:0.89744in" / src="images/calcul-formel-cas-image5.png"></th>
+<th>Par défaut, le calcul se fait en degrés ; un appui sur le bouton fait passer en radians. Le bouton détermine donc la définition des fonctions trigonométriques.</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>Wordmat comprend le symbole degré (°). Si Wordmat est réglé en radians, on peut calculer ceci :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>180</mn><msup><mi></mi><mo>∘</mo></msup><mo>=</mo><mi>π</mi><mo>≈</mo><mn>3</mn><mo>,</mo><mn>141593</mn></mrow></math></p>
+<p>Si Wordmat est réglé en degrés, le symbole degré est simplement ignoré. Vous pouvez donc l'écrire ou non.</p>
+<p>Le symbole degré se saisit avec «<em>\degree</em>». Il existe aussi un raccourci clavier par défaut pour l'insérer : <strong>Alt + Q</strong>. (S'il ne fonctionne pas, vous pouvez le modifier vous-même dans le menu, sous Raccourcis.)</p>
+<p>Que les radians soient activés ou non, vous obtenez la même solution pour cette équation trigonométrique si vous utilisez le symbole degré.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>34</mn><msup><mi></mi><mo>∘</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>a</mi><mn>9</mn></mfrac></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue avec Wordmat.</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>5</mn><mo>,</mo><mn>032736</mn></mrow></math></p>
+<p>Pour éviter d'oublier de passer des radians aux degrés, il est donc conseillé de toujours mettre le symbole degré quand on saisit des nombres en degrés. Attention cependant : Wordmat n'écrit pas de symbole degré dans ses résultats.</p>
+<p><strong>Très haute précision<br />
+</strong>Cette option se trouve dans l'onglet CAS. Elle augmente le nombre de chiffres décimaux utilisés dans les calculs internes. C'est utile pour certains calculs qui enchaînent beaucoup d'opérations, car l'imprécision s'accumule sinon et devient visible dans le résultat.</p>
+<p>Exemple : <em>(ne calculez pas ce qui suit en mode exact, Wordmat se bloque)</em></p>
+<p>D'abord sans haute précision :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><msup><mn>10</mn><mn>12</mn></msup></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mn>10</mn><mn>12</mn></msup></msup><mo>≈</mo><mn>2</mn><mo>,</mo><mn>718523</mn></mrow></math></p>
+<p>Les nombres en vert ne sont <em>pas</em> corrects. Ici avec haute précision :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><msup><mn>10</mn><mn>12</mn></msup></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mn>10</mn><mn>12</mn></msup></msup><mo>≈</mo><mn>2</mn><mo>,</mo><mn>718282</mn></mrow></math></p>
+<p>L'inconvénient est que cette option n'est pas testée à fond, car elle utilise un type de nombre tout à fait différent dans Maxima, et elle ralentit les calculs. <em>N'activez ce réglage que si vous avez un problème précis à résoudre qui l'exige.</em></p>
+<p><strong>Moteur de calcul formel<br />
+</strong>La plupart des calculs de Wordmat sont effectués par un logiciel mathématique sous-jacent, un logiciel de calcul formel (CAS, pour Computer Algebra System).</p>
+<p>Le logiciel par défaut est Maxima, qui est le meilleur choix dans la plupart des cas. Voici les avantages et inconvénients :</p>
+<div class="tableau-defilant"><table class="tableau">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Moteur de calcul formel</strong></p></th>
+<th><p><strong>Description</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Maxima</p></td>
+<td><p>Maxima est un logiciel de calcul formel aux nombreux atouts. Son inconvénient : lors de la mise à jour annuelle de macOS, plusieurs années de suite, le nouveau système n'était pas compatible avec Maxima, et il a fallu du temps pour le faire fonctionner de nouveau.</p></td>
+</tr>
+<tr>
+<td><p>GeoGebra</p></td>
+<td><p>Il a d'abord été ajouté comme système de secours pour Maxima. Le calcul formel de GeoGebra fonctionne cependant très bien. Certains problèmes sont mieux résolus par Maxima, d'autres par GeoGebra.</p>
+<p>Sur Mac, Safari exige qu'une case précise soit cochée pour servir de moteur de calcul formel. Son emplacement varie selon la version de macOS. Les paramètres contiennent toutefois une aide et un lien vers une vidéo. <a href="https://www.eduap.com/geogebra-as-cas-engine-on-mac/" target="_blank" rel="noopener">https://www.eduap.com/geogebra-as-cas-engine-on-mac/</a></p></td>
+</tr>
+<tr>
+<td><p>GeoGebra dans le navigateur</p></td>
+<td><p>À n'utiliser qu'en dernier recours. Si aucun autre moteur ne fonctionne, celui-ci, bien plus simple, peut marcher. Il envoie le calcul à GeoGebra, qui affiche le résultat dans un navigateur (sans utiliser Internet). C'est ensuite à vous de le traiter, et éventuellement de le recopier dans Word.</p></td>
+</tr>
+<tr>
+<td><p>VBACAS</p></td>
+<td><p>VBACAS est le système de calcul formel propre à Eduap. Il est moins avancé que les précédents, mais il est développé en continu. S'il est activé, Wordmat essaie d'abord VBACAS ; s'il ne sait pas faire le calcul, celui-ci est transmis à Maxima ou à GeoGebra.</p>
+<p>L'avantage de VBACAS est que le calcul n'a pas à sortir de Word pour y revenir. Les calculs sont nettement plus rapides, les problèmes techniques plus rares et les messages sur les saisies erronées plus clairs.<br />
+<em>VBACAS n'est disponible que pour les établissements partenaires.</em></p></td>
+</tr>
+</tbody>
+</table></div>
+<p>Si Maxima ne fonctionne pas sous Windows, l'onglet « Avancé » peut aider, car Word peut se connecter à Maxima de deux façons.</p>
+<p>L'utilisation courante (calculs et résolution d'équations) est à peu près la même avec Maxima ou GeoGebra, mais il y a des différences.</p>
+<p>Wordmat donne accès aux fonctions intégrées de Maxima et de GeoGebra, dont la syntaxe diffère.</p>
+<p>Voici un exemple de fonction intégrée, identique dans Maxima et dans GeoGebra :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mi>i</mi><mi>n</mi><mi>o</mi><mi>m</mi><mi>i</mi><mi>a</mi><mi>l</mi><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>;</mo><mspace width="0.222em"></mspace><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>10</mn></mrow></math></p>
+<p>Consultez la documentation de chaque logiciel pour connaître les fonctions intégrées disponibles, ou les <a href="#_Ref212979156">Fonctions spéciales</a> (plus loin)</p>
+<p><strong>Insérer une explication</strong></p>
+<p>Quand vous utilisez les fonctions de calcul formel de Wordmat, une courte explication est insérée automatiquement pour indiquer comment le calcul a été fait. C'est particulièrement important aux examens, où il faut montrer sa démarche.</p>
+<p>Exemple de résolution d'équation :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><mn>9</mn></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue par rapport à x avec l'outil de calcul formel Wordmat.</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mi>−</mi><mn>3</mn><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>x</mi><mo>=</mo><mn>3</mn></mrow></math></p>
+<p><strong>But de l'explication :</strong> l'explication montre clairement comment la solution a été trouvée. Vous, comme votre professeur ou votre examinateur, voyez ainsi que la bonne méthode a été employée.</p>
+<p>Pour cette raison, « Insérer une explication » est activé par défaut, mais on peut le désactiver.</p>
+<p><strong>Afficher les conditions de la solution<br />
+</strong>Si cette case est cochée, la résolution indique les conditions auxquelles la solution est soumise. Ce réglage est activé par défaut.</p>
+<p>Exemple :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>⋅</mo><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><mi>b</mi></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue par rapport à x par Wordmat sous les hypothèses/conditions suivantes</em><em>:</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>≠</mo><mn>0</mn><mspace width="0.222em"></mspace><mo>;</mo><mi>b</mi><mo>⋅</mo><mi>a</mi><mo>≥</mo><mn>0</mn></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mi>−</mi><msqrt><mfrac><mi>b</mi><mi>a</mi></mfrac></msqrt><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>x</mi><mo>=</mo><msqrt><mfrac><mi>b</mi><mi>a</mi></mfrac></msqrt></mrow></math></p>
+
+<nav class="suite"><span><a href="raccourcis-clavier.html">← 3. Raccourcis clavier</a></span><span><a href="notation.html">Notation →</a></span></nav>
+<footer class="pied">Manuel de WordMat : Mikael Samsøe Sørensen, <a href="https://www.eduap.com" target="_blank" rel="noopener">eduap.com</a> ·
+traduction française : <a href="https://mathword.fr/">mathword.fr</a></footer>
+</main>
+</body>
+</html>

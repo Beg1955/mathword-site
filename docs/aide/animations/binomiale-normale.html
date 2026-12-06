@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — de la loi binomiale à la loi normale</title>
+<meta name="description" content="Animation interactive du théorème de Moivre-Laplace : la loi binomiale B(n, p), centrée et réduite, converge en loi vers la loi normale centrée réduite.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-bin { color: var(--bleu); } .c-nor { color: var(--orange); } .c-ok { color: var(--vert); } .c-ko { color: var(--rouge); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+label.case { display: flex; gap: 6px; align-items: center; color: var(--texte); font-size: .92rem; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>De la loi binomiale à la loi normale</h1>
+  <p class="sous-titre">Théorème de Moivre-Laplace : quand n grandit, B(n, p) centrée et réduite ressemble de plus en plus à N(0, 1).</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. La loi B(n, p)<span>n augmente</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Centrer, réduire<span>Zₙ = (X − np)/σ</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Convergence en loi<span>fonctions de répartition</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Approximation<span>P(a ≤ X ≤ b)</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="520" aria-label="Diagramme de la loi binomiale et courbe de la loi normale"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="curseurN">n = <span id="valN"></span></label>
+      <input type="range" id="curseurN" min="1" max="300" step="1" value="100">
+    </div>
+    <div>
+      <label for="curseurP">p = <span id="valP"></span></label>
+      <input type="range" id="curseurP" min="0.01" max="0.99" step="0.01" value="0.3">
+    </div>
+    <div class="bloc4" hidden>
+      <label for="curseurA">a = <span id="valA"></span></label>
+      <input type="range" id="curseurA" min="0" max="100" step="1" value="25">
+    </div>
+    <div class="bloc4" hidden>
+      <label for="curseurB">b = <span id="valB"></span></label>
+      <input type="range" id="curseurB" min="0" max="100" step="1" value="35">
+    </div>
+    <div class="bloc4" hidden>
+      <label class="case"><input type="checkbox" id="correction" checked> correction de continuité (± 0,5)</label>
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- Calculs ----------
+  var LNFACT = [0];
+  for (var i = 1; i <= 1000; i++) LNFACT[i] = LNFACT[i - 1] + Math.log(i);
+  function binom(n, p, k) { // P(X = k), par les logarithmes (pas de dépassement pour n grand)
+    if (k < 0 || k > n) return 0;
+    if (p <= 0) return k === 0 ? 1 : 0;
+    if (p >= 1) return k === n ? 1 : 0;
+    return Math.exp(LNFACT[n] - LNFACT[k] - LNFACT[n - k] + k * Math.log(p) + (n - k) * Math.log(1 - p));
+  }
+  function loi(n, p) { var t = []; for (var k = 0; k <= n; k++) t.push(binom(n, p, k)); return t; }
+  function phi(z) { return Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI); }
+  function erf(x) { // Abramowitz et Stegun 7.1.26 (erreur < 1,5·10⁻⁷)
+    var s = x < 0 ? -1 : 1; x = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * x);
+    var y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return s * y;
+  }
+  function Phi(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+
+  // ---------- État ----------
+  var etat = { etape: 1, n: 100, nCible: 100, p: 0.3, a: 25, b: 35, correction: true, lecture: false, t: 0 };
+  function mu() { return etat.n * etat.p; }
+  function sigma() { return Math.sqrt(etat.n * etat.p * (1 - etat.p)); }
+
+  // ---------- Affichage des nombres ----------
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(d === undefined ? 4 : d)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function pgcd(a, b) { return b ? pgcd(b, a % b) : a; }
+  function fraction(num, den) { // texte pour la calculatrice : 3/10, 30, 21/1
+    var g = pgcd(Math.abs(num), den); num /= g; den /= g;
+    return den === 1 ? String(num) : num + "/" + den;
+  }
+
+  function pDec() { return String(+etat.p.toFixed(2)); }
+
+  // ---------- Dessin ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var M = { g: 52, d: 18, h: 30, b: 40 }; // marges
+  var cadre;
+  function definirCadre(x0, x1, y0, y1) { cadre = { x0: x0, x1: x1, y0: y0, y1: y1 }; }
+  function X(x) { return M.g + (x - cadre.x0) / (cadre.x1 - cadre.x0) * (W - M.g - M.d); }
+  function Y(y) { return H - M.b - (y - cadre.y0) / (cadre.y1 - cadre.y0) * (H - M.h - M.b); }
+  function pas(e) { var p = Math.pow(10, Math.floor(Math.log10(e / 6))); return e / p > 30 ? p * 5 : e / p > 12 ? p * 2 : p; }
+  function axes(nomX, entiers) {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.font = "12px system-ui, sans-serif"; ctx.lineWidth = 1;
+    var px = pas(cadre.x1 - cadre.x0), py = pas(cadre.y1 - cadre.y0);
+    if (entiers) px = Math.max(1, Math.round(px));
+    for (var y = 0; y <= cadre.y1 + 1e-12; y += py) {
+      ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(M.g, Y(y)); ctx.lineTo(W - M.d, Y(y)); ctx.stroke();
+      ctx.fillStyle = "#8a93a3"; ctx.fillText(fmt(y, 3), 6, Y(y) + 4);
+    }
+    for (var x = Math.ceil(cadre.x0 / px) * px; x <= cadre.x1 + 1e-9; x += px) {
+      ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(X(x), M.h); ctx.lineTo(X(x), H - M.b); ctx.stroke();
+      ctx.fillStyle = "#8a93a3"; ctx.fillText(fmt(x, 2), X(x) - 6, H - M.b + 16);
+    }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(M.g, Y(0)); ctx.lineTo(W - M.d, Y(0)); ctx.stroke();
+    if (cadre.x0 <= 0 && cadre.x1 >= 0) { ctx.beginPath(); ctx.moveTo(X(0), M.h); ctx.lineTo(X(0), H - M.b); ctx.stroke(); }
+    ctx.fillStyle = "#555"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText(nomX, W - M.d - 14, H - M.b + 32);
+  }
+  function rect(x0, x1, h, plein, trait) {
+    var a = X(x0), b = X(x1), y = Y(h), y0 = Y(0);
+    ctx.fillStyle = plein; ctx.fillRect(a, y, Math.max(b - a, 0.6), y0 - y);
+    if (trait && b - a > 3) { ctx.strokeStyle = trait; ctx.lineWidth = 1; ctx.strokeRect(a, y, b - a, y0 - y); }
+  }
+  function courbe(f, couleur, largeur, tirets, debut, fin) {
+    ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h - 6, W - M.g - M.d, H - M.h - M.b + 6); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.setLineDash(tirets || []); ctx.beginPath();
+    var a = debut === undefined ? cadre.x0 : debut, b = fin === undefined ? cadre.x1 : fin;
+    for (var i = 0; i <= 400; i++) { var x = a + (b - a) * i / 400, y = f(x); if (i) ctx.lineTo(X(x), Y(y)); else ctx.moveTo(X(x), Y(y)); }
+    ctx.stroke(); ctx.restore();
+  }
+  function remplirSous(f, a, b, couleur) {
+    ctx.save(); ctx.fillStyle = couleur; ctx.beginPath(); ctx.moveTo(X(a), Y(0));
+    for (var i = 0; i <= 200; i++) { var x = a + (b - a) * i / 200; ctx.lineTo(X(x), Y(f(x))); }
+    ctx.lineTo(X(b), Y(0)); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function legende(lignes) {
+    ctx.font = "600 13px system-ui, sans-serif";
+    lignes.forEach(function (l, i) {
+      ctx.fillStyle = l[1]; ctx.fillRect(W - M.d - 250, M.h + 6 + i * 20, 14, 10);
+      ctx.fillStyle = "#333"; ctx.fillText(l[0], W - M.d - 230, M.h + 15 + i * 20);
+    });
+  }
+  function titre(t) { ctx.font = "600 16px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0"; ctx.fillText(t, M.g + 6, M.h - 8); }
+
+  function dessiner() {
+    var n = etat.n, p = etat.p, m = mu(), s = sigma(), P = loi(n, p);
+    var mesures = "", texte = "", calculs = [];
+    var conditions = n >= 30 && n * p >= 5 && n * (1 - p) >= 5;
+    var cond = '<span class="' + (conditions ? "c-ok" : "c-ko") + '">n ≥ 30, np ≥ 5, n(1−p) ≥ 5 : <b>' + (conditions ? "oui" : "non") + '</b></span>';
+
+    if (etat.etape === 1) {
+      // échelle fixe en abscisse (0 … n visé) pendant que n augmente
+      var nMax = Math.max(etat.nCible, 10), pmax = Math.max.apply(null, P);
+      definirCadre(-0.5, nMax + 0.5, 0, pmax * 1.18 + 1e-9);
+      axes("k", true);
+      P.forEach(function (v, k) { rect(k - 0.5, k + 0.5, v, "rgba(42,93,176,.55)", "#2a5db0"); });
+      if (s > 0) courbe(function (x) { return phi((x - m) / s) / s; }, "#d9822b", 2.4, [7, 5]);
+      ctx.save(); ctx.strokeStyle = "#c0392b"; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(X(m), M.h); ctx.lineTo(X(m), H - M.b); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = "#c0392b"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText("E(X) = np", X(m) + 5, M.h + 14);
+      titre("X ~ B(" + n + " ; " + fmt(p, 2) + ")");
+      legende([["P(X = k)", "rgba(42,93,176,.55)"], ["densité de N(np ; np(1−p))", "#d9822b"]]);
+      mesures = '<span>n = <b>' + n + '</b></span><span>E(X) = np = <b>' + fmt(m, 2) + '</b></span><span>V(X) = np(1−p) = <b>' + fmt(s * s, 2) + '</b></span><span>σ = <b>' + fmt(s, 3) + '</b></span>' + cond;
+      texte = "Chaque bâton a pour hauteur P(X = k) et pour largeur 1 : son <b>aire</b> est la probabilité. Quand n augmente, le diagramme <b>s'étale</b> (σ = √(np(1−p)) grandit), <b>s'aplatit</b> et prend la forme d'une <b>cloche</b>, même si p ≠ 0,5 : la dissymétrie s'efface. La courbe en tirets est la densité de la loi normale de même espérance et même variance.";
+      // p en décimal : avec une fraction, probasbinomiale donne une fraction exacte de plus de cent chiffres
+      calculs = ["Ebinomiale(" + n + "," + pDec() + ")", "Vbinomiale(" + n + "," + pDec() + ")"];
+    } else if (etat.etape === 2) {
+      // Zₙ = (X − np)/σ : bâtons de largeur 1/σ et de hauteur σ·P(X = k) (même aire)
+      definirCadre(-4, 4, 0, 0.62);
+      axes("z", false);
+      if (s > 0) P.forEach(function (v, k) {
+        var z = (k - m) / s;
+        if (z > -4.6 && z < 4.6) rect(z - 0.5 / s, z + 0.5 / s, v * s, "rgba(42,93,176,.55)", "#2a5db0");
+      });
+      courbe(phi, "#d9822b", 2.8);
+      titre("Zₙ = (X − np) / σ   avec n = " + n);
+      legende([["σ·P(X = k) au point (k − np)/σ", "rgba(42,93,176,.55)"], ["φ(z) = e^(−z²/2) / √(2π)", "#d9822b"]]);
+      var ecart = 0;
+      if (s > 0) P.forEach(function (v, k) { ecart = Math.max(ecart, Math.abs(v * s - phi((k - m) / s))); });
+      mesures = '<span>n = <b>' + n + '</b></span><span>largeur des bâtons 1/σ = <b>' + fmt(s ? 1 / s : NaN, 3) + '</b></span><span>écart maximal des hauteurs = <b>' + fmt(ecart, 4) + '</b></span>' + cond;
+      texte = "On <b>centre</b> (on retranche np) et on <b>réduit</b> (on divise par σ) : Zₙ a pour espérance 0 et pour écart type 1, quel que soit n. Pour garder des aires égales aux probabilités, chaque bâton devient <b>σ fois plus haut et σ fois plus étroit</b>. Quand n augmente, l'histogramme épouse la courbe en cloche de la <b class='c-nor'>loi normale centrée réduite N(0 ; 1)</b>.";
+      calculs = ["probabilitecontinue(normale,0,1,P(-1<=X<=1))"];
+    } else if (etat.etape === 3) {
+      // fonctions de répartition : Fₙ(z) = P(Zₙ ≤ z) en escalier, et Φ
+      definirCadre(-4, 4, 0, 1.08);
+      axes("z", false);
+      var cumul = [], c = 0;
+      P.forEach(function (v) { c += v; cumul.push(c); });
+      var Fn = function (z) { if (!s) return z >= 0 ? 1 : 0; var k = Math.floor(m + s * z + 1e-12); return k < 0 ? 0 : k >= n ? 1 : cumul[k]; };
+      courbe(Phi, "#d9822b", 2.8);
+      ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h, W - M.g - M.d, H - M.h - M.b); ctx.clip();
+      ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2.2; ctx.beginPath();
+      var zPrec = -4, yPrec = Fn(-4), sup = 0, zSup = 0;
+      ctx.moveTo(X(-4), Y(yPrec));
+      for (var k = 0; k <= n; k++) {
+        var z = s ? (k - m) / s : 0;
+        if (z <= -4) continue; if (z > 4) break;
+        ctx.lineTo(X(z), Y(yPrec)); // palier
+        [Math.abs(yPrec - Phi(z)), Math.abs(cumul[k] - Phi(z))].forEach(function (e) { if (e > sup) { sup = e; zSup = z; } });
+        yPrec = cumul[k]; ctx.lineTo(X(z), Y(yPrec));
+      }
+      ctx.lineTo(X(4), Y(yPrec)); ctx.stroke(); ctx.restore();
+      // plus grand écart
+      ctx.save(); ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(zSup), Y(Phi(zSup) - sup)); ctx.lineTo(X(zSup), Y(Phi(zSup) + sup)); ctx.stroke(); ctx.restore();
+      titre("Fₙ(z) = P(Zₙ ≤ z)  et  Φ(z),  n = " + n);
+      legende([["Fₙ, fonction de répartition de Zₙ", "#2a5db0"], ["Φ, fonction de répartition de N(0 ; 1)", "#d9822b"], ["plus grand écart", "#c0392b"]]);
+      mesures = '<span>n = <b>' + n + '</b></span><span class="c-ko">sup |Fₙ(z) − Φ(z)| ≈ <b>' + fmt(sup, 4) + '</b></span><span>(de l\'ordre de 1/√(np(1−p)) = ' + fmt(s ? 1 / s : NaN, 3) + ', qui tend vers 0)</span>';
+      texte = "<b>Convergence en loi</b> : pour tout réel z, <b>P(Zₙ ≤ z) → Φ(z)</b> quand n → +∞. L'escalier se rapproche de la courbe Φ : le plus grand écart (en rouge) tend vers 0, à peu près comme 1/√n. C'est le <b>théorème de Moivre-Laplace</b> : pour a < b, P(a ≤ Zₙ ≤ b) → ∫ₐᵇ φ(t) dt.";
+      calculs = ["probabilitecontinue(normale,0,1,P(X<=1))"];
+    } else {
+      // P(a ≤ X ≤ b) exacte et approchée
+      var a = Math.min(etat.a, etat.b), b = Math.max(etat.a, etat.b), d = etat.correction ? 0.5 : 0;
+      var x0 = Math.max(-0.5, Math.floor(m - 4.5 * s)), x1 = Math.min(n + 0.5, Math.ceil(m + 4.5 * s));
+      x0 = Math.min(x0, a - 1); x1 = Math.max(x1, b + 1);
+      if (x1 - x0 < 10) { x0 -= 5; x1 += 5; }
+      definirCadre(x0, x1, 0, Math.max.apply(null, P) * 1.2 + 1e-9);
+      axes("k", true);
+      var f = function (x) { return s ? phi((x - m) / s) / s : 0; };
+      if (s) remplirSous(f, a - d, b + d, "rgba(217,130,43,.28)");
+      var exacte = 0;
+      P.forEach(function (v, k) {
+        if (k < x0 - 1 || k > x1 + 1) return;
+        var dedans = k >= a && k <= b; if (dedans) exacte += v;
+        rect(k - 0.5, k + 0.5, v, dedans ? "rgba(42,93,176,.6)" : "rgba(42,93,176,.15)", dedans ? "#2a5db0" : null);
+      });
+      for (var j = 0; j <= n; j++) if ((j < x0 - 1 || j > x1 + 1) && j >= a && j <= b) exacte += P[j];
+      if (s) courbe(f, "#d9822b", 2.4);
+      [a - d, b + d].forEach(function (x) { ctx.save(); ctx.strokeStyle = "#d9822b"; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(x), M.h); ctx.lineTo(X(x), H - M.b); ctx.stroke(); ctx.restore(); });
+      var approx = s ? Phi((b + d - m) / s) - Phi((a - d - m) / s) : NaN;
+      titre("P(" + a + " ≤ X ≤ " + b + ")  avec  X ~ B(" + n + " ; " + fmt(p, 2) + ")");
+      legende([["bâtons de " + a + " à " + b + " : valeur exacte", "rgba(42,93,176,.6)"], ["aire sous la densité normale", "rgba(217,130,43,.55)"]]);
+      mesures = '<span class="c-bin">exacte : <b>' + fmt(exacte, 4) + '</b></span><span class="c-nor">approchée : <b>' + fmt(approx, 4) + '</b></span><span>écart : <b>' + fmt(Math.abs(exacte - approx), 4) + '</b></span>' + cond;
+      texte = "On remplace X ~ B(n ; p) par Y ~ N(np ; np(1−p)) : P(a ≤ X ≤ b) ≈ P(" + (d ? "a − 0,5 ≤ Y ≤ b + 0,5" : "a ≤ Y ≤ b") + "). " +
+        (d ? "La <b>correction de continuité</b> fait commencer l'aire au bord du premier bâton et la finit au bord du dernier : elle améliore nettement l'approximation." : "Sans correction de continuité, on oublie la moitié des deux bâtons extrêmes : décochez et recochez la case pour comparer.") +
+        " L'approximation est d'autant meilleure que n est grand et p proche de 0,5.";
+      var pf = pDec(), num = Math.round(p * 100);
+      var muTxt = fraction(n * num, 100), varTxt = fraction(n * num * (100 - num), 10000);
+      calculs = ["probasbinomiale(X," + n + "," + pf + "," + a + ",[" + a + "," + b + "])",
+        "probabilitecontinue(normale," + muTxt + "," + varTxt + ",P(" + (a - d) + "<=X<=" + (b + d) + "))"];
+    }
+    el("mesures").innerHTML = mesures;
+    el("explication").innerHTML = texte;
+    el("valN").textContent = n; el("valP").textContent = fmt(p, 2);
+    el("valA").textContent = etat.a; el("valB").textContent = etat.b;
+    el("calcul").innerHTML = "Avec la calculatrice : " + calculs.map(function (c) { return "<code>" + c + "</code>"; }).join(" et ") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(calculs)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Animation : n augmente de 1 à la valeur choisie ----------
+  var dernierT = null, DUREE = 9;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    var u = Math.min(1, etat.t / DUREE);
+    var n = Math.max(1, Math.round(Math.pow(etat.nCible, u))); // croissance géométrique : on voit bien les petits n
+    if (n !== etat.n) { etat.n = n; el("curseurN").value = n; dessiner(); }
+    if (etat.t > DUREE + 2.5) etat.t = 0;
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    etat.lecture = oui && etat.etape !== 4;
+    el("lecture").textContent = etat.lecture ? "❚❚ Pause" : "▶ Lecture";
+    if (etat.lecture) requestAnimationFrame(boucle);
+  }
+  function rejouer() {
+    if (etat.etape === 4) { lire(false); etat.n = etat.nCible; el("curseurN").value = etat.n; dessiner(); return; }
+    etat.t = 0; etat.n = 1; dessiner(); lire(true);
+  }
+
+  // ---------- Commandes ----------
+  function bornes() {
+    // n choisi (et non n en cours d'animation, qui repart de 1)
+    el("curseurA").max = el("curseurB").max = etat.nCible;
+    etat.a = Math.min(etat.a, etat.nCible); etat.b = Math.min(etat.b, etat.nCible);
+    el("curseurA").value = etat.a; el("curseurB").value = etat.b;
+  }
+  el("curseurN").addEventListener("input", function () { lire(false); etat.n = etat.nCible = +this.value; bornes(); dessiner(); });
+  el("curseurP").addEventListener("input", function () { etat.p = +this.value; if (!etat.lecture) dessiner(); });
+  el("curseurA").addEventListener("input", function () { etat.a = +this.value; dessiner(); });
+  el("curseurB").addEventListener("input", function () { etat.b = +this.value; dessiner(); });
+  el("correction").addEventListener("change", function () { etat.correction = this.checked; dessiner(); });
+  el("lecture").addEventListener("click", function () {
+    if (!etat.lecture && etat.n >= etat.nCible) { etat.t = 0; etat.n = 1; }
+    lire(!etat.lecture);
+  });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape;
+      Array.prototype.forEach.call(document.querySelectorAll(".bloc4"), function (d) { d.hidden = etat.etape !== 4; });
+      el("lecture").parentNode.style.visibility = etat.etape === 4 ? "hidden" : "";
+      bornes();
+      rejouer();
+    });
+  });
+
+  // Paramètres d'adresse : binomiale-normale.html?n=50&p=0.4&a=15&b=25&etape=4 (lecture=0 : pas d'animation au départ)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); });
+  if (+params.n >= 1 && +params.n <= 300) etat.n = etat.nCible = Math.round(+params.n);
+  if (+params.p > 0 && +params.p < 1) etat.p = Math.round(+params.p * 100) / 100;
+  if (params.a !== undefined && isFinite(+params.a)) etat.a = Math.round(+params.a);
+  if (params.b !== undefined && isFinite(+params.b)) etat.b = Math.round(+params.b);
+  if (params.a === undefined) { etat.a = Math.max(0, Math.round(mu() - sigma())); etat.b = Math.min(etat.n, Math.round(mu() + sigma())); }
+  el("curseurN").value = etat.n; el("curseurP").value = etat.p;
+  var e0 = +(params.etape || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 4 ? e0 : 1) + '"]').click();
+  if (params.lecture === "0") { lire(false); etat.n = etat.nCible; el("curseurN").value = etat.n; dessiner(); }
+})();
+</script>
+</body>
+</html>

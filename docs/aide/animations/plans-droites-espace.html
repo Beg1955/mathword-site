@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — plans et droites de l'espace</title>
+<meta name="description" content="Animation interactive en 3D : représentation paramétrique d'une droite, équation cartésienne d'un plan, positions relatives et intersections de droites et de plans.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 150px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; position: relative; }
+canvas { display: block; width: 100%; height: auto; cursor: grab; }
+.astuce { position: absolute; right: 8px; bottom: 6px; font-size: .78rem; color: #888; pointer-events: none; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-d { color: var(--bleu); } .c-d2 { color: var(--vert); } .c-p { color: var(--orange); } .c-p2 { color: var(--violet); } .c-i { color: var(--rouge); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .88rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Plans et droites de l'espace</h1>
+  <p class="sous-titre">Une droite : un point et un vecteur directeur. Un plan : un point et un vecteur normal. Faites tourner la figure avec la souris ou le doigt.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Une droite<span>représentation paramétrique</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Un plan<span>équation cartésienne</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Droite et plan<span>sécants ou parallèles</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Deux plans<span>droite d'intersection</span></button>
+    <button type="button" data-etape="5" aria-pressed="false">5. Deux droites<span>coplanaires ou non</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="540" aria-label="Repère de l'espace avec droites et plans"></canvas><div class="astuce">↻ glisser pour tourner</div></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="situation">Situation</label>
+      <select id="situation"></select>
+    </div>
+    <div data-champ="d"><label for="pointA">droite d : point A</label><input type="text" id="pointA" spellcheck="false"></div>
+    <div data-champ="d"><label for="vectU">vecteur directeur u</label><input type="text" id="vectU" spellcheck="false"></div>
+    <div data-champ="p"><label for="eqP">plan P : équation</label><input type="text" id="eqP" spellcheck="false"></div>
+    <div data-champ="p2"><label for="eqQ">plan Q : équation</label><input type="text" id="eqQ" spellcheck="false"></div>
+    <div data-champ="d2"><label for="pointB">droite d′ : point B</label><input type="text" id="pointB" spellcheck="false"></div>
+    <div data-champ="d2"><label for="vectV">vecteur directeur v</label><input type="text" id="vectV" spellcheck="false"></div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="vue" class="second" title="Revenir à la vue de départ">⌂ Vue</button>
+    </div>
+  </div>
+  <div class="message" id="message"></div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- Vecteurs ----------
+  var V = {
+    add: function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; },
+    sub: function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; },
+    sc: function (k, a) { return [k * a[0], k * a[1], k * a[2]]; },
+    dot: function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; },
+    cross: function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; },
+    norme: function (a) { return Math.hypot(a[0], a[1], a[2]); },
+    nul: function (a) { return V.norme(a) < 1e-9; }
+  };
+
+  // ---------- Lecture des saisies ----------
+  function lirePoint(t) {
+    var m = String(t).replace(/,/g, ".").replace(/−/g, "-").match(/-?\d*\.?\d+(?:\/\d+)?/g);
+    if (!m || m.length !== 3) throw new Error("trois coordonnées attendues");
+    return m.map(function (s) { var p = s.split("/"); return p.length === 2 ? +p[0] / +p[1] : +s; });
+  }
+  // équation de plan ax + by + cz + d = 0 (ou … = …), coefficients lus par évaluation
+  function lirePlan(t) {
+    var s = String(t).replace(/\s+/g, "").replace(/,/g, ".").replace(/−/g, "-").replace(/×|·/g, "*");
+    var c = s.split("=");
+    if (c.length > 2) throw new Error("un seul signe =");
+    var e = c.length === 2 ? "(" + c[0] + ")-(" + (c[1] || "0") + ")" : s;
+    if (!/^[-+*/().\dxyz]+$/i.test(e)) throw new Error("seuls x, y, z, nombres et + − * / sont permis");
+    e = e.replace(/(\d)([xyz(])/gi, "$1*$2").replace(/([xyz)])(\d|\()/gi, "$1*$2").replace(/([xyz])([xyz])/gi, "$1*$2");
+    var f = new Function("x", "y", "z", '"use strict"; return (' + e + ");");
+    var d = f(0, 0, 0), a = f(1, 0, 0) - d, b = f(0, 1, 0) - d, cc = f(0, 0, 1) - d;
+    if (Math.abs(f(2, 3, 5) - (2 * a + 3 * b + 5 * cc + d)) > 1e-9) throw new Error("l'équation n'est pas du premier degré");
+    if (V.nul([a, b, cc])) throw new Error("ce n'est pas l'équation d'un plan");
+    return { n: [a, b, cc], d: d };
+  }
+
+  // ---------- Situations ----------
+  var SITUATIONS = {
+    1: [["droite de l'énoncé", { A: "1;2;0", u: "1;-1;2" }], ["droite passant par l'origine", { A: "0;0;0", u: "1;1;1" }], ["droite parallèle à l'axe des z", { A: "2;1;0", u: "0;0;1" }]],
+    2: [["plan x + y + z = 3", { P: "x+y+z=3" }], ["plan 2x − y + z − 2 = 0", { P: "2x-y+z-2=0" }], ["plan horizontal z = 1", { P: "z=1" }], ["plan x = 2", { P: "x=2" }]],
+    3: [["sécants", { A: "1;0;-1", u: "1;1;2", P: "x+y+z=3" }], ["parallèles (strictement)", { A: "0;0;0", u: "1;-1;0", P: "x+y+z=3" }], ["droite contenue dans le plan", { A: "1;1;1", u: "1;-1;0", P: "x+y+z=3" }]],
+    4: [["sécants", { P: "x+y+z=3", Q: "x-y+2z=1" }], ["parallèles", { P: "x+y+z=3", Q: "x+y+z=-1" }], ["perpendiculaires", { P: "z=1", Q: "x+y=2" }]],
+    5: [["sécantes", { A: "1;0;0", u: "1;1;0", B: "0;1;0", v: "1;-1;0" }], ["parallèles", { A: "0;0;0", u: "1;2;1", B: "1;0;1", v: "-2;-4;-2" }], ["non coplanaires", { A: "0;0;0", u: "1;0;0", B: "0;0;2", v: "0;1;0" }], ["non coplanaires (quelconques)", { A: "1;2;5", u: "1;0;1", B: "-1;3;4", v: "7;4;5" }]]
+  };
+  var CHAMPS = { 1: ["d"], 2: ["p"], 3: ["d", "p"], 4: ["p", "p2"], 5: ["d", "d2"] };
+  var etat = { etape: 1, A: [1, 2, 0], u: [1, -1, 2], B: [0, 1, 0], v: [1, -1, 0], P: { n: [1, 1, 1], d: -3 }, Q: { n: [1, -1, 2], d: -1 }, t: 0, lecture: true, theta: 0.65, phi: 0.38, txt: {} };
+
+  // ---------- Projection 3D ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height, ECH = 52;
+  function base() {
+    var t = etat.theta, p = etat.phi;
+    return { r: [-Math.sin(t), Math.cos(t), 0], h: [-Math.sin(p) * Math.cos(t), -Math.sin(p) * Math.sin(t), Math.cos(p)], z: [Math.cos(p) * Math.cos(t), Math.cos(p) * Math.sin(t), Math.sin(p)] };
+  }
+  var B0;
+  function proj(P) {
+    var pr = 1 / (1 - V.dot(P, B0.z) / 28); // légère perspective
+    return [W / 2 + V.dot(P, B0.r) * ECH * pr, H / 2 + 30 - V.dot(P, B0.h) * ECH * pr];
+  }
+  function ligne(P, Q, couleur, largeur, tirets) {
+    var a = proj(P), b = proj(Q);
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = largeur || 2; ctx.setLineDash(tirets || []);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
+  }
+  function fleche(P, u, couleur, nom) {
+    var Q = V.add(P, u); ligne(P, Q, couleur, 3);
+    var a = proj(P), b = proj(Q), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    ctx.fillStyle = couleur; ctx.beginPath(); ctx.moveTo(b[0], b[1]);
+    ctx.lineTo(b[0] - 12 * Math.cos(ang - 0.4), b[1] - 12 * Math.sin(ang - 0.4)); ctx.lineTo(b[0] - 12 * Math.cos(ang + 0.4), b[1] - 12 * Math.sin(ang + 0.4)); ctx.fill();
+    if (nom) { ctx.font = "600 16px system-ui, sans-serif"; ctx.fillText(nom, b[0] + 6, b[1] - 6); }
+  }
+  function point(P, couleur, nom) {
+    var a = proj(P);
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(a[0], a[1], 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, a[0] + 8, a[1] - 8); }
+  }
+  function axes() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    // quadrillage du plan (xOy)
+    for (var i = -4; i <= 4; i++) { ligne([i, -4, 0], [i, 4, 0], "#eef1f5", 1); ligne([-4, i, 0], [4, i, 0], "#eef1f5", 1); }
+    [[[5, 0, 0], "x"], [[0, 5, 0], "y"], [[0, 0, 4], "z"]].forEach(function (a) {
+      ligne(V.sc(-1, a[0]), [0, 0, 0], "#c3c9d4", 1.2, [4, 4]);
+      fleche([0, 0, 0], a[0], "#8a93a3", a[1]);
+    });
+    for (var k = 1; k <= 4; k++) { [[k, 0, 0], [0, k, 0], [0, 0, k]].forEach(function (p) { var q = proj(p); ctx.fillStyle = "#aab2be"; ctx.fillRect(q[0] - 1.5, q[1] - 1.5, 3, 3); }); }
+    var o = proj([0, 0, 0]); ctx.fillStyle = "#8a93a3"; ctx.font = "13px system-ui, sans-serif"; ctx.fillText("O", o[0] - 14, o[1] + 14);
+  }
+  // une droite : segment assez long, de part et d'autre de A
+  function droite(A, u, couleur, nom) {
+    var k = 6 / V.norme(u);
+    ligne(V.add(A, V.sc(-k, u)), V.add(A, V.sc(k, u)), couleur, 2.4);
+    if (nom) { var a = proj(V.add(A, V.sc(k * 0.9, u))); ctx.fillStyle = couleur; ctx.font = "600 16px system-ui, sans-serif"; ctx.fillText(nom, a[0] + 6, a[1] + 16); }
+  }
+  // un plan : carré de côté 2R centré sur le point du plan le plus proche de C
+  function plan(P, couleur, nom, C, R) {
+    var n = P.n, nn = V.dot(n, n), centre = V.sub(C || [0, 0, 0], V.sc((V.dot(n, C || [0, 0, 0]) + P.d) / nn, n));
+    var a = Math.abs(n[0]) < 0.9 * Math.sqrt(nn) ? [1, 0, 0] : [0, 1, 0];
+    var e1 = V.cross(n, a); e1 = V.sc(1 / V.norme(e1), e1); var e2 = V.cross(n, e1); e2 = V.sc(1 / V.norme(e2), e2);
+    R = R || 3.6;
+    var coins = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) { return proj(V.add(centre, V.add(V.sc(c[0] * R, e1), V.sc(c[1] * R, e2)))); });
+    ctx.save(); ctx.fillStyle = couleur; ctx.globalAlpha = 0.16; ctx.beginPath(); coins.forEach(function (c, i) { if (i) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); }); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.7; ctx.strokeStyle = couleur; ctx.lineWidth = 1.5; ctx.stroke();
+    // quelques lignes du quadrillage du plan
+    ctx.globalAlpha = 0.25; ctx.lineWidth = 1;
+    for (var i = -2; i <= 2; i++) { var t = i / 3 * R * 1.0; [[e1, e2], [e2, e1]].forEach(function (b) { var p = proj(V.add(centre, V.add(V.sc(t, b[0]), V.sc(-R, b[1])))), q = proj(V.add(centre, V.add(V.sc(t, b[0]), V.sc(R, b[1])))); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }); }
+    ctx.restore();
+    if (nom) { ctx.fillStyle = couleur; ctx.font = "600 16px system-ui, sans-serif"; ctx.fillText(nom, coins[2][0] + 6, coins[2][1]); }
+    return { centre: centre, e1: e1, e2: e2 };
+  }
+
+  // ---------- Affichage des nombres et des équations ----------
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(d === undefined ? 3 : d)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function pt(P) { return "(" + P.map(function (c) { return fmt(c); }).join(" ; ") + ")"; }
+  function calc(v) { // fraction simple si possible (1/3), sinon décimal
+    for (var q = 1; q <= 12; q++) { var p = Math.round(v * q); if (Math.abs(p / q - v) < 1e-9) return q === 1 ? String(p) : p + "/" + q; }
+    return String(+v.toFixed(6));
+  }
+  function crochet(P) { return "[" + P.map(calc).join(",") + "]"; }
+  function equation(P) { // ax + by + cz + d = 0
+    var s = "", noms = ["x", "y", "z"];
+    P.n.forEach(function (c, i) {
+      var r = +c.toFixed(6); if (!r) return;
+      var abs = Math.abs(r), coef = abs === 1 ? "" : fmt(abs);
+      s += (s ? (r < 0 ? " − " : " + ") : (r < 0 ? "−" : "")) + coef + noms[i];
+    });
+    var d = +P.d.toFixed(6); if (d) s += (d < 0 ? " − " : " + ") + fmt(Math.abs(d));
+    return s + " = 0";
+  }
+  function eqCalc(P) { return equation(P).replace(/\s+/g, "").replace(/−/g, "-").replace(/,/g, ".").replace(/(\d)([xyz])/g, "$1*$2"); }
+  function parametrique(A, u, t) {
+    var noms = ["x", "y", "z"];
+    return noms.map(function (n, i) { var c = +u[i].toFixed(6), a = +A[i].toFixed(6); var s = c ? (c === 1 ? t : c === -1 ? "−" + t : fmt(c) + t) : ""; return n + " = " + (a || !s ? fmt(a) : "") + (s ? (a ? (s[0] === "−" ? " − " + s.slice(1) : " + " + s) : s) : ""); }).join(" ; ");
+  }
+
+  // ---------- Positions relatives ----------
+  function droitePlan() {
+    var n = etat.P.n, u = etat.u, A = etat.A, nu = V.dot(n, u), val = V.dot(n, A) + etat.P.d;
+    if (Math.abs(nu) > 1e-9) { var t = -val / nu; return { type: "sécants", t: t, I: V.add(A, V.sc(t, u)) }; }
+    return { type: Math.abs(val) < 1e-9 ? "contenue" : "parallèles" };
+  }
+  function deuxPlans() {
+    var n1 = etat.P.n, n2 = etat.Q.n, w = V.cross(n1, n2);
+    if (V.nul(w)) { var k = V.norme(n2) / V.norme(n1) * Math.sign(V.dot(n1, n2)); return { type: Math.abs(etat.Q.d - k * etat.P.d) < 1e-9 ? "confondus" : "parallèles" }; }
+    // un point des deux plans : on annule la coordonnée où w est le plus grand
+    var i = [0, 1, 2].reduce(function (m, j) { return Math.abs(w[j]) > Math.abs(w[m]) ? j : m; }, 0), j = (i + 1) % 3, k2 = (i + 2) % 3;
+    var det = n1[j] * n2[k2] - n1[k2] * n2[j], P = [0, 0, 0];
+    P[j] = (-etat.P.d * n2[k2] + etat.Q.d * n1[k2]) / det; P[k2] = (-etat.Q.d * n1[j] + etat.P.d * n2[j]) / det;
+    return { type: Math.abs(V.dot(n1, n2)) < 1e-9 ? "perpendiculaires" : "sécants", w: w, P: P };
+  }
+  function deuxDroites() {
+    var A = etat.A, u = etat.u, B = etat.B, v = etat.v, w = V.cross(u, v), AB = V.sub(B, A);
+    if (V.nul(w)) return { type: V.nul(V.cross(AB, u)) ? "confondues" : "parallèles" };
+    var mixte = V.dot(AB, w);
+    // points les plus proches : A + s u et B + r v
+    var uu = V.dot(u, u), vv = V.dot(v, v), uv = V.dot(u, v), ab_u = V.dot(AB, u), ab_v = V.dot(AB, v), D = uu * vv - uv * uv;
+    var s = (ab_u * vv - ab_v * uv) / D, r = (ab_u * uv - ab_v * uu) / D;
+    var M = V.add(A, V.sc(s, u)), N = V.add(B, V.sc(r, v));
+    if (Math.abs(mixte) < 1e-9) return { type: Math.abs(uv) < 1e-9 ? "sécantes et perpendiculaires" : "sécantes", I: M, s: s, r: r };
+    return { type: "non coplanaires", M: M, N: N, dist: Math.abs(mixte) / V.norme(w) };
+  }
+
+  // ---------- Dessin ----------
+  function dessiner() {
+    B0 = base(); axes();
+    var mesures = "", texte = "", lignes = [], t = Math.sin(etat.t * 0.9) * 2.2;
+    var A = etat.A, u = etat.u;
+    if (etat.etape === 1) {
+      droite(A, u, "#2a5db0", "d");
+      fleche(A, u, "#d9822b", "u"); point(A, "#2a5db0", "A");
+      var M = V.add(A, V.sc(t, u)); ligne(A, M, "#c0392b", 3.5); point(M, "#c0392b", "M");
+      mesures = '<span class="c-d">' + parametrique(A, u, "t") + '</span><span class="c-i">t = <b>' + fmt(t, 2) + '</b> : M' + pt(M) + '</span>';
+      texte = "Un point M est sur la droite d passant par A et de vecteur directeur <b class='c-p'>u</b> si et seulement si <b>AM = t·u</b> pour un réel t : c'est la <b>représentation paramétrique</b> x = x_A + t·a, y = y_A + t·b, z = z_A + t·c. Quand t parcourt ℝ, M parcourt toute la droite. Dans l'espace, une droite n'a pas une équation mais un <b>système de deux équations</b> (deux plans qui se coupent).";
+      lignes = ["parametrique(" + crochet(A) + ",vecteur(" + u.map(calc).join(",") + "))", "droite(" + crochet(A) + ",vecteur(" + u.map(calc).join(",") + "))"];
+    } else if (etat.etape === 2) {
+      var Pl = plan(etat.P, "#d9822b", "P", [0, 0, 0]), C = Pl.centre;
+      fleche(C, V.sc(1.6 / V.norme(etat.P.n), etat.P.n), "#c0392b", "n");
+      var Mp = V.add(C, V.add(V.sc(1.8 * Math.cos(etat.t * 0.8), Pl.e1), V.sc(1.8 * Math.sin(etat.t * 1.1), Pl.e2)));
+      ligne(C, Mp, "#2a5db0", 2.5); point(C, "#d9822b", "A"); point(Mp, "#2a5db0", "M");
+      mesures = '<span class="c-p">P : <b>' + equation(etat.P) + '</b></span><span class="c-i">n' + pt(etat.P.n) + '</span><span>AM · n = <b>' + fmt(V.dot(V.sub(Mp, C), etat.P.n), 6) + '</b></span>';
+      texte = "Un plan est déterminé par un point A et un <b class='c-i'>vecteur normal n(a ; b ; c)</b> : M(x ; y ; z) est dans le plan si et seulement si <b>AM · n = 0</b>. En développant, on obtient l'<b>équation cartésienne ax + by + cz + d = 0</b> : les coefficients de x, y, z sont les coordonnées de n. Le point M se promène dans le plan : le produit scalaire reste nul.";
+      lignes = ["vecteurnormal(" + eqCalc(etat.P) + ")", "pointsur(" + eqCalc(etat.P) + ")", "plan(" + crochet(C) + ",vecteur(" + etat.P.n.map(calc).join(",") + "))"];
+    } else if (etat.etape === 3) {
+      var r = droitePlan(), centre = r.I || A;
+      plan(etat.P, "#d9822b", "P", centre);
+      droite(A, u, "#2a5db0", "d"); fleche(A, u, "#2a5db0", "u");
+      var Cp = V.sub(centre, V.sc((V.dot(etat.P.n, centre) + etat.P.d) / V.dot(etat.P.n, etat.P.n), etat.P.n));
+      fleche(Cp, V.sc(1.4 / V.norme(etat.P.n), etat.P.n), "#c0392b", "n");
+      if (r.I) point(r.I, "#c0392b", "I");
+      point(A, "#2a5db0", "A");
+      var nu = V.dot(etat.P.n, u);
+      mesures = '<span class="c-p">P : ' + equation(etat.P) + '</span><span class="c-d">d : ' + parametrique(A, u, "t") + '</span><span>u · n = <b>' + fmt(nu) + '</b></span><span class="c-i"><b>' +
+        (r.type === "sécants" ? "sécants en I" + pt(r.I) + " (t = " + fmt(r.t) + ")" : r.type === "contenue" ? "d est contenue dans P" : "d est strictement parallèle à P") + '</b></span>';
+      texte = "On compare le vecteur directeur <b>u</b> de d au vecteur normal <b>n</b> de P. Si <b>u · n ≠ 0</b>, la droite <b>coupe</b> le plan en un seul point I : on remplace x, y, z de la représentation paramétrique dans l'équation de P pour trouver t. Si <b>u · n = 0</b>, la droite est <b>parallèle</b> au plan : elle est contenue dans P si A est dans P, sinon elle ne le rencontre pas.";
+      // x = a + c·t, écrit simplement : x=1+t, y=2-3*t, z=-1
+      var Au = ["x", "y", "z"].map(function (nom, i) {
+        var a = calc(A[i]), c = calc(u[i]), tt = c === "0" ? "" : c === "1" ? "t" : c === "-1" ? "-t" : c + "*t";
+        return nom + "=" + (a === "0" && tt ? (tt[0] === "-" ? tt : tt) : a + (tt ? (tt[0] === "-" ? tt : "+" + tt) : ""));
+      }).join(",");
+      lignes = ["resoudresysteme([" + eqCalc(etat.P) + "," + Au + "],[x,y,z,t])", "angle(plan(" + crochet(Cp) + ",vecteur(" + etat.P.n.map(calc).join(",") + ")),droite(" + crochet(A) + ",vecteur(" + u.map(calc).join(",") + ")))"];
+    } else if (etat.etape === 4) {
+      var q = deuxPlans(), ctr = q.P || [0, 0, 0];
+      plan(etat.P, "#d9822b", "P", ctr, 3.4); plan(etat.Q, "#7a4bb0", "Q", ctr, 3.4);
+      if (q.w) { droite(q.P, q.w, "#c0392b", "Δ"); fleche(q.P, V.sc(1.6 / V.norme(q.w), q.w), "#c0392b"); point(q.P, "#c0392b"); }
+      mesures = '<span class="c-p">P : ' + equation(etat.P) + '</span><span class="c-p2">Q : ' + equation(etat.Q) + '</span><span class="c-i"><b>' +
+        (q.w ? "sécants" + (q.type === "perpendiculaires" ? " et perpendiculaires" : "") + " selon une droite de vecteur directeur n × n′" + pt(q.w) : q.type === "confondus" ? "plans confondus" : "plans strictement parallèles") + '</b></span>';
+      texte = "Deux plans dont les vecteurs normaux <b>ne sont pas colinéaires</b> se coupent selon une <b class='c-i'>droite Δ</b>, solution du système formé par les deux équations ; un vecteur directeur de Δ est orthogonal aux deux vecteurs normaux (par exemple n × n′, le produit vectoriel). Si les vecteurs normaux sont colinéaires, les plans sont <b>parallèles</b> (ou confondus). Ils sont perpendiculaires si n · n′ = 0.";
+      lignes = ["parametrique([" + eqCalc(etat.P) + "," + eqCalc(etat.Q) + "])", "angle(plan(" + crochet(pointDe(etat.P)) + ",vecteur(" + etat.P.n.map(calc).join(",") + ")),plan(" + crochet(pointDe(etat.Q)) + ",vecteur(" + etat.Q.n.map(calc).join(",") + ")))"];
+    } else {
+      var dd = deuxDroites(), B = etat.B, v = etat.v;
+      if (dd.type.indexOf("sécantes") === 0 || dd.type === "parallèles" || dd.type === "confondues") {
+        // le plan qui les contient
+        var nP = dd.type.indexOf("sécantes") === 0 ? V.cross(u, v) : V.cross(u, V.sub(B, A));
+        if (!V.nul(nP)) plan({ n: nP, d: -V.dot(nP, A) }, "#7a4bb0", "plan commun", dd.I || A, 3.2);
+      }
+      droite(A, u, "#2a5db0", "d"); droite(B, v, "#2a7f6f", "d′");
+      fleche(A, u, "#2a5db0", "u"); fleche(B, v, "#2a7f6f", "v");
+      point(A, "#2a5db0", "A"); point(B, "#2a7f6f", "B");
+      if (dd.I) point(dd.I, "#c0392b", "I");
+      if (dd.M) { ligne(dd.M, dd.N, "#c0392b", 2.5, [5, 4]); point(dd.M, "#c0392b", "H"); point(dd.N, "#c0392b", "K"); }
+      mesures = '<span class="c-d">d : ' + parametrique(A, u, "t") + '</span><span class="c-d2">d′ : ' + parametrique(B, v, "s") + '</span><span class="c-i"><b>' +
+        (dd.I ? dd.type + " en I" + pt(dd.I) : dd.M ? "non coplanaires : distance HK = " + fmt(dd.dist) : dd.type) + '</b></span>';
+      texte = "Deux droites de l'espace peuvent être <b>parallèles</b> (vecteurs directeurs colinéaires), <b>sécantes</b> (elles se coupent : elles sont alors dans un même plan), ou <b>non coplanaires</b> : elles ne se coupent pas et ne sont pas parallèles — c'est impossible dans le plan ! Pour savoir, on cherche t et s tels que A + t·u = B + s·v : le système a une solution si et seulement si les droites sont sécantes. " + (dd.M ? "Ici, le segment [HK] est la <b>perpendiculaire commune</b>." : "");
+      lignes = ["testdroites(droite(" + crochet(A) + ",vecteur(" + u.map(calc).join(",") + ")),droite(" + crochet(B) + ",vecteur(" + v.map(calc).join(",") + ")))", "testcoplanarite(droite(" + crochet(A) + ",vecteur(" + u.map(calc).join(",") + ")),droite(" + crochet(B) + ",vecteur(" + v.map(calc).join(",") + ")))"];
+    }
+    el("mesures").innerHTML = mesures;
+    el("explication").innerHTML = texte;
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+  function pointDe(P) { var n = P.n; return V.sc(-P.d / V.dot(n, n), n); } // point du plan le plus proche de O
+
+  // ---------- Animation et rotation ----------
+  var dernierT = null;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt; etat.theta += dt * 0.12;
+    dessiner(); requestAnimationFrame(boucle);
+  }
+  function lire(oui) { etat.lecture = oui; el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture"; if (oui) requestAnimationFrame(boucle); }
+  var glisse = null;
+  toile.addEventListener("pointerdown", function (ev) { glisse = [ev.clientX, ev.clientY]; toile.setPointerCapture(ev.pointerId); toile.style.cursor = "grabbing"; });
+  toile.addEventListener("pointermove", function (ev) {
+    if (!glisse) return;
+    etat.theta -= (ev.clientX - glisse[0]) * 0.01; etat.phi = Math.max(-1.4, Math.min(1.4, etat.phi + (ev.clientY - glisse[1]) * 0.01));
+    glisse = [ev.clientX, ev.clientY]; if (!etat.lecture) dessiner();
+  });
+  toile.addEventListener("pointerup", function () { glisse = null; toile.style.cursor = ""; });
+
+  // ---------- Commandes ----------
+  var CHAMP_ID = { A: "pointA", u: "vectU", P: "eqP", Q: "eqQ", B: "pointB", v: "vectV" };
+  function remplirSituations() {
+    var s = el("situation"); s.innerHTML = "";
+    SITUATIONS[etat.etape].forEach(function (x, i) { var o = document.createElement("option"); o.value = i; o.textContent = x[0]; s.appendChild(o); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-champ]"), function (d) { d.hidden = CHAMPS[etat.etape].indexOf(d.dataset.champ) < 0; });
+  }
+  function appliquerSituation(i) {
+    var s = SITUATIONS[etat.etape][i][1];
+    Object.keys(s).forEach(function (k) { el(CHAMP_ID[k]).value = s[k]; });
+    lireChamps();
+  }
+  function lireChamps() {
+    var erreurs = [];
+    Object.keys(CHAMP_ID).forEach(function (k) {
+      var champ = el(CHAMP_ID[k]); if (champ.parentNode.hidden) return;
+      try {
+        if (k === "P" || k === "Q") etat[k] = lirePlan(champ.value);
+        else { var p = lirePoint(champ.value); if ((k === "u" || k === "v") && V.nul(p)) throw new Error("vecteur nul"); etat[k] = p; }
+        champ.classList.remove("erreur");
+      } catch (e) { champ.classList.add("erreur"); erreurs.push(e.message); }
+    });
+    el("message").textContent = erreurs.length ? "Saisie non comprise : " + erreurs[0] : "";
+    dessiner();
+  }
+  el("situation").addEventListener("change", function () { appliquerSituation(+this.value); });
+  Object.keys(CHAMP_ID).forEach(function (k) {
+    el(CHAMP_ID[k]).addEventListener("change", lireChamps);
+    el(CHAMP_ID[k]).addEventListener("keydown", function (e) { if (e.key === "Enter") lireChamps(); });
+  });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("vue").addEventListener("click", function () { etat.theta = 0.65; etat.phi = 0.38; dessiner(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; remplirSituations(); appliquerSituation(0);
+    });
+  });
+
+  // Paramètres d'adresse : plans-droites-espace.html?etape=3&situation=1 (lecture=0 : figure immobile)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  var e0 = +(params.etape || 1); etat.etape = e0 >= 1 && e0 <= 5 ? e0 : 1;
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === etat.etape); });
+  remplirSituations();
+  var s0 = +(params.situation || 0); if (!(s0 >= 0 && s0 < SITUATIONS[etat.etape].length)) s0 = 0;
+  el("situation").value = s0; appliquerSituation(s0);
+  lire(params.lecture !== "0");
+})();
+</script>
+</body>
+</html>

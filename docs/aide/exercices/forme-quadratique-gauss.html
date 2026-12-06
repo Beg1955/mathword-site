@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mw-theme" content="Algèbre linéaire">
+<title>Réduction d'une forme quadratique — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Réduction d'une forme quadratique » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p class="ex-tete">Exercice · Algèbre linéaire · Première et deuxième années du supérieur</p>
+<h1>Réduction d'une forme quadratique</h1>
+<p class="notions"><b>Notions :</b> forme quadratique, matrice symétrique, réduction de Gauss, rang, signature, forme positive ou définie, noyau. <b>Macros :</b> <code>matricequadratique</code>, <code>reductiongauss</code>, <code>noyau</code>, <code>expand</code>, <code>formequadratique</code>.</p>
+<p class="donnees"><span>Données <b id="num-variante">1</b> sur 20 : chaque jeu de données a sa propre correction, calculée par les macros.</span><button type="button" id="autres-donnees">Autres données</button></p>
+<div id="variantes">
+<div class="variante " data-n="1">
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −x² − y² + 4z² + 4xy + 2xz + 2yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-x^2-y^2+4*z^2+4*x*y+2*x*z+2*y*z)"><code>matricequadratique(-x^2-y^2+4*z^2+4*x*y+2*x*z+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-x^2-y^2+4*z^2+4*x*y+2*x*z+2*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-x^2-y^2+4*z^2+4*x*y+2*x*z+2*y*z)"><code>reductiongauss(-x^2-y^2+4*z^2+4*x*y+2*x*z+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-x^2-y^2+4*z^2+4*x*y+2*x*z+2*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-(x-2*y-z)^2+3*(y+z)^2+2*z^2)"><code>expand(-(x-2*y-z)^2+3*(y+z)^2+2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-(x-2*y-z)^2+3*(y+z)^2+2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-1,2,1],[2,-1,1],[1,1,4]))"><code>noyau(matrix([-1,2,1],[2,-1,1],[1,1,4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-1,2,1],[2,-1,1],[1,1,4]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-1,2,1],[2,-1,1],[1,1,4]))"><code>formequadratique(matrix([-1,2,1],[2,-1,1],[1,1,4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-1,2,1],[2,-1,1],[1,1,4]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-x%5E2-y%5E2%2B4*z%5E2%2B4*x*y%2B2*x*z%2B2*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −x² + 4xy + 2xz = −(x − 2y − z)² + (2y + z)². Il reste, après développement, q(x, y, z) + (x − 2y − z)² = 3y² + 6yz + 5z². Termes en y : 3y² + 6yz = 3(y + z)² − 3z². Finalement q(x, y, z) = −(x − 2y − z)² + 3(y + z)² + 2z². Les formes linéaires x − 2y − z, y + z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 2 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 3 et la signature est (2, 1). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="2" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 3x² + 11y² − 3z² + 12xy + 2yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(3*x^2+11*y^2-3*z^2+12*x*y+2*y*z)"><code>matricequadratique(3*x^2+11*y^2-3*z^2+12*x*y+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(3*x^2+11*y^2-3*z^2+12*x*y+2*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(3*x^2+11*y^2-3*z^2+12*x*y+2*y*z)"><code>reductiongauss(3*x^2+11*y^2-3*z^2+12*x*y+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(3*x^2+11*y^2-3*z^2+12*x*y+2*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(3*(x+2*y)^2-(y-z)^2-2*z^2)"><code>expand(3*(x+2*y)^2-(y-z)^2-2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(3*(x+2*y)^2-(y-z)^2-2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([3,6,0],[6,11,1],[0,1,-3]))"><code>noyau(matrix([3,6,0],[6,11,1],[0,1,-3]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([3,6,0],[6,11,1],[0,1,-3]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([3,6,0],[6,11,1],[0,1,-3]))"><code>formequadratique(matrix([3,6,0],[6,11,1],[0,1,-3]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([3,6,0],[6,11,1],[0,1,-3]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%203*x%5E2%2B11*y%5E2-3*z%5E2%2B12*x*y%2B2*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mn>6</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>11</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mo>−</mo><mn>3</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 3x² + 12xy = 3(x + 2y)² − 3(2y)². Il reste, après développement, q(x, y, z) − 3(x + 2y)² = −y² + 2yz − 3z². Termes en y : −y² + 2yz = −(y − z)² + z². Finalement q(x, y, z) = 3(x + 2y)² − (y − z)² − 2z². Les formes linéaires x + 2y, y − z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 2 avec un coefficient négatif : rg q = 3 et la signature est (1, 2). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="3" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 2x² + 7y² − 4z² + 8xy + 4xz + 12yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(2*x^2+7*y^2-4*z^2+8*x*y+4*x*z+12*y*z)"><code>matricequadratique(2*x^2+7*y^2-4*z^2+8*x*y+4*x*z+12*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(2*x^2+7*y^2-4*z^2+8*x*y+4*x*z+12*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(2*x^2+7*y^2-4*z^2+8*x*y+4*x*z+12*y*z)"><code>reductiongauss(2*x^2+7*y^2-4*z^2+8*x*y+4*x*z+12*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(2*x^2+7*y^2-4*z^2+8*x*y+4*x*z+12*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(2*(x+2*y+z)^2-(y-2*z)^2-2*z^2)"><code>expand(2*(x+2*y+z)^2-(y-2*z)^2-2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(2*(x+2*y+z)^2-(y-2*z)^2-2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([2,4,2],[4,7,6],[2,6,-4]))"><code>noyau(matrix([2,4,2],[4,7,6],[2,6,-4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([2,4,2],[4,7,6],[2,6,-4]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([2,4,2],[4,7,6],[2,6,-4]))"><code>formequadratique(matrix([2,4,2],[4,7,6],[2,6,-4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([2,4,2],[4,7,6],[2,6,-4]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%202*x%5E2%2B7*y%5E2-4*z%5E2%2B8*x*y%2B4*x*z%2B12*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>6</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>6</mn></mtd><mtd><mo>−</mo><mn>4</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 2x² + 8xy + 4xz = 2(x + 2y + z)² − 2(2y + z)². Il reste, après développement, q(x, y, z) − 2(x + 2y + z)² = −y² + 4yz − 6z². Termes en y : −y² + 4yz = −(y − 2z)² + 4z². Finalement q(x, y, z) = 2(x + 2y + z)² − (y − 2z)² − 2z². Les formes linéaires x + 2y + z, y − 2z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 2 avec un coefficient négatif : rg q = 3 et la signature est (1, 2). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="4" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 3x² + 9y² − 12z² − 12xy + 12yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(3*x^2+9*y^2-12*z^2-12*x*y+12*y*z)"><code>matricequadratique(3*x^2+9*y^2-12*z^2-12*x*y+12*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(3*x^2+9*y^2-12*z^2-12*x*y+12*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(3*x^2+9*y^2-12*z^2-12*x*y+12*y*z)"><code>reductiongauss(3*x^2+9*y^2-12*z^2-12*x*y+12*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(3*x^2+9*y^2-12*z^2-12*x*y+12*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(3*(x-2*y)^2-3*(y-2*z)^2)"><code>expand(3*(x-2*y)^2-3*(y-2*z)^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(3*(x-2*y)^2-3*(y-2*z)^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([3,-6,0],[-6,9,6],[0,6,-12]))"><code>noyau(matrix([3,-6,0],[-6,9,6],[0,6,-12]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([3,-6,0],[-6,9,6],[0,6,-12]))">▶</button></span><span class="dit">Une colonne : le noyau est une droite.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([3,-6,0],[-6,9,6],[0,6,-12]))"><code>formequadratique(matrix([3,-6,0],[-6,9,6],[0,6,-12]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([3,-6,0],[-6,9,6],[0,6,-12]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%203*x%5E2%2B9*y%5E2-12*z%5E2-12*x*y%2B12*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mo>−</mo><mn>6</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>6</mn></mtd><mtd><mn>9</mn></mtd><mtd><mn>6</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>6</mn></mtd><mtd><mo>−</mo><mn>12</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 3x² − 12xy = 3(x − 2y)² − 3(2y)². Il reste, après développement, q(x, y, z) − 3(x − 2y)² = −3y² + 12yz − 12z². Termes en y : −3y² + 12yz = −3(y − 2z)² + 12z². Finalement q(x, y, z) = 3(x − 2y)² − 3(y − 2z)². Les formes linéaires x − 2y, y − 2z sont indépendantes (système triangulaire).</li>
+<li>On obtient 2 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 2 et la signature est (1, 1). La forme q n'est donc ni positive ni négative. Elle est dégénérée (rang &lt; 3).</li>
+<li>Ker A = Vect((4 ; 2 ; 1)), donc dim Ker A = 1 et rg A + dim Ker A = 2 + 1 = 3. Le vecteur du noyau annule toutes les formes linéaires de la réduction : q y vaut 0, ainsi que la forme bilinéaire associée avec n'importe quel vecteur.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="5" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −x² − 2y² − 10z² + 2xy + 4xz − 8yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-x^2-2*y^2-10*z^2+2*x*y+4*x*z-8*y*z)"><code>matricequadratique(-x^2-2*y^2-10*z^2+2*x*y+4*x*z-8*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-x^2-2*y^2-10*z^2+2*x*y+4*x*z-8*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-x^2-2*y^2-10*z^2+2*x*y+4*x*z-8*y*z)"><code>reductiongauss(-x^2-2*y^2-10*z^2+2*x*y+4*x*z-8*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-x^2-2*y^2-10*z^2+2*x*y+4*x*z-8*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-(x-y-2*z)^2-(y+2*z)^2-2*z^2)"><code>expand(-(x-y-2*z)^2-(y+2*z)^2-2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-(x-y-2*z)^2-(y+2*z)^2-2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-1,1,2],[1,-2,-4],[2,-4,-10]))"><code>noyau(matrix([-1,1,2],[1,-2,-4],[2,-4,-10]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-1,1,2],[1,-2,-4],[2,-4,-10]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-1,1,2],[1,-2,-4],[2,-4,-10]))"><code>formequadratique(matrix([-1,1,2],[1,-2,-4],[2,-4,-10]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-1,1,2],[1,-2,-4],[2,-4,-10]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-x%5E2-2*y%5E2-10*z%5E2%2B2*x*y%2B4*x*z-8*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>4</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mo>−</mo><mn>4</mn></mtd><mtd><mo>−</mo><mn>10</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −x² + 2xy + 4xz = −(x − y − 2z)² + (y + 2z)². Il reste, après développement, q(x, y, z) + (x − y − 2z)² = −y² − 4yz − 6z². Termes en y : −y² − 4yz = −(y + 2z)² + 4z². Finalement q(x, y, z) = −(x − y − 2z)² − (y + 2z)² − 2z². Les formes linéaires x − y − 2z, y + 2z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 0 avec un coefficient positif et 3 avec un coefficient négatif : rg q = 3 et la signature est (0, 3). La forme q est donc définie négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="6" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 3x² + 9y² − 9z² − 12xy + 6xz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(3*x^2+9*y^2-9*z^2-12*x*y+6*x*z)"><code>matricequadratique(3*x^2+9*y^2-9*z^2-12*x*y+6*x*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(3*x^2+9*y^2-9*z^2-12*x*y+6*x*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(3*x^2+9*y^2-9*z^2-12*x*y+6*x*z)"><code>reductiongauss(3*x^2+9*y^2-9*z^2-12*x*y+6*x*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(3*x^2+9*y^2-9*z^2-12*x*y+6*x*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(3*(x-2*y+z)^2-3*(y-2*z)^2)"><code>expand(3*(x-2*y+z)^2-3*(y-2*z)^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(3*(x-2*y+z)^2-3*(y-2*z)^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([3,-6,3],[-6,9,0],[3,0,-9]))"><code>noyau(matrix([3,-6,3],[-6,9,0],[3,0,-9]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([3,-6,3],[-6,9,0],[3,0,-9]))">▶</button></span><span class="dit">Une colonne : le noyau est une droite.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([3,-6,3],[-6,9,0],[3,0,-9]))"><code>formequadratique(matrix([3,-6,3],[-6,9,0],[3,0,-9]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([3,-6,3],[-6,9,0],[3,0,-9]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%203*x%5E2%2B9*y%5E2-9*z%5E2-12*x*y%2B6*x*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mo>−</mo><mn>6</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>6</mn></mtd><mtd><mn>9</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mn>9</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 3x² − 12xy + 6xz = 3(x − 2y + z)² − 3(2y − z)². Il reste, après développement, q(x, y, z) − 3(x − 2y + z)² = −3y² + 12yz − 12z². Termes en y : −3y² + 12yz = −3(y − 2z)² + 12z². Finalement q(x, y, z) = 3(x − 2y + z)² − 3(y − 2z)². Les formes linéaires x − 2y + z, y − 2z sont indépendantes (système triangulaire).</li>
+<li>On obtient 2 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 2 et la signature est (1, 1). La forme q n'est donc ni positive ni négative. Elle est dégénérée (rang &lt; 3).</li>
+<li>Ker A = Vect((3 ; 2 ; 1)), donc dim Ker A = 1 et rg A + dim Ker A = 2 + 1 = 3. Le vecteur du noyau annule toutes les formes linéaires de la réduction : q y vaut 0, ainsi que la forme bilinéaire associée avec n'importe quel vecteur.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="7" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 3x² + 11y² − 3z² + 12xy − 4yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(3*x^2+11*y^2-3*z^2+12*x*y-4*y*z)"><code>matricequadratique(3*x^2+11*y^2-3*z^2+12*x*y-4*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(3*x^2+11*y^2-3*z^2+12*x*y-4*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(3*x^2+11*y^2-3*z^2+12*x*y-4*y*z)"><code>reductiongauss(3*x^2+11*y^2-3*z^2+12*x*y-4*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(3*x^2+11*y^2-3*z^2+12*x*y-4*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(3*(x+2*y)^2-(y+2*z)^2+z^2)"><code>expand(3*(x+2*y)^2-(y+2*z)^2+z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(3*(x+2*y)^2-(y+2*z)^2+z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([3,6,0],[6,11,-2],[0,-2,-3]))"><code>noyau(matrix([3,6,0],[6,11,-2],[0,-2,-3]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([3,6,0],[6,11,-2],[0,-2,-3]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([3,6,0],[6,11,-2],[0,-2,-3]))"><code>formequadratique(matrix([3,6,0],[6,11,-2],[0,-2,-3]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([3,6,0],[6,11,-2],[0,-2,-3]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%203*x%5E2%2B11*y%5E2-3*z%5E2%2B12*x*y-4*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mn>6</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>11</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>3</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 3x² + 12xy = 3(x + 2y)² − 3(2y)². Il reste, après développement, q(x, y, z) − 3(x + 2y)² = −y² − 4yz − 3z². Termes en y : −y² − 4yz = −(y + 2z)² + 4z². Finalement q(x, y, z) = 3(x + 2y)² − (y + 2z)² + z². Les formes linéaires x + 2y, y + 2z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 2 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 3 et la signature est (2, 1). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="8" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −x² − 5y² − 7z² − 4xy + 4xz + 10yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-x^2-5*y^2-7*z^2-4*x*y+4*x*z+10*y*z)"><code>matricequadratique(-x^2-5*y^2-7*z^2-4*x*y+4*x*z+10*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-x^2-5*y^2-7*z^2-4*x*y+4*x*z+10*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-x^2-5*y^2-7*z^2-4*x*y+4*x*z+10*y*z)"><code>reductiongauss(-x^2-5*y^2-7*z^2-4*x*y+4*x*z+10*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-x^2-5*y^2-7*z^2-4*x*y+4*x*z+10*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-(x+2*y-2*z)^2-(y-z)^2-2*z^2)"><code>expand(-(x+2*y-2*z)^2-(y-z)^2-2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-(x+2*y-2*z)^2-(y-z)^2-2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-1,-2,2],[-2,-5,5],[2,5,-7]))"><code>noyau(matrix([-1,-2,2],[-2,-5,5],[2,5,-7]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-1,-2,2],[-2,-5,5],[2,5,-7]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-1,-2,2],[-2,-5,5],[2,5,-7]))"><code>formequadratique(matrix([-1,-2,2],[-2,-5,5],[2,5,-7]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-1,-2,2],[-2,-5,5],[2,5,-7]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-x%5E2-5*y%5E2-7*z%5E2-4*x*y%2B4*x*z%2B10*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>5</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>5</mn></mtd><mtd><mo>−</mo><mn>7</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −x² − 4xy + 4xz = −(x + 2y − 2z)² + (2y − 2z)². Il reste, après développement, q(x, y, z) + (x + 2y − 2z)² = −y² + 2yz − 3z². Termes en y : −y² + 2yz = −(y − z)² + z². Finalement q(x, y, z) = −(x + 2y − 2z)² − (y − z)² − 2z². Les formes linéaires x + 2y − 2z, y − z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 0 avec un coefficient positif et 3 avec un coefficient négatif : rg q = 3 et la signature est (0, 3). La forme q est donc définie négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="9" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 2x² + 5y² + 7z² − 4xy − 4xz + 10yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(2*x^2+5*y^2+7*z^2-4*x*y-4*x*z+10*y*z)"><code>matricequadratique(2*x^2+5*y^2+7*z^2-4*x*y-4*x*z+10*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(2*x^2+5*y^2+7*z^2-4*x*y-4*x*z+10*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(2*x^2+5*y^2+7*z^2-4*x*y-4*x*z+10*y*z)"><code>reductiongauss(2*x^2+5*y^2+7*z^2-4*x*y-4*x*z+10*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(2*x^2+5*y^2+7*z^2-4*x*y-4*x*z+10*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(2*(x-y-z)^2+3*(y+z)^2+2*z^2)"><code>expand(2*(x-y-z)^2+3*(y+z)^2+2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(2*(x-y-z)^2+3*(y+z)^2+2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([2,-2,-2],[-2,5,5],[-2,5,7]))"><code>noyau(matrix([2,-2,-2],[-2,5,5],[-2,5,7]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([2,-2,-2],[-2,5,5],[-2,5,7]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([2,-2,-2],[-2,5,5],[-2,5,7]))"><code>formequadratique(matrix([2,-2,-2],[-2,5,5],[-2,5,7]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([2,-2,-2],[-2,5,5],[-2,5,7]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%202*x%5E2%2B5*y%5E2%2B7*z%5E2-4*x*y-4*x*z%2B10*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>7</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 2x² − 4xy − 4xz = 2(x − y − z)² − 2(y + z)². Il reste, après développement, q(x, y, z) − 2(x − y − z)² = 3y² + 6yz + 5z². Termes en y : 3y² + 6yz = 3(y + z)² − 3z². Finalement q(x, y, z) = 2(x − y − z)² + 3(y + z)² + 2z². Les formes linéaires x − y − z, y + z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 3 avec un coefficient positif et 0 avec un coefficient négatif : rg q = 3 et la signature est (3, 0). La forme q est donc définie positive. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="10" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −2x² − y² + z² − 4xy − 4xz − 2yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-2*x^2-y^2+z^2-4*x*y-4*x*z-2*y*z)"><code>matricequadratique(-2*x^2-y^2+z^2-4*x*y-4*x*z-2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-2*x^2-y^2+z^2-4*x*y-4*x*z-2*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-2*x^2-y^2+z^2-4*x*y-4*x*z-2*y*z)"><code>reductiongauss(-2*x^2-y^2+z^2-4*x*y-4*x*z-2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-2*x^2-y^2+z^2-4*x*y-4*x*z-2*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-2*(x+y+z)^2+(y+z)^2+2*z^2)"><code>expand(-2*(x+y+z)^2+(y+z)^2+2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-2*(x+y+z)^2+(y+z)^2+2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-2,-2,-2],[-2,-1,-1],[-2,-1,1]))"><code>noyau(matrix([-2,-2,-2],[-2,-1,-1],[-2,-1,1]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-2,-2,-2],[-2,-1,-1],[-2,-1,1]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-2,-2,-2],[-2,-1,-1],[-2,-1,1]))"><code>formequadratique(matrix([-2,-2,-2],[-2,-1,-1],[-2,-1,1]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-2,-2,-2],[-2,-1,-1],[-2,-1,1]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-2*x%5E2-y%5E2%2Bz%5E2-4*x*y-4*x*z-2*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −2x² − 4xy − 4xz = −2(x + y + z)² + 2(y + z)². Il reste, après développement, q(x, y, z) + 2(x + y + z)² = y² + 2yz + 3z². Termes en y : y² + 2yz = (y + z)² − z². Finalement q(x, y, z) = −2(x + y + z)² + (y + z)² + 2z². Les formes linéaires x + y + z, y + z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 2 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 3 et la signature est (2, 1). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="11" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −x² − 5y² + 2z² + 4xy + 2yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-x^2-5*y^2+2*z^2+4*x*y+2*y*z)"><code>matricequadratique(-x^2-5*y^2+2*z^2+4*x*y+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-x^2-5*y^2+2*z^2+4*x*y+2*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-x^2-5*y^2+2*z^2+4*x*y+2*y*z)"><code>reductiongauss(-x^2-5*y^2+2*z^2+4*x*y+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-x^2-5*y^2+2*z^2+4*x*y+2*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-(x-2*y)^2-(y-z)^2+3*z^2)"><code>expand(-(x-2*y)^2-(y-z)^2+3*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-(x-2*y)^2-(y-z)^2+3*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-1,2,0],[2,-5,1],[0,1,2]))"><code>noyau(matrix([-1,2,0],[2,-5,1],[0,1,2]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-1,2,0],[2,-5,1],[0,1,2]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-1,2,0],[2,-5,1],[0,1,2]))"><code>formequadratique(matrix([-1,2,0],[2,-5,1],[0,1,2]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-1,2,0],[2,-5,1],[0,1,2]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-x%5E2-5*y%5E2%2B2*z%5E2%2B4*x*y%2B2*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mo>−</mo><mn>5</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −x² + 4xy = −(x − 2y)² + (2y)². Il reste, après développement, q(x, y, z) + (x − 2y)² = −y² + 2yz + 2z². Termes en y : −y² + 2yz = −(y − z)² + z². Finalement q(x, y, z) = −(x − 2y)² − (y − z)² + 3z². Les formes linéaires x − 2y, y − z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 2 avec un coefficient négatif : rg q = 3 et la signature est (1, 2). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="12" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 2x² + 5y² + 4z² − 4xy + 4xz + 2yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(2*x^2+5*y^2+4*z^2-4*x*y+4*x*z+2*y*z)"><code>matricequadratique(2*x^2+5*y^2+4*z^2-4*x*y+4*x*z+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(2*x^2+5*y^2+4*z^2-4*x*y+4*x*z+2*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(2*x^2+5*y^2+4*z^2-4*x*y+4*x*z+2*y*z)"><code>reductiongauss(2*x^2+5*y^2+4*z^2-4*x*y+4*x*z+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(2*x^2+5*y^2+4*z^2-4*x*y+4*x*z+2*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(2*(x-y+z)^2+3*(y+z)^2-z^2)"><code>expand(2*(x-y+z)^2+3*(y+z)^2-z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(2*(x-y+z)^2+3*(y+z)^2-z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([2,-2,2],[-2,5,1],[2,1,4]))"><code>noyau(matrix([2,-2,2],[-2,5,1],[2,1,4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([2,-2,2],[-2,5,1],[2,1,4]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([2,-2,2],[-2,5,1],[2,1,4]))"><code>formequadratique(matrix([2,-2,2],[-2,5,1],[2,1,4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([2,-2,2],[-2,5,1],[2,1,4]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%202*x%5E2%2B5*y%5E2%2B4*z%5E2-4*x*y%2B4*x*z%2B2*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 2x² − 4xy + 4xz = 2(x − y + z)² − 2(y − z)². Il reste, après développement, q(x, y, z) − 2(x − y + z)² = 3y² + 6yz + 2z². Termes en y : 3y² + 6yz = 3(y + z)² − 3z². Finalement q(x, y, z) = 2(x − y + z)² + 3(y + z)² − z². Les formes linéaires x − y + z, y + z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 2 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 3 et la signature est (2, 1). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="13" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −x² − y² + 2z² + 4xy − 2xz − 2yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-x^2-y^2+2*z^2+4*x*y-2*x*z-2*y*z)"><code>matricequadratique(-x^2-y^2+2*z^2+4*x*y-2*x*z-2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-x^2-y^2+2*z^2+4*x*y-2*x*z-2*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-x^2-y^2+2*z^2+4*x*y-2*x*z-2*y*z)"><code>reductiongauss(-x^2-y^2+2*z^2+4*x*y-2*x*z-2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-x^2-y^2+2*z^2+4*x*y-2*x*z-2*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-(x-2*y+z)^2+3*(y-z)^2)"><code>expand(-(x-2*y+z)^2+3*(y-z)^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-(x-2*y+z)^2+3*(y-z)^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-1,2,-1],[2,-1,-1],[-1,-1,2]))"><code>noyau(matrix([-1,2,-1],[2,-1,-1],[-1,-1,2]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-1,2,-1],[2,-1,-1],[-1,-1,2]))">▶</button></span><span class="dit">Une colonne : le noyau est une droite.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-1,2,-1],[2,-1,-1],[-1,-1,2]))"><code>formequadratique(matrix([-1,2,-1],[2,-1,-1],[-1,-1,2]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-1,2,-1],[2,-1,-1],[-1,-1,2]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-x%5E2-y%5E2%2B2*z%5E2%2B4*x*y-2*x*z-2*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −x² + 4xy − 2xz = −(x − 2y + z)² + (2y − z)². Il reste, après développement, q(x, y, z) + (x − 2y + z)² = 3y² − 6yz + 3z². Termes en y : 3y² − 6yz = 3(y − z)² − 3z². Finalement q(x, y, z) = −(x − 2y + z)² + 3(y − z)². Les formes linéaires x − 2y + z, y − z sont indépendantes (système triangulaire).</li>
+<li>On obtient 2 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 2 et la signature est (1, 1). La forme q n'est donc ni positive ni négative. Elle est dégénérée (rang &lt; 3).</li>
+<li>Ker A = Vect((1 ; 1 ; 1)), donc dim Ker A = 1 et rg A + dim Ker A = 2 + 1 = 3. Le vecteur du noyau annule toutes les formes linéaires de la réduction : q y vaut 0, ainsi que la forme bilinéaire associée avec n'importe quel vecteur.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="14" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = x² + 2y² + 7z² − 2xy − 4xz + 2yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(x^2+2*y^2+7*z^2-2*x*y-4*x*z+2*y*z)"><code>matricequadratique(x^2+2*y^2+7*z^2-2*x*y-4*x*z+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(x^2+2*y^2+7*z^2-2*x*y-4*x*z+2*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(x^2+2*y^2+7*z^2-2*x*y-4*x*z+2*y*z)"><code>reductiongauss(x^2+2*y^2+7*z^2-2*x*y-4*x*z+2*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(x^2+2*y^2+7*z^2-2*x*y-4*x*z+2*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand((x-y-2*z)^2+(y-z)^2+2*z^2)"><code>expand((x-y-2*z)^2+(y-z)^2+2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand((x-y-2*z)^2+(y-z)^2+2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([1,-1,-2],[-1,2,1],[-2,1,7]))"><code>noyau(matrix([1,-1,-2],[-1,2,1],[-2,1,7]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([1,-1,-2],[-1,2,1],[-2,1,7]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([1,-1,-2],[-1,2,1],[-2,1,7]))"><code>formequadratique(matrix([1,-1,-2],[-1,2,1],[-2,1,7]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([1,-1,-2],[-1,2,1],[-2,1,7]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20x%5E2%2B2*y%5E2%2B7*z%5E2-2*x*y-4*x*z%2B2*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>7</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : x² − 2xy − 4xz = (x − y − 2z)² − (y + 2z)². Il reste, après développement, q(x, y, z) − (x − y − 2z)² = y² − 2yz + 3z². Termes en y : y² − 2yz = (y − z)² − z². Finalement q(x, y, z) = (x − y − 2z)² + (y − z)² + 2z². Les formes linéaires x − y − 2z, y − z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 3 avec un coefficient positif et 0 avec un coefficient négatif : rg q = 3 et la signature est (3, 0). La forme q est donc définie positive. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="15" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −2x² − 6y² − 5z² − 8xy − 8xz − 12yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-2*x^2-6*y^2-5*z^2-8*x*y-8*x*z-12*y*z)"><code>matricequadratique(-2*x^2-6*y^2-5*z^2-8*x*y-8*x*z-12*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-2*x^2-6*y^2-5*z^2-8*x*y-8*x*z-12*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-2*x^2-6*y^2-5*z^2-8*x*y-8*x*z-12*y*z)"><code>reductiongauss(-2*x^2-6*y^2-5*z^2-8*x*y-8*x*z-12*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-2*x^2-6*y^2-5*z^2-8*x*y-8*x*z-12*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-2*(x+2*y+2*z)^2+2*(y+z)^2+z^2)"><code>expand(-2*(x+2*y+2*z)^2+2*(y+z)^2+z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-2*(x+2*y+2*z)^2+2*(y+z)^2+z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-2,-4,-4],[-4,-6,-6],[-4,-6,-5]))"><code>noyau(matrix([-2,-4,-4],[-4,-6,-6],[-4,-6,-5]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-2,-4,-4],[-4,-6,-6],[-4,-6,-5]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-2,-4,-4],[-4,-6,-6],[-4,-6,-5]))"><code>formequadratique(matrix([-2,-4,-4],[-4,-6,-6],[-4,-6,-5]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-2,-4,-4],[-4,-6,-6],[-4,-6,-5]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-2*x%5E2-6*y%5E2-5*z%5E2-8*x*y-8*x*z-12*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>4</mn></mtd><mtd><mo>−</mo><mn>4</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>4</mn></mtd><mtd><mo>−</mo><mn>6</mn></mtd><mtd><mo>−</mo><mn>6</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>4</mn></mtd><mtd><mo>−</mo><mn>6</mn></mtd><mtd><mo>−</mo><mn>5</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −2x² − 8xy − 8xz = −2(x + 2y + 2z)² + 2(2y + 2z)². Il reste, après développement, q(x, y, z) + 2(x + 2y + 2z)² = 2y² + 4yz + 3z². Termes en y : 2y² + 4yz = 2(y + z)² − 2z². Finalement q(x, y, z) = −2(x + 2y + 2z)² + 2(y + z)² + z². Les formes linéaires x + 2y + 2z, y + z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 2 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 3 et la signature est (2, 1). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="16" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = 3x² + 11y² − z² + 12xy − 4yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(3*x^2+11*y^2-z^2+12*x*y-4*y*z)"><code>matricequadratique(3*x^2+11*y^2-z^2+12*x*y-4*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(3*x^2+11*y^2-z^2+12*x*y-4*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(3*x^2+11*y^2-z^2+12*x*y-4*y*z)"><code>reductiongauss(3*x^2+11*y^2-z^2+12*x*y-4*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(3*x^2+11*y^2-z^2+12*x*y-4*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(3*(x+2*y)^2-(y+2*z)^2+3*z^2)"><code>expand(3*(x+2*y)^2-(y+2*z)^2+3*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(3*(x+2*y)^2-(y+2*z)^2+3*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([3,6,0],[6,11,-2],[0,-2,-1]))"><code>noyau(matrix([3,6,0],[6,11,-2],[0,-2,-1]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([3,6,0],[6,11,-2],[0,-2,-1]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([3,6,0],[6,11,-2],[0,-2,-1]))"><code>formequadratique(matrix([3,6,0],[6,11,-2],[0,-2,-1]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([3,6,0],[6,11,-2],[0,-2,-1]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%203*x%5E2%2B11*y%5E2-z%5E2%2B12*x*y-4*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mn>6</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>11</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : 3x² + 12xy = 3(x + 2y)² − 3(2y)². Il reste, après développement, q(x, y, z) − 3(x + 2y)² = −y² − 4yz − z². Termes en y : −y² − 4yz = −(y + 2z)² + 4z². Finalement q(x, y, z) = 3(x + 2y)² − (y + 2z)² + 3z². Les formes linéaires x + 2y, y + 2z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 2 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 3 et la signature est (2, 1). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="17" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −2x² − 9y² − 4z² + 8xy − 4yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-2*x^2-9*y^2-4*z^2+8*x*y-4*y*z)"><code>matricequadratique(-2*x^2-9*y^2-4*z^2+8*x*y-4*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-2*x^2-9*y^2-4*z^2+8*x*y-4*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-2*x^2-9*y^2-4*z^2+8*x*y-4*y*z)"><code>reductiongauss(-2*x^2-9*y^2-4*z^2+8*x*y-4*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-2*x^2-9*y^2-4*z^2+8*x*y-4*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-2*(x-2*y)^2-(y+2*z)^2)"><code>expand(-2*(x-2*y)^2-(y+2*z)^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-2*(x-2*y)^2-(y+2*z)^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-2,4,0],[4,-9,-2],[0,-2,-4]))"><code>noyau(matrix([-2,4,0],[4,-9,-2],[0,-2,-4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-2,4,0],[4,-9,-2],[0,-2,-4]))">▶</button></span><span class="dit">Une colonne : le noyau est une droite.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-2,4,0],[4,-9,-2],[0,-2,-4]))"><code>formequadratique(matrix([-2,4,0],[4,-9,-2],[0,-2,-4]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-2,4,0],[4,-9,-2],[0,-2,-4]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-2*x%5E2-9*y%5E2-4*z%5E2%2B8*x*y-4*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mo>−</mo><mn>9</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>4</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −2x² + 8xy = −2(x − 2y)² + 2(2y)². Il reste, après développement, q(x, y, z) + 2(x − 2y)² = −y² − 4yz − 4z². Termes en y : −y² − 4yz = −(y + 2z)² + 4z². Finalement q(x, y, z) = −2(x − 2y)² − (y + 2z)². Les formes linéaires x − 2y, y + 2z sont indépendantes (système triangulaire).</li>
+<li>On obtient 2 carrés de formes linéaires indépendantes, 0 avec un coefficient positif et 2 avec un coefficient négatif : rg q = 2 et la signature est (0, 2). La forme q est donc négative, mais pas définie négative. Elle est dégénérée (rang &lt; 3).</li>
+<li>Ker A = Vect((4 ; 2 ; −1)), donc dim Ker A = 1 et rg A + dim Ker A = 2 + 1 = 3. Le vecteur du noyau annule toutes les formes linéaires de la réduction : q y vaut 0, ainsi que la forme bilinéaire associée avec n'importe quel vecteur.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="18" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −2x² + y² + 10z² + 4xy + 4xz + 8yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-2*x^2+y^2+10*z^2+4*x*y+4*x*z+8*y*z)"><code>matricequadratique(-2*x^2+y^2+10*z^2+4*x*y+4*x*z+8*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-2*x^2+y^2+10*z^2+4*x*y+4*x*z+8*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-2*x^2+y^2+10*z^2+4*x*y+4*x*z+8*y*z)"><code>reductiongauss(-2*x^2+y^2+10*z^2+4*x*y+4*x*z+8*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-2*x^2+y^2+10*z^2+4*x*y+4*x*z+8*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-2*(x-y-z)^2+3*(y+2*z)^2)"><code>expand(-2*(x-y-z)^2+3*(y+2*z)^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-2*(x-y-z)^2+3*(y+2*z)^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-2,2,2],[2,1,4],[2,4,10]))"><code>noyau(matrix([-2,2,2],[2,1,4],[2,4,10]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-2,2,2],[2,1,4],[2,4,10]))">▶</button></span><span class="dit">Une colonne : le noyau est une droite.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-2,2,2],[2,1,4],[2,4,10]))"><code>formequadratique(matrix([-2,2,2],[2,1,4],[2,4,10]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-2,2,2],[2,1,4],[2,4,10]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-2*x%5E2%2By%5E2%2B10*z%5E2%2B4*x*y%2B4*x*z%2B8*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>4</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>10</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −2x² + 4xy + 4xz = −2(x − y − z)² + 2(y + z)². Il reste, après développement, q(x, y, z) + 2(x − y − z)² = 3y² + 12yz + 12z². Termes en y : 3y² + 12yz = 3(y + 2z)² − 12z². Finalement q(x, y, z) = −2(x − y − z)² + 3(y + 2z)². Les formes linéaires x − y − z, y + 2z sont indépendantes (système triangulaire).</li>
+<li>On obtient 2 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 1 avec un coefficient négatif : rg q = 2 et la signature est (1, 1). La forme q n'est donc ni positive ni négative. Elle est dégénérée (rang &lt; 3).</li>
+<li>Ker A = Vect((1 ; 2 ; −1)), donc dim Ker A = 1 et rg A + dim Ker A = 2 + 1 = 3. Le vecteur du noyau annule toutes les formes linéaires de la réduction : q y vaut 0, ainsi que la forme bilinéaire associée avec n'importe quel vecteur.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="19" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = x² + 2y² + 10z² + 2xy + 4xz + 8yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(x^2+2*y^2+10*z^2+2*x*y+4*x*z+8*y*z)"><code>matricequadratique(x^2+2*y^2+10*z^2+2*x*y+4*x*z+8*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(x^2+2*y^2+10*z^2+2*x*y+4*x*z+8*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(x^2+2*y^2+10*z^2+2*x*y+4*x*z+8*y*z)"><code>reductiongauss(x^2+2*y^2+10*z^2+2*x*y+4*x*z+8*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(x^2+2*y^2+10*z^2+2*x*y+4*x*z+8*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand((x+y+2*z)^2+(y+2*z)^2+2*z^2)"><code>expand((x+y+2*z)^2+(y+2*z)^2+2*z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand((x+y+2*z)^2+(y+2*z)^2+2*z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([1,1,2],[1,2,4],[2,4,10]))"><code>noyau(matrix([1,1,2],[1,2,4],[2,4,10]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([1,1,2],[1,2,4],[2,4,10]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([1,1,2],[1,2,4],[2,4,10]))"><code>formequadratique(matrix([1,1,2],[1,2,4],[2,4,10]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([1,1,2],[1,2,4],[2,4,10]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20x%5E2%2B2*y%5E2%2B10*z%5E2%2B2*x*y%2B4*x*z%2B8*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>10</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : x² + 2xy + 4xz = (x + y + 2z)² − (y + 2z)². Il reste, après développement, q(x, y, z) − (x + y + 2z)² = y² + 4yz + 6z². Termes en y : y² + 4yz = (y + 2z)² − 4z². Finalement q(x, y, z) = (x + y + 2z)² + (y + 2z)² + 2z². Les formes linéaires x + y + 2z, y + 2z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 3 avec un coefficient positif et 0 avec un coefficient négatif : rg q = 3 et la signature est (3, 0). La forme q est donc définie positive. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="20" hidden>
+<div class="enonce">
+<p>On considère la forme quadratique définie sur ℝ³ par
+<span style="white-space:nowrap">q(x, y, z) = −2x² − 3y² − 2z² − 4xy + 4xz + 6yz.</span></p>
+<ol>
+<li>Écrire la matrice A de q dans la base canonique.</li>
+<li>Réduire q en une combinaison de carrés de formes linéaires indépendantes par la méthode de Gauss.</li>
+<li>En déduire le rang et la signature de q. La forme q est-elle positive ? définie positive ?</li>
+<li>Déterminer le noyau de A et vérifier que rg A + dim Ker A = 3.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="matricequadratique(-2*x^2-3*y^2-2*z^2-4*x*y+4*x*z+6*y*z)"><code>matricequadratique(-2*x^2-3*y^2-2*z^2-4*x*y+4*x*z+6*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer matricequadratique(-2*x^2-3*y^2-2*z^2-4*x*y+4*x*z+6*y*z)">▶</button></span><span class="dit">Les coefficients de x², y², z² sur la diagonale, la moitié des coefficients de xy, xz, yz ailleurs.</span></li>
+<li><span class="exemple" data-saisie="reductiongauss(-2*x^2-3*y^2-2*z^2-4*x*y+4*x*z+6*y*z)"><code>reductiongauss(-2*x^2-3*y^2-2*z^2-4*x*y+4*x*z+6*y*z)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer reductiongauss(-2*x^2-3*y^2-2*z^2-4*x*y+4*x*z+6*y*z)">▶</button></span><span class="dit">Résultat : [somme de carrés, rang, signature].</span></li>
+<li><span class="exemple" data-saisie="expand(-2*(x+y-z)^2-(y-z)^2+z^2)"><code>expand(-2*(x+y-z)^2-(y-z)^2+z^2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer expand(-2*(x+y-z)^2-(y-z)^2+z^2)">▶</button></span><span class="dit">Contrôle : en développant la somme de carrés, on retrouve q.</span></li>
+<li><span class="exemple" data-saisie="noyau(matrix([-2,-2,2],[-2,-3,3],[2,3,-2]))"><code>noyau(matrix([-2,-2,2],[-2,-3,3],[2,3,-2]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer noyau(matrix([-2,-2,2],[-2,-3,3],[2,3,-2]))">▶</button></span><span class="dit">Le noyau est réduit au vecteur nul.</span></li>
+<li><span class="exemple" data-saisie="formequadratique(matrix([-2,-2,2],[-2,-3,3],[2,3,-2]))"><code>formequadratique(matrix([-2,-2,2],[-2,-3,3],[2,3,-2]))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer formequadratique(matrix([-2,-2,2],[-2,-3,3],[2,3,-2]))">▶</button></span><span class="dit">Retour de la matrice à la forme quadratique.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22q%20%3A%20-2*x%5E2-3*y%5E2-2*z%5E2-4*x*y%2B4*x*z%2B6*y*z%22%2C%22A%20%3A%20matricequadratique(q)%22%2C%22reductiongauss(q)%22%2C%22noyau(A)%22%2C%22rank(A)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A = <math><mrow><mo>(</mo><mtable><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr></mtable><mo>)</mo></mrow></math>.</li>
+<li>Termes en x : −2x² − 4xy + 4xz = −2(x + y − z)² + 2(y − z)². Il reste, après développement, q(x, y, z) + 2(x + y − z)² = −y² + 2yz. Termes en y : −y² + 2yz = −(y − z)² + z². Finalement q(x, y, z) = −2(x + y − z)² − (y − z)² + z². Les formes linéaires x + y − z, y − z, z sont indépendantes (système triangulaire).</li>
+<li>On obtient 3 carrés de formes linéaires indépendantes, 1 avec un coefficient positif et 2 avec un coefficient négatif : rg q = 3 et la signature est (1, 2). La forme q n'est donc ni positive ni négative. Elle est non dégénérée.</li>
+<li>Ker A = {0} : A est inversible, donc dim Ker A = 0 et rg A + dim Ker A = 3 + 0 = 3.</li>
+</ol>
+</details>
+</div>
+</div>
+<p class="aretenir"><b>À retenir.</b> La méthode de Gauss écrit q comme une combinaison de carrés de formes linéaires indépendantes : le nombre de carrés est le rang, et les nombres p et m de coefficients positifs et négatifs forment la signature (p, m), qui ne dépend pas de la réduction choisie (loi d'inertie de Sylvester). q est définie positive si et seulement si sa signature est (3, 0) ; le rang de q est celui de sa matrice, et rg A + dim Ker A = 3.</p>
+<p class="voir aretenir"><b>Fiches d'aide :</b> <a href="../algebre-lineaire/formes-quadratiques/matrice-d-une-forme-quadratique.html">Matrice d'une forme quadratique</a> · <a href="../algebre-lineaire/formes-quadratiques/reduction-de-gauss.html">Réduction de Gauss</a> · <a href="../algebre-lineaire/formes-quadratiques/forme-quadratique.html">Forme quadratique</a> · <a href="../algebre-lineaire/applications-lineaires/noyau.html">Noyau</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur une étape, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script>
+// une variante au hasard (ou celle de l'adresse : …#donnees=7) ; « Autres données » passe à la suivante
+(function () {
+  const boite = document.getElementById('variantes');
+  const toutes = [...boite.querySelectorAll('.variante')];
+  const nb = Math.max(...toutes.map(v => +v.dataset.n));
+  const montrer = n => {
+    toutes.forEach(v => { v.hidden = +v.dataset.n !== n; });
+    document.getElementById('num-variante').textContent = n;
+    history.replaceState(null, '', '#donnees=' + n);
+    const visibles = toutes.filter(v => !v.hidden);
+    const champ = document.getElementById('saisie'), premier = visibles.map(v => v.querySelector('.exemple')).find(x => x);
+    if (champ && premier) { champ.value = ''; champ.placeholder = premier.dataset.saisie; }
+    const f = visibles.find(v => v.dataset.figure);
+    if (f && window.mwFigure) window.mwFigure(JSON.parse(f.dataset.figure));
+  };
+  const m = /donnees=(\d+)/.exec(location.hash);
+  let n = m && +m[1] >= 1 && +m[1] <= nb ? +m[1] : 1 + Math.floor(Math.random() * nb);
+  montrer(n);
+  document.getElementById('autres-donnees').addEventListener('click', () => { n = n % nb + 1; montrer(n); });
+})();
+</script>
+<script src="../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

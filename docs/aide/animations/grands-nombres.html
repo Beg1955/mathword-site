@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — loi faible des grands nombres</title>
+<meta name="description" content="Animation interactive : la moyenne de n tirages indépendants se rapproche de l'espérance ; probabilité d'écart et inégalité de Bienaymé-Tchebychev.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.tirages { font: .9rem Consolas, ui-monospace, monospace; color: #555; min-height: 1.3em; overflow-wrap: anywhere; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-m { color: var(--bleu); } .c-ok { color: var(--vert); } .c-ko { color: var(--rouge); } .c-b { color: var(--orange); } .c-v { color: var(--violet); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+select { width: 100%; font: .95rem system-ui, sans-serif; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .9rem system-ui, sans-serif; padding: .45rem .5rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .88rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>La loi faible des grands nombres</h1>
+  <p class="sous-titre">X₁, X₂, …, Xₙ indépendantes, de même loi, d'espérance μ et de variance σ². La moyenne Mₙ = (X₁ + … + Xₙ)/n se rapproche de μ.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Une expérience<span>Mₙ quand n augmente</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Beaucoup d'expériences<span>combien sortent de la bande ?</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Bienaymé-Tchebychev<span>P(|Mₙ − μ| ≥ ε) → 0</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Loi de Mₙ<span>elle se concentre autour de μ</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="500" aria-label="Moyennes successives, bande autour de l'espérance et probabilités"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="tirages" id="tirages"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="loi">Expérience</label>
+      <select id="loi">
+        <option value="piece">Pile ou face (Bernoulli de paramètre p)</option>
+        <option value="de">Lancer d'un dé équilibré</option>
+        <option value="uniforme">Nombre au hasard dans [0 ; 1]</option>
+      </select>
+    </div>
+    <div id="blocP">
+      <label for="curseurP">p = <span id="valP"></span></label>
+      <input type="range" id="curseurP" min="0.05" max="0.95" step="0.05" value="0.5">
+    </div>
+    <div>
+      <label for="curseurE">ε = <span id="valE"></span></label>
+      <input type="range" id="curseurE" min="0.01" max="0.5" step="0.01" value="0.05">
+    </div>
+    <div>
+      <label for="curseurN">n maximal = <span id="valN"></span></label>
+      <input type="range" id="curseurN" min="1" max="4" step="1" value="3">
+    </div>
+    <div id="blocA" hidden>
+      <label for="curseurA">risque α = <span id="valA"></span></label>
+      <input type="range" id="curseurA" min="0.01" max="0.3" step="0.01" value="0.05">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+      <button type="button" id="nouveau" class="second" title="Nouveaux tirages au hasard">🎲</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- Hasard reproductible (même graine = mêmes tirages) ----------
+  function generateur(graine) {
+    var a = graine >>> 0;
+    return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  // ---------- Lois ----------
+  var LOIS = {
+    piece: { nom: "pile ou face", mu: function () { return etat.p; }, v: function () { return etat.p * (1 - etat.p); }, x: function (r) { return r() < etat.p ? 1 : 0; }, bornes: [0, 1], txt: function (x) { return x ? "1" : "0"; } },
+    de: { nom: "dé", mu: function () { return 3.5; }, v: function () { return 35 / 12; }, x: function (r) { return 1 + Math.floor(6 * r()); }, bornes: [1, 6], txt: function (x) { return String(x); } },
+    uniforme: { nom: "uniforme", mu: function () { return 0.5; }, v: function () { return 1 / 12; }, x: function (r) { return r(); }, bornes: [0, 1], txt: function (x) { return x.toFixed(2).replace(".", ","); } }
+  };
+  var NMAX = [0, 10, 100, 1000, 10000];
+  var etat = { loi: "piece", p: 0.5, eps: 0.05, alpha: 0.05, nmax: 1000, etape: 1, lecture: false, t: 0, n: 1, graine: 12345 };
+  function L() { return LOIS[etat.loi]; }
+
+  // trajectoires : moyennes M₁ … M_N pour K expériences (calculées une fois)
+  var K = 40, traj = [], tirs = [];
+  function simuler() {
+    var r = generateur(etat.graine), N = etat.nmax;
+    traj = []; tirs = [];
+    for (var j = 0; j < K; j++) {
+      var s = 0, m = new Float64Array(N + 1);
+      for (var n = 1; n <= N; n++) { var x = L().x(r); if (j === 0 && n <= 400) tirs.push(x); s += x; m[n] = s / n; }
+      traj.push(m);
+    }
+    courbeP = null; histos = {};
+  }
+
+  // P(|Mₙ − μ| ≥ ε) : exacte pour pile ou face (loi binomiale), estimée par simulation sinon
+  var LNF = [0]; for (var i = 1; i <= 10000; i++) LNF[i] = LNF[i - 1] + Math.log(i);
+  function pEcart(n) {
+    var mu = L().mu(), e = etat.eps;
+    if (etat.loi === "piece") {
+      var p = etat.p, s = 0;
+      for (var k = 0; k <= n; k++) if (Math.abs(k / n - mu) >= e - 1e-12) s += Math.exp(LNF[n] - LNF[k] - LNF[n - k] + k * Math.log(p) + (n - k) * Math.log(1 - p));
+      return Math.min(1, s);
+    }
+    var r = generateur(etat.graine + 7 * n), R = Math.min(2000, Math.max(100, Math.floor(4e5 / n))), hors = 0; // au plus 400 000 tirages par point
+    for (var j = 0; j < R; j++) { var t = 0; for (var q = 0; q < n; q++) t += L().x(r); if (Math.abs(t / n - mu) >= e - 1e-12) hors++; }
+    return hors / R;
+  }
+  var courbeP = null;
+  function calculerCourbeP() {
+    var ns = [], N = etat.nmax;
+    for (var k = 0; k <= 24; k++) { var n = Math.max(1, Math.round(Math.pow(N, k / 24))); if (!ns.length || n > ns[ns.length - 1]) ns.push(n); }
+    courbeP = ns.map(function (n) { return [n, pEcart(n)]; });
+  }
+  // loi de Mₙ : histogramme sur R simulations
+  var histos = {};
+  function histo(n) {
+    if (histos[n]) return histos[n];
+    var r = generateur(etat.graine + 31 * n), R = Math.min(3000, Math.max(300, Math.floor(3e6 / n))), b = L().bornes, NB = 60, h = new Array(NB).fill(0), hors = 0, mu = L().mu();
+    for (var j = 0; j < R; j++) {
+      var t = 0; for (var q = 0; q < n; q++) t += L().x(r);
+      var m = t / n, c = Math.min(NB - 1, Math.max(0, Math.floor((m - b[0]) / (b[1] - b[0]) * NB)));
+      h[c]++; if (Math.abs(m - mu) >= etat.eps - 1e-12) hors++;
+    }
+    return (histos[n] = { h: h, R: R, hors: hors / R });
+  }
+
+  // ---------- Affichage ----------
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(d === undefined ? 4 : d)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var M = { g: 56, d: 18, h: 30, b: 40 }, cadre;
+  function X(x) { return M.g + (x - cadre.x0) / (cadre.x1 - cadre.x0) * (W - M.g - M.d); }
+  function Y(y) { return H - M.b - (y - cadre.y0) / (cadre.y1 - cadre.y0) * (H - M.h - M.b); }
+  function lx(n) { return Math.log10(n); } // abscisses logarithmiques en n
+  function axesN(y0, y1, titreY) {
+    cadre = { x0: 0, x1: lx(etat.nmax), y0: y0, y1: y1 };
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.font = "12px system-ui, sans-serif"; ctx.lineWidth = 1;
+    for (var d = 0; d <= lx(etat.nmax); d++) for (var m = 1; m <= 9; m++) {
+      var n = m * Math.pow(10, d); if (n > etat.nmax) break;
+      ctx.strokeStyle = m === 1 ? "#dfe4ec" : "#f3f5f8"; ctx.beginPath(); ctx.moveTo(X(lx(n)), M.h); ctx.lineTo(X(lx(n)), H - M.b); ctx.stroke();
+      if (m === 1 || m === 5) { ctx.fillStyle = "#8a93a3"; ctx.fillText(n, X(lx(n)) - 6, H - M.b + 16); }
+    }
+    var py = pasY(y1 - y0);
+    for (var y = Math.ceil(y0 / py) * py; y <= y1 + 1e-9; y += py) { ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(M.g, Y(y)); ctx.lineTo(W - M.d, Y(y)); ctx.stroke(); ctx.fillStyle = "#8a93a3"; ctx.fillText(fmt(y, 3), 6, Y(y) + 4); }
+    ctx.fillStyle = "#555"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText("n (échelle logarithmique)", W - M.d - 170, H - M.b + 32); ctx.fillText(titreY, M.g + 6, M.h - 10);
+  }
+  function pasY(e) { var p = Math.pow(10, Math.floor(Math.log10(e / 6))); return e / p > 30 ? p * 5 : e / p > 12 ? p * 2 : p; }
+  function bande(mu, e) {
+    ctx.fillStyle = "rgba(42,127,111,.12)"; ctx.fillRect(M.g, Y(mu + e), W - M.g - M.d, Y(mu - e) - Y(mu + e));
+    ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(M.g, Y(mu)); ctx.lineTo(W - M.d, Y(mu)); ctx.stroke();
+    ctx.fillStyle = "#2a7f6f"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText("μ = " + fmt(mu), W - M.d - 80, Y(mu) - 6); ctx.fillText("μ ± ε", W - M.d - 50, Y(mu + e) - 4);
+  }
+  function chemin(m, n, couleur, largeur) {
+    ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h, W - M.g - M.d, H - M.h - M.b); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.beginPath(); ctx.moveTo(X(0), Y(m[1]));
+    var pas = Math.max(1, Math.floor(n / 1500));
+    for (var k = 2; k <= n; k += (k < 200 ? 1 : pas)) ctx.lineTo(X(lx(k)), Y(m[k]));
+    ctx.lineTo(X(lx(n)), Y(m[n]));
+    ctx.stroke(); ctx.restore();
+  }
+
+  function dessiner() {
+    var mu = L().mu(), v = L().v(), e = etat.eps, n = Math.max(1, Math.min(etat.n, etat.nmax)), b = L().bornes;
+    var borne = Math.min(1, v / (n * e * e));
+    var mesures = "", texte = "", tirages = "";
+    ctx.clearRect(0, 0, W, H);
+    if (etat.etape === 1 || etat.etape === 2) {
+      var marge = (b[1] - b[0]) * 0.05;
+      axesN(b[0] - marge, b[1] + marge, "Mₙ");
+      bande(mu, e);
+      if (etat.etape === 2) {
+        // entonnoir μ ± 2σ/√n
+        ctx.save(); ctx.strokeStyle = "#d9822b"; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.6;
+        [-1, 1].forEach(function (sg) { ctx.beginPath(); for (var k = 1; k <= etat.nmax; k = Math.ceil(k * 1.05)) { var y = mu + sg * 2 * Math.sqrt(v / k); if (k === 1) ctx.moveTo(X(lx(k)), Y(y)); else ctx.lineTo(X(lx(k)), Y(y)); } ctx.stroke(); });
+        ctx.restore();
+        var hors = 0;
+        traj.forEach(function (m, j) { var dehors = Math.abs(m[n] - mu) >= e - 1e-12; if (dehors) hors++; chemin(m, n, dehors ? "rgba(192,57,43,.55)" : "rgba(42,93,176,.45)", 1.2); });
+        mesures = '<span>n = <b>' + n + '</b></span><span class="c-ko">hors de la bande : <b>' + hors + '/' + K + '</b> = ' + fmt(hors / K, 3) + '</span><span class="c-b">majoration σ²/(nε²) = <b>' + fmt(borne, 4) + '</b></span>';
+        texte = "On refait l'expérience " + K + " fois. Chaque courbe est une suite de moyennes. Pour n petit, beaucoup de courbes sortent de la bande [μ − ε ; μ + ε] (<b class='c-ko'>en rouge</b>) ; quand n augmente, de moins en moins. Les tirets orange (μ ± 2σ/√n) montrent que l'écart typique de Mₙ à μ est en <b>σ/√n</b> : il faut multiplier n par 100 pour gagner un chiffre.";
+      } else {
+        chemin(traj[0], n, "#2a5db0", 2.2);
+        ctx.fillStyle = Math.abs(traj[0][n] - mu) >= e ? "#c0392b" : "#2a7f6f"; ctx.beginPath(); ctx.arc(X(lx(n)), Y(traj[0][n]), 5, 0, 2 * Math.PI); ctx.fill();
+        mesures = '<span>n = <b>' + n + '</b></span><span class="c-m">Mₙ = <b>' + fmt(traj[0][n], 5) + '</b></span><span>|Mₙ − μ| = <b>' + fmt(Math.abs(traj[0][n] - mu), 5) + '</b></span><span class="' + (Math.abs(traj[0][n] - mu) >= e ? "c-ko" : "c-ok") + '"><b>' + (Math.abs(traj[0][n] - mu) >= e ? "hors de la bande" : "dans la bande") + '</b></span>';
+        var deb = tirs.slice(0, Math.min(n, 40)).map(L().txt).join(" ");
+        tirages = "Premiers tirages : " + deb + (n > 40 ? " …" : "");
+        texte = "On répète la même expérience (" + L().nom + ") et on calcule après chaque tirage la <b>moyenne Mₙ</b> des résultats (pour pile ou face, c'est la <b>fréquence</b> de « 1 »). Au début Mₙ varie beaucoup, puis elle se stabilise près de l'espérance <b>μ = " + fmt(mu) + "</b>. Changez de tirage avec 🎲 : le chemin change, mais pas la conclusion.";
+      }
+    } else if (etat.etape === 3) {
+      if (!courbeP) calculerCourbeP();
+      axesN(0, 1.05, "P(|Mₙ − μ| ≥ ε)");
+      // majoration de Bienaymé-Tchebychev
+      ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h, W - M.g - M.d, H - M.h - M.b); ctx.clip();
+      ctx.strokeStyle = "#d9822b"; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (var k = 1; k <= etat.nmax; k = Math.ceil(k * 1.03)) { var y = Math.min(1, v / (k * e * e)); if (k === 1) ctx.moveTo(X(lx(k)), Y(y)); else ctx.lineTo(X(lx(k)), Y(y)); }
+      ctx.stroke(); ctx.restore();
+      // seuil α et n₀
+      var n0 = Math.ceil(v / (etat.alpha * e * e));
+      ctx.save(); ctx.strokeStyle = "#7a4bb0"; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(M.g, Y(etat.alpha)); ctx.lineTo(W - M.d, Y(etat.alpha)); ctx.stroke();
+      if (n0 <= etat.nmax) { ctx.beginPath(); ctx.moveTo(X(lx(n0)), Y(etat.alpha)); ctx.lineTo(X(lx(n0)), H - M.b); ctx.stroke(); }
+      ctx.restore();
+      ctx.fillStyle = "#7a4bb0"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText("α = " + fmt(etat.alpha, 2), M.g + 6, Y(etat.alpha) - 5);
+      if (n0 <= etat.nmax) ctx.fillText("n₀ = " + n0, X(lx(n0)) + 5, H - M.b - 8);
+      // probabilité (exacte ou simulée)
+      ctx.strokeStyle = "#2a5db0"; ctx.fillStyle = "#2a5db0"; ctx.lineWidth = 2.4; ctx.beginPath();
+      courbeP.forEach(function (c, i) { if (i) ctx.lineTo(X(lx(c[0])), Y(c[1])); else ctx.moveTo(X(lx(c[0])), Y(c[1])); }); ctx.stroke();
+      courbeP.forEach(function (c) { ctx.beginPath(); ctx.arc(X(lx(c[0])), Y(c[1]), 3.5, 0, 2 * Math.PI); ctx.fill(); });
+      ctx.font = "600 13px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0"; ctx.fillText(etat.loi === "piece" ? "P(|Mₙ − μ| ≥ ε), valeur exacte (loi binomiale)" : "P(|Mₙ − μ| ≥ ε), estimée sur des milliers de simulations", W - M.d - 390, M.h + 14);
+      ctx.fillStyle = "#d9822b"; ctx.fillText("majoration σ²/(nε²)", W - M.d - 390, M.h + 32);
+      mesures = '<span>V(Mₙ) = σ²/n</span><span class="c-b">P(|Mₙ − μ| ≥ ε) ≤ σ²/(nε²) = ' + fmt(v / (e * e), 2) + '/n</span><span class="c-v">≤ α dès que <b>n ≥ ' + n0 + '</b></span>';
+      texte = "Comme les Xᵢ sont indépendantes, E(Mₙ) = μ et <b>V(Mₙ) = σ²/n</b>. L'<b>inégalité de Bienaymé-Tchebychev</b> donne alors P(|Mₙ − μ| ≥ ε) ≤ σ²/(nε²), qui tend vers 0 : c'est la <b>loi faible des grands nombres</b>. La vraie probabilité (en bleu) est bien plus petite que la majoration (en orange) : la majoration est grossière, mais elle suffit à prouver la convergence et à trouver un n assez grand.";
+    } else {
+      // loi de Mₙ : histogramme
+      var H0 = histo(n), NB = H0.h.length, larg = (b[1] - b[0]) / NB, ymax = 0;
+      H0.h.forEach(function (c) { ymax = Math.max(ymax, c / H0.R / larg); });
+      cadre = { x0: b[0] - (b[1] - b[0]) * 0.04, x1: b[1] + (b[1] - b[0]) * 0.04, y0: 0, y1: ymax * 1.15 || 1 };
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(42,127,111,.12)"; ctx.fillRect(X(mu - e), M.h, X(mu + e) - X(mu - e), H - M.h - M.b);
+      H0.h.forEach(function (c, i) {
+        var x0 = b[0] + i * larg, centre = x0 + larg / 2, dehors = Math.abs(centre - mu) >= e;
+        var hh = c / H0.R / larg; ctx.fillStyle = dehors ? "rgba(192,57,43,.6)" : "rgba(42,93,176,.6)";
+        ctx.fillRect(X(x0) + 1, Y(hh), X(x0 + larg) - X(x0) - 2, Y(0) - Y(hh));
+      });
+      ctx.strokeStyle = "#8a93a3"; ctx.beginPath(); ctx.moveTo(M.g, Y(0)); ctx.lineTo(W - M.d, Y(0)); ctx.stroke();
+      ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+      var px = pasY(b[1] - b[0]); for (var x = b[0]; x <= b[1] + 1e-9; x += px) ctx.fillText(fmt(x, 2), X(x) - 6, H - M.b + 16);
+      ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(mu), M.h); ctx.lineTo(X(mu), H - M.b); ctx.stroke();
+      ctx.fillStyle = "#2a5db0"; ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText("Valeurs de Mₙ sur " + H0.R + " expériences, n = " + n, M.g + 6, M.h - 8);
+      mesures = '<span>n = <b>' + n + '</b></span><span>écart type de Mₙ : σ/√n = <b>' + fmt(Math.sqrt(v / n), 4) + '</b></span><span class="c-ko">hors de [μ − ε ; μ + ε] : <b>' + fmt(H0.hors, 4) + '</b></span><span class="c-b">majoration : <b>' + fmt(borne, 4) + '</b></span>';
+      texte = "Chaque barre compte les expériences dont la moyenne Mₙ tombe dans une petite classe. Quand n augmente, la loi de Mₙ <b>se resserre autour de μ</b> (son écart type σ/√n tend vers 0) : la part de la distribution hors de la bande (<b class='c-ko'>en rouge</b>) disparaît. (Sa forme en cloche, elle, est l'objet du théorème central limite.)";
+    }
+    el("mesures").innerHTML = mesures;
+    el("tirages").textContent = tirages;
+    el("explication").innerHTML = texte;
+    el("valP").textContent = fmt(etat.p, 2); el("valE").textContent = fmt(etat.eps, 2); el("valN").textContent = etat.nmax; el("valA").textContent = fmt(etat.alpha, 2);
+    majCalcul();
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function majCalcul() {
+    var mu = etat.loi === "piece" ? String(+etat.p.toFixed(2)) : etat.loi === "de" ? "3.5" : "0.5"; // espérance en décimal : tchebychev l'attend ainsi dans abs(…)
+    var v = etat.loi === "piece" ? String(+(etat.p * (1 - etat.p)).toFixed(4)) : etat.loi === "de" ? "(35/12)" : "(1/12)";
+    var nom = etat.loi === "piece" ? "F_n" : "M", e = String(+etat.eps.toFixed(2)), n = Math.max(1, Math.min(etat.n, etat.nmax));
+    var lignes = ["tchebychev(" + nom + "," + mu + "," + v + "/n,P(abs(" + nom + "-" + mu + ")>=" + e + ")<=" + String(+etat.alpha.toFixed(2)) + ")",
+      "tchebychev(" + nom + "," + mu + "," + v + "/" + n + ",P(abs(" + nom + "-" + mu + ")>=" + e + "))"];
+    if (etat.loi === "de") lignes.push("tirage([1,2,3,4,5,6],20,2)");
+    else if (etat.loi === "piece" && etat.p === 0.5) lignes.push("tirage([0,1],20,2)");
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Animation : n augmente de 1 à n maximal ----------
+  var dernierT = null, DUREE = 9, SEQ = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    if (etat.etape === 4) {
+      var seq = SEQ.filter(function (k) { return k <= etat.nmax; }), i = Math.floor(etat.t / 1.6);
+      if (i >= seq.length + 1) { etat.t = 0; i = 0; }
+      etat.n = seq[Math.min(i, seq.length - 1)];
+    } else {
+      var u = Math.min(1, etat.t / DUREE);
+      etat.n = Math.max(1, Math.round(Math.pow(etat.nmax, u)));
+      if (etat.t > DUREE + 2.5) etat.t = 0;
+    }
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) { etat.lecture = oui && etat.etape !== 3; el("lecture").textContent = etat.lecture ? "❚❚ Pause" : "▶ Lecture"; if (etat.lecture) requestAnimationFrame(boucle); }
+  function rejouer() { etat.t = 0; etat.n = 1; if (etat.etape === 3) { etat.n = etat.nmax; dessiner(); lire(false); return; } dessiner(); lire(true); }
+  function toutAfficher() { lire(false); etat.n = etat.nmax; dessiner(); }
+
+  // ---------- Commandes ----------
+  el("loi").addEventListener("change", function () { etat.loi = this.value; el("blocP").hidden = etat.loi !== "piece"; simuler(); rejouer(); });
+  el("curseurP").addEventListener("input", function () { etat.p = +this.value; simuler(); toutAfficher(); });
+  el("curseurE").addEventListener("input", function () { etat.eps = +this.value; courbeP = null; histos = {}; if (!etat.lecture) dessiner(); });
+  el("curseurN").addEventListener("input", function () { etat.nmax = NMAX[+this.value]; simuler(); toutAfficher(); });
+  el("curseurA").addEventListener("input", function () { etat.alpha = +this.value; dessiner(); });
+  el("lecture").addEventListener("click", function () { if (!etat.lecture && etat.n >= etat.nmax && etat.etape !== 4) { etat.t = 0; etat.n = 1; } lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  el("nouveau").addEventListener("click", function () { etat.graine = Math.floor(Math.random() * 1e9); simuler(); rejouer(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape;
+      el("blocA").hidden = etat.etape !== 3;
+      el("lecture").parentNode.querySelector("#lecture").style.visibility = etat.etape === 3 ? "hidden" : "";
+      rejouer();
+    });
+  });
+
+  // Paramètres d'adresse : grands-nombres.html?loi=de&eps=0.1&nmax=1000&etape=3 (lecture=0 : figure complète)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  if (LOIS[params.loi]) { etat.loi = params.loi; el("loi").value = params.loi; }
+  el("blocP").hidden = etat.loi !== "piece";
+  if (+params.p > 0 && +params.p < 1) { etat.p = Math.round(+params.p * 20) / 20; el("curseurP").value = etat.p; }
+  if (+params.eps > 0 && +params.eps <= 0.5) { etat.eps = +params.eps; el("curseurE").value = etat.eps; }
+  var iN = NMAX.indexOf(+params.nmax); if (iN > 0) { etat.nmax = NMAX[iN]; el("curseurN").value = iN; }
+  simuler();
+  var e0 = +(params.etape || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 4 ? e0 : 1) + '"]').click();
+  if (params.lecture === "0") toutAfficher();
+})();
+</script>
+</body>
+</html>

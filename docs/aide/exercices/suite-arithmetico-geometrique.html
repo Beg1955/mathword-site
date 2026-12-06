@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mw-theme" content="Suites">
+<title>Une suite arithmético-géométrique — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Une suite arithmético-géométrique » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p class="ex-tete">Exercice · Suites · Terminale, supérieur</p>
+<h1>Une suite arithmético-géométrique</h1>
+<p class="notions"><b>Notions :</b> suite récurrente, point fixe, suite géométrique auxiliaire, forme explicite, limite, somme des termes. <b>Macros :</b> <code>suiterec</code>, <code>resoudre</code>, <code>simplifier</code>, <code>recurrentversexplicite</code>, <code>limite</code>, <code>sommetermes</code>.</p>
+<p class="donnees"><span>Données <b id="num-variante">1</b> sur 20 : chaque jeu de données a sa propre correction, calculée par les macros.</span><button type="button" id="autres-donnees">Autres données</button></p>
+<div id="variantes">
+<div class="variante haut" data-n="1" data-figure="{&quot;f&quot;:&quot;1/3*x+4&quot;,&quot;l&quot;:6,&quot;termes&quot;:[12,8,6.666666666666667,6.222222222222222,6.074074074074074,6.0246913580246915,6.008230452674897],&quot;boite&quot;:[-1.2,13.2,-1.2,13.2]}">
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 12 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/3 u<sub>n</sub> + 4.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/3 ℓ + 4. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="2" data-figure="{&quot;f&quot;:&quot;1/3*x-4&quot;,&quot;l&quot;:-6,&quot;termes&quot;:[1,-3.6666666666666665,-5.222222222222222,-5.7407407407407405,-5.91358024691358,-5.97119341563786,-5.99039780521262],&quot;boite&quot;:[-7,2,-7,2]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 1 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/3 u<sub>n</sub> − 4.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/3 ℓ − 4. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="3" data-figure="{&quot;f&quot;:&quot;2/3*x-3&quot;,&quot;l&quot;:-9,&quot;termes&quot;:[11,4.333333333333333,-0.1111111111111111,-3.074074074074074,-5.049382716049383,-6.366255144032922,-7.244170096021948],&quot;boite&quot;:[-11,13,-11,13]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 11 et, pour tout entier naturel n, u<sub>n+1</sub> = 2/3 u<sub>n</sub> − 3.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 2/3 ℓ − 3. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="4" data-figure="{&quot;f&quot;:&quot;3/4*x-3&quot;,&quot;l&quot;:-12,&quot;termes&quot;:[1,-2.25,-4.6875,-6.515625,-7.88671875,-8.9150390625,-9.686279296875],&quot;boite&quot;:[-13.3,2.3,-13.3,2.3]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 1 et, pour tout entier naturel n, u<sub>n+1</sub> = 3/4 u<sub>n</sub> − 3.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 3/4 ℓ − 3. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="5" data-figure="{&quot;f&quot;:&quot;2/3*x+7&quot;,&quot;l&quot;:21,&quot;termes&quot;:[6,11,14.333333333333334,16.555555555555557,18.037037037037038,19.02469135802469,19.68312757201646],&quot;boite&quot;:[-2.1,23.1,-2.1,23.1]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 6 et, pour tout entier naturel n, u<sub>n+1</sub> = 2/3 u<sub>n</sub> + 7.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 2/3 ℓ + 7. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="6" data-figure="{&quot;f&quot;:&quot;1/3*x+6&quot;,&quot;l&quot;:9,&quot;termes&quot;:[-5,4.333333333333333,7.444444444444445,8.481481481481481,8.82716049382716,8.94238683127572,8.98079561042524],&quot;boite&quot;:[-6.4,10.4,-6.4,10.4]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = −5 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/3 u<sub>n</sub> + 6.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/3 ℓ + 6. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="7" data-figure="{&quot;f&quot;:&quot;3/4*x+2&quot;,&quot;l&quot;:8,&quot;termes&quot;:[15,13.25,11.9375,10.953125,10.21484375,9.6611328125,9.245849609375],&quot;boite&quot;:[-1.5,16.5,-1.5,16.5]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 15 et, pour tout entier naturel n, u<sub>n+1</sub> = 3/4 u<sub>n</sub> + 2.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 3/4 ℓ + 2. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="8" data-figure="{&quot;f&quot;:&quot;1/2*x-4&quot;,&quot;l&quot;:-8,&quot;termes&quot;:[14,3,-2.5,-5.25,-6.625,-7.3125,-7.65625],&quot;boite&quot;:[-10.2,16.2,-10.2,16.2]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 14 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/2 u<sub>n</sub> − 4.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/2 ℓ − 4. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="9" data-figure="{&quot;f&quot;:&quot;2/3*x+6&quot;,&quot;l&quot;:18,&quot;termes&quot;:[9,12,14,15.333333333333334,16.22222222222222,16.814814814814813,17.209876543209877],&quot;boite&quot;:[-1.8,19.8,-1.8,19.8]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 9 et, pour tout entier naturel n, u<sub>n+1</sub> = 2/3 u<sub>n</sub> + 6.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 2/3 ℓ + 6. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="10" data-figure="{&quot;f&quot;:&quot;1/4*x+6&quot;,&quot;l&quot;:8,&quot;termes&quot;:[14,9.5,8.375,8.09375,8.0234375,8.005859375,8.00146484375],&quot;boite&quot;:[-1.4,15.4,-1.4,15.4]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 14 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/4 u<sub>n</sub> + 6.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/4 ℓ + 6. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="11" data-figure="{&quot;f&quot;:&quot;3/4*x+4&quot;,&quot;l&quot;:16,&quot;termes&quot;:[10,11.5,12.625,13.46875,14.1015625,14.576171875,14.93212890625],&quot;boite&quot;:[-1.6,17.6,-1.6,17.6]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 10 et, pour tout entier naturel n, u<sub>n+1</sub> = 3/4 u<sub>n</sub> + 4.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 3/4 ℓ + 4. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="12" data-figure="{&quot;f&quot;:&quot;1/4*x-6&quot;,&quot;l&quot;:-8,&quot;termes&quot;:[15,-2.25,-6.5625,-7.640625,-7.91015625,-7.9775390625,-7.994384765625],&quot;boite&quot;:[-10.3,17.3,-10.3,17.3]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 15 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/4 u<sub>n</sub> − 6.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/4 ℓ − 6. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="13" data-figure="{&quot;f&quot;:&quot;1/2*x-1&quot;,&quot;l&quot;:-2,&quot;termes&quot;:[-4,-3,-2.5,-2.25,-2.125,-2.0625,-2.03125],&quot;boite&quot;:[-5,1,-5,1]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = −4 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/2 u<sub>n</sub> − 1.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/2 ℓ − 1. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="14" data-figure="{&quot;f&quot;:&quot;1/2*x+9&quot;,&quot;l&quot;:18,&quot;termes&quot;:[-1,8.5,13.25,15.625,16.8125,17.40625,17.703125],&quot;boite&quot;:[-2.9,19.9,-2.9,19.9]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = −1 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/2 u<sub>n</sub> + 9.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/2 ℓ + 9. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="15" data-figure="{&quot;f&quot;:&quot;2/3*x+4&quot;,&quot;l&quot;:12,&quot;termes&quot;:[14,13.333333333333334,12.88888888888889,12.592592592592593,12.395061728395062,12.263374485596708,12.175582990397805],&quot;boite&quot;:[-1.4,15.4,-1.4,15.4]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 14 et, pour tout entier naturel n, u<sub>n+1</sub> = 2/3 u<sub>n</sub> + 4.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 2/3 ℓ + 4. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="16" data-figure="{&quot;f&quot;:&quot;1/2*x+6&quot;,&quot;l&quot;:12,&quot;termes&quot;:[3,7.5,9.75,10.875,11.4375,11.71875,11.859375],&quot;boite&quot;:[-1.2,13.2,-1.2,13.2]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 3 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/2 u<sub>n</sub> + 6.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/2 ℓ + 6. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="17" data-figure="{&quot;f&quot;:&quot;3/4*x+3&quot;,&quot;l&quot;:12,&quot;termes&quot;:[9,9.75,10.3125,10.734375,11.05078125,11.2880859375,11.466064453125],&quot;boite&quot;:[-1.2,13.2,-1.2,13.2]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 9 et, pour tout entier naturel n, u<sub>n+1</sub> = 3/4 u<sub>n</sub> + 3.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 3/4 ℓ + 3. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="18" data-figure="{&quot;f&quot;:&quot;3/4*x-3&quot;,&quot;l&quot;:-12,&quot;termes&quot;:[7,2.25,-1.3125,-3.984375,-5.98828125,-7.4912109375,-8.618408203125],&quot;boite&quot;:[-13.9,8.9,-13.9,8.9]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 7 et, pour tout entier naturel n, u<sub>n+1</sub> = 3/4 u<sub>n</sub> − 3.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 3/4 ℓ − 3. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="19" data-figure="{&quot;f&quot;:&quot;1/4*x+3&quot;,&quot;l&quot;:4,&quot;termes&quot;:[15,6.75,4.6875,4.171875,4.04296875,4.0107421875,4.002685546875],&quot;boite&quot;:[-1.5,16.5,-1.5,16.5]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 15 et, pour tout entier naturel n, u<sub>n+1</sub> = 1/4 u<sub>n</sub> + 3.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 1/4 ℓ + 3. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="20" data-figure="{&quot;f&quot;:&quot;2/3*x+9&quot;,&quot;l&quot;:27,&quot;termes&quot;:[13,17.666666666666668,20.77777777777778,22.85185185185185,24.234567901234566,25.156378600823047,25.770919067215363],&quot;boite&quot;:[-2.7,29.7,-2.7,29.7]}" hidden>
+<div class="enonce">
+<p>On considère la suite (u<sub>n</sub>) définie par u<sub>0</sub> = 13 et, pour tout entier naturel n, u<sub>n+1</sub> = 2/3 u<sub>n</sub> + 9.</p>
+<ol>
+<li>Calculer u<sub>1</sub>, …, u<sub>6</sub>. Quelle conjecture peut-on faire sur la limite de la suite ?</li>
+<li>Déterminer le réel ℓ tel que ℓ = 2/3 ℓ + 9. On pose v<sub>n</sub> = u<sub>n</sub> − ℓ ; montrer que (v<sub>n</sub>) est géométrique.</li>
+<li>En déduire l'expression de u<sub>n</sub> en fonction de n.</li>
+<li>Déterminer la limite de (u<sub>n</sub>).</li>
+<li>Calculer S<sub>n</sub> = u<sub>0</sub> + u<sub>1</sub> + … + u<sub>n</sub>.</li>
+</ol>
+</div>
+
+</div>
+<section class="figure">
+<h2>Figure</h2>
+<div id="ggb-figure" class="ggb"></div>
+<p class="anim" id="ggb-anim" hidden><button type="button" id="ggb-jouer">▶ Animer</button> <input type="range" id="ggb-curseur" min="0" max="6" step="1" value="0" aria-label="Nombre de termes construits"> <span id="ggb-valeur"></span></p>
+<p class="legende" id="ggb-legende">Escalier (ou escargot) de la suite : on part de u<sub>0</sub> sur l'axe des abscisses, on monte jusqu'à la droite y = f(x) (en bleu) pour lire u<sub>1</sub> = f(u<sub>0</sub>), puis on revient sur la droite y = x (en gris) pour reporter u<sub>1</sub> en abscisse, et ainsi de suite. Les termes s'approchent du point fixe L(ℓ ; ℓ), intersection des deux droites.</p>
+</section>
+<div class="variante bas" data-n="1" data-figure="{&quot;f&quot;:&quot;1/3*x+4&quot;,&quot;l&quot;:6,&quot;termes&quot;:[12,8,6.666666666666667,6.222222222222222,6.074074074074074,6.0246913580246915,6.008230452674897],&quot;boite&quot;:[-1.2,13.2,-1.2,13.2]}">
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/3*u[n]+4,u,n,6,[u[0]=12],tous)"><code>suiterec(u[n+1]=1/3*u[n]+4,u,n,6,[u[0]=12],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/3*u[n]+4,u,n,6,[u[0]=12],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/3*l+4,l)"><code>resoudre(l=1/3*l+4,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/3*l+4,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/3*x+4-(6))/(x-(6)))"><code>simplifier((1/3*x+4-(6))/(x-(6)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/3*x+4-(6))/(x-(6)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/3*u[n]+4,u,n,[u[0]=12])"><code>recurrentversexplicite(u[n+1]=1/3*u[n]+4,u,n,[u[0]=12])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/3*u[n]+4,u,n,[u[0]=12])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(6*(1/3)^n+6,n,inf)"><code>limite(6*(1/3)^n+6,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(6*(1/3)^n+6,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(6*(1/3)^k+6,k,0,n)"><code>sommetermes(6*(1/3)^k+6,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(6*(1/3)^k+6,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F3*u%5Bn%5D%2B4%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D12%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F3*u%5Bn%5D%2B4%2Cu%2Cn%2C%5Bu%5B0%5D%3D12%5D)%22%2C%22U%20%3A%206*(1%2F3)%5En%2B6%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 8 ; u<sub>2</sub> = 20/3 ; u<sub>3</sub> = 56/9 ; u<sub>4</sub> = 164/27 ; u<sub>5</sub> = 488/81 ; u<sub>6</sub> = 1460/243. Les termes semblent se rapprocher de 6.</li>
+<li>ℓ = 1/3 ℓ + 4 donne ℓ = 6. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/3 u<sub>n</sub> + 4 − (1/3 ℓ + 4) = 1/3 (u<sub>n</sub> − ℓ) = 1/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/3 et de premier terme v<sub>0</sub> = 6.</li>
+<li>v<sub>n</sub> = 6 × (1/3)<sup>n</sup>, donc u<sub>n</sub> = 6 × (1/3)<sup>n</sup> + 6.</li>
+<li>|1/3| &lt; 1, donc (1/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 6.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 6 × (1 − (1/3)<sup>n+1</sup>)/(1 − 1/3) + 6(n + 1), soit S<sub>n</sub> = 15 + 6n − 9 × (1/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/3*u[n]+4,u,n,n,[u[0]=12])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="2" data-figure="{&quot;f&quot;:&quot;1/3*x-4&quot;,&quot;l&quot;:-6,&quot;termes&quot;:[1,-3.6666666666666665,-5.222222222222222,-5.7407407407407405,-5.91358024691358,-5.97119341563786,-5.99039780521262],&quot;boite&quot;:[-7,2,-7,2]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/3*u[n]-4,u,n,6,[u[0]=1],tous)"><code>suiterec(u[n+1]=1/3*u[n]-4,u,n,6,[u[0]=1],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/3*u[n]-4,u,n,6,[u[0]=1],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/3*l-4,l)"><code>resoudre(l=1/3*l-4,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/3*l-4,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/3*x-4-(-6))/(x-(-6)))"><code>simplifier((1/3*x-4-(-6))/(x-(-6)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/3*x-4-(-6))/(x-(-6)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/3*u[n]-4,u,n,[u[0]=1])"><code>recurrentversexplicite(u[n+1]=1/3*u[n]-4,u,n,[u[0]=1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/3*u[n]-4,u,n,[u[0]=1])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(7*(1/3)^n-6,n,inf)"><code>limite(7*(1/3)^n-6,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(7*(1/3)^n-6,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(7*(1/3)^k-6,k,0,n)"><code>sommetermes(7*(1/3)^k-6,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(7*(1/3)^k-6,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F3*u%5Bn%5D-4%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D1%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F3*u%5Bn%5D-4%2Cu%2Cn%2C%5Bu%5B0%5D%3D1%5D)%22%2C%22U%20%3A%207*(1%2F3)%5En-6%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = −(11/3) ; u<sub>2</sub> = −(47/9) ; u<sub>3</sub> = −(155/27) ; u<sub>4</sub> = −(479/81) ; u<sub>5</sub> = −(1451/243) ; u<sub>6</sub> = −(4367/729). Les termes semblent se rapprocher de −6.</li>
+<li>ℓ = 1/3 ℓ − 4 donne ℓ = −6. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/3 u<sub>n</sub> − 4 − (1/3 ℓ − 4) = 1/3 (u<sub>n</sub> − ℓ) = 1/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/3 et de premier terme v<sub>0</sub> = 7.</li>
+<li>v<sub>n</sub> = 7 × (1/3)<sup>n</sup>, donc u<sub>n</sub> = 7 × (1/3)<sup>n</sup> − 6.</li>
+<li>|1/3| &lt; 1, donc (1/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = −6.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 7 × (1 − (1/3)<sup>n+1</sup>)/(1 − 1/3) − 6(n + 1), soit S<sub>n</sub> = 9/2 − 6n − 21/2 × (1/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/3*u[n]-4,u,n,n,[u[0]=1])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="3" data-figure="{&quot;f&quot;:&quot;2/3*x-3&quot;,&quot;l&quot;:-9,&quot;termes&quot;:[11,4.333333333333333,-0.1111111111111111,-3.074074074074074,-5.049382716049383,-6.366255144032922,-7.244170096021948],&quot;boite&quot;:[-11,13,-11,13]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=2/3*u[n]-3,u,n,6,[u[0]=11],tous)"><code>suiterec(u[n+1]=2/3*u[n]-3,u,n,6,[u[0]=11],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=2/3*u[n]-3,u,n,6,[u[0]=11],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=2/3*l-3,l)"><code>resoudre(l=2/3*l-3,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=2/3*l-3,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((2/3*x-3-(-9))/(x-(-9)))"><code>simplifier((2/3*x-3-(-9))/(x-(-9)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((2/3*x-3-(-9))/(x-(-9)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=2/3*u[n]-3,u,n,[u[0]=11])"><code>recurrentversexplicite(u[n+1]=2/3*u[n]-3,u,n,[u[0]=11])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=2/3*u[n]-3,u,n,[u[0]=11])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(20*(2/3)^n-9,n,inf)"><code>limite(20*(2/3)^n-9,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(20*(2/3)^n-9,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(20*(2/3)^k-9,k,0,n)"><code>sommetermes(20*(2/3)^k-9,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(20*(2/3)^k-9,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D-3%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D11%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D-3%2Cu%2Cn%2C%5Bu%5B0%5D%3D11%5D)%22%2C%22U%20%3A%2020*(2%2F3)%5En-9%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 13/3 ; u<sub>2</sub> = −(1/9) ; u<sub>3</sub> = −(83/27) ; u<sub>4</sub> = −(409/81) ; u<sub>5</sub> = −(1547/243) ; u<sub>6</sub> = −(5281/729). Les termes semblent se rapprocher de −9.</li>
+<li>ℓ = 2/3 ℓ − 3 donne ℓ = −9. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 2/3 u<sub>n</sub> − 3 − (2/3 ℓ − 3) = 2/3 (u<sub>n</sub> − ℓ) = 2/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 2/3 et de premier terme v<sub>0</sub> = 20.</li>
+<li>v<sub>n</sub> = 20 × (2/3)<sup>n</sup>, donc u<sub>n</sub> = 20 × (2/3)<sup>n</sup> − 9.</li>
+<li>|2/3| &lt; 1, donc (2/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = −9.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 20 × (1 − (2/3)<sup>n+1</sup>)/(1 − 2/3) − 9(n + 1), soit S<sub>n</sub> = 51 − 9n − 60 × (2/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=2/3*u[n]-3,u,n,n,[u[0]=11])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="4" data-figure="{&quot;f&quot;:&quot;3/4*x-3&quot;,&quot;l&quot;:-12,&quot;termes&quot;:[1,-2.25,-4.6875,-6.515625,-7.88671875,-8.9150390625,-9.686279296875],&quot;boite&quot;:[-13.3,2.3,-13.3,2.3]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=3/4*u[n]-3,u,n,6,[u[0]=1],tous)"><code>suiterec(u[n+1]=3/4*u[n]-3,u,n,6,[u[0]=1],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=3/4*u[n]-3,u,n,6,[u[0]=1],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=3/4*l-3,l)"><code>resoudre(l=3/4*l-3,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=3/4*l-3,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((3/4*x-3-(-12))/(x-(-12)))"><code>simplifier((3/4*x-3-(-12))/(x-(-12)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((3/4*x-3-(-12))/(x-(-12)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=3/4*u[n]-3,u,n,[u[0]=1])"><code>recurrentversexplicite(u[n+1]=3/4*u[n]-3,u,n,[u[0]=1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=3/4*u[n]-3,u,n,[u[0]=1])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(13*(3/4)^n-12,n,inf)"><code>limite(13*(3/4)^n-12,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(13*(3/4)^n-12,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(13*(3/4)^k-12,k,0,n)"><code>sommetermes(13*(3/4)^k-12,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(13*(3/4)^k-12,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D-3%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D1%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D-3%2Cu%2Cn%2C%5Bu%5B0%5D%3D1%5D)%22%2C%22U%20%3A%2013*(3%2F4)%5En-12%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = −(9/4) ; u<sub>2</sub> = −(75/16) ; u<sub>3</sub> = −(417/64) ; u<sub>4</sub> = −(2019/256) ; u<sub>5</sub> = −(9129/1024) ; u<sub>6</sub> = −(39675/4096). Les termes semblent se rapprocher de −12.</li>
+<li>ℓ = 3/4 ℓ − 3 donne ℓ = −12. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 3/4 u<sub>n</sub> − 3 − (3/4 ℓ − 3) = 3/4 (u<sub>n</sub> − ℓ) = 3/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 3/4 et de premier terme v<sub>0</sub> = 13.</li>
+<li>v<sub>n</sub> = 13 × (3/4)<sup>n</sup>, donc u<sub>n</sub> = 13 × (3/4)<sup>n</sup> − 12.</li>
+<li>|3/4| &lt; 1, donc (3/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = −12.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 13 × (1 − (3/4)<sup>n+1</sup>)/(1 − 3/4) − 12(n + 1), soit S<sub>n</sub> = 40 − 12n − 52 × (3/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=3/4*u[n]-3,u,n,n,[u[0]=1])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="5" data-figure="{&quot;f&quot;:&quot;2/3*x+7&quot;,&quot;l&quot;:21,&quot;termes&quot;:[6,11,14.333333333333334,16.555555555555557,18.037037037037038,19.02469135802469,19.68312757201646],&quot;boite&quot;:[-2.1,23.1,-2.1,23.1]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=2/3*u[n]+7,u,n,6,[u[0]=6],tous)"><code>suiterec(u[n+1]=2/3*u[n]+7,u,n,6,[u[0]=6],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=2/3*u[n]+7,u,n,6,[u[0]=6],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=2/3*l+7,l)"><code>resoudre(l=2/3*l+7,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=2/3*l+7,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((2/3*x+7-(21))/(x-(21)))"><code>simplifier((2/3*x+7-(21))/(x-(21)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((2/3*x+7-(21))/(x-(21)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=2/3*u[n]+7,u,n,[u[0]=6])"><code>recurrentversexplicite(u[n+1]=2/3*u[n]+7,u,n,[u[0]=6])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=2/3*u[n]+7,u,n,[u[0]=6])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-15*(2/3)^n+21,n,inf)"><code>limite(-15*(2/3)^n+21,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-15*(2/3)^n+21,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-15*(2/3)^k+21,k,0,n)"><code>sommetermes(-15*(2/3)^k+21,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-15*(2/3)^k+21,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B7%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D6%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B7%2Cu%2Cn%2C%5Bu%5B0%5D%3D6%5D)%22%2C%22U%20%3A%20-15*(2%2F3)%5En%2B21%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 11 ; u<sub>2</sub> = 43/3 ; u<sub>3</sub> = 149/9 ; u<sub>4</sub> = 487/27 ; u<sub>5</sub> = 1541/81 ; u<sub>6</sub> = 4783/243. Les termes semblent se rapprocher de 21.</li>
+<li>ℓ = 2/3 ℓ + 7 donne ℓ = 21. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 2/3 u<sub>n</sub> + 7 − (2/3 ℓ + 7) = 2/3 (u<sub>n</sub> − ℓ) = 2/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 2/3 et de premier terme v<sub>0</sub> = −15.</li>
+<li>v<sub>n</sub> = −15 × (2/3)<sup>n</sup>, donc u<sub>n</sub> = −15 × (2/3)<sup>n</sup> + 21.</li>
+<li>|2/3| &lt; 1, donc (2/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 21.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −15 × (1 − (2/3)<sup>n+1</sup>)/(1 − 2/3) + 21(n + 1), soit S<sub>n</sub> = −24 + 21n + 45 × (2/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=2/3*u[n]+7,u,n,n,[u[0]=6])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="6" data-figure="{&quot;f&quot;:&quot;1/3*x+6&quot;,&quot;l&quot;:9,&quot;termes&quot;:[-5,4.333333333333333,7.444444444444445,8.481481481481481,8.82716049382716,8.94238683127572,8.98079561042524],&quot;boite&quot;:[-6.4,10.4,-6.4,10.4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/3*u[n]+6,u,n,6,[u[0]=-5],tous)"><code>suiterec(u[n+1]=1/3*u[n]+6,u,n,6,[u[0]=-5],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/3*u[n]+6,u,n,6,[u[0]=-5],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/3*l+6,l)"><code>resoudre(l=1/3*l+6,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/3*l+6,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/3*x+6-(9))/(x-(9)))"><code>simplifier((1/3*x+6-(9))/(x-(9)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/3*x+6-(9))/(x-(9)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/3*u[n]+6,u,n,[u[0]=-5])"><code>recurrentversexplicite(u[n+1]=1/3*u[n]+6,u,n,[u[0]=-5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/3*u[n]+6,u,n,[u[0]=-5])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-14*(1/3)^n+9,n,inf)"><code>limite(-14*(1/3)^n+9,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-14*(1/3)^n+9,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-14*(1/3)^k+9,k,0,n)"><code>sommetermes(-14*(1/3)^k+9,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-14*(1/3)^k+9,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F3*u%5Bn%5D%2B6%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D-5%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F3*u%5Bn%5D%2B6%2Cu%2Cn%2C%5Bu%5B0%5D%3D-5%5D)%22%2C%22U%20%3A%20-14*(1%2F3)%5En%2B9%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 13/3 ; u<sub>2</sub> = 67/9 ; u<sub>3</sub> = 229/27 ; u<sub>4</sub> = 715/81 ; u<sub>5</sub> = 2173/243 ; u<sub>6</sub> = 6547/729. Les termes semblent se rapprocher de 9.</li>
+<li>ℓ = 1/3 ℓ + 6 donne ℓ = 9. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/3 u<sub>n</sub> + 6 − (1/3 ℓ + 6) = 1/3 (u<sub>n</sub> − ℓ) = 1/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/3 et de premier terme v<sub>0</sub> = −14.</li>
+<li>v<sub>n</sub> = −14 × (1/3)<sup>n</sup>, donc u<sub>n</sub> = −14 × (1/3)<sup>n</sup> + 9.</li>
+<li>|1/3| &lt; 1, donc (1/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 9.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −14 × (1 − (1/3)<sup>n+1</sup>)/(1 − 1/3) + 9(n + 1), soit S<sub>n</sub> = −12 + 9n + 21 × (1/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/3*u[n]+6,u,n,n,[u[0]=-5])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="7" data-figure="{&quot;f&quot;:&quot;3/4*x+2&quot;,&quot;l&quot;:8,&quot;termes&quot;:[15,13.25,11.9375,10.953125,10.21484375,9.6611328125,9.245849609375],&quot;boite&quot;:[-1.5,16.5,-1.5,16.5]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=3/4*u[n]+2,u,n,6,[u[0]=15],tous)"><code>suiterec(u[n+1]=3/4*u[n]+2,u,n,6,[u[0]=15],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=3/4*u[n]+2,u,n,6,[u[0]=15],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=3/4*l+2,l)"><code>resoudre(l=3/4*l+2,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=3/4*l+2,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((3/4*x+2-(8))/(x-(8)))"><code>simplifier((3/4*x+2-(8))/(x-(8)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((3/4*x+2-(8))/(x-(8)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=3/4*u[n]+2,u,n,[u[0]=15])"><code>recurrentversexplicite(u[n+1]=3/4*u[n]+2,u,n,[u[0]=15])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=3/4*u[n]+2,u,n,[u[0]=15])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(7*(3/4)^n+8,n,inf)"><code>limite(7*(3/4)^n+8,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(7*(3/4)^n+8,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(7*(3/4)^k+8,k,0,n)"><code>sommetermes(7*(3/4)^k+8,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(7*(3/4)^k+8,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D%2B2%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D15%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D%2B2%2Cu%2Cn%2C%5Bu%5B0%5D%3D15%5D)%22%2C%22U%20%3A%207*(3%2F4)%5En%2B8%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 53/4 ; u<sub>2</sub> = 191/16 ; u<sub>3</sub> = 701/64 ; u<sub>4</sub> = 2615/256 ; u<sub>5</sub> = 9893/1024 ; u<sub>6</sub> = 37871/4096. Les termes semblent se rapprocher de 8.</li>
+<li>ℓ = 3/4 ℓ + 2 donne ℓ = 8. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 3/4 u<sub>n</sub> + 2 − (3/4 ℓ + 2) = 3/4 (u<sub>n</sub> − ℓ) = 3/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 3/4 et de premier terme v<sub>0</sub> = 7.</li>
+<li>v<sub>n</sub> = 7 × (3/4)<sup>n</sup>, donc u<sub>n</sub> = 7 × (3/4)<sup>n</sup> + 8.</li>
+<li>|3/4| &lt; 1, donc (3/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 8.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 7 × (1 − (3/4)<sup>n+1</sup>)/(1 − 3/4) + 8(n + 1), soit S<sub>n</sub> = 36 + 8n − 28 × (3/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=3/4*u[n]+2,u,n,n,[u[0]=15])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="8" data-figure="{&quot;f&quot;:&quot;1/2*x-4&quot;,&quot;l&quot;:-8,&quot;termes&quot;:[14,3,-2.5,-5.25,-6.625,-7.3125,-7.65625],&quot;boite&quot;:[-10.2,16.2,-10.2,16.2]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/2*u[n]-4,u,n,6,[u[0]=14],tous)"><code>suiterec(u[n+1]=1/2*u[n]-4,u,n,6,[u[0]=14],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/2*u[n]-4,u,n,6,[u[0]=14],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/2*l-4,l)"><code>resoudre(l=1/2*l-4,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/2*l-4,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/2*x-4-(-8))/(x-(-8)))"><code>simplifier((1/2*x-4-(-8))/(x-(-8)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/2*x-4-(-8))/(x-(-8)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/2*u[n]-4,u,n,[u[0]=14])"><code>recurrentversexplicite(u[n+1]=1/2*u[n]-4,u,n,[u[0]=14])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/2*u[n]-4,u,n,[u[0]=14])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(22*(1/2)^n-8,n,inf)"><code>limite(22*(1/2)^n-8,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(22*(1/2)^n-8,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(22*(1/2)^k-8,k,0,n)"><code>sommetermes(22*(1/2)^k-8,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(22*(1/2)^k-8,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D-4%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D14%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D-4%2Cu%2Cn%2C%5Bu%5B0%5D%3D14%5D)%22%2C%22U%20%3A%2022*(1%2F2)%5En-8%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 3 ; u<sub>2</sub> = −(5/2) ; u<sub>3</sub> = −(21/4) ; u<sub>4</sub> = −(53/8) ; u<sub>5</sub> = −(117/16) ; u<sub>6</sub> = −(245/32). Les termes semblent se rapprocher de −8.</li>
+<li>ℓ = 1/2 ℓ − 4 donne ℓ = −8. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/2 u<sub>n</sub> − 4 − (1/2 ℓ − 4) = 1/2 (u<sub>n</sub> − ℓ) = 1/2 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/2 et de premier terme v<sub>0</sub> = 22.</li>
+<li>v<sub>n</sub> = 22 × (1/2)<sup>n</sup>, donc u<sub>n</sub> = 22 × (1/2)<sup>n</sup> − 8.</li>
+<li>|1/2| &lt; 1, donc (1/2)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = −8.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 22 × (1 − (1/2)<sup>n+1</sup>)/(1 − 1/2) − 8(n + 1), soit S<sub>n</sub> = 36 − 8n − 44 × (1/2)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/2*u[n]-4,u,n,n,[u[0]=14])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="9" data-figure="{&quot;f&quot;:&quot;2/3*x+6&quot;,&quot;l&quot;:18,&quot;termes&quot;:[9,12,14,15.333333333333334,16.22222222222222,16.814814814814813,17.209876543209877],&quot;boite&quot;:[-1.8,19.8,-1.8,19.8]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=2/3*u[n]+6,u,n,6,[u[0]=9],tous)"><code>suiterec(u[n+1]=2/3*u[n]+6,u,n,6,[u[0]=9],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=2/3*u[n]+6,u,n,6,[u[0]=9],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=2/3*l+6,l)"><code>resoudre(l=2/3*l+6,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=2/3*l+6,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((2/3*x+6-(18))/(x-(18)))"><code>simplifier((2/3*x+6-(18))/(x-(18)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((2/3*x+6-(18))/(x-(18)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=2/3*u[n]+6,u,n,[u[0]=9])"><code>recurrentversexplicite(u[n+1]=2/3*u[n]+6,u,n,[u[0]=9])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=2/3*u[n]+6,u,n,[u[0]=9])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-9*(2/3)^n+18,n,inf)"><code>limite(-9*(2/3)^n+18,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-9*(2/3)^n+18,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-9*(2/3)^k+18,k,0,n)"><code>sommetermes(-9*(2/3)^k+18,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-9*(2/3)^k+18,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B6%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D9%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B6%2Cu%2Cn%2C%5Bu%5B0%5D%3D9%5D)%22%2C%22U%20%3A%20-9*(2%2F3)%5En%2B18%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 12 ; u<sub>2</sub> = 14 ; u<sub>3</sub> = 46/3 ; u<sub>4</sub> = 146/9 ; u<sub>5</sub> = 454/27 ; u<sub>6</sub> = 1394/81. Les termes semblent se rapprocher de 18.</li>
+<li>ℓ = 2/3 ℓ + 6 donne ℓ = 18. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 2/3 u<sub>n</sub> + 6 − (2/3 ℓ + 6) = 2/3 (u<sub>n</sub> − ℓ) = 2/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 2/3 et de premier terme v<sub>0</sub> = −9.</li>
+<li>v<sub>n</sub> = −9 × (2/3)<sup>n</sup>, donc u<sub>n</sub> = −9 × (2/3)<sup>n</sup> + 18.</li>
+<li>|2/3| &lt; 1, donc (2/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 18.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −9 × (1 − (2/3)<sup>n+1</sup>)/(1 − 2/3) + 18(n + 1), soit S<sub>n</sub> = −9 + 18n + 27 × (2/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=2/3*u[n]+6,u,n,n,[u[0]=9])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="10" data-figure="{&quot;f&quot;:&quot;1/4*x+6&quot;,&quot;l&quot;:8,&quot;termes&quot;:[14,9.5,8.375,8.09375,8.0234375,8.005859375,8.00146484375],&quot;boite&quot;:[-1.4,15.4,-1.4,15.4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/4*u[n]+6,u,n,6,[u[0]=14],tous)"><code>suiterec(u[n+1]=1/4*u[n]+6,u,n,6,[u[0]=14],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/4*u[n]+6,u,n,6,[u[0]=14],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/4*l+6,l)"><code>resoudre(l=1/4*l+6,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/4*l+6,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/4*x+6-(8))/(x-(8)))"><code>simplifier((1/4*x+6-(8))/(x-(8)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/4*x+6-(8))/(x-(8)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/4*u[n]+6,u,n,[u[0]=14])"><code>recurrentversexplicite(u[n+1]=1/4*u[n]+6,u,n,[u[0]=14])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/4*u[n]+6,u,n,[u[0]=14])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(6*(1/4)^n+8,n,inf)"><code>limite(6*(1/4)^n+8,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(6*(1/4)^n+8,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(6*(1/4)^k+8,k,0,n)"><code>sommetermes(6*(1/4)^k+8,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(6*(1/4)^k+8,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F4*u%5Bn%5D%2B6%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D14%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F4*u%5Bn%5D%2B6%2Cu%2Cn%2C%5Bu%5B0%5D%3D14%5D)%22%2C%22U%20%3A%206*(1%2F4)%5En%2B8%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 19/2 ; u<sub>2</sub> = 67/8 ; u<sub>3</sub> = 259/32 ; u<sub>4</sub> = 1027/128 ; u<sub>5</sub> = 4099/512 ; u<sub>6</sub> = 16387/2048. Les termes semblent se rapprocher de 8.</li>
+<li>ℓ = 1/4 ℓ + 6 donne ℓ = 8. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/4 u<sub>n</sub> + 6 − (1/4 ℓ + 6) = 1/4 (u<sub>n</sub> − ℓ) = 1/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/4 et de premier terme v<sub>0</sub> = 6.</li>
+<li>v<sub>n</sub> = 6 × (1/4)<sup>n</sup>, donc u<sub>n</sub> = 6 × (1/4)<sup>n</sup> + 8.</li>
+<li>|1/4| &lt; 1, donc (1/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 8.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 6 × (1 − (1/4)<sup>n+1</sup>)/(1 − 1/4) + 8(n + 1), soit S<sub>n</sub> = 16 + 8n − 8 × (1/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/4*u[n]+6,u,n,n,[u[0]=14])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="11" data-figure="{&quot;f&quot;:&quot;3/4*x+4&quot;,&quot;l&quot;:16,&quot;termes&quot;:[10,11.5,12.625,13.46875,14.1015625,14.576171875,14.93212890625],&quot;boite&quot;:[-1.6,17.6,-1.6,17.6]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=3/4*u[n]+4,u,n,6,[u[0]=10],tous)"><code>suiterec(u[n+1]=3/4*u[n]+4,u,n,6,[u[0]=10],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=3/4*u[n]+4,u,n,6,[u[0]=10],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=3/4*l+4,l)"><code>resoudre(l=3/4*l+4,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=3/4*l+4,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((3/4*x+4-(16))/(x-(16)))"><code>simplifier((3/4*x+4-(16))/(x-(16)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((3/4*x+4-(16))/(x-(16)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=3/4*u[n]+4,u,n,[u[0]=10])"><code>recurrentversexplicite(u[n+1]=3/4*u[n]+4,u,n,[u[0]=10])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=3/4*u[n]+4,u,n,[u[0]=10])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-6*(3/4)^n+16,n,inf)"><code>limite(-6*(3/4)^n+16,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-6*(3/4)^n+16,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-6*(3/4)^k+16,k,0,n)"><code>sommetermes(-6*(3/4)^k+16,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-6*(3/4)^k+16,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D%2B4%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D10%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D%2B4%2Cu%2Cn%2C%5Bu%5B0%5D%3D10%5D)%22%2C%22U%20%3A%20-6*(3%2F4)%5En%2B16%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 23/2 ; u<sub>2</sub> = 101/8 ; u<sub>3</sub> = 431/32 ; u<sub>4</sub> = 1805/128 ; u<sub>5</sub> = 7463/512 ; u<sub>6</sub> = 30581/2048. Les termes semblent se rapprocher de 16.</li>
+<li>ℓ = 3/4 ℓ + 4 donne ℓ = 16. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 3/4 u<sub>n</sub> + 4 − (3/4 ℓ + 4) = 3/4 (u<sub>n</sub> − ℓ) = 3/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 3/4 et de premier terme v<sub>0</sub> = −6.</li>
+<li>v<sub>n</sub> = −6 × (3/4)<sup>n</sup>, donc u<sub>n</sub> = −6 × (3/4)<sup>n</sup> + 16.</li>
+<li>|3/4| &lt; 1, donc (3/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 16.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −6 × (1 − (3/4)<sup>n+1</sup>)/(1 − 3/4) + 16(n + 1), soit S<sub>n</sub> = −8 + 16n + 24 × (3/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=3/4*u[n]+4,u,n,n,[u[0]=10])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="12" data-figure="{&quot;f&quot;:&quot;1/4*x-6&quot;,&quot;l&quot;:-8,&quot;termes&quot;:[15,-2.25,-6.5625,-7.640625,-7.91015625,-7.9775390625,-7.994384765625],&quot;boite&quot;:[-10.3,17.3,-10.3,17.3]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/4*u[n]-6,u,n,6,[u[0]=15],tous)"><code>suiterec(u[n+1]=1/4*u[n]-6,u,n,6,[u[0]=15],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/4*u[n]-6,u,n,6,[u[0]=15],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/4*l-6,l)"><code>resoudre(l=1/4*l-6,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/4*l-6,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/4*x-6-(-8))/(x-(-8)))"><code>simplifier((1/4*x-6-(-8))/(x-(-8)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/4*x-6-(-8))/(x-(-8)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/4*u[n]-6,u,n,[u[0]=15])"><code>recurrentversexplicite(u[n+1]=1/4*u[n]-6,u,n,[u[0]=15])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/4*u[n]-6,u,n,[u[0]=15])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(23*(1/4)^n-8,n,inf)"><code>limite(23*(1/4)^n-8,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(23*(1/4)^n-8,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(23*(1/4)^k-8,k,0,n)"><code>sommetermes(23*(1/4)^k-8,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(23*(1/4)^k-8,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F4*u%5Bn%5D-6%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D15%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F4*u%5Bn%5D-6%2Cu%2Cn%2C%5Bu%5B0%5D%3D15%5D)%22%2C%22U%20%3A%2023*(1%2F4)%5En-8%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = −(9/4) ; u<sub>2</sub> = −(105/16) ; u<sub>3</sub> = −(489/64) ; u<sub>4</sub> = −(2025/256) ; u<sub>5</sub> = −(8169/1024) ; u<sub>6</sub> = −(32745/4096). Les termes semblent se rapprocher de −8.</li>
+<li>ℓ = 1/4 ℓ − 6 donne ℓ = −8. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/4 u<sub>n</sub> − 6 − (1/4 ℓ − 6) = 1/4 (u<sub>n</sub> − ℓ) = 1/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/4 et de premier terme v<sub>0</sub> = 23.</li>
+<li>v<sub>n</sub> = 23 × (1/4)<sup>n</sup>, donc u<sub>n</sub> = 23 × (1/4)<sup>n</sup> − 8.</li>
+<li>|1/4| &lt; 1, donc (1/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = −8.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 23 × (1 − (1/4)<sup>n+1</sup>)/(1 − 1/4) − 8(n + 1), soit S<sub>n</sub> = 68/3 − 8n − 92/3 × (1/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/4*u[n]-6,u,n,n,[u[0]=15])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="13" data-figure="{&quot;f&quot;:&quot;1/2*x-1&quot;,&quot;l&quot;:-2,&quot;termes&quot;:[-4,-3,-2.5,-2.25,-2.125,-2.0625,-2.03125],&quot;boite&quot;:[-5,1,-5,1]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/2*u[n]-1,u,n,6,[u[0]=-4],tous)"><code>suiterec(u[n+1]=1/2*u[n]-1,u,n,6,[u[0]=-4],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/2*u[n]-1,u,n,6,[u[0]=-4],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/2*l-1,l)"><code>resoudre(l=1/2*l-1,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/2*l-1,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/2*x-1-(-2))/(x-(-2)))"><code>simplifier((1/2*x-1-(-2))/(x-(-2)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/2*x-1-(-2))/(x-(-2)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/2*u[n]-1,u,n,[u[0]=-4])"><code>recurrentversexplicite(u[n+1]=1/2*u[n]-1,u,n,[u[0]=-4])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/2*u[n]-1,u,n,[u[0]=-4])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-2*(1/2)^n-2,n,inf)"><code>limite(-2*(1/2)^n-2,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-2*(1/2)^n-2,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-2*(1/2)^k-2,k,0,n)"><code>sommetermes(-2*(1/2)^k-2,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-2*(1/2)^k-2,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D-1%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D-4%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D-1%2Cu%2Cn%2C%5Bu%5B0%5D%3D-4%5D)%22%2C%22U%20%3A%20-2*(1%2F2)%5En-2%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = −3 ; u<sub>2</sub> = −(5/2) ; u<sub>3</sub> = −(9/4) ; u<sub>4</sub> = −(17/8) ; u<sub>5</sub> = −(33/16) ; u<sub>6</sub> = −(65/32). Les termes semblent se rapprocher de −2.</li>
+<li>ℓ = 1/2 ℓ − 1 donne ℓ = −2. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/2 u<sub>n</sub> − 1 − (1/2 ℓ − 1) = 1/2 (u<sub>n</sub> − ℓ) = 1/2 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/2 et de premier terme v<sub>0</sub> = −2.</li>
+<li>v<sub>n</sub> = −2 × (1/2)<sup>n</sup>, donc u<sub>n</sub> = −2 × (1/2)<sup>n</sup> − 2.</li>
+<li>|1/2| &lt; 1, donc (1/2)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = −2.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −2 × (1 − (1/2)<sup>n+1</sup>)/(1 − 1/2) − 2(n + 1), soit S<sub>n</sub> = −6 − 2n + 4 × (1/2)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/2*u[n]-1,u,n,n,[u[0]=-4])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="14" data-figure="{&quot;f&quot;:&quot;1/2*x+9&quot;,&quot;l&quot;:18,&quot;termes&quot;:[-1,8.5,13.25,15.625,16.8125,17.40625,17.703125],&quot;boite&quot;:[-2.9,19.9,-2.9,19.9]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/2*u[n]+9,u,n,6,[u[0]=-1],tous)"><code>suiterec(u[n+1]=1/2*u[n]+9,u,n,6,[u[0]=-1],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/2*u[n]+9,u,n,6,[u[0]=-1],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/2*l+9,l)"><code>resoudre(l=1/2*l+9,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/2*l+9,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/2*x+9-(18))/(x-(18)))"><code>simplifier((1/2*x+9-(18))/(x-(18)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/2*x+9-(18))/(x-(18)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/2*u[n]+9,u,n,[u[0]=-1])"><code>recurrentversexplicite(u[n+1]=1/2*u[n]+9,u,n,[u[0]=-1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/2*u[n]+9,u,n,[u[0]=-1])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-19*(1/2)^n+18,n,inf)"><code>limite(-19*(1/2)^n+18,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-19*(1/2)^n+18,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-19*(1/2)^k+18,k,0,n)"><code>sommetermes(-19*(1/2)^k+18,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-19*(1/2)^k+18,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D%2B9%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D-1%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D%2B9%2Cu%2Cn%2C%5Bu%5B0%5D%3D-1%5D)%22%2C%22U%20%3A%20-19*(1%2F2)%5En%2B18%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 17/2 ; u<sub>2</sub> = 53/4 ; u<sub>3</sub> = 125/8 ; u<sub>4</sub> = 269/16 ; u<sub>5</sub> = 557/32 ; u<sub>6</sub> = 1133/64. Les termes semblent se rapprocher de 18.</li>
+<li>ℓ = 1/2 ℓ + 9 donne ℓ = 18. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/2 u<sub>n</sub> + 9 − (1/2 ℓ + 9) = 1/2 (u<sub>n</sub> − ℓ) = 1/2 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/2 et de premier terme v<sub>0</sub> = −19.</li>
+<li>v<sub>n</sub> = −19 × (1/2)<sup>n</sup>, donc u<sub>n</sub> = −19 × (1/2)<sup>n</sup> + 18.</li>
+<li>|1/2| &lt; 1, donc (1/2)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 18.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −19 × (1 − (1/2)<sup>n+1</sup>)/(1 − 1/2) + 18(n + 1), soit S<sub>n</sub> = −20 + 18n + 38 × (1/2)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/2*u[n]+9,u,n,n,[u[0]=-1])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="15" data-figure="{&quot;f&quot;:&quot;2/3*x+4&quot;,&quot;l&quot;:12,&quot;termes&quot;:[14,13.333333333333334,12.88888888888889,12.592592592592593,12.395061728395062,12.263374485596708,12.175582990397805],&quot;boite&quot;:[-1.4,15.4,-1.4,15.4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=2/3*u[n]+4,u,n,6,[u[0]=14],tous)"><code>suiterec(u[n+1]=2/3*u[n]+4,u,n,6,[u[0]=14],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=2/3*u[n]+4,u,n,6,[u[0]=14],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=2/3*l+4,l)"><code>resoudre(l=2/3*l+4,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=2/3*l+4,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((2/3*x+4-(12))/(x-(12)))"><code>simplifier((2/3*x+4-(12))/(x-(12)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((2/3*x+4-(12))/(x-(12)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=2/3*u[n]+4,u,n,[u[0]=14])"><code>recurrentversexplicite(u[n+1]=2/3*u[n]+4,u,n,[u[0]=14])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=2/3*u[n]+4,u,n,[u[0]=14])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(2*(2/3)^n+12,n,inf)"><code>limite(2*(2/3)^n+12,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(2*(2/3)^n+12,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(2*(2/3)^k+12,k,0,n)"><code>sommetermes(2*(2/3)^k+12,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(2*(2/3)^k+12,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B4%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D14%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B4%2Cu%2Cn%2C%5Bu%5B0%5D%3D14%5D)%22%2C%22U%20%3A%202*(2%2F3)%5En%2B12%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 40/3 ; u<sub>2</sub> = 116/9 ; u<sub>3</sub> = 340/27 ; u<sub>4</sub> = 1004/81 ; u<sub>5</sub> = 2980/243 ; u<sub>6</sub> = 8876/729. Les termes semblent se rapprocher de 12.</li>
+<li>ℓ = 2/3 ℓ + 4 donne ℓ = 12. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 2/3 u<sub>n</sub> + 4 − (2/3 ℓ + 4) = 2/3 (u<sub>n</sub> − ℓ) = 2/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 2/3 et de premier terme v<sub>0</sub> = 2.</li>
+<li>v<sub>n</sub> = 2 × (2/3)<sup>n</sup>, donc u<sub>n</sub> = 2 × (2/3)<sup>n</sup> + 12.</li>
+<li>|2/3| &lt; 1, donc (2/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 12.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 2 × (1 − (2/3)<sup>n+1</sup>)/(1 − 2/3) + 12(n + 1), soit S<sub>n</sub> = 18 + 12n − 6 × (2/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=2/3*u[n]+4,u,n,n,[u[0]=14])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="16" data-figure="{&quot;f&quot;:&quot;1/2*x+6&quot;,&quot;l&quot;:12,&quot;termes&quot;:[3,7.5,9.75,10.875,11.4375,11.71875,11.859375],&quot;boite&quot;:[-1.2,13.2,-1.2,13.2]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/2*u[n]+6,u,n,6,[u[0]=3],tous)"><code>suiterec(u[n+1]=1/2*u[n]+6,u,n,6,[u[0]=3],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/2*u[n]+6,u,n,6,[u[0]=3],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/2*l+6,l)"><code>resoudre(l=1/2*l+6,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/2*l+6,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/2*x+6-(12))/(x-(12)))"><code>simplifier((1/2*x+6-(12))/(x-(12)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/2*x+6-(12))/(x-(12)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/2*u[n]+6,u,n,[u[0]=3])"><code>recurrentversexplicite(u[n+1]=1/2*u[n]+6,u,n,[u[0]=3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/2*u[n]+6,u,n,[u[0]=3])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-9*(1/2)^n+12,n,inf)"><code>limite(-9*(1/2)^n+12,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-9*(1/2)^n+12,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-9*(1/2)^k+12,k,0,n)"><code>sommetermes(-9*(1/2)^k+12,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-9*(1/2)^k+12,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D%2B6%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D3%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F2*u%5Bn%5D%2B6%2Cu%2Cn%2C%5Bu%5B0%5D%3D3%5D)%22%2C%22U%20%3A%20-9*(1%2F2)%5En%2B12%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 15/2 ; u<sub>2</sub> = 39/4 ; u<sub>3</sub> = 87/8 ; u<sub>4</sub> = 183/16 ; u<sub>5</sub> = 375/32 ; u<sub>6</sub> = 759/64. Les termes semblent se rapprocher de 12.</li>
+<li>ℓ = 1/2 ℓ + 6 donne ℓ = 12. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/2 u<sub>n</sub> + 6 − (1/2 ℓ + 6) = 1/2 (u<sub>n</sub> − ℓ) = 1/2 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/2 et de premier terme v<sub>0</sub> = −9.</li>
+<li>v<sub>n</sub> = −9 × (1/2)<sup>n</sup>, donc u<sub>n</sub> = −9 × (1/2)<sup>n</sup> + 12.</li>
+<li>|1/2| &lt; 1, donc (1/2)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 12.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −9 × (1 − (1/2)<sup>n+1</sup>)/(1 − 1/2) + 12(n + 1), soit S<sub>n</sub> = −6 + 12n + 18 × (1/2)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/2*u[n]+6,u,n,n,[u[0]=3])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="17" data-figure="{&quot;f&quot;:&quot;3/4*x+3&quot;,&quot;l&quot;:12,&quot;termes&quot;:[9,9.75,10.3125,10.734375,11.05078125,11.2880859375,11.466064453125],&quot;boite&quot;:[-1.2,13.2,-1.2,13.2]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=3/4*u[n]+3,u,n,6,[u[0]=9],tous)"><code>suiterec(u[n+1]=3/4*u[n]+3,u,n,6,[u[0]=9],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=3/4*u[n]+3,u,n,6,[u[0]=9],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=3/4*l+3,l)"><code>resoudre(l=3/4*l+3,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=3/4*l+3,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((3/4*x+3-(12))/(x-(12)))"><code>simplifier((3/4*x+3-(12))/(x-(12)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((3/4*x+3-(12))/(x-(12)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=3/4*u[n]+3,u,n,[u[0]=9])"><code>recurrentversexplicite(u[n+1]=3/4*u[n]+3,u,n,[u[0]=9])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=3/4*u[n]+3,u,n,[u[0]=9])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-3*(3/4)^n+12,n,inf)"><code>limite(-3*(3/4)^n+12,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-3*(3/4)^n+12,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-3*(3/4)^k+12,k,0,n)"><code>sommetermes(-3*(3/4)^k+12,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-3*(3/4)^k+12,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D%2B3%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D9%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D%2B3%2Cu%2Cn%2C%5Bu%5B0%5D%3D9%5D)%22%2C%22U%20%3A%20-3*(3%2F4)%5En%2B12%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 39/4 ; u<sub>2</sub> = 165/16 ; u<sub>3</sub> = 687/64 ; u<sub>4</sub> = 2829/256 ; u<sub>5</sub> = 11559/1024 ; u<sub>6</sub> = 46965/4096. Les termes semblent se rapprocher de 12.</li>
+<li>ℓ = 3/4 ℓ + 3 donne ℓ = 12. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 3/4 u<sub>n</sub> + 3 − (3/4 ℓ + 3) = 3/4 (u<sub>n</sub> − ℓ) = 3/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 3/4 et de premier terme v<sub>0</sub> = −3.</li>
+<li>v<sub>n</sub> = −3 × (3/4)<sup>n</sup>, donc u<sub>n</sub> = −3 × (3/4)<sup>n</sup> + 12.</li>
+<li>|3/4| &lt; 1, donc (3/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 12.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −3 × (1 − (3/4)<sup>n+1</sup>)/(1 − 3/4) + 12(n + 1), soit S<sub>n</sub> = 0 + 12n + 12 × (3/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=3/4*u[n]+3,u,n,n,[u[0]=9])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="18" data-figure="{&quot;f&quot;:&quot;3/4*x-3&quot;,&quot;l&quot;:-12,&quot;termes&quot;:[7,2.25,-1.3125,-3.984375,-5.98828125,-7.4912109375,-8.618408203125],&quot;boite&quot;:[-13.9,8.9,-13.9,8.9]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=3/4*u[n]-3,u,n,6,[u[0]=7],tous)"><code>suiterec(u[n+1]=3/4*u[n]-3,u,n,6,[u[0]=7],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=3/4*u[n]-3,u,n,6,[u[0]=7],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=3/4*l-3,l)"><code>resoudre(l=3/4*l-3,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=3/4*l-3,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((3/4*x-3-(-12))/(x-(-12)))"><code>simplifier((3/4*x-3-(-12))/(x-(-12)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((3/4*x-3-(-12))/(x-(-12)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=3/4*u[n]-3,u,n,[u[0]=7])"><code>recurrentversexplicite(u[n+1]=3/4*u[n]-3,u,n,[u[0]=7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=3/4*u[n]-3,u,n,[u[0]=7])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(19*(3/4)^n-12,n,inf)"><code>limite(19*(3/4)^n-12,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(19*(3/4)^n-12,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(19*(3/4)^k-12,k,0,n)"><code>sommetermes(19*(3/4)^k-12,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(19*(3/4)^k-12,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D-3%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D7%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D3%2F4*u%5Bn%5D-3%2Cu%2Cn%2C%5Bu%5B0%5D%3D7%5D)%22%2C%22U%20%3A%2019*(3%2F4)%5En-12%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 9/4 ; u<sub>2</sub> = −(21/16) ; u<sub>3</sub> = −(255/64) ; u<sub>4</sub> = −(1533/256) ; u<sub>5</sub> = −(7671/1024) ; u<sub>6</sub> = −(35301/4096). Les termes semblent se rapprocher de −12.</li>
+<li>ℓ = 3/4 ℓ − 3 donne ℓ = −12. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 3/4 u<sub>n</sub> − 3 − (3/4 ℓ − 3) = 3/4 (u<sub>n</sub> − ℓ) = 3/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 3/4 et de premier terme v<sub>0</sub> = 19.</li>
+<li>v<sub>n</sub> = 19 × (3/4)<sup>n</sup>, donc u<sub>n</sub> = 19 × (3/4)<sup>n</sup> − 12.</li>
+<li>|3/4| &lt; 1, donc (3/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = −12.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 19 × (1 − (3/4)<sup>n+1</sup>)/(1 − 3/4) − 12(n + 1), soit S<sub>n</sub> = 64 − 12n − 76 × (3/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=3/4*u[n]-3,u,n,n,[u[0]=7])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="19" data-figure="{&quot;f&quot;:&quot;1/4*x+3&quot;,&quot;l&quot;:4,&quot;termes&quot;:[15,6.75,4.6875,4.171875,4.04296875,4.0107421875,4.002685546875],&quot;boite&quot;:[-1.5,16.5,-1.5,16.5]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=1/4*u[n]+3,u,n,6,[u[0]=15],tous)"><code>suiterec(u[n+1]=1/4*u[n]+3,u,n,6,[u[0]=15],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=1/4*u[n]+3,u,n,6,[u[0]=15],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=1/4*l+3,l)"><code>resoudre(l=1/4*l+3,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=1/4*l+3,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((1/4*x+3-(4))/(x-(4)))"><code>simplifier((1/4*x+3-(4))/(x-(4)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((1/4*x+3-(4))/(x-(4)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=1/4*u[n]+3,u,n,[u[0]=15])"><code>recurrentversexplicite(u[n+1]=1/4*u[n]+3,u,n,[u[0]=15])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=1/4*u[n]+3,u,n,[u[0]=15])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(11*(1/4)^n+4,n,inf)"><code>limite(11*(1/4)^n+4,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(11*(1/4)^n+4,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(11*(1/4)^k+4,k,0,n)"><code>sommetermes(11*(1/4)^k+4,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(11*(1/4)^k+4,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D1%2F4*u%5Bn%5D%2B3%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D15%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D1%2F4*u%5Bn%5D%2B3%2Cu%2Cn%2C%5Bu%5B0%5D%3D15%5D)%22%2C%22U%20%3A%2011*(1%2F4)%5En%2B4%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 27/4 ; u<sub>2</sub> = 75/16 ; u<sub>3</sub> = 267/64 ; u<sub>4</sub> = 1035/256 ; u<sub>5</sub> = 4107/1024 ; u<sub>6</sub> = 16395/4096. Les termes semblent se rapprocher de 4.</li>
+<li>ℓ = 1/4 ℓ + 3 donne ℓ = 4. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 1/4 u<sub>n</sub> + 3 − (1/4 ℓ + 3) = 1/4 (u<sub>n</sub> − ℓ) = 1/4 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 1/4 et de premier terme v<sub>0</sub> = 11.</li>
+<li>v<sub>n</sub> = 11 × (1/4)<sup>n</sup>, donc u<sub>n</sub> = 11 × (1/4)<sup>n</sup> + 4.</li>
+<li>|1/4| &lt; 1, donc (1/4)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 4.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = 11 × (1 − (1/4)<sup>n+1</sup>)/(1 − 1/4) + 4(n + 1), soit S<sub>n</sub> = 56/3 + 4n − 44/3 × (1/4)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=1/4*u[n]+3,u,n,n,[u[0]=15])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="20" data-figure="{&quot;f&quot;:&quot;2/3*x+9&quot;,&quot;l&quot;:27,&quot;termes&quot;:[13,17.666666666666668,20.77777777777778,22.85185185185185,24.234567901234566,25.156378600823047,25.770919067215363],&quot;boite&quot;:[-2.7,29.7,-2.7,29.7]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="suiterec(u[n+1]=2/3*u[n]+9,u,n,6,[u[0]=13],tous)"><code>suiterec(u[n+1]=2/3*u[n]+9,u,n,6,[u[0]=13],tous)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer suiterec(u[n+1]=2/3*u[n]+9,u,n,6,[u[0]=13],tous)">▶</button></span><span class="dit">Tableau des termes : indice, valeur.</span></li>
+<li><span class="exemple" data-saisie="resoudre(l=2/3*l+9,l)"><code>resoudre(l=2/3*l+9,l)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(l=2/3*l+9,l)">▶</button></span><span class="dit">Le point fixe ℓ.</span></li>
+<li><span class="exemple" data-saisie="simplifier((2/3*x+9-(27))/(x-(27)))"><code>simplifier((2/3*x+9-(27))/(x-(27)))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer simplifier((2/3*x+9-(27))/(x-(27)))">▶</button></span><span class="dit">v<sub>n+1</sub>/v<sub>n</sub> avec x = u<sub>n</sub> : le quotient ne dépend pas de n, c'est la raison.</span></li>
+<li><span class="exemple" data-saisie="recurrentversexplicite(u[n+1]=2/3*u[n]+9,u,n,[u[0]=13])"><code>recurrentversexplicite(u[n+1]=2/3*u[n]+9,u,n,[u[0]=13])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer recurrentversexplicite(u[n+1]=2/3*u[n]+9,u,n,[u[0]=13])">▶</button></span><span class="dit">La forme explicite de la suite.</span></li>
+<li><span class="exemple" data-saisie="limite(-14*(2/3)^n+27,n,inf)"><code>limite(-14*(2/3)^n+27,n,inf)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer limite(-14*(2/3)^n+27,n,inf)">▶</button></span></li>
+<li><span class="exemple" data-saisie="sommetermes(-14*(2/3)^k+27,k,0,n)"><code>sommetermes(-14*(2/3)^k+27,k,0,n)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommetermes(-14*(2/3)^k+27,k,0,n)">▶</button></span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22suiterec(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B9%2Cu%2Cn%2C6%2C%5Bu%5B0%5D%3D13%5D%2Ctous)%22%2C%22recurrentversexplicite(u%5Bn%2B1%5D%3D2%2F3*u%5Bn%5D%2B9%2Cu%2Cn%2C%5Bu%5B0%5D%3D13%5D)%22%2C%22U%20%3A%20-14*(2%2F3)%5En%2B27%22%2C%22limite(U%2Cn%2Cinf)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>u<sub>1</sub> = 53/3 ; u<sub>2</sub> = 187/9 ; u<sub>3</sub> = 617/27 ; u<sub>4</sub> = 1963/81 ; u<sub>5</sub> = 6113/243 ; u<sub>6</sub> = 18787/729. Les termes semblent se rapprocher de 27.</li>
+<li>ℓ = 2/3 ℓ + 9 donne ℓ = 27. Alors v<sub>n+1</sub> = u<sub>n+1</sub> − ℓ = 2/3 u<sub>n</sub> + 9 − (2/3 ℓ + 9) = 2/3 (u<sub>n</sub> − ℓ) = 2/3 v<sub>n</sub> : (v<sub>n</sub>) est géométrique de raison 2/3 et de premier terme v<sub>0</sub> = −14.</li>
+<li>v<sub>n</sub> = −14 × (2/3)<sup>n</sup>, donc u<sub>n</sub> = −14 × (2/3)<sup>n</sup> + 27.</li>
+<li>|2/3| &lt; 1, donc (2/3)<sup>n</sup> tend vers 0 et (u<sub>n</sub>) converge vers ℓ = 27.</li>
+<li>S<sub>n</sub> = (v<sub>0</sub> + … + v<sub>n</sub>) + (n + 1)ℓ = −14 × (1 − (2/3)<sup>n+1</sup>)/(1 − 2/3) + 27(n + 1), soit S<sub>n</sub> = −15 + 27n + 42 × (2/3)<sup>n+1</sup>. Dans Word, <code>sommerecurrente(u[n+1]=2/3*u[n]+9,u,n,n,[u[0]=13])</code> donne directement ce résultat à partir de la relation de récurrence.</li>
+</ol>
+</details>
+</div>
+</div>
+<p class="aretenir"><b>À retenir.</b> Pour u<sub>n+1</sub> = a·u<sub>n</sub> + b avec a ≠ 1, le point fixe ℓ = b/(1 − a) ramène l'étude à la suite géométrique v<sub>n</sub> = u<sub>n</sub> − ℓ : u<sub>n</sub> = (u<sub>0</sub> − ℓ)·a<sup>n</sup> + ℓ. Si |a| < 1, la suite converge vers ℓ, quel que soit u<sub>0</sub>.</p>
+<p class="voir aretenir"><b>Fiches d'aide :</b> <a href="../suites/suites-recurrentes/calcul-des-termes.html">Calcul des termes</a> · <a href="../suites/suites-recurrentes/ecriture-explicite.html">Écriture explicite</a> · <a href="../suites/sommes/somme-des-termes.html">Somme des termes</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur une étape, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="https://www.geogebra.org/apps/deployggb.js"></script>
+<script>
+(function () {
+  var donnees = null, api = null, anim = {"nom":"n","min":0,"max":6,"pas":1,"delai":900,"texte":"Nombre de termes construits"}, minuterie = null;
+  var cmd = function (c) { return api.evalCommandGetLabels(c) || ''; };
+  var el = document.getElementById('ggb-figure');
+  var outils = {
+    // cadre du plan, agrandi pour garder un repère orthonormé
+    cadre: function (b) {
+      var lx = b[1] - b[0], ly = b[3] - b[2], r = el.clientWidth / el.clientHeight;
+      if (lx / ly < r) { var dx = (ly * r - lx) / 2; b = [b[0] - dx, b[1] + dx, b[2], b[3]]; } else { var dy = (lx / r - ly) / 2; b = [b[0], b[1], b[2] - dy, b[3] + dy]; }
+      api.setCoordSystem(b[0], b[1], b[2], b[3]);
+    },
+    cadre3D: function (b) { api.setCoordSystem(b[0], b[1], b[2], b[3], b[4], b[5]); },
+    style: function (nom, couleur, taille, etiquette) {
+      if (couleur) api.setColor(nom, couleur[0], couleur[1], couleur[2]);
+      if (taille) { if (api.getObjectType(nom) === 'point') api.setPointSize(nom, taille); else api.setLineThickness(nom, taille); }
+      api.setLabelVisible(nom, !!etiquette);
+    }
+  };
+  var dessinerFigure = function (d, api, cmd, outils) {
+      var u = d.termes, i;
+      cmd('f(x)=' + d.f); cmd('dxy:y=x'); cmd('L=(' + d.l + ',' + d.l + ')'); cmd('n=0');
+      outils.style('f', [48, 84, 200], 5); outils.style('dxy', [140, 140, 140], 3); outils.style('L', [200, 30, 30], 5, true);
+      cmd('U0=(' + u[0] + ',0)'); outils.style('U0', [0, 0, 0], 4); api.setCaption('U0', 'u₀'); api.setLabelStyle('U0', 3); api.setLabelVisible('U0', true);
+      var ind = '₀₁₂₃₄₅₆₇₈₉';
+      for (i = 0; i < u.length - 1; i++) {
+        var a = 'm' + i, b = 'h' + i, c = 'p' + i, U = 'U' + (i + 1);
+        cmd(a + '=Segment((' + u[i] + ',' + (i ? u[i] : 0) + '),(' + u[i] + ',' + u[i + 1] + '))');
+        cmd(b + '=Segment((' + u[i] + ',' + u[i + 1] + '),(' + u[i + 1] + ',' + u[i + 1] + '))');
+        cmd(c + '=Segment((' + u[i + 1] + ',' + u[i + 1] + '),(' + u[i + 1] + ',0))');
+        cmd(U + '=(' + u[i + 1] + ',0)');
+        [a, b].forEach(function (s) { outils.style(s, [0, 140, 60], 4); });
+        outils.style(c, [0, 140, 60], 1); api.setLineStyle(c, 1);
+        outils.style(U, [0, 0, 0], 4); api.setCaption(U, 'u' + ind[i + 1]); api.setLabelStyle(U, 3); api.setLabelVisible(U, true);
+        [a, b, c, U].forEach(function (s) { cmd('SetConditionToShowObject(' + s + ',n>=' + (i + 1) + ')'); });
+      }
+      outils.cadre(d.boite);
+    };
+  function valeur(v) {
+    if (!anim || !api) return;
+    v = Math.max(anim.min, Math.min(anim.max, v));
+    api.setValue(anim.nom, v);
+    document.getElementById('ggb-curseur').value = v;
+    document.getElementById('ggb-valeur').textContent = anim.nom + ' = ' + (anim.pas < 1 ? v.toFixed(2) : v);
+  }
+  function arreter() { if (minuterie) { clearInterval(minuterie); minuterie = null; } var b = document.getElementById('ggb-jouer'); if (b) b.textContent = '▶ Animer'; }
+  function dessiner() {
+    arreter();
+    api.newConstruction();
+    dessinerFigure(donnees, api, cmd, outils);
+    if (anim) valeur(anim.min);
+  }
+  window.mwFigure = function (d) { donnees = d; if (api) dessiner(); };
+  if (typeof GGBApplet === 'undefined') { document.getElementById('ggb-legende').textContent = 'La figure GeoGebra demande une connexion internet.'; el.style.display = 'none'; return; }
+  if (anim) {
+    var curseur = document.getElementById('ggb-curseur'), jouer = document.getElementById('ggb-jouer');
+    curseur.addEventListener('input', function () { arreter(); valeur(+curseur.value); });
+    jouer.addEventListener('click', function () {
+      if (minuterie) { arreter(); return; }
+      var v = +curseur.value; if (v >= anim.max) v = anim.min - anim.pas;
+      jouer.textContent = '❚❚ Pause';
+      minuterie = setInterval(function () { v = Math.round((v + anim.pas) * 1000) / 1000; valeur(v); if (v >= anim.max) arreter(); }, anim.delai);
+    });
+  }
+  new GGBApplet({ appName: 'classic', width: el.clientWidth, height: el.clientHeight, perspective: 'G', language: 'fr',
+    showToolBar: false, showAlgebraInput: false, showMenuBar: false, showResetIcon: false, enableRightClick: false,
+    enableShiftDragZoom: true, showZoomButtons: true,
+    appletOnLoad: function (a) { api = a; api.setGridVisible(true); if (anim) document.getElementById('ggb-anim').hidden = false; if (donnees) dessiner(); } }, true).inject('ggb-figure');
+})();
+</script>
+<script>
+// une variante au hasard (ou celle de l'adresse : …#donnees=7) ; « Autres données » passe à la suivante
+(function () {
+  const boite = document.getElementById('variantes');
+  const toutes = [...boite.querySelectorAll('.variante')];
+  const nb = Math.max(...toutes.map(v => +v.dataset.n));
+  const montrer = n => {
+    toutes.forEach(v => { v.hidden = +v.dataset.n !== n; });
+    document.getElementById('num-variante').textContent = n;
+    history.replaceState(null, '', '#donnees=' + n);
+    const visibles = toutes.filter(v => !v.hidden);
+    const champ = document.getElementById('saisie'), premier = visibles.map(v => v.querySelector('.exemple')).find(x => x);
+    if (champ && premier) { champ.value = ''; champ.placeholder = premier.dataset.saisie; }
+    const f = visibles.find(v => v.dataset.figure);
+    if (f && window.mwFigure) window.mwFigure(JSON.parse(f.dataset.figure));
+  };
+  const m = /donnees=(\d+)/.exec(location.hash);
+  let n = m && +m[1] >= 1 && +m[1] <= nb ? +m[1] : 1 + Math.floor(Math.random() * nb);
+  montrer(n);
+  document.getElementById('autres-donnees').addEventListener('click', () => { n = n % nb + 1; montrer(n); });
+})();
+</script>
+<script src="../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

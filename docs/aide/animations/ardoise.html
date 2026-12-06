@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ardoise — MathWord</title>
+<meta name="description" content="Ardoise interactive : écrire et dessiner au stylet ou à la souris sur un fond blanc, quadrillé, Seyès ou un repère avec des courbes.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2; --grille: #e6ebf2; --axe: #6f7887;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+.barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; background: var(--panneau); border-bottom: 1px solid var(--bord); }
+.barre a.retour { color: var(--bleu); text-decoration: none; font-weight: 600; margin-right: 4px; }
+.barre a.retour:hover { text-decoration: underline; }
+.groupe { display: flex; align-items: center; gap: 3px; padding-right: 10px; border-right: 1px solid var(--bord); }
+.groupe:last-child { border-right: 0; }
+.barre button { font: 600 13px system-ui, sans-serif; min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid var(--bord); background: #fff; color: var(--texte); border-radius: 6px; cursor: pointer; }
+.barre button:hover { border-color: var(--bleu); }
+.barre button[aria-pressed="true"] { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.barre button.couleur { width: 26px; min-width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--bord); }
+.barre button.couleur[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--texte); }
+.barre button.trait { width: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.barre button.trait i { display: block; width: 16px; border-radius: 4px; background: currentColor; }
+.barre select, .barre input[type=text] { font: 13px Consolas, "Cascadia Mono", ui-monospace, monospace; height: 32px; padding: 0 6px; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+.barre input[type=text] { width: 150px; }
+.barre input.erreur { border-color: var(--rouge); background: #fdf1f0; }
+.barre label { color: var(--doux); font-size: 12px; }
+.zone { position: relative; flex: 1; min-height: 0; touch-action: none; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.zone.outil-stylo, .zone.outil-surligneur, .zone.outil-segment { cursor: crosshair; }
+.zone.outil-texte { cursor: text; }
+.zone.outil-gomme { cursor: cell; }
+.zone.outil-main { cursor: grab; }
+#saisieTexte { position: absolute; display: none; font: 20px system-ui, sans-serif; line-height: 1.25; border: 0; outline: 1px dashed var(--bleu); outline-offset: 2px; background: rgba(255,255,255,.85); padding: 0; margin: 0; min-width: 60px; z-index: 2; resize: none; overflow: hidden; white-space: pre; }
+.zone.outil-selection { cursor: default; }
+#barreSel { position: absolute; display: none; z-index: 3; gap: 4px; background: #fff; border: 1px solid var(--bleu); border-radius: 7px; padding: 3px; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+#barreSel button { font: 600 13px system-ui, sans-serif; height: 28px; padding: 0 9px; border: 1px solid var(--bord); background: #fff; border-radius: 5px; cursor: pointer; color: var(--texte); }
+#barreSel button:hover { border-color: var(--bleu); }
+#barreSel button.danger { color: var(--rouge); }
+#info { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--doux); background: rgba(255,255,255,.85); padding: 2px 6px; border-radius: 4px; pointer-events: none; }
+#avis { position: absolute; right: 10px; bottom: 8px; font-size: 13px; color: #fff; background: var(--vert); padding: 4px 10px; border-radius: 5px; display: none; }
+@media (max-width: 700px) { .barre { gap: 4px 6px; } .groupe { padding-right: 6px; } .barre input[type=text] { width: 110px; } .masquable { display: none; } }
+</style>
+</head>
+<body>
+<div class="barre" role="toolbar" aria-label="Outils de l'ardoise">
+  <a class="retour" href="../calculatrice.html">← Calculatrice</a>
+
+  <div class="groupe" aria-label="Outil">
+    <button type="button" data-outil="selection" title="Sélectionner (V) : clic sur un objet, ou cadre autour d'une zone ; puis glisser pour déplacer, Suppr ou 🗑 pour effacer, double-clic sur un texte pour le corriger">⬚</button>
+    <button type="button" data-outil="stylo" title="Stylo (P)" aria-pressed="true">✎</button>
+    <button type="button" data-outil="surligneur" title="Surligneur (S)">▬</button>
+    <button type="button" data-outil="segment" title="Règle : segment droit (R)">╱</button>
+    <button type="button" data-outil="texte" title="Texte (T)">T</button>
+    <button type="button" data-outil="gomme" title="Gomme : efface un tracé entier (G)">⌫</button>
+    <button type="button" data-outil="main" title="Déplacer l'ardoise (D)">✋</button>
+  </div>
+
+  <div class="groupe" aria-label="Couleur">
+    <button type="button" class="couleur" data-couleur="#222222" style="background:#222" title="Noir" aria-pressed="true"></button>
+    <button type="button" class="couleur" data-couleur="#2a5db0" style="background:#2a5db0" title="Bleu"></button>
+    <button type="button" class="couleur" data-couleur="#c0392b" style="background:#c0392b" title="Rouge"></button>
+    <button type="button" class="couleur" data-couleur="#2a7f6f" style="background:#2a7f6f" title="Vert"></button>
+    <button type="button" class="couleur" data-couleur="#d9822b" style="background:#d9822b" title="Orange"></button>
+  </div>
+
+  <div class="groupe" aria-label="Épaisseur">
+    <button type="button" class="trait" data-epaisseur="2" title="Fin"><i style="height:2px"></i></button>
+    <button type="button" class="trait" data-epaisseur="4" title="Moyen" aria-pressed="true"><i style="height:4px"></i></button>
+    <button type="button" class="trait" data-epaisseur="8" title="Épais"><i style="height:7px"></i></button>
+  </div>
+
+  <div class="groupe">
+    <label for="fond">Fond</label>
+    <select id="fond">
+      <option value="blanc">Blanc</option>
+      <option value="quadrillage">Quadrillage</option>
+      <option value="seyes">Seyès</option>
+      <option value="repere">Repère</option>
+    </select>
+    <button type="button" id="zoomMoins" title="Réduire">−</button>
+    <button type="button" id="zoomPlus" title="Agrandir">+</button>
+  </div>
+
+  <div class="groupe">
+    <label for="courbe">f(x) =</label>
+    <input type="text" id="courbe" placeholder="x^2-2" spellcheck="false" autocomplete="off" title="Tracer une courbe dans le repère (couleur choisie)">
+    <button type="button" id="tracer" title="Tracer la courbe">Tracer</button>
+    <button type="button" id="sansCourbes" class="masquable" title="Effacer les courbes">✕ courbes</button>
+  </div>
+
+  <div class="groupe">
+    <button type="button" id="annuler" title="Annuler (Ctrl+Z)">↶</button>
+    <button type="button" id="retablir" title="Rétablir (Ctrl+Y)">↷</button>
+    <button type="button" id="supprimer" title="Effacer la sélection (Suppr)" disabled>🗑</button>
+    <button type="button" id="toutEffacer" title="Tout effacer">Effacer tout</button>
+  </div>
+
+  <div class="groupe">
+    <button type="button" id="copier" title="Copier l'image (à coller dans Word)">Copier l'image</button>
+    <button type="button" id="enregistrer" class="masquable" title="Enregistrer en PNG">PNG</button>
+    <button type="button" id="pleinEcran" class="masquable" title="Plein écran">⛶</button>
+  </div>
+</div>
+
+<div class="zone outil-stylo" id="zone">
+  <canvas id="toile" aria-label="Ardoise : zone de dessin"></canvas>
+  <div id="barreSel" role="toolbar" aria-label="Actions sur la sélection">
+    <button type="button" id="selModifier" title="Corriger ce texte">✎ Modifier</button>
+    <button type="button" id="selEffacer" class="danger" title="Effacer la sélection (Suppr)">🗑 Effacer</button>
+    <button type="button" id="selFermer" title="Désélectionner (Échap)">✕</button>
+  </div>
+  <textarea id="saisieTexte" rows="1" spellcheck="false" autocomplete="off" aria-label="Texte à écrire sur l'ardoise (Entrée : valider ; Maj+Entrée : nouvelle ligne ; Échap : annuler)"></textarea>
+  <div id="info"></div>
+  <div id="avis"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Fonctions mathématiques (même analyseur que les animations) ----------
+  var FONCTIONS = { sin:"Math.sin", cos:"Math.cos", tan:"Math.tan", exp:"Math.exp", ln:"Math.log", log:"Math.log",
+    sqrt:"Math.sqrt", abs:"Math.abs", asin:"Math.asin", acos:"Math.acos", atan:"Math.atan", arcsin:"Math.asin",
+    arccos:"Math.acos", arctan:"Math.atan", sinh:"Math.sinh", cosh:"Math.cosh", tanh:"Math.tanh", sh:"Math.sinh", ch:"Math.cosh", th:"Math.tanh" };
+  function compiler(texte) {
+    var s = String(texte).replace(/\s+/g, "").replace(/²/g, "^2").replace(/³/g, "^3").replace(/π/g, "pi").replace(/,/g, ".");
+    if (!s) throw new Error("expression vide");
+    var jetons = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/gi);
+    if (!jetons || jetons.join("") !== s) throw new Error("caractère non reconnu");
+    var sortie = [], prec = null;
+    jetons.forEach(function (j) {
+      var estValeur = /^[\d.]/.test(j) || /^[a-z]/i.test(j) || j === "(";
+      if (estValeur && prec && (/^[\d.]/.test(prec) || prec === ")" || prec === "x" || prec === "pi" || prec === "e")) {
+        if (!(FONCTIONS[prec] && j === "(")) sortie.push("*");
+      }
+      if (/^[a-z]+$/i.test(j)) {
+        var m = j.toLowerCase();
+        if (m === "x") sortie.push("x");
+        else if (m === "pi") sortie.push("Math.PI");
+        else if (m === "e") sortie.push("Math.E");
+        else if (FONCTIONS[m]) sortie.push(FONCTIONS[m]);
+        else throw new Error("« " + j + " » inconnu");
+        prec = m;
+      } else {
+        sortie.push(j === "^" ? "**" : j);
+        prec = j;
+      }
+    });
+    var corps = sortie.join("").replace(/(^|[(*/+\-])-([^*]+?)\*\*/g, "$1-1*$2**");
+    var f = new Function("x", '"use strict"; return (' + corps + ");");
+    f(0.5);
+    return f;
+  }
+
+  // ---------- État ----------
+  // Tous les tracés sont enregistrés en unités du repère : ils suivent le zoom et le déplacement.
+  var el = function (id) { return document.getElementById(id); };
+  var zone = el("zone"), toile = el("toile"), ctx = toile.getContext("2d");
+  var etat = {
+    objets: [], courbes: [], fond: "quadrillage",
+    outil: "stylo", couleur: "#222222", epaisseur: 4,
+    unite: 40, cx: 0, cy: 0           // pixels par unité, centre de la vue (en unités)
+  };
+  var passe = [], futur = [];         // annuler / rétablir : copies de la liste des objets
+  var enCours = null, stylet = false, glisse = null;
+  var L = 0, H = 0, dpr = 1;
+
+  function versEcran(X, Y) { return [L / 2 + (X - etat.cx) * etat.unite, H / 2 - (Y - etat.cy) * etat.unite]; }
+  function versRepere(x, y) { return [etat.cx + (x - L / 2) / etat.unite, etat.cy - (y - H / 2) / etat.unite]; }
+
+  // ---------- Sauvegarde locale ----------
+  var CLE = "mathword-ardoise";
+  function sauver() {
+    try {
+      localStorage.setItem(CLE, JSON.stringify({ objets: etat.objets, courbes: etat.courbes.map(function (c) { return { texte: c.texte, couleur: c.couleur }; }),
+        fond: etat.fond, unite: etat.unite, cx: etat.cx, cy: etat.cy }));
+    } catch (e) {}
+  }
+  function charger() {
+    try {
+      var d = JSON.parse(localStorage.getItem(CLE) || "null");
+      if (!d) return;
+      etat.objets = d.objets || []; etat.fond = d.fond || etat.fond;
+      etat.unite = d.unite || etat.unite; etat.cx = d.cx || 0; etat.cy = d.cy || 0;
+      (d.courbes || []).forEach(function (c) { try { etat.courbes.push({ texte: c.texte, couleur: c.couleur, f: compiler(c.texte) }); } catch (e) {} });
+    } catch (e) {}
+  }
+
+  function memoriser() { passe.push(etat.objets.slice()); if (passe.length > 200) passe.shift(); futur = []; }
+
+  // ---------- Dessin ----------
+  function redimensionner() {
+    var r = zone.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1; L = r.width; H = r.height;
+    toile.width = Math.round(L * dpr); toile.height = Math.round(H * dpr);
+    dessiner();
+  }
+
+  function lignesGrille(pas, couleur, largeur, verticales) {
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.beginPath();
+    var a = versRepere(0, 0), b = versRepere(L, H);
+    var y0 = Math.floor(b[1] / pas) * pas;
+    for (var Y = y0; Y <= a[1] + pas; Y += pas) { var y = Math.round(versEcran(0, Y)[1]) + 0.5; ctx.moveTo(0, y); ctx.lineTo(L, y); }
+    if (verticales) {
+      var x0 = Math.floor(a[0] / pas) * pas;
+      for (var X = x0; X <= b[0] + pas; X += pas) { var x = Math.round(versEcran(X, 0)[0]) + 0.5; ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    }
+    ctx.stroke();
+  }
+
+  function pasGraduation() {
+    // une graduation tous les ~40 px au moins : 1, 2, 5, 10…
+    var pas = 1, cible = 40 / etat.unite;
+    var suite = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+    for (var i = 0; i < suite.length; i++) { if (suite[i] >= cible) { pas = suite[i]; break; } }
+    return pas;
+  }
+
+  function dessinerFond() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, L, H);
+    if (etat.fond === "quadrillage") lignesGrille(0.5, "#e6ebf2", 1, true);
+    else if (etat.fond === "seyes") {
+      lignesGrille(0.125, "#d9def7", 1, false);
+      lignesGrille(0.5, "#a9b4ec", 1, false);
+      ctx.strokeStyle = "#a9b4ec"; ctx.lineWidth = 1; ctx.beginPath();
+      var a = versRepere(0, 0), b = versRepere(L, H);
+      for (var X = Math.floor(a[0] / 0.5) * 0.5; X <= b[0] + 0.5; X += 0.5) { var x = Math.round(versEcran(X, 0)[0]) + 0.5; ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      ctx.stroke();
+      // marge rouge
+      var m = Math.round(versEcran(a[0] + 2, 0)[0]) + 0.5;
+      ctx.strokeStyle = "#e7a0a0"; ctx.beginPath(); ctx.moveTo(m, 0); ctx.lineTo(m, H); ctx.stroke();
+    } else if (etat.fond === "repere") dessinerRepere();
+  }
+
+  function dessinerRepere() {
+    var pas = pasGraduation();
+    lignesGrille(pas, "#e6ebf2", 1, true);
+    var o = versEcran(0, 0);
+    ctx.strokeStyle = "#6f7887"; ctx.lineWidth = 1.2; ctx.beginPath();
+    ctx.moveTo(0, o[1]); ctx.lineTo(L, o[1]); ctx.moveTo(o[0], 0); ctx.lineTo(o[0], H); ctx.stroke();
+    // flèches
+    ctx.fillStyle = "#6f7887"; ctx.beginPath();
+    ctx.moveTo(L, o[1]); ctx.lineTo(L - 9, o[1] - 4); ctx.lineTo(L - 9, o[1] + 4);
+    ctx.moveTo(o[0], 0); ctx.lineTo(o[0] - 4, 9); ctx.lineTo(o[0] + 4, 9); ctx.fill();
+    // graduations
+    ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#555"; ctx.lineWidth = 1; ctx.beginPath();
+    var a = versRepere(0, 0), b = versRepere(L, H);
+    var ly = Math.min(Math.max(o[1], 0), H - 16), lx = Math.min(Math.max(o[0], 0), L - 4);
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (var X = Math.ceil(a[0] / pas) * pas; X <= b[0]; X += pas) {
+      if (Math.abs(X) < pas / 2) continue;
+      var x = versEcran(X, 0)[0]; ctx.moveTo(x, ly - 3); ctx.lineTo(x, ly + 3);
+      ctx.fillText(nombre(X), x, ly + 4);
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (var Y = Math.ceil(b[1] / pas) * pas; Y <= a[1]; Y += pas) {
+      if (Math.abs(Y) < pas / 2) continue;
+      var y = versEcran(0, Y)[1]; ctx.moveTo(lx - 3, y); ctx.lineTo(lx + 3, y);
+      ctx.fillText(nombre(Y), Math.max(lx - 5, 24), y);
+    }
+    ctx.strokeStyle = "#6f7887"; ctx.stroke();
+    ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillText("O", o[0] - 4, o[1] + 3);
+    // courbes
+    etat.courbes.forEach(function (c) {
+      ctx.strokeStyle = c.couleur; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.beginPath();
+      var leve = true, yPrec = null;
+      for (var x = 0; x <= L; x += 1) {
+        var Xr = versRepere(x, 0)[0], Yr;
+        try { Yr = c.f(Xr); } catch (e) { Yr = NaN; }
+        if (typeof Yr !== "number" || !isFinite(Yr)) { leve = true; continue; }
+        var y = versEcran(0, Yr)[1];
+        if (leve || (yPrec !== null && Math.abs(y - yPrec) > H)) { ctx.moveTo(x, y); leve = false; } else ctx.lineTo(x, y);
+        yPrec = y;
+      }
+      ctx.stroke();
+    });
+  }
+
+  function nombre(v) { return String(Math.round(v * 1000) / 1000).replace(".", ",").replace("-", "−"); }
+
+  function dessinerObjet(o) {
+    ctx.save();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (o.type === "trait") {
+      var pts = o.points.map(function (p) { var e = versEcran(p[0], p[1]); return [e[0], e[1], p[2]]; });
+      if (o.surligneur) {
+        ctx.globalAlpha = 0.32; ctx.strokeStyle = o.couleur; ctx.lineWidth = o.epaisseur * 4; ctx.lineCap = "butt";
+        cheminLisse(pts); ctx.stroke();
+      } else if (pts.length === 1) {
+        ctx.fillStyle = o.couleur; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], o.epaisseur * largeurPression(pts[0][2]) / 2, 0, 7); ctx.fill();
+      } else {
+        // largeur variable avec la pression du stylet : petits morceaux
+        ctx.strokeStyle = o.couleur;
+        if (o.pression) {
+          for (var i = 1; i < pts.length; i++) {
+            ctx.lineWidth = o.epaisseur * largeurPression((pts[i - 1][2] + pts[i][2]) / 2);
+            ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+          }
+        } else { ctx.lineWidth = o.epaisseur; cheminLisse(pts); ctx.stroke(); }
+      }
+    } else if (o.type === "segment") {
+      var a = versEcran(o.a[0], o.a[1]), b = versEcran(o.b[0], o.b[1]);
+      ctx.strokeStyle = o.couleur; ctx.lineWidth = o.epaisseur; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    } else if (o.type === "texte") {
+      if (o === enEdition) { ctx.restore(); return; } // caché pendant sa correction
+      var t = o.taille * etat.unite, c0 = coinTexte(o);
+      ctx.fillStyle = o.couleur; ctx.font = police(t); ctx.textBaseline = "top";
+      o.texte.split("\n").forEach(function (ligne, i) { ctx.fillText(ligne, c0[0], c0[1] + 0.125 * t + i * 1.25 * t); });
+    }
+    ctx.restore();
+  }
+  function police(t) { return Math.round(t) + "px system-ui, 'Segoe UI', sans-serif"; }
+  // coin haut-gauche (écran) d'un texte ; les anciens textes étaient placés par leur ligne de base
+  function coinTexte(o) { var q = versEcran(o.x, o.y); return o.haut ? q : [q[0], q[1] - 1.05 * o.taille * etat.unite]; }
+  // rectangle occupé par un objet, à l'écran : [x1, y1, x2, y2]
+  function boite(o) {
+    if (o.type === "texte") {
+      var t = o.taille * etat.unite, c = coinTexte(o), lignes = o.texte.split("\n"), w = 0;
+      ctx.save(); ctx.font = police(t);
+      lignes.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); });
+      ctx.restore();
+      return [c[0], c[1], c[0] + w, c[1] + 1.25 * t * lignes.length];
+    }
+    var pts = o.type === "segment" ? [o.a, o.b] : o.points, m = (o.surligneur ? o.epaisseur * 2 : o.epaisseur / 2) + 1;
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    pts.forEach(function (q) { var e = versEcran(q[0], q[1]); b[0] = Math.min(b[0], e[0]); b[1] = Math.min(b[1], e[1]); b[2] = Math.max(b[2], e[0]); b[3] = Math.max(b[3], e[1]); });
+    return [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
+  }
+  function deplacer(o, dx, dy) {
+    if (o.type === "trait") o.points.forEach(function (q) { q[0] += dx; q[1] += dy; });
+    else if (o.type === "segment") { o.a = [o.a[0] + dx, o.a[1] + dy]; o.b = [o.b[0] + dx, o.b[1] + dy]; }
+    else if (o.type === "texte") { o.x += dx; o.y += dy; }
+  }
+  function dessinerSelection() {
+    placerBarreSel();
+    if (!choisis.length && !cadre && !survol) return;
+    ctx.save();
+    if (survol && choisis.indexOf(survol) < 0) { // objet sous la souris : ce qu'un clic choisira
+      var s = boite(survol); ctx.strokeStyle = "rgba(42,93,176,0.55)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.strokeRect(s[0] - 4, s[1] - 4, s[2] - s[0] + 8, s[3] - s[1] + 8);
+    }
+    ctx.setLineDash([]); ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2;
+    choisis.forEach(function (o) {
+      var b = boite(o);
+      ctx.fillStyle = "rgba(42,93,176,0.07)"; ctx.fillRect(b[0] - 5, b[1] - 5, b[2] - b[0] + 10, b[3] - b[1] + 10);
+      ctx.strokeRect(b[0] - 5, b[1] - 5, b[2] - b[0] + 10, b[3] - b[1] + 10);
+    });
+    ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+    if (cadre) {
+      var x = Math.min(cadre.a[0], cadre.b[0]), y = Math.min(cadre.a[1], cadre.b[1]), w = Math.abs(cadre.a[0] - cadre.b[0]), h = Math.abs(cadre.a[1] - cadre.b[1]);
+      ctx.fillStyle = "rgba(42,93,176,0.08)"; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+    }
+    ctx.restore();
+  }
+  function largeurPression(p) { return p == null ? 1 : 0.45 + 1.1 * p; }
+  function cheminLisse(pts) {
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    var d = pts[pts.length - 1]; ctx.lineTo(d[0], d[1]);
+  }
+
+  var demande = false;
+  function dessiner() {
+    if (demande) return; demande = true;
+    requestAnimationFrame(function () { demande = false; rendu(); });
+  }
+  function rendu() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dessinerFond();
+    etat.objets.forEach(dessinerObjet);
+    if (enCours) dessinerObjet(enCours);
+    dessinerSelection();
+    var g = el("info");
+    g.textContent = etat.fond === "repere" ? "1 graduation = " + nombre(pasGraduation()) : "";
+    g.style.display = g.textContent ? "" : "none";
+  }
+
+  // ---------- Gomme : efface l'objet touché ----------
+  function distanceSegment(p, a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+    var t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0;
+    var x = a[0] + t * dx - p[0], y = a[1] + t * dy - p[1];
+    return Math.sqrt(x * x + y * y);
+  }
+  function touche(o, x, y) {
+    var R = 10, p = [x, y];
+    if (o.type === "trait") {
+      var pts = o.points.map(function (q) { return versEcran(q[0], q[1]); });
+      if (pts.length === 1) return Math.hypot(pts[0][0] - x, pts[0][1] - y) < R + o.epaisseur;
+      for (var i = 1; i < pts.length; i++) if (distanceSegment(p, pts[i - 1], pts[i]) < R + o.epaisseur * (o.surligneur ? 2 : 0.5)) return true;
+      return false;
+    }
+    if (o.type === "segment") return distanceSegment(p, versEcran(o.a[0], o.a[1]), versEcran(o.b[0], o.b[1])) < R + o.epaisseur / 2;
+    if (o.type === "texte") { var b = boite(o); return x > b[0] - 4 && x < b[2] + 4 && y > b[1] - 2 && y < b[3] + 2; }
+    return false;
+  }
+  // ---------- Sélection ----------
+  var choisis = [], cadre = null, enEdition = null, survol = null, texteClique = false;
+  // petite barre d'actions au-dessus de la sélection
+  function placerBarreSel() {
+    var b = el("barreSel");
+    if (!choisis.length || glisse || cadre) { b.style.display = "none"; return; }
+    var x1 = Infinity, y1 = Infinity, x2 = -Infinity;
+    choisis.forEach(function (o) { var r = boite(o); x1 = Math.min(x1, r[0]); y1 = Math.min(y1, r[1]); x2 = Math.max(x2, r[2]); });
+    el("selModifier").style.display = choisis.length === 1 && choisis[0].type === "texte" ? "" : "none";
+    b.style.display = "flex";
+    var w = b.offsetWidth, h = b.offsetHeight;
+    b.style.left = Math.max(4, Math.min(L - w - 4, x2 - w)) + "px";
+    b.style.top = (y1 - h - 12 >= 4 ? y1 - h - 12 : y1 + 8) + "px";
+  }
+  function objetSous(p, seulementTexte) {
+    for (var i = etat.objets.length - 1; i >= 0; i--) {
+      var o = etat.objets[i];
+      if (seulementTexte && o.type !== "texte") continue;
+      if (touche(o, p[0], p[1])) return o;
+    }
+    return null;
+  }
+  function dansSelection(p) {
+    return choisis.some(function (o) { var b = boite(o); return p[0] > b[0] - 4 && p[0] < b[2] + 4 && p[1] > b[1] - 4 && p[1] < b[3] + 4; });
+  }
+  function selectionnerCadre() {
+    var x1 = Math.min(cadre.a[0], cadre.b[0]), y1 = Math.min(cadre.a[1], cadre.b[1]), x2 = Math.max(cadre.a[0], cadre.b[0]), y2 = Math.max(cadre.a[1], cadre.b[1]);
+    // seuls les objets entièrement dans le cadre : le reste n'est pas touché
+    choisis = etat.objets.filter(function (o) { var b = boite(o); return b[0] >= x1 && b[2] <= x2 && b[1] >= y1 && b[3] <= y2; });
+  }
+  function supprimerSelection() {
+    if (!choisis.length) return;
+    memoriser();
+    etat.objets = etat.objets.filter(function (o) { return choisis.indexOf(o) < 0; });
+    var n = choisis.length; choisis = [];
+    sauver(); majBoutons(); dessiner();
+    avis(n + (n > 1 ? " objets effacés" : " objet effacé") + " — ↶ pour revenir en arrière");
+  }
+  function gommer(x, y) {
+    var reste = etat.objets.filter(function (o) { return !touche(o, x, y); });
+    if (reste.length !== etat.objets.length) {
+      if (!glisse.memorise) { memoriser(); glisse.memorise = true; }
+      etat.objets = reste; dessiner();
+    }
+  }
+
+  // ---------- Pointeur (souris, doigt, stylet) ----------
+  function position(e) { var r = toile.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+
+  zone.addEventListener("pointerdown", function (e) {
+    if (e.target !== toile) return;
+    if (e.pointerType === "pen") stylet = true;
+    if (e.pointerType === "touch" && stylet) return;  // main posée sur l'écran pendant l'écriture au stylet
+    if (e.button > 0 && e.pointerType === "mouse") return;
+    if (glisse) return;
+    var p = position(e), R = versRepere(p[0], p[1]);
+    var outil = e.pointerType === "pen" && e.button === 5 ? "gomme" : etat.outil; // gomme au dos du stylet
+    terminerTexte();
+    if (outil === "texte") {
+      // sur un texte existant : clic = le corriger, glisser = le déplacer ; ailleurs : nouveau texte (au « click »)
+      var ot = objetSous(p, true);
+      texteClique = !!ot;
+      if (!ot) return;
+      choisis = [ot];
+      glisse = { id: e.pointerId, outil: "selection", depart: p, depuisTexte: ot, deplacement: { R0: R, bouge: false } };
+      try { toile.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault(); dessiner();
+      return;
+    }
+    glisse = { id: e.pointerId, outil: outil, depart: p, cx: etat.cx, cy: etat.cy };
+    try { toile.setPointerCapture(e.pointerId); } catch (err) {}
+    if (outil === "stylo" || outil === "surligneur") {
+      var pr = e.pointerType === "pen" ? (e.pressure || 0.5) : null;
+      enCours = { type: "trait", couleur: etat.couleur, epaisseur: etat.epaisseur, surligneur: outil === "surligneur",
+        pression: pr != null && outil === "stylo", points: [[R[0], R[1], pr]] };
+    } else if (outil === "segment") {
+      enCours = { type: "segment", couleur: etat.couleur, epaisseur: etat.epaisseur, a: R, b: R };
+    } else if (outil === "gomme") gommer(p[0], p[1]);
+    else if (outil === "main") zone.style.cursor = "grabbing";
+    else if (outil === "selection") {
+      var o = objetSous(p);
+      if (o && e.shiftKey) { var io = choisis.indexOf(o); if (io >= 0) choisis.splice(io, 1); else choisis.push(o); }
+      else if (o && choisis.indexOf(o) < 0) choisis = [o];
+      if (o || dansSelection(p)) glisse.deplacement = { R0: R, bouge: false };
+      else { if (!e.shiftKey) choisis = []; cadre = { a: p, b: p }; }
+      majBoutons();
+    }
+    dessiner();
+    e.preventDefault();
+  });
+
+  zone.addEventListener("pointermove", function (e) {
+    if (!glisse && e.target === toile && (etat.outil === "selection" || etat.outil === "texte")) {
+      // survol : l'objet qu'un clic prendra est entouré, le pointeur l'indique
+      var ps = position(e), o = objetSous(ps, etat.outil === "texte");
+      if (o !== survol) { survol = o; dessiner(); }
+      zone.style.cursor = o || (etat.outil === "selection" && dansSelection(ps)) ? "move" : "";
+      return;
+    }
+    if (!glisse || e.pointerId !== glisse.id) return;
+    var evts = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if (!evts.length) evts = [e];
+    evts.forEach(function (ev) {
+      var p = position(ev), R = versRepere(p[0], p[1]);
+      if (glisse.outil === "stylo" || glisse.outil === "surligneur") {
+        var pts = enCours.points, d = pts[pts.length - 1], e2 = versEcran(d[0], d[1]);
+        if (Math.hypot(e2[0] - p[0], e2[1] - p[1]) >= 1.2) pts.push([R[0], R[1], ev.pointerType === "pen" ? (ev.pressure || 0.5) : null]);
+      } else if (glisse.outil === "segment") {
+        if (ev.shiftKey) { // Maj : horizontal / vertical
+          var a = enCours.a; if (Math.abs(R[0] - a[0]) > Math.abs(R[1] - a[1])) R[1] = a[1]; else R[0] = a[0];
+        }
+        enCours.b = R;
+      } else if (glisse.outil === "gomme") gommer(p[0], p[1]);
+      else if (glisse.outil === "main") {
+        etat.cx = glisse.cx - (p[0] - glisse.depart[0]) / etat.unite;
+        etat.cy = glisse.cy + (p[1] - glisse.depart[1]) / etat.unite;
+      } else if (glisse.outil === "selection") {
+        var dp = glisse.deplacement;
+        if (dp) {
+          if (!dp.bouge) {
+            if (Math.hypot(p[0] - glisse.depart[0], p[1] - glisse.depart[1]) < 3) return;
+            // copies des objets déplacés : l'historique (↶) garde les anciens
+            memoriser();
+            choisis = choisis.map(function (o) { var c = JSON.parse(JSON.stringify(o)), i = etat.objets.indexOf(o); if (i >= 0) etat.objets[i] = c; return c; });
+            dp.bouge = true; dp.prec = dp.R0;
+          }
+          var dx = R[0] - dp.prec[0], dy = R[1] - dp.prec[1];
+          choisis.forEach(function (o) { deplacer(o, dx, dy); });
+          dp.prec = R;
+        } else if (cadre) cadre.b = p;
+      }
+    });
+    dessiner();
+  });
+
+  function finGlisse(e) {
+    if (!glisse || e.pointerId !== glisse.id) return;
+    if (enCours) {
+      var utile = enCours.type !== "segment" || Math.hypot(enCours.a[0] - enCours.b[0], enCours.a[1] - enCours.b[1]) * etat.unite > 2;
+      if (utile) { memoriser(); etat.objets.push(enCours); }
+      enCours = null;
+    }
+    if (glisse.outil === "main") zone.style.cursor = "";
+    if (glisse.outil === "selection" && cadre) {
+      selectionnerCadre(); cadre = null;
+      if (!choisis.length) avis("Aucun objet entièrement dans le cadre : tracez un cadre plus grand", true);
+    }
+    var g = glisse;
+    glisse = null;
+    if (g.depuisTexte) { // outil Texte sur un texte : corriger (simple clic) ou fin du déplacement
+      var bouge = g.deplacement && g.deplacement.bouge, t = choisis[0] || g.depuisTexte;
+      choisis = [];
+      if (!bouge) ouvrirTexte(null, t);
+    }
+    dessiner(); sauver(); majBoutons();
+  }
+  // outil Texte : un clic ailleurs que sur un texte commence un nouveau texte à l'endroit du clic
+  toile.addEventListener("click", function (e) {
+    if (etat.outil !== "texte") return;
+    if (texteClique) { texteClique = false; return; }
+    ouvrirTexte(position(e));
+  });
+  zone.addEventListener("pointerleave", function () { if (survol) { survol = null; dessiner(); } });
+  // outil Sélectionner : double-clic sur un texte pour le corriger
+  toile.addEventListener("dblclick", function (e) {
+    if (etat.outil !== "selection") return;
+    var o = objetSous(position(e), true);
+    if (o) { choisis = []; majBoutons(); ouvrirTexte(null, o); }
+  });
+  zone.addEventListener("pointerup", finGlisse);
+  zone.addEventListener("pointercancel", finGlisse);
+
+  // Molette : zoom autour du pointeur
+  zone.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    var p = position(e);
+    zoomer(e.deltaY < 0 ? 1.15 : 1 / 1.15, p);
+  }, { passive: false });
+
+  function zoomer(k, p) {
+    p = p || [L / 2, H / 2];
+    var avant = versRepere(p[0], p[1]);
+    etat.unite = Math.max(8, Math.min(400, etat.unite * k));
+    var apres = versRepere(p[0], p[1]);
+    etat.cx += avant[0] - apres[0]; etat.cy += avant[1] - apres[1];
+    dessiner(); sauver();
+  }
+
+  // ---------- Texte ----------
+  // le texte commence exactement au point cliqué (coin haut-gauche) ; Maj+Entrée : nouvelle ligne
+  var saisie = el("saisieTexte"), posTexte = null;
+  function ouvrirTexte(p, existant) {
+    terminerTexte();
+    var taille = existant ? Math.max(8, Math.round(existant.taille * etat.unite)) : Math.max(12, Math.round(etat.epaisseur * 2.5 + 12));
+    var coin = existant ? coinTexte(existant) : p;
+    posTexte = versRepere(coin[0], coin[1]);
+    enEdition = existant || null;
+    saisie.style.font = police(taille); saisie.style.lineHeight = "1.25";
+    saisie.style.color = existant ? existant.couleur : etat.couleur;
+    saisie.style.left = coin[0] + "px"; saisie.style.top = coin[1] + "px";
+    saisie.dataset.taille = taille; saisie.dataset.couleur = existant ? existant.couleur : etat.couleur;
+    saisie.value = existant ? (existant.source || existant.texte) : "";
+    saisie.style.display = "block";
+    ajusterSaisie(); dessiner();
+    // focus tout de suite (dans le geste de l'utilisateur : clavier des tablettes), puis vérifié
+    var fin = saisie.value.length;
+    saisie.focus(); saisie.setSelectionRange(fin, fin);
+    setTimeout(function () { if (saisie.style.display === "block" && document.activeElement !== saisie) { saisie.focus(); saisie.setSelectionRange(fin, fin); } }, 0);
+  }
+  function ajusterSaisie() {
+    var t = Number(saisie.dataset.taille), lignes = saisie.value.split("\n"), w = 0;
+    ctx.save(); ctx.font = police(t); lignes.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); }); ctx.restore();
+    saisie.style.width = Math.max(60, Math.ceil(w) + t) + "px";
+    saisie.style.height = Math.ceil(1.25 * t * lignes.length) + 2 + "px";
+  }
+  saisie.addEventListener("input", ajusterSaisie);
+  function annulerTexte() {
+    saisie.style.display = "none"; if (document.activeElement === saisie) saisie.blur();
+    posTexte = null; enEdition = null; dessiner();
+  }
+  function embellir(t) {
+    // x^2 → x², sqrt → √, pi → π, <= → ≤ …
+    var exp = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻","n":"ⁿ","+":"⁺" };
+    return t.replace(/\^\(?(-?[0-9n]+)\)?/g, function (m, g) { return g.split("").map(function (c) { return exp[c] || c; }).join(""); })
+      .replace(/sqrt/g, "√").replace(/\bpi\b/g, "π").replace(/<=>/g, "⇔").replace(/<=/g, "≤").replace(/>=/g, "≥").replace(/!=/g, "≠")
+      .replace(/->/g, "→").replace(/=>/g, "⇒").replace(/<=>/g, "⇔").replace(/\binf\b/g, "∞").replace(/\*/g, "×");
+  }
+  function terminerTexte() {
+    if (saisie.style.display !== "block") return;
+    var t = saisie.value.replace(/\s+$/, "");
+    saisie.style.display = "none";
+    if (document.activeElement === saisie) saisie.blur();  // les raccourcis clavier refonctionnent aussitôt
+    if (posTexte) {
+      var nouveau = t.trim() ? { type: "texte", haut: true, x: posTexte[0], y: posTexte[1], source: t, texte: t.split("\n").map(embellir).join("\n"),
+        couleur: saisie.dataset.couleur || etat.couleur, taille: Number(saisie.dataset.taille) / etat.unite } : null;
+      if (enEdition) {
+        var i = etat.objets.indexOf(enEdition);
+        if (i >= 0 && (!nouveau || nouveau.source !== (enEdition.source || enEdition.texte))) {
+          memoriser();
+          if (nouveau) etat.objets[i] = nouveau; else etat.objets.splice(i, 1); // texte vidé : effacé
+        }
+      } else if (nouveau) { memoriser(); etat.objets.push(nouveau); }
+      sauver(); majBoutons();
+    }
+    posTexte = null; enEdition = null; dessiner();
+  }
+  saisie.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); terminerTexte(); }
+    else if (e.key === "Escape") { e.preventDefault(); annulerTexte(); }
+    e.stopPropagation();
+  });
+  saisie.addEventListener("blur", terminerTexte);
+
+  // ---------- Barre d'outils ----------
+  function choisir(selecteur, attribut, valeur) {
+    document.querySelectorAll(selecteur).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute(attribut) === String(valeur))); });
+  }
+  function choisirOutil(o) {
+    terminerTexte();
+    etat.outil = o; choisir("[data-outil]", "data-outil", o);
+    zone.className = "zone outil-" + o; zone.style.cursor = "";
+    survol = null;
+    if (o !== "selection" && choisis.length) choisis = [];
+    majBoutons(); dessiner();
+    if (o === "selection") avis("Sélectionner : cliquez sur un objet, ou tracez un cadre autour d'une zone ; puis glissez pour déplacer, ou 🗑 pour effacer", false, 5000);
+    else if (o === "texte") avis("Texte : cliquez où le texte doit commencer ; cliquez sur un texte pour le corriger, glissez-le pour le déplacer", false, 5000);
+  }
+  document.querySelectorAll("[data-outil]").forEach(function (b) { b.addEventListener("click", function () { choisirOutil(b.dataset.outil); }); });
+  document.querySelectorAll("[data-couleur]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      etat.couleur = b.dataset.couleur; choisir("[data-couleur]", "data-couleur", etat.couleur);
+      if (choisis.length) { // sélection : elle prend la couleur choisie
+        memoriser();
+        choisis = choisis.map(function (o) { var c = JSON.parse(JSON.stringify(o)), i = etat.objets.indexOf(o); c.couleur = etat.couleur; if (i >= 0) etat.objets[i] = c; return c; });
+        sauver(); majBoutons(); dessiner(); return;
+      }
+      if (etat.outil === "gomme" || etat.outil === "main") choisirOutil("stylo");
+    });
+  });
+  document.querySelectorAll("[data-epaisseur]").forEach(function (b) {
+    b.addEventListener("click", function () { etat.epaisseur = Number(b.dataset.epaisseur); choisir("[data-epaisseur]", "data-epaisseur", etat.epaisseur); });
+  });
+  el("fond").addEventListener("change", function () { etat.fond = this.value; dessiner(); sauver(); });
+  el("zoomPlus").addEventListener("click", function () { zoomer(1.25); });
+  el("zoomMoins").addEventListener("click", function () { zoomer(1 / 1.25); });
+
+  function tracerCourbe() {
+    var champ = el("courbe"), t = champ.value.trim();
+    if (!t) return;
+    try {
+      var f = compiler(t);
+      champ.classList.remove("erreur"); champ.title = "Tracer une courbe dans le repère (couleur choisie)";
+      etat.courbes.push({ texte: t, couleur: etat.couleur, f: f });
+      if (etat.fond !== "repere") { etat.fond = "repere"; el("fond").value = "repere"; }
+      champ.value = ""; dessiner(); sauver();
+      avis("Courbe y = " + t + " tracée");
+    } catch (e) { champ.classList.add("erreur"); champ.title = e.message; avis("Expression non reconnue : " + e.message, true); }
+  }
+  el("tracer").addEventListener("click", tracerCourbe);
+  el("courbe").addEventListener("keydown", function (e) { if (e.key === "Enter") tracerCourbe(); e.stopPropagation(); });
+  el("courbe").addEventListener("input", function () { this.classList.remove("erreur"); });
+  el("sansCourbes").addEventListener("click", function () { etat.courbes = []; dessiner(); sauver(); });
+
+  function annuler() { if (!passe.length) return; futur.push(etat.objets); etat.objets = passe.pop(); choisis = []; dessiner(); sauver(); majBoutons(); }
+  function retablir() { if (!futur.length) return; passe.push(etat.objets); etat.objets = futur.pop(); choisis = []; dessiner(); sauver(); majBoutons(); }
+  el("annuler").addEventListener("click", annuler);
+  el("retablir").addEventListener("click", retablir);
+  el("supprimer").addEventListener("click", supprimerSelection);
+  el("selEffacer").addEventListener("click", supprimerSelection);
+  el("selFermer").addEventListener("click", function () { choisis = []; majBoutons(); dessiner(); });
+  el("selModifier").addEventListener("click", function () { var t = choisis[0]; choisis = []; majBoutons(); if (t) ouvrirTexte(null, t); });
+  el("toutEffacer").addEventListener("click", function () {
+    if (!etat.objets.length && !etat.courbes.length) return;
+    memoriser(); etat.objets = []; etat.courbes = []; choisis = []; dessiner(); sauver(); majBoutons();
+    avis("Ardoise effacée — ↶ pour revenir en arrière");
+  });
+  function majBoutons() { el("annuler").disabled = !passe.length; el("retablir").disabled = !futur.length; el("supprimer").disabled = !choisis.length; }
+
+  // ---------- Image ----------
+  // l'image ne montre pas les cadres de sélection
+  function imageBlob(rappel) { var s = choisis; choisis = []; survol = null; rendu(); toile.toBlob(function (b) { choisis = s; dessiner(); rappel(b); }, "image/png"); }
+  el("copier").addEventListener("click", function () {
+    terminerTexte();
+    if (!navigator.clipboard || !window.ClipboardItem) { avis("Copie impossible ici : utilisez « PNG »", true); return; }
+    try {
+      navigator.clipboard.write([new ClipboardItem({ "image/png": new Promise(function (ok) { imageBlob(ok); }) })])
+        .then(function () { avis("Image copiée : collez-la dans Word (Ctrl+V)"); }, function () { avis("Copie refusée : utilisez « PNG »", true); });
+    } catch (e) { avis("Copie impossible ici : utilisez « PNG »", true); }
+  });
+  el("enregistrer").addEventListener("click", function () {
+    terminerTexte();
+    var a = document.createElement("a"), s = choisis;
+    choisis = []; survol = null; rendu();
+    a.download = "ardoise.png"; a.href = toile.toDataURL("image/png");
+    choisis = s; dessiner();
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  el("pleinEcran").addEventListener("click", function () {
+    try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {}
+  });
+
+  var minuterie = null;
+  function avis(t, erreur, duree) {
+    var a = el("avis"); a.textContent = t; a.style.background = erreur ? "var(--rouge)" : "var(--vert)"; a.style.display = "block";
+    clearTimeout(minuterie); minuterie = setTimeout(function () { a.style.display = "none"; }, duree || 2600);
+  }
+
+  // ---------- Clavier ----------
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    var k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); if (e.shiftKey) retablir(); else annuler(); }
+    else if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); retablir(); }
+    else if ((e.ctrlKey || e.metaKey) && k === "a") { e.preventDefault(); choisirOutil("selection"); choisis = etat.objets.slice(); majBoutons(); dessiner(); }
+    else if ((k === "delete" || k === "backspace") && choisis.length) { e.preventDefault(); supprimerSelection(); }
+    else if (k === "escape" && choisis.length) { choisis = []; majBoutons(); dessiner(); }
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      var raccourcis = { v: "selection", p: "stylo", s: "surligneur", r: "segment", t: "texte", g: "gomme", d: "main" };
+      if (raccourcis[k]) choisirOutil(raccourcis[k]);
+    }
+  });
+
+  // ---------- Démarrage ----------
+  // Paramètres d'adresse : ?fond=repere&f=x^2-2;sin(x)&unite=50&neuve=1
+  charger();
+  var q = new URLSearchParams(location.search);
+  if (q.get("neuve")) { etat.objets = []; etat.courbes = []; etat.cx = 0; etat.cy = 0; }
+  if (q.get("fond")) etat.fond = q.get("fond");
+  if (q.get("unite")) etat.unite = Number(q.get("unite")) || etat.unite;
+  if (q.get("f")) {
+    var couleurs = ["#2a5db0", "#c0392b", "#2a7f6f", "#d9822b"];
+    etat.courbes = []; etat.fond = "repere"; etat.cx = 0; etat.cy = 0;
+    q.get("f").split(";").forEach(function (t, i) {
+      try { etat.courbes.push({ texte: t, couleur: couleurs[i % 4], f: compiler(t) }); } catch (e) {}
+    });
+  }
+  el("fond").value = etat.fond;
+  majBoutons();
+  window.addEventListener("resize", redimensionner);
+  if (window.ResizeObserver) new ResizeObserver(redimensionner).observe(zone);
+  redimensionner();
+  window.__ardoise = { etat: etat, choisis: function () { return choisis; }, boite: boite, versEcran: versEcran };
+})();
+</script>
+</body>
+</html>

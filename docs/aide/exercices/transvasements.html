@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mw-theme" content="Nombres">
+<title>Mesurer un volume avec deux seaux — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Mesurer un volume avec deux seaux » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p class="ex-tete">Exercice · Nombres · Terminale (maths expertes), supérieur</p>
+<h1>Mesurer un volume avec deux seaux</h1>
+<p class="notions"><b>Notions :</b> PGCD, égalité de Bézout, équation diophantienne ax + by = c, condition d'existence des solutions. <b>Macros :</b> <code>PGCD</code>, <code>bezout</code>, <code>diophlin</code>.</p>
+<p class="donnees"><span>Données <b id="num-variante">1</b> sur 20 : chaque jeu de données a sa propre correction, calculée par les macros.</span><button type="button" id="autres-donnees">Autres données</button></p>
+<div id="variantes">
+<div class="variante " data-n="1">
+<div class="enonce">
+<p>On dispose d'un seau de 16 litres, d'un seau de 12 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 16x + 12y = c.</li>
+<li>Peut-on obtenir 4 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 16x + 12y = 4.</li>
+<li>Peut-on obtenir 5 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(16,12)"><code>PGCD(16,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(16,12)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(16,12)"><code>bezout(16,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(16,12)">▶</button></span><span class="dit">Une égalité de Bézout : 16 × 1 + 12 × (−1) = 4.</span></li>
+<li><span class="exemple" data-saisie="diophlin(16,12,4,k)"><code>diophlin(16,12,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(16,12,4,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(16,12,5,k)"><code>diophlin(16,12,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(16,12,5,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(16%2C12)%22%2C%22bezout(16%2C12)%22%2C%22diophlin(16%2C12%2C4%2Ck)%22%2C%22diophlin(16%2C12%2C5%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 16 L dans la cuve (x négatif : on en retire) et y fois celui de 12 L, la cuve contient 16x + 12y litres.</li>
+<li>PGCD(16, 12) = 4, qui divise 4, et 16 × 1 + 12 × (−1) = 4. Par exemple, on verse une fois le seau de 16 L, puis on retire une fois le seau de 12 L : il reste 4 L.</li>
+<li>Les solutions sont x = 3k + 1, y = −4k − 1, k ∈ ℤ. Pour k = 0 : 16 × 1 + 12 × (−1) = 4, c'est-à-dire : on verse une fois le seau de 16 L, puis on retire une fois le seau de 12 L, la façon la plus rapide.</li>
+<li>4 ne divise pas 5 : 16x + 12y est toujours un multiple de 4, donc 5 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="2" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 21 litres, d'un seau de 9 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 21x + 9y = c.</li>
+<li>Peut-on obtenir 6 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 21x + 9y = 6.</li>
+<li>Peut-on obtenir 7 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(21,9)"><code>PGCD(21,9)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(21,9)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(21,9)"><code>bezout(21,9)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(21,9)">▶</button></span><span class="dit">Une égalité de Bézout : 21 × 1 + 9 × (−2) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(21,9,6,k)"><code>diophlin(21,9,6,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(21,9,6,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(21,9,7,k)"><code>diophlin(21,9,7,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(21,9,7,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(21%2C9)%22%2C%22bezout(21%2C9)%22%2C%22diophlin(21%2C9%2C6%2Ck)%22%2C%22diophlin(21%2C9%2C7%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 21 L dans la cuve (x négatif : on en retire) et y fois celui de 9 L, la cuve contient 21x + 9y litres.</li>
+<li>PGCD(21, 9) = 3, qui divise 6, et 21 × 1 + 9 × (−2) = 3. En multipliant par 2 : 21 × 2 + 9 × (−4) = 6. Par exemple, on verse 2 fois le seau de 21 L, puis on retire 4 fois le seau de 9 L : il reste 6 L.</li>
+<li>Les solutions sont x = 3k + 2, y = −7k − 4, k ∈ ℤ. Pour k = −1 : 21 × (−1) + 9 × 3 = 6, c'est-à-dire : on verse 3 fois le seau de 9 L, puis on retire une fois le seau de 21 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 7 : 21x + 9y est toujours un multiple de 3, donc 7 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="3" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 28 litres, d'un seau de 24 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 28x + 24y = c.</li>
+<li>Peut-on obtenir 12 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 28x + 24y = 12.</li>
+<li>Peut-on obtenir 13 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(28,24)"><code>PGCD(28,24)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(28,24)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(28,24)"><code>bezout(28,24)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(28,24)">▶</button></span><span class="dit">Une égalité de Bézout : 28 × 1 + 24 × (−1) = 4.</span></li>
+<li><span class="exemple" data-saisie="diophlin(28,24,12,k)"><code>diophlin(28,24,12,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(28,24,12,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(28,24,13,k)"><code>diophlin(28,24,13,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(28,24,13,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(28%2C24)%22%2C%22bezout(28%2C24)%22%2C%22diophlin(28%2C24%2C12%2Ck)%22%2C%22diophlin(28%2C24%2C13%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 28 L dans la cuve (x négatif : on en retire) et y fois celui de 24 L, la cuve contient 28x + 24y litres.</li>
+<li>PGCD(28, 24) = 4, qui divise 12, et 28 × 1 + 24 × (−1) = 4. En multipliant par 3 : 28 × 3 + 24 × (−3) = 12. Par exemple, on verse 3 fois le seau de 28 L, puis on retire 3 fois le seau de 24 L : il reste 12 L.</li>
+<li>Les solutions sont x = 6k + 3, y = −7k − 3, k ∈ ℤ. Pour k = 0 : 28 × 3 + 24 × (−3) = 12, c'est-à-dire : on verse 3 fois le seau de 28 L, puis on retire 3 fois le seau de 24 L, la façon la plus rapide.</li>
+<li>4 ne divise pas 13 : 28x + 24y est toujours un multiple de 4, donc 13 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="4" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 24 litres, d'un seau de 10 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 24x + 10y = c.</li>
+<li>Peut-on obtenir 2 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 24x + 10y = 2.</li>
+<li>Peut-on obtenir 3 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(24,10)"><code>PGCD(24,10)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(24,10)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(24,10)"><code>bezout(24,10)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(24,10)">▶</button></span><span class="dit">Une égalité de Bézout : 24 × (−2) + 10 × 5 = 2.</span></li>
+<li><span class="exemple" data-saisie="diophlin(24,10,2,k)"><code>diophlin(24,10,2,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(24,10,2,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(24,10,3,k)"><code>diophlin(24,10,3,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(24,10,3,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(24%2C10)%22%2C%22bezout(24%2C10)%22%2C%22diophlin(24%2C10%2C2%2Ck)%22%2C%22diophlin(24%2C10%2C3%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 24 L dans la cuve (x négatif : on en retire) et y fois celui de 10 L, la cuve contient 24x + 10y litres.</li>
+<li>PGCD(24, 10) = 2, qui divise 2, et 24 × (−2) + 10 × 5 = 2. Par exemple, on verse 5 fois le seau de 10 L, puis on retire 2 fois le seau de 24 L : il reste 2 L.</li>
+<li>Les solutions sont x = 5k − 2, y = −12k + 5, k ∈ ℤ. Pour k = 0 : 24 × (−2) + 10 × 5 = 2, c'est-à-dire : on verse 5 fois le seau de 10 L, puis on retire 2 fois le seau de 24 L, la façon la plus rapide.</li>
+<li>2 ne divise pas 3 : 24x + 10y est toujours un multiple de 2, donc 3 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="5" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 9 litres, d'un seau de 6 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 9x + 6y = c.</li>
+<li>Peut-on obtenir 3 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 9x + 6y = 3.</li>
+<li>Peut-on obtenir 5 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(9,6)"><code>PGCD(9,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(9,6)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(9,6)"><code>bezout(9,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(9,6)">▶</button></span><span class="dit">Une égalité de Bézout : 9 × 1 + 6 × (−1) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(9,6,3,k)"><code>diophlin(9,6,3,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(9,6,3,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(9,6,5,k)"><code>diophlin(9,6,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(9,6,5,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(9%2C6)%22%2C%22bezout(9%2C6)%22%2C%22diophlin(9%2C6%2C3%2Ck)%22%2C%22diophlin(9%2C6%2C5%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 9 L dans la cuve (x négatif : on en retire) et y fois celui de 6 L, la cuve contient 9x + 6y litres.</li>
+<li>PGCD(9, 6) = 3, qui divise 3, et 9 × 1 + 6 × (−1) = 3. Par exemple, on verse une fois le seau de 9 L, puis on retire une fois le seau de 6 L : il reste 3 L.</li>
+<li>Les solutions sont x = 2k + 1, y = −3k − 1, k ∈ ℤ. Pour k = 0 : 9 × 1 + 6 × (−1) = 3, c'est-à-dire : on verse une fois le seau de 9 L, puis on retire une fois le seau de 6 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 5 : 9x + 6y est toujours un multiple de 3, donc 5 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="6" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 15 litres, d'un seau de 10 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 15x + 10y = c.</li>
+<li>Peut-on obtenir 5 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 15x + 10y = 5.</li>
+<li>Peut-on obtenir 9 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(15,10)"><code>PGCD(15,10)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(15,10)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(15,10)"><code>bezout(15,10)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(15,10)">▶</button></span><span class="dit">Une égalité de Bézout : 15 × 1 + 10 × (−1) = 5.</span></li>
+<li><span class="exemple" data-saisie="diophlin(15,10,5,k)"><code>diophlin(15,10,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(15,10,5,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(15,10,9,k)"><code>diophlin(15,10,9,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(15,10,9,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(15%2C10)%22%2C%22bezout(15%2C10)%22%2C%22diophlin(15%2C10%2C5%2Ck)%22%2C%22diophlin(15%2C10%2C9%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 15 L dans la cuve (x négatif : on en retire) et y fois celui de 10 L, la cuve contient 15x + 10y litres.</li>
+<li>PGCD(15, 10) = 5, qui divise 5, et 15 × 1 + 10 × (−1) = 5. Par exemple, on verse une fois le seau de 15 L, puis on retire une fois le seau de 10 L : il reste 5 L.</li>
+<li>Les solutions sont x = 2k + 1, y = −3k − 1, k ∈ ℤ. Pour k = 0 : 15 × 1 + 10 × (−1) = 5, c'est-à-dire : on verse une fois le seau de 15 L, puis on retire une fois le seau de 10 L, la façon la plus rapide.</li>
+<li>5 ne divise pas 9 : 15x + 10y est toujours un multiple de 5, donc 9 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="7" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 20 litres, d'un seau de 12 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 20x + 12y = c.</li>
+<li>Peut-on obtenir 4 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 20x + 12y = 4.</li>
+<li>Peut-on obtenir 6 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(20,12)"><code>PGCD(20,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(20,12)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(20,12)"><code>bezout(20,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(20,12)">▶</button></span><span class="dit">Une égalité de Bézout : 20 × (−1) + 12 × 2 = 4.</span></li>
+<li><span class="exemple" data-saisie="diophlin(20,12,4,k)"><code>diophlin(20,12,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(20,12,4,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(20,12,6,k)"><code>diophlin(20,12,6,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(20,12,6,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(20%2C12)%22%2C%22bezout(20%2C12)%22%2C%22diophlin(20%2C12%2C4%2Ck)%22%2C%22diophlin(20%2C12%2C6%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 20 L dans la cuve (x négatif : on en retire) et y fois celui de 12 L, la cuve contient 20x + 12y litres.</li>
+<li>PGCD(20, 12) = 4, qui divise 4, et 20 × (−1) + 12 × 2 = 4. Par exemple, on verse 2 fois le seau de 12 L, puis on retire une fois le seau de 20 L : il reste 4 L.</li>
+<li>Les solutions sont x = 3k − 1, y = −5k + 2, k ∈ ℤ. Pour k = 0 : 20 × (−1) + 12 × 2 = 4, c'est-à-dire : on verse 2 fois le seau de 12 L, puis on retire une fois le seau de 20 L, la façon la plus rapide.</li>
+<li>4 ne divise pas 6 : 20x + 12y est toujours un multiple de 4, donc 6 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="8" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 22 litres, d'un seau de 12 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 22x + 12y = c.</li>
+<li>Peut-on obtenir 6 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 22x + 12y = 6.</li>
+<li>Peut-on obtenir 7 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(22,12)"><code>PGCD(22,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(22,12)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(22,12)"><code>bezout(22,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(22,12)">▶</button></span><span class="dit">Une égalité de Bézout : 22 × (−1) + 12 × 2 = 2.</span></li>
+<li><span class="exemple" data-saisie="diophlin(22,12,6,k)"><code>diophlin(22,12,6,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(22,12,6,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(22,12,7,k)"><code>diophlin(22,12,7,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(22,12,7,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(22%2C12)%22%2C%22bezout(22%2C12)%22%2C%22diophlin(22%2C12%2C6%2Ck)%22%2C%22diophlin(22%2C12%2C7%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 22 L dans la cuve (x négatif : on en retire) et y fois celui de 12 L, la cuve contient 22x + 12y litres.</li>
+<li>PGCD(22, 12) = 2, qui divise 6, et 22 × (−1) + 12 × 2 = 2. En multipliant par 3 : 22 × (−3) + 12 × 6 = 6. Par exemple, on verse 6 fois le seau de 12 L, puis on retire 3 fois le seau de 22 L : il reste 6 L.</li>
+<li>Les solutions sont x = 6k − 3, y = −11k + 6, k ∈ ℤ. Pour k = 1 : 22 × 3 + 12 × (−5) = 6, c'est-à-dire : on verse 3 fois le seau de 22 L, puis on retire 5 fois le seau de 12 L, la façon la plus rapide.</li>
+<li>2 ne divise pas 7 : 22x + 12y est toujours un multiple de 2, donc 7 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="9" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 16 litres, d'un seau de 6 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 16x + 6y = c.</li>
+<li>Peut-on obtenir 4 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 16x + 6y = 4.</li>
+<li>Peut-on obtenir 5 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(16,6)"><code>PGCD(16,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(16,6)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(16,6)"><code>bezout(16,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(16,6)">▶</button></span><span class="dit">Une égalité de Bézout : 16 × (−1) + 6 × 3 = 2.</span></li>
+<li><span class="exemple" data-saisie="diophlin(16,6,4,k)"><code>diophlin(16,6,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(16,6,4,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(16,6,5,k)"><code>diophlin(16,6,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(16,6,5,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(16%2C6)%22%2C%22bezout(16%2C6)%22%2C%22diophlin(16%2C6%2C4%2Ck)%22%2C%22diophlin(16%2C6%2C5%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 16 L dans la cuve (x négatif : on en retire) et y fois celui de 6 L, la cuve contient 16x + 6y litres.</li>
+<li>PGCD(16, 6) = 2, qui divise 4, et 16 × (−1) + 6 × 3 = 2. En multipliant par 2 : 16 × (−2) + 6 × 6 = 4. Par exemple, on verse 6 fois le seau de 6 L, puis on retire 2 fois le seau de 16 L : il reste 4 L.</li>
+<li>Les solutions sont x = 3k − 2, y = −8k + 6, k ∈ ℤ. Pour k = 1 : 16 × 1 + 6 × (−2) = 4, c'est-à-dire : on verse une fois le seau de 16 L, puis on retire 2 fois le seau de 6 L, la façon la plus rapide.</li>
+<li>2 ne divise pas 5 : 16x + 6y est toujours un multiple de 2, donc 5 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="10" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 26 litres, d'un seau de 8 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 26x + 8y = c.</li>
+<li>Peut-on obtenir 4 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 26x + 8y = 4.</li>
+<li>Peut-on obtenir 5 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(26,8)"><code>PGCD(26,8)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(26,8)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(26,8)"><code>bezout(26,8)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(26,8)">▶</button></span><span class="dit">Une égalité de Bézout : 26 × 1 + 8 × (−3) = 2.</span></li>
+<li><span class="exemple" data-saisie="diophlin(26,8,4,k)"><code>diophlin(26,8,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(26,8,4,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(26,8,5,k)"><code>diophlin(26,8,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(26,8,5,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(26%2C8)%22%2C%22bezout(26%2C8)%22%2C%22diophlin(26%2C8%2C4%2Ck)%22%2C%22diophlin(26%2C8%2C5%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 26 L dans la cuve (x négatif : on en retire) et y fois celui de 8 L, la cuve contient 26x + 8y litres.</li>
+<li>PGCD(26, 8) = 2, qui divise 4, et 26 × 1 + 8 × (−3) = 2. En multipliant par 2 : 26 × 2 + 8 × (−6) = 4. Par exemple, on verse 2 fois le seau de 26 L, puis on retire 6 fois le seau de 8 L : il reste 4 L.</li>
+<li>Les solutions sont x = 4k + 2, y = −13k − 6, k ∈ ℤ. Pour k = 0 : 26 × 2 + 8 × (−6) = 4, c'est-à-dire : on verse 2 fois le seau de 26 L, puis on retire 6 fois le seau de 8 L, la façon la plus rapide.</li>
+<li>2 ne divise pas 5 : 26x + 8y est toujours un multiple de 2, donc 5 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="11" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 12 litres, d'un seau de 9 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 12x + 9y = c.</li>
+<li>Peut-on obtenir 3 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 12x + 9y = 3.</li>
+<li>Peut-on obtenir 4 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(12,9)"><code>PGCD(12,9)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(12,9)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(12,9)"><code>bezout(12,9)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(12,9)">▶</button></span><span class="dit">Une égalité de Bézout : 12 × 1 + 9 × (−1) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(12,9,3,k)"><code>diophlin(12,9,3,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(12,9,3,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(12,9,4,k)"><code>diophlin(12,9,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(12,9,4,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(12%2C9)%22%2C%22bezout(12%2C9)%22%2C%22diophlin(12%2C9%2C3%2Ck)%22%2C%22diophlin(12%2C9%2C4%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 12 L dans la cuve (x négatif : on en retire) et y fois celui de 9 L, la cuve contient 12x + 9y litres.</li>
+<li>PGCD(12, 9) = 3, qui divise 3, et 12 × 1 + 9 × (−1) = 3. Par exemple, on verse une fois le seau de 12 L, puis on retire une fois le seau de 9 L : il reste 3 L.</li>
+<li>Les solutions sont x = 3k + 1, y = −4k − 1, k ∈ ℤ. Pour k = 0 : 12 × 1 + 9 × (−1) = 3, c'est-à-dire : on verse une fois le seau de 12 L, puis on retire une fois le seau de 9 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 4 : 12x + 9y est toujours un multiple de 3, donc 4 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="12" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 27 litres, d'un seau de 12 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 27x + 12y = c.</li>
+<li>Peut-on obtenir 9 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 27x + 12y = 9.</li>
+<li>Peut-on obtenir 10 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(27,12)"><code>PGCD(27,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(27,12)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(27,12)"><code>bezout(27,12)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(27,12)">▶</button></span><span class="dit">Une égalité de Bézout : 27 × 1 + 12 × (−2) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(27,12,9,k)"><code>diophlin(27,12,9,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(27,12,9,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(27,12,10,k)"><code>diophlin(27,12,10,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(27,12,10,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(27%2C12)%22%2C%22bezout(27%2C12)%22%2C%22diophlin(27%2C12%2C9%2Ck)%22%2C%22diophlin(27%2C12%2C10%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 27 L dans la cuve (x négatif : on en retire) et y fois celui de 12 L, la cuve contient 27x + 12y litres.</li>
+<li>PGCD(27, 12) = 3, qui divise 9, et 27 × 1 + 12 × (−2) = 3. En multipliant par 3 : 27 × 3 + 12 × (−6) = 9. Par exemple, on verse 3 fois le seau de 27 L, puis on retire 6 fois le seau de 12 L : il reste 9 L.</li>
+<li>Les solutions sont x = 4k + 3, y = −9k − 6, k ∈ ℤ. Pour k = −1 : 27 × (−1) + 12 × 3 = 9, c'est-à-dire : on verse 3 fois le seau de 12 L, puis on retire une fois le seau de 27 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 10 : 27x + 12y est toujours un multiple de 3, donc 10 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="13" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 15 litres, d'un seau de 6 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 15x + 6y = c.</li>
+<li>Peut-on obtenir 3 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 15x + 6y = 3.</li>
+<li>Peut-on obtenir 5 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(15,6)"><code>PGCD(15,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(15,6)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(15,6)"><code>bezout(15,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(15,6)">▶</button></span><span class="dit">Une égalité de Bézout : 15 × 1 + 6 × (−2) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(15,6,3,k)"><code>diophlin(15,6,3,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(15,6,3,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(15,6,5,k)"><code>diophlin(15,6,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(15,6,5,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(15%2C6)%22%2C%22bezout(15%2C6)%22%2C%22diophlin(15%2C6%2C3%2Ck)%22%2C%22diophlin(15%2C6%2C5%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 15 L dans la cuve (x négatif : on en retire) et y fois celui de 6 L, la cuve contient 15x + 6y litres.</li>
+<li>PGCD(15, 6) = 3, qui divise 3, et 15 × 1 + 6 × (−2) = 3. Par exemple, on verse une fois le seau de 15 L, puis on retire 2 fois le seau de 6 L : il reste 3 L.</li>
+<li>Les solutions sont x = 2k + 1, y = −5k − 2, k ∈ ℤ. Pour k = 0 : 15 × 1 + 6 × (−2) = 3, c'est-à-dire : on verse une fois le seau de 15 L, puis on retire 2 fois le seau de 6 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 5 : 15x + 6y est toujours un multiple de 3, donc 5 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="14" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 25 litres, d'un seau de 15 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 25x + 15y = c.</li>
+<li>Peut-on obtenir 5 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 25x + 15y = 5.</li>
+<li>Peut-on obtenir 7 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(25,15)"><code>PGCD(25,15)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(25,15)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(25,15)"><code>bezout(25,15)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(25,15)">▶</button></span><span class="dit">Une égalité de Bézout : 25 × (−1) + 15 × 2 = 5.</span></li>
+<li><span class="exemple" data-saisie="diophlin(25,15,5,k)"><code>diophlin(25,15,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(25,15,5,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(25,15,7,k)"><code>diophlin(25,15,7,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(25,15,7,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(25%2C15)%22%2C%22bezout(25%2C15)%22%2C%22diophlin(25%2C15%2C5%2Ck)%22%2C%22diophlin(25%2C15%2C7%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 25 L dans la cuve (x négatif : on en retire) et y fois celui de 15 L, la cuve contient 25x + 15y litres.</li>
+<li>PGCD(25, 15) = 5, qui divise 5, et 25 × (−1) + 15 × 2 = 5. Par exemple, on verse 2 fois le seau de 15 L, puis on retire une fois le seau de 25 L : il reste 5 L.</li>
+<li>Les solutions sont x = 3k − 1, y = −5k + 2, k ∈ ℤ. Pour k = 0 : 25 × (−1) + 15 × 2 = 5, c'est-à-dire : on verse 2 fois le seau de 15 L, puis on retire une fois le seau de 25 L, la façon la plus rapide.</li>
+<li>5 ne divise pas 7 : 25x + 15y est toujours un multiple de 5, donc 7 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="15" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 20 litres, d'un seau de 8 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 20x + 8y = c.</li>
+<li>Peut-on obtenir 4 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 20x + 8y = 4.</li>
+<li>Peut-on obtenir 5 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(20,8)"><code>PGCD(20,8)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(20,8)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(20,8)"><code>bezout(20,8)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(20,8)">▶</button></span><span class="dit">Une égalité de Bézout : 20 × 1 + 8 × (−2) = 4.</span></li>
+<li><span class="exemple" data-saisie="diophlin(20,8,4,k)"><code>diophlin(20,8,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(20,8,4,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(20,8,5,k)"><code>diophlin(20,8,5,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(20,8,5,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(20%2C8)%22%2C%22bezout(20%2C8)%22%2C%22diophlin(20%2C8%2C4%2Ck)%22%2C%22diophlin(20%2C8%2C5%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 20 L dans la cuve (x négatif : on en retire) et y fois celui de 8 L, la cuve contient 20x + 8y litres.</li>
+<li>PGCD(20, 8) = 4, qui divise 4, et 20 × 1 + 8 × (−2) = 4. Par exemple, on verse une fois le seau de 20 L, puis on retire 2 fois le seau de 8 L : il reste 4 L.</li>
+<li>Les solutions sont x = 2k + 1, y = −5k − 2, k ∈ ℤ. Pour k = 0 : 20 × 1 + 8 × (−2) = 4, c'est-à-dire : on verse une fois le seau de 20 L, puis on retire 2 fois le seau de 8 L, la façon la plus rapide.</li>
+<li>4 ne divise pas 5 : 20x + 8y est toujours un multiple de 4, donc 5 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="16" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 21 litres, d'un seau de 6 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 21x + 6y = c.</li>
+<li>Peut-on obtenir 3 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 21x + 6y = 3.</li>
+<li>Peut-on obtenir 4 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(21,6)"><code>PGCD(21,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(21,6)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(21,6)"><code>bezout(21,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(21,6)">▶</button></span><span class="dit">Une égalité de Bézout : 21 × 1 + 6 × (−3) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(21,6,3,k)"><code>diophlin(21,6,3,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(21,6,3,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(21,6,4,k)"><code>diophlin(21,6,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(21,6,4,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(21%2C6)%22%2C%22bezout(21%2C6)%22%2C%22diophlin(21%2C6%2C3%2Ck)%22%2C%22diophlin(21%2C6%2C4%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 21 L dans la cuve (x négatif : on en retire) et y fois celui de 6 L, la cuve contient 21x + 6y litres.</li>
+<li>PGCD(21, 6) = 3, qui divise 3, et 21 × 1 + 6 × (−3) = 3. Par exemple, on verse une fois le seau de 21 L, puis on retire 3 fois le seau de 6 L : il reste 3 L.</li>
+<li>Les solutions sont x = 2k + 1, y = −7k − 3, k ∈ ℤ. Pour k = 0 : 21 × 1 + 6 × (−3) = 3, c'est-à-dire : on verse une fois le seau de 21 L, puis on retire 3 fois le seau de 6 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 4 : 21x + 6y est toujours un multiple de 3, donc 4 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="17" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 27 litres, d'un seau de 6 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 27x + 6y = c.</li>
+<li>Peut-on obtenir 3 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 27x + 6y = 3.</li>
+<li>Peut-on obtenir 4 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(27,6)"><code>PGCD(27,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(27,6)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(27,6)"><code>bezout(27,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(27,6)">▶</button></span><span class="dit">Une égalité de Bézout : 27 × 1 + 6 × (−4) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(27,6,3,k)"><code>diophlin(27,6,3,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(27,6,3,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(27,6,4,k)"><code>diophlin(27,6,4,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(27,6,4,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(27%2C6)%22%2C%22bezout(27%2C6)%22%2C%22diophlin(27%2C6%2C3%2Ck)%22%2C%22diophlin(27%2C6%2C4%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 27 L dans la cuve (x négatif : on en retire) et y fois celui de 6 L, la cuve contient 27x + 6y litres.</li>
+<li>PGCD(27, 6) = 3, qui divise 3, et 27 × 1 + 6 × (−4) = 3. Par exemple, on verse une fois le seau de 27 L, puis on retire 4 fois le seau de 6 L : il reste 3 L.</li>
+<li>Les solutions sont x = 2k + 1, y = −9k − 4, k ∈ ℤ. Pour k = 0 : 27 × 1 + 6 × (−4) = 3, c'est-à-dire : on verse une fois le seau de 27 L, puis on retire 4 fois le seau de 6 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 4 : 27x + 6y est toujours un multiple de 3, donc 4 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="18" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 26 litres, d'un seau de 10 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 26x + 10y = c.</li>
+<li>Peut-on obtenir 6 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 26x + 10y = 6.</li>
+<li>Peut-on obtenir 7 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(26,10)"><code>PGCD(26,10)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(26,10)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(26,10)"><code>bezout(26,10)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(26,10)">▶</button></span><span class="dit">Une égalité de Bézout : 26 × 2 + 10 × (−5) = 2.</span></li>
+<li><span class="exemple" data-saisie="diophlin(26,10,6,k)"><code>diophlin(26,10,6,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(26,10,6,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(26,10,7,k)"><code>diophlin(26,10,7,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(26,10,7,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(26%2C10)%22%2C%22bezout(26%2C10)%22%2C%22diophlin(26%2C10%2C6%2Ck)%22%2C%22diophlin(26%2C10%2C7%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 26 L dans la cuve (x négatif : on en retire) et y fois celui de 10 L, la cuve contient 26x + 10y litres.</li>
+<li>PGCD(26, 10) = 2, qui divise 6, et 26 × 2 + 10 × (−5) = 2. En multipliant par 3 : 26 × 6 + 10 × (−15) = 6. Par exemple, on verse 6 fois le seau de 26 L, puis on retire 15 fois le seau de 10 L : il reste 6 L.</li>
+<li>Les solutions sont x = 5k + 6, y = −13k − 15, k ∈ ℤ. Pour k = −1 : 26 × 1 + 10 × (−2) = 6, c'est-à-dire : on verse une fois le seau de 26 L, puis on retire 2 fois le seau de 10 L, la façon la plus rapide.</li>
+<li>2 ne divise pas 7 : 26x + 10y est toujours un multiple de 2, donc 7 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="19" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 18 litres, d'un seau de 15 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 18x + 15y = c.</li>
+<li>Peut-on obtenir 9 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 18x + 15y = 9.</li>
+<li>Peut-on obtenir 11 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(18,15)"><code>PGCD(18,15)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(18,15)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(18,15)"><code>bezout(18,15)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(18,15)">▶</button></span><span class="dit">Une égalité de Bézout : 18 × 1 + 15 × (−1) = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(18,15,9,k)"><code>diophlin(18,15,9,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(18,15,9,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(18,15,11,k)"><code>diophlin(18,15,11,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(18,15,11,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(18%2C15)%22%2C%22bezout(18%2C15)%22%2C%22diophlin(18%2C15%2C9%2Ck)%22%2C%22diophlin(18%2C15%2C11%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 18 L dans la cuve (x négatif : on en retire) et y fois celui de 15 L, la cuve contient 18x + 15y litres.</li>
+<li>PGCD(18, 15) = 3, qui divise 9, et 18 × 1 + 15 × (−1) = 3. En multipliant par 3 : 18 × 3 + 15 × (−3) = 9. Par exemple, on verse 3 fois le seau de 18 L, puis on retire 3 fois le seau de 15 L : il reste 9 L.</li>
+<li>Les solutions sont x = 5k + 3, y = −6k − 3, k ∈ ℤ. Pour k = −1 : 18 × (−2) + 15 × 3 = 9, c'est-à-dire : on verse 3 fois le seau de 15 L, puis on retire 2 fois le seau de 18 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 11 : 18x + 15y est toujours un multiple de 3, donc 11 L est impossible.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="20" hidden>
+<div class="enonce">
+<p>On dispose d'un seau de 24 litres, d'un seau de 9 litres, d'une cuve vide et d'un robinet. On peut remplir un seau au robinet et le vider dans la cuve, ou remplir un seau dans la cuve et le vider dehors.</p>
+<ol>
+<li>Expliquer pourquoi obtenir exactement c litres dans la cuve revient à trouver des entiers x et y tels que 24x + 9y = c.</li>
+<li>Peut-on obtenir 6 litres ? Proposer une manière de faire.</li>
+<li>Donner toutes les solutions de 24x + 9y = 6.</li>
+<li>Peut-on obtenir 8 litres ?</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="PGCD(24,9)"><code>PGCD(24,9)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer PGCD(24,9)">▶</button></span></li>
+<li><span class="exemple" data-saisie="bezout(24,9)"><code>bezout(24,9)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer bezout(24,9)">▶</button></span><span class="dit">Une égalité de Bézout : 24 × (−1) + 9 × 3 = 3.</span></li>
+<li><span class="exemple" data-saisie="diophlin(24,9,6,k)"><code>diophlin(24,9,6,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(24,9,6,k)">▶</button></span><span class="dit">Toutes les solutions, k entier relatif quelconque.</span></li>
+<li><span class="exemple" data-saisie="diophlin(24,9,8,k)"><code>diophlin(24,9,8,k)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer diophlin(24,9,8,k)">▶</button></span><span class="dit">Réponse vide : aucune solution.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22PGCD(24%2C9)%22%2C%22bezout(24%2C9)%22%2C%22diophlin(24%2C9%2C6%2Ck)%22%2C%22diophlin(24%2C9%2C8%2Ck)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>Si l'on verse x fois le seau de 24 L dans la cuve (x négatif : on en retire) et y fois celui de 9 L, la cuve contient 24x + 9y litres.</li>
+<li>PGCD(24, 9) = 3, qui divise 6, et 24 × (−1) + 9 × 3 = 3. En multipliant par 2 : 24 × (−2) + 9 × 6 = 6. Par exemple, on verse 6 fois le seau de 9 L, puis on retire 2 fois le seau de 24 L : il reste 6 L.</li>
+<li>Les solutions sont x = 3k − 2, y = −8k + 6, k ∈ ℤ. Pour k = 1 : 24 × 1 + 9 × (−2) = 6, c'est-à-dire : on verse une fois le seau de 24 L, puis on retire 2 fois le seau de 9 L, la façon la plus rapide.</li>
+<li>3 ne divise pas 8 : 24x + 9y est toujours un multiple de 3, donc 8 L est impossible.</li>
+</ol>
+</details>
+</div>
+</div>
+<p class="aretenir"><b>À retenir.</b> L'équation ax + by = c a des solutions entières si et seulement si PGCD(a, b) divise c ; l'égalité de Bézout fournit une solution particulière, et toutes les autres s'en déduisent. La macro donne directement la famille complète : à l'élève de choisir la plus pratique.</p>
+<p class="voir aretenir"><b>Fiches d'aide :</b> <a href="../nombres/arithmetique/pgcd.html">PGCD</a> · <a href="../nombres/arithmetique/egalite-de-bezout.html">Égalité de Bézout</a> · <a href="../nombres/equations/equation-diophantienne-lineaire.html">Équation diophantienne linéaire</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur une étape, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script>
+// une variante au hasard (ou celle de l'adresse : …#donnees=7) ; « Autres données » passe à la suivante
+(function () {
+  const boite = document.getElementById('variantes');
+  const toutes = [...boite.querySelectorAll('.variante')];
+  const nb = Math.max(...toutes.map(v => +v.dataset.n));
+  const montrer = n => {
+    toutes.forEach(v => { v.hidden = +v.dataset.n !== n; });
+    document.getElementById('num-variante').textContent = n;
+    history.replaceState(null, '', '#donnees=' + n);
+    const visibles = toutes.filter(v => !v.hidden);
+    const champ = document.getElementById('saisie'), premier = visibles.map(v => v.querySelector('.exemple')).find(x => x);
+    if (champ && premier) { champ.value = ''; champ.placeholder = premier.dataset.saisie; }
+    const f = visibles.find(v => v.dataset.figure);
+    if (f && window.mwFigure) window.mwFigure(JSON.parse(f.dataset.figure));
+  };
+  const m = /donnees=(\d+)/.exec(location.hash);
+  let n = m && +m[1] >= 1 && +m[1] <= nb ? +m[1] : 1 + Math.floor(Math.random() * nb);
+  montrer(n);
+  document.getElementById('autres-donnees').addEventListener('click', () => { n = n % nb + 1; montrer(n); });
+})();
+</script>
+<script src="../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

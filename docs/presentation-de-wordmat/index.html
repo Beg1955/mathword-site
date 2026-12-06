@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Présentation de Wordmat – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/presentation-de-wordmat/">
+<meta property="og:title" content="Présentation de Wordmat">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/presentation-de-wordmat/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Bien démarrer avec WordMat</p>
+<h1>Présentation de Wordmat</h1>
+<p class="date">Publié le 2 avril 2025</p>
+<figure class="illustration"><img src="../medias/2025/04/presentation-de-Wordmat.webp" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous montre quelques aspects qui utilisent le bouton calculate de Wordmat.</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=vB9DLcpF0sQ" data-youtube="vB9DLcpF0sQ" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/vB9DLcpF0sQ/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>On peut compléter cette présentation de certaines fonctionnalités de Wordmat en montrant qu’il n’est pas nécessaire le plus souvent de passer par le bouton « Calculate ».</p><p>Par exemple, en utilisant ici systématiquement le raccourci clavier Alt + B, on a pour un développement :</p>
+<div class="formules">\[\mathit{expand}((2x+3)^5)=810\cdot x+32\cdot x^5+240\cdot x^4+720\cdot x^3+1080\cdot x^2+243\]</div>
+<p>L’écriture rendue par Maxima est souvent déroutante. Nous verrons comment y remédier quand c’est possible.</p><p>Geogebra donne un résultat visuellement plus  satisfaisant :</p>
+<div class="formules">\[\mathit{expand}((2x+3)^5)=32x^5+240x^4+720x^3+1080x^2+810x+243\]</div>
+<p>Examinons ce qui se passe pour une factorisation.</p><p>Pour Maxima :</p>
+<div class="formules">\[\mathit{factor}\left(\frac{x-1}{x+1}-(x^2-1)\right)=-\left(\frac{(x-1)\cdot x\cdot(x+2)}{x+1}\right)\]</div>
+<p>Dans GeoGebra, nous allons voir que c’est moins satisfaisant</p>
+<div class="formules">\[\mathit{factor}\left(\frac{x-1}{x+1}-(x^2-1)\right)=\frac{-x^3-x^2+2x}{x+1}\]</div>
+<p>Nous allons examiner ce qui se passe entre Maxima et GeoGebra pour la dérivée. Là encore le choix ne va pas de soi.</p>
+<div class="formules">\[\mathit{diff}(\tan(x),x,4)=8\cdot\sec^2(x)\cdot\tan^3(x)+16\cdot\sec^4(x)\cdot\tan(x)\]</div>
+<p>Il ne faut pas oublier que Maxima est un logiciel américain, dont le développement est resté largement américain jusqu’à aujourd’hui. La sécante (sec) très peu utilisée en France est beaucoup plus largement répandue de l’autre côté de l’Atlantique.</p><p>Mais l’on sait que :</p>
+<div class="formules">\[\begin{cases}\sec(x)=\dfrac{1}{\cos(x)}\\ \cos^2(x)=\dfrac{1}{1+\tan^2(x)}\end{cases}\quad\text{donc }\sec^2(x)=1+\tan^2(x)\]</div>
+<p>Comme il n’y a de des puissances paires, on peut faire :</p>
+<div class="formules">\[\begin{aligned}&amp;\mathit{subst}\left(\sqrt{1+\tan^2(x)},\sec(x),\mathit{diff}(\tan(x),x,4)\right)\\&amp;\qquad=16\cdot\tan(x)\cdot(\tan^2(x)+1)^2+8\cdot\tan^5(x)+8\cdot\tan^3(x)\end{aligned}\]</div>
+<p>Avec GeoGebra, l’expression est directement « plus simple »</p>
+<div class="formules">\[\mathit{diff}(\tan(x),x,4)=24\tan^5(x)+40\tan^3(x)+16\tan(x)\]</div>
+<p>Rappelons pour terminer que dans un même document, on peut faire coexister Maxima et Geogebra. Il faudra donc faire des choix en fonction de ce qui est attendu. </p><p>Nous verrons plus loin pourquoi dans pas mal de situation, il convient de privéligier Maxima.</p>
+<p class="bouton-lien"><a class="bouton plein" href="../plan-du-site/index.html">Plan du site</a></p>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../quest-ce-que-wordmat/index.html">← Qu’est-ce que Wordmat ?</a><a href="../parametres-de-wordmat-premiere-partie/index.html">Paramètres de Wordmat – Première partie →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

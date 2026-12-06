@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — les similitudes</title>
+<meta name="description" content="Animation interactive : une similitude décomposée en rotation et homothétie, ce qu'elle conserve, son écriture complexe z' = az + b et la spirale de ses itérées.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; cursor: grab; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-fig { color: var(--bleu); } .c-img { color: var(--vert); } .c-mvt { color: var(--orange); } .c-axe { color: var(--violet); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button, .boutons a { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; text-align: center; text-decoration: none; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Les similitudes, en mouvement</h1>
+  <p class="sous-titre">Une similitude de centre Ω, de rapport k et d'angle θ : une rotation, puis une homothétie.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Décomposition<span>rotation puis homothétie</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Ce qui est conservé<span>angles, rapports, aires × k²</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Écriture complexe<span>z′ = az + b</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Itérations<span>la spirale des images</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="620" aria-label="Figure, centre de la similitude et image animée"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="type">Type de similitude</label>
+      <select id="type">
+        <option value="directe">directe (conserve l'orientation)</option>
+        <option value="indirecte">indirecte (avec une symétrie)</option>
+      </select>
+    </div>
+    <div>
+      <label for="figure">Figure</label>
+      <select id="figure">
+        <option value="triangle">triangle ABC</option>
+        <option value="drapeau">drapeau (non symétrique)</option>
+        <option value="carre">carré ABCD</option>
+      </select>
+    </div>
+    <div>
+      <label for="curseurK">rapport k = <span id="valK"></span></label>
+      <input type="range" id="curseurK" min="0.1" max="3" step="0.05" value="1.4">
+    </div>
+    <div>
+      <label for="curseurT">angle θ = <span id="valT"></span></label>
+      <input type="range" id="curseurT" min="-180" max="180" step="15" value="90">
+    </div>
+    <div id="blocAxe" hidden>
+      <label for="curseurP">axe de la symétrie : inclinaison <span id="valP"></span></label>
+      <input type="range" id="curseurP" min="0" max="165" step="15" value="30">
+    </div>
+    <div>
+      <label for="formule">ou écriture complexe : z′ =</label>
+      <input type="text" id="formule" placeholder="(1+i)*z+2*i  ou  i*zbarre+2" spellcheck="false" autocomplete="off">
+      <div class="message" id="message"></div>
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+      <button type="button" id="recadrer" class="second" title="Adapter le cadre à la figure et à son image">⤢</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- Nombres complexes [re, im] ----------
+  var C = {
+    add: function (p, q) { return [p[0] + q[0], p[1] + q[1]]; },
+    sub: function (p, q) { return [p[0] - q[0], p[1] - q[1]]; },
+    mul: function (p, q) { return [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]]; },
+    div: function (p, q) { var d = q[0] * q[0] + q[1] * q[1]; if (!d) throw new Error("division par zéro"); return [(p[0] * q[0] + p[1] * q[1]) / d, (p[1] * q[0] - p[0] * q[1]) / d]; },
+    conj: function (p) { return [p[0], -p[1]]; },
+    abs: function (p) { return Math.hypot(p[0], p[1]); },
+    arg: function (p) { return Math.atan2(p[1], p[0]); },
+    expi: function (t) { return [Math.cos(t), Math.sin(t)]; },
+    sc: function (k, p) { return [k * p[0], k * p[1]]; },
+    exp: function (p) { var r = Math.exp(p[0]); return [r * Math.cos(p[1]), r * Math.sin(p[1])]; },
+    proche: function (p, q) { return Math.abs(p[0] - q[0]) < 1e-7 && Math.abs(p[1] - q[1]) < 1e-7; }
+  };
+
+  // ---------- Lecture d'une écriture complexe (syntaxe de la calculatrice : i, %i, zbarre, %pi, sqrt…) ----------
+  function lireFormule(texte) {
+    var s = String(texte).toLowerCase().replace(/\s+/g, "").replace(/^z['′’]?=/, "")
+      .replace(/π/g, "pi").replace(/%/g, "").replace(/z̄|conj\(z\)|conjugate\(z\)/g, "zbarre").replace(/−/g, "-").replace(/×|·/g, "*").replace(/,/g, ".");
+    if (!s) throw new Error("expression vide");
+    var brut = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g);
+    if (!brut || brut.join("") !== s) throw new Error("caractère non reconnu");
+    var MOTS = ["zbarre", "zb", "sqrt", "cos", "sin", "exp", "abs", "pi", "z", "i", "e"];
+    var jetons = [];
+    brut.forEach(function (j) {
+      if (!/^[a-z]+$/.test(j)) { jetons.push(j); return; }
+      var reste = j; // « iz », « izbarre » : découpés en mots connus
+      while (reste) {
+        var m = null;
+        for (var k = 0; k < MOTS.length; k++) if (reste.indexOf(MOTS[k]) === 0) { m = MOTS[k]; break; }
+        if (!m) throw new Error("« " + j + " » inconnu");
+        jetons.push(m === "zb" ? "zbarre" : m); reste = reste.slice(m.length);
+      }
+    });
+    var pos = 0;
+    function voir() { return jetons[pos]; }
+    function prendre(t) { if (jetons[pos] !== t) throw new Error("« " + t + " » attendu"); pos++; }
+    function debutFacteur(t) { return t !== undefined && (/^[\d.]/.test(t) || /^[a-z]/.test(t) || t === "("); }
+    // l'arbre est une fonction (z) -> complexe
+    function expr() {
+      var g = terme();
+      while (voir() === "+" || voir() === "-") {
+        var op = jetons[pos++], d = terme(), a = g;
+        g = op === "+" ? function (z) { return C.add(a(z), d(z)); } : function (z) { return C.sub(a(z), d(z)); };
+      }
+      return g;
+    }
+    function terme() {
+      var g = unaire();
+      for (;;) {
+        var t = voir();
+        if (t === "*" || t === "/") {
+          pos++; var d = unaire(), a = g;
+          g = t === "*" ? function (z) { return C.mul(a(z), d(z)); } : function (z) { return C.div(a(z), d(z)); };
+        } else if (debutFacteur(t)) { // multiplication implicite : 2i, (1+i)z
+          var d2 = puissance(), a2 = g;
+          g = function (z) { return C.mul(a2(z), d2(z)); };
+        } else return g;
+      }
+    }
+    function unaire() {
+      if (voir() === "-") { pos++; var f = unaire(); return function (z) { return C.sc(-1, f(z)); }; }
+      if (voir() === "+") { pos++; return unaire(); }
+      return puissance();
+    }
+    function puissance() {
+      var b = atome();
+      if (voir() === "^") {
+        pos++; var e = unaire();
+        return function (z) {
+          var x = b(z), n = e(z);
+          if (Math.abs(n[1]) > 1e-12) throw new Error("exposant complexe");
+          n = n[0];
+          if (Math.abs(x[1]) < 1e-12 && (x[0] > 0 || Number.isInteger(n))) return [Math.pow(x[0], n), 0];
+          if (!Number.isInteger(n)) throw new Error("exposant non entier");
+          var r = [1, 0], m = Math.abs(n);
+          for (var k = 0; k < m; k++) r = C.mul(r, x);
+          return n < 0 ? C.div([1, 0], r) : r;
+        };
+      }
+      return b;
+    }
+    function atome() {
+      var t = jetons[pos++];
+      if (t === undefined) throw new Error("expression incomplète");
+      if (/^[\d.]/.test(t)) { var v = parseFloat(t); return function () { return [v, 0]; }; }
+      if (t === "(") { var f = expr(); prendre(")"); return f; }
+      if (t === "i") return function () { return [0, 1]; };
+      if (t === "z") return function (z) { return z; };
+      if (t === "zbarre") return function (z) { return C.conj(z); };
+      if (t === "pi") return function () { return [Math.PI, 0]; };
+      if (t === "e") return function () { return [Math.E, 0]; };
+      if (["sqrt", "cos", "sin", "exp", "abs"].indexOf(t) >= 0) {
+        prendre("("); var a = expr(); prendre(")");
+        return function (z) {
+          var x = a(z);
+          if (t === "exp") return C.exp(x);
+          if (t === "abs") return [C.abs(x), 0];
+          if (Math.abs(x[1]) > 1e-12) throw new Error(t + " d'un complexe non réel");
+          if (t === "sqrt") return x[0] >= 0 ? [Math.sqrt(x[0]), 0] : [0, Math.sqrt(-x[0])];
+          return [Math[t](x[0]), 0];
+        };
+      }
+      throw new Error("« " + t + " » inattendu");
+    }
+    var f = expr();
+    if (pos < jetons.length) throw new Error("« " + jetons[pos] + " » en trop");
+    // nature : z' = a z + b (directe) ou a zbarre + b (indirecte)
+    var f0 = f([0, 0]), a = C.sub(f([1, 0]), f0), ai = C.sub(f([0, 1]), f0);
+    if (C.abs(a) < 1e-9) throw new Error("expression constante : ce n'est pas une similitude");
+    var ind;
+    if (C.proche(ai, C.mul(a, [0, 1]))) ind = false;
+    else if (C.proche(ai, C.mul(a, [0, -1]))) ind = true;
+    else throw new Error("ni az + b, ni a·zbarre + b");
+    var test = [2.3, -1.7], attendu = C.add(C.mul(a, ind ? C.conj(test) : test), f0);
+    if (!C.proche(f(test), attendu)) throw new Error("l'expression n'est pas affine en z");
+    return { a: a, b: f0, ind: ind };
+  }
+
+  // ---------- État ----------
+  var FIGURES = {
+    triangle: { pts: [[0.5, -1], [2.5, -1], [1, 0.5]], noms: ["A", "B", "C"] },
+    drapeau: { pts: [[0.5, -1.5], [0.5, 0.5], [2, 0.5], [2, 0], [1, 0], [1, -1.5]], noms: ["A", "", "", "", "", ""] },
+    carre: { pts: [[0.5, -1.5], [2, -1.5], [2, 0], [0.5, 0]], noms: ["A", "B", "C", "D"] }
+  };
+  var etat = {
+    etape: 1, lecture: false, t: 0,
+    omega: [-1, -1], k: 1.4, theta: Math.PI / 2, phi: Math.PI / 6, ind: false,
+    figure: "triangle", pts: FIGURES.triangle.pts.map(function (p) { return p.slice(); }),
+    formule: null, // transformation lue dans le champ quand elle n'a pas de centre (translation, symétrie glissée)
+    n: 0
+  };
+
+  // z' = a z + b ou a zbarre + b
+  function transfo() {
+    if (etat.formule) return etat.formule;
+    var a = C.sc(etat.k, C.expi(etat.theta + (etat.ind ? 2 * etat.phi : 0)));
+    var w = etat.omega;
+    return { a: a, b: C.sub(w, C.mul(a, etat.ind ? C.conj(w) : w)), ind: etat.ind };
+  }
+  function appliquer(T, z) { return C.add(C.mul(T.a, T.ind ? C.conj(z) : z), T.b); }
+
+  // position de M à l'instant u (0 → 1) de la décomposition : [symétrie], rotation, homothétie
+  function phases() {
+    return etat.ind ? [[0, 0.28], [0.36, 0.64], [0.72, 1]] : [null, [0, 0.45], [0.55, 1]];
+  }
+  function avancement(u, p) { return p ? Math.max(0, Math.min(1, (u - p[0]) / (p[1] - p[0]))) : 1; }
+  function lisse(x) { return x * x * (3 - 2 * x); }
+  function enCours(z, u) {
+    if (etat.formule) { var T = etat.formule; return C.add(z, C.sc(lisse(u), C.sub(appliquer(T, z), z))); }
+    var ph = phases(), w = C.sub(z, etat.omega);
+    if (etat.ind) {
+      var f = lisse(avancement(u, ph[0])), r = C.mul(C.expi(2 * etat.phi), C.conj(w));
+      w = C.add(C.sc(1 - f, w), C.sc(f, r));
+    }
+    w = C.mul(w, C.expi(etat.theta * lisse(avancement(u, ph[1]))));
+    w = C.sc(1 + (etat.k - 1) * lisse(avancement(u, ph[2])), w);
+    return C.add(etat.omega, w);
+  }
+  function phaseNom(u) {
+    if (etat.formule) return etat.formule.ind ? "symétrie glissée (pas de centre)" : "translation (pas de centre)";
+    var ph = phases();
+    if (etat.ind && u <= ph[0][1]) return "1. symétrie d'axe Δ";
+    if (u <= ph[1][1] + 0.02) return (etat.ind ? "2. " : "1. ") + "rotation de centre Ω, d'angle θ";
+    return (etat.ind ? "3. " : "2. ") + "homothétie de centre Ω, de rapport k";
+  }
+
+  // ---------- Affichage des nombres ----------
+  function fmt(v, n) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(n === undefined ? 2 : n)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function calc(v) { var s = (+v.toFixed(3)).toString(); return s === "-0" ? "0" : s; }
+  // rapport k : sqrt(n) quand k² est un entier qui n'est pas un carré (k = √2 plutôt que 1.414)
+  function calcK(k) {
+    var n = Math.round(k * k);
+    if (Math.abs(k - +k.toFixed(3)) > 1e-9 && n > 1 && Math.abs(k * k - n) < 1e-9 && Math.sqrt(n) % 1) return "sqrt(" + n + ")";
+    return calc(k);
+  }
+  function fmtC(p, n) {
+    var re = +p[0].toFixed(n === undefined ? 2 : n), im = +p[1].toFixed(n === undefined ? 2 : n);
+    if (!im) return fmt(re, n);
+    var partI = (Math.abs(im) === 1 ? "" : fmt(Math.abs(im), n)) + "i";
+    if (!re) return (im < 0 ? "−" : "") + partI;
+    return fmt(re, n) + (im < 0 ? " − " : " + ") + partI;
+  }
+  function calcC(p) {
+    var re = +p[0].toFixed(3), im = +p[1].toFixed(3);
+    if (!im) return calc(re);
+    var partI = (Math.abs(im) === 1 ? "" : calc(Math.abs(im)) + "*") + "i";
+    if (!re) return (im < 0 ? "-" : "") + partI;
+    return calc(re) + (im < 0 ? "-" : "+") + partI;
+  }
+  // angle en fraction de π quand c'est possible
+  function fracPi(t) {
+    for (var q = 1; q <= 12; q++) {
+      var p = Math.round(t / Math.PI * q);
+      if (Math.abs(p * Math.PI / q - t) < 1e-7) {
+        var g = pgcd(Math.abs(p), q); p /= g; var qq = q / g;
+        if (p === 0) return { txt: "0", calc: "0" };
+        var signe = p < 0 ? "-" : "", ap = Math.abs(p);
+        return { txt: (p < 0 ? "−" : "") + (ap === 1 ? "" : ap) + "π" + (qq === 1 ? "" : "/" + qq),
+                 calc: signe + (ap === 1 ? "" : ap + "*") + "%pi" + (qq === 1 ? "" : "/" + qq) };
+      }
+    }
+    return null;
+  }
+  function pgcd(a, b) { return b ? pgcd(b, a % b) : a; }
+  function fmtAngle(t) {
+    var d = t * 180 / Math.PI, f = fracPi(t);
+    return fmt(d, 1) + "°" + (f ? " = " + f.txt : "");
+  }
+  function calcAngle(t) { var f = fracPi(t); return f ? f.calc : calc(t); }
+
+  // ---------- Repère ----------
+  var toile = el("toile"), ctx = toile.getContext("2d");
+  var W = toile.width, H = toile.height;
+  var vue = { cx: 0.5, cy: 1, s: 62 };
+  function X(x) { return W / 2 + (x - vue.cx) * vue.s; }
+  function Y(y) { return H / 2 - (y - vue.cy) * vue.s; }
+  function versMaths(px, py) { return [vue.cx + (px - W / 2) / vue.s, vue.cy - (py - H / 2) / vue.s]; }
+
+  function recadrer() {
+    var T = transfo(), tous = [];
+    etat.pts.forEach(function (p) { tous.push(p, appliquer(T, p)); });
+    if (!etat.formule) tous.push(etat.omega);
+    var x0 = Math.min.apply(null, tous.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, tous.map(function (p) { return p[0]; }));
+    var y0 = Math.min.apply(null, tous.map(function (p) { return p[1]; })), y1 = Math.max.apply(null, tous.map(function (p) { return p[1]; }));
+    var dx = Math.max(x1 - x0, 2) * 1.35, dy = Math.max(y1 - y0, 2) * 1.35;
+    vue.s = Math.max(18, Math.min(110, Math.min(W / dx, H / dy)));
+    vue.cx = (x0 + x1) / 2; vue.cy = (y0 + y1) / 2;
+  }
+
+  function repere() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    var pas = vue.s < 30 ? 2 : 1;
+    var xa = Math.floor(versMaths(0, 0)[0] / pas) * pas, xb = versMaths(W, 0)[0];
+    var ya = Math.floor(versMaths(0, H)[1] / pas) * pas, yb = versMaths(0, 0)[1];
+    ctx.lineWidth = 1; ctx.strokeStyle = "#edf0f5";
+    for (var x = xa; x <= xb; x += pas) { ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), H); ctx.stroke(); }
+    for (var y = ya; y <= yb; y += pas) { ctx.beginPath(); ctx.moveTo(0, Y(y)); ctx.lineTo(W, Y(y)); ctx.stroke(); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), H); ctx.stroke();
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    for (x = xa; x <= xb; x += pas) if (x) ctx.fillText(x, X(x) + 3, Y(0) + 14);
+    for (y = ya; y <= yb; y += pas) if (y) ctx.fillText(y, X(0) + 4, Y(y) - 3);
+  }
+
+  function polygone(pts, trait, remplissage, largeur, tirets) {
+    ctx.save(); ctx.beginPath();
+    pts.forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+    ctx.closePath();
+    if (remplissage) { ctx.fillStyle = remplissage; ctx.fill(); }
+    ctx.setLineDash(tirets || []); ctx.strokeStyle = trait; ctx.lineWidth = largeur || 2.5; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.restore();
+  }
+  function point(p, couleur, nom, rayon) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), rayon || 5.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, X(p[0]) + 8, Y(p[1]) - 8); }
+  }
+  function segment(p, q, couleur, largeur, tirets) {
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = largeur || 1.5; ctx.setLineDash(tirets || []);
+    ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke(); ctx.restore();
+  }
+  function fleche(p, q, couleur, largeur) {
+    segment(p, q, couleur, largeur || 2.2);
+    var ang = Math.atan2(Y(q[1]) - Y(p[1]), X(q[0]) - X(p[0]));
+    ctx.save(); ctx.fillStyle = couleur; ctx.beginPath();
+    ctx.moveTo(X(q[0]), Y(q[1]));
+    ctx.lineTo(X(q[0]) - 12 * Math.cos(ang - 0.4), Y(q[1]) - 12 * Math.sin(ang - 0.4));
+    ctx.lineTo(X(q[0]) - 12 * Math.cos(ang + 0.4), Y(q[1]) - 12 * Math.sin(ang + 0.4));
+    ctx.fill(); ctx.restore();
+  }
+  // arc de centre c, de rayon r (pixels), de l'angle t0 à t1 (repère mathématique)
+  function arc(c, r, t0, t1, couleur, texte) {
+    if (Math.abs(t1 - t0) < 1e-6) return;
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = 1.8; ctx.beginPath();
+    ctx.arc(X(c[0]), Y(c[1]), r, -t0, -t1, t1 > t0); ctx.stroke();
+    if (texte) {
+      var m = (t0 + t1) / 2; ctx.fillStyle = couleur; ctx.font = "600 14px system-ui, sans-serif";
+      ctx.fillText(texte, X(c[0]) + (r + 10) * Math.cos(m) - 6, Y(c[1]) - (r + 10) * Math.sin(m) + 5);
+    }
+    ctx.restore();
+  }
+  function axe() {
+    if (!etat.ind || etat.formule) return;
+    var d = C.expi(etat.phi), L = 60;
+    segment(C.sub(etat.omega, C.sc(L, d)), C.add(etat.omega, C.sc(L, d)), "#7a4bb0", 1.6, [8, 5]);
+    var p = C.add(etat.omega, C.sc(2.2, d));
+    ctx.fillStyle = "#7a4bb0"; ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText("Δ", X(p[0]) + 6, Y(p[1]) - 6);
+  }
+  function noms(pts, prime, couleur) {
+    var F = FIGURES[etat.figure];
+    pts.forEach(function (p, i) { if (F.noms[i]) point(p, couleur, F.noms[i] + (prime ? "′" : ""), 4.5); });
+  }
+
+  // ---------- Dessin des étapes ----------
+  function dessiner() {
+    repere();
+    var T = transfo(), img = etat.pts.map(function (p) { return appliquer(T, p); });
+    var mesures = "", texte = "", u = Math.min(1, etat.t / 5);
+    var k = C.abs(T.a), angleA = C.arg(T.a);
+
+    if (etat.etape === 1) {
+      axe();
+      polygone(img, "rgba(42,127,111,.35)", "rgba(42,127,111,.06)", 2, [6, 5]);
+      polygone(etat.pts, "#2a5db0", "rgba(42,93,176,.10)");
+      var cours = etat.pts.map(function (p) { return enCours(p, u); });
+      // trajectoires des sommets
+      etat.pts.forEach(function (p, i) {
+        if (!FIGURES[etat.figure].noms[i]) return;
+        ctx.save(); ctx.strokeStyle = "rgba(217,130,43,.55)"; ctx.lineWidth = 1.4; ctx.setLineDash([3, 4]); ctx.beginPath();
+        for (var j = 0; j <= 60; j++) { var q = enCours(p, j / 60 * u); if (j) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1])); }
+        ctx.stroke(); ctx.restore();
+      });
+      polygone(cours, "#d9822b", "rgba(217,130,43,.15)", 3);
+      noms(etat.pts, false, "#2a5db0"); noms(cours, u >= 1, u >= 1 ? "#2a7f6f" : "#d9822b");
+      if (!etat.formule) {
+        segment(etat.omega, etat.pts[0], "#2a5db0", 1.2, [4, 4]); segment(etat.omega, cours[0], "#d9822b", 1.2, [4, 4]);
+        point(etat.omega, "#222", "Ω", 6.5);
+      }
+      ctx.font = "600 16px system-ui, sans-serif"; ctx.fillStyle = "#d9822b"; ctx.fillText(phaseNom(u), 12, 24);
+      mesures = etat.formule ? '<span>z′ = <b>' + ecriture(T) + '</b></span>'
+        : '<span>Ω(<b>' + fmt(etat.omega[0]) + ' ; ' + fmt(etat.omega[1]) + '</b>)</span><span>k = <b>' + fmt(etat.k) + '</b></span><span>θ = <b>' + fmtAngle(etat.theta) + '</b></span>';
+      texte = etat.formule ? "Cette transformation n'a pas de centre : chaque point glisse vers son image."
+        : etat.ind
+          ? "Une similitude <b>indirecte</b> : la figure est d'abord retournée par la <b class='c-axe'>symétrie d'axe Δ</b> (passant par Ω), puis tournée de θ autour de Ω, puis agrandie ou réduite par l'homothétie de rapport k. L'image <b class='c-img'>F′</b> a l'orientation inversée."
+          : "Une similitude <b>directe</b> de centre Ω, de rapport k et d'angle θ, c'est une <b>rotation</b> de centre Ω et d'angle θ suivie d'une <b>homothétie</b> de centre Ω et de rapport k (l'ordre n'a pas d'importance : elles commutent). Faites glisser Ω ou les sommets pour voir l'effet.";
+    } else if (etat.etape === 2) {
+      axe();
+      polygone(etat.pts, "#2a5db0", "rgba(42,93,176,.10)");
+      polygone(img, "#2a7f6f", "rgba(42,127,111,.12)");
+      cotes(etat.pts, "#2a5db0"); cotes(img, "#2a7f6f");
+      angles(etat.pts, "#2a5db0"); angles(img, "#2a7f6f");
+      orientation(etat.pts, "#2a5db0"); orientation(img, "#2a7f6f");
+      noms(etat.pts, false, "#2a5db0"); noms(img, true, "#2a7f6f");
+      if (!etat.formule) point(etat.omega, "#222", "Ω", 6.5);
+      var l0 = C.abs(C.sub(etat.pts[1], etat.pts[0])), l1 = C.abs(C.sub(img[1], img[0]));
+      var a0 = aire(etat.pts), a1 = aire(img);
+      var n0 = FIGURES[etat.figure].noms;
+      var seg = n0[1] ? n0[0] + n0[1] : "AP", segP = n0[1] ? n0[0] + "′" + n0[1] + "′" : "A′P′";
+      mesures = '<span>' + segP + '/' + seg + ' = <b>' + fmt(l1 / l0, 3) + '</b> = k</span><span>aire′/aire = <b>' + fmt(a1 / a0, 3) + '</b> = k² = ' + fmt(k * k, 3) + '</span>';
+      texte = "Une similitude <b>multiplie toutes les longueurs par k</b> (les cotes de <b class='c-img'>F′</b> sont celles de <b class='c-fig'>F</b> multipliées par " + fmt(k) + "), donc les <b>aires par k²</b>. Elle <b>conserve les angles géométriques</b>, le parallélisme, l'orthogonalité et les milieux : l'image d'une figure est une figure de même forme. "
+        + (T.ind ? "Étant <b>indirecte</b>, elle <b>inverse l'orientation</b> : les flèches tournent en sens contraire." : "Étant <b>directe</b>, elle <b>conserve l'orientation</b> : les flèches tournent dans le même sens.");
+    } else if (etat.etape === 3) {
+      polygone(etat.pts, "rgba(42,93,176,.35)", "rgba(42,93,176,.05)", 1.5);
+      polygone(img, "rgba(42,127,111,.35)", "rgba(42,127,111,.05)", 1.5);
+      var M = etat.pts[0], Mc = enCours(M, u), Mp = img[0];
+      if (!etat.formule) {
+        axe();
+        var w0 = C.sub(M, etat.omega), w1 = C.sub(Mc, etat.omega);
+        fleche(etat.omega, M, "#2a5db0"); fleche(etat.omega, Mc, "#d9822b", 2.6);
+        var r = 34;
+        if (!etat.ind) arc(etat.omega, r, C.arg(w0), C.arg(w0) + etat.theta * lisse(avancement(u, phases()[1])), "#d9822b", "θ");
+        point(etat.omega, "#222", "Ω", 6.5);
+      } else {
+        fleche(M, Mc, "#d9822b", 2.6);
+      }
+      point(M, "#2a5db0", "M(z)"); point(Mc, u >= 1 ? "#2a7f6f" : "#d9822b", u >= 1 ? "M′(z′)" : "");
+      var b = T.b, w = etat.formule ? null : etat.omega;
+      mesures = '<span>z′ = <b>' + ecriture(T) + '</b></span><span>a = <b>' + fmtC(T.a, 3) + '</b></span><span>|a| = k = <b>' + fmt(k, 3) + '</b></span>' +
+        (T.ind ? '' : '<span>arg a = θ = <b>' + fmtAngle(angleA) + '</b></span>') +
+        (w ? '<span>centre ω = <b>' + fmtC(w, 3) + '</b></span>' : '');
+      texte = T.ind
+        ? "Écriture complexe d'une similitude <b>indirecte</b> : <b>z′ = a·z̄ + b</b> avec |a| = k. Le conjugué z̄ traduit la symétrie (par rapport à l'axe des réels, ici « tournée » pour devenir Δ)." + (w ? " Le centre ω vérifie ω = a·ω̄ + b." : "")
+        : etat.formule
+          ? "Ici a = 1 : <b>z′ = z + b</b> est une <b>translation</b> de vecteur d'affixe b = " + fmtC(b) + ". Ce n'est pas une similitude à centre."
+          : "Écriture complexe d'une similitude <b>directe</b> : <b>z′ = az + b</b>, où <b>a = k·e<sup>iθ</sup></b>. Multiplier par e<sup>iθ</sup> fait tourner le vecteur <b class='c-fig'>ΩM</b> de θ, multiplier par k l'allonge : <b>z′ − ω = a(z − ω)</b>. Le centre est le seul point fixe : ω = b / (1 − a).";
+    } else {
+      // itérations : F, s(F), s²(F)… et la spirale de A
+      axe();
+      var suite = [etat.pts], A = [etat.pts[0]];
+      for (var j = 1; j <= etat.n; j++) {
+        suite.push(suite[j - 1].map(function (p) { return appliquer(T, p); }));
+        A.push(suite[j][0]);
+      }
+      if (!T.ind && !etat.formule && etat.n > 0) {
+        // spirale continue : ω + k^t e^{iθt} (A − ω)
+        ctx.save(); ctx.strokeStyle = "rgba(217,130,43,.7)"; ctx.lineWidth = 1.6; ctx.beginPath();
+        var w0b = C.sub(etat.pts[0], etat.omega);
+        for (var s = 0; s <= etat.n * 40; s++) {
+          var t = s / 40, q = C.add(etat.omega, C.mul(C.sc(Math.pow(etat.k, t), C.expi(etat.theta * t)), w0b));
+          if (s) ctx.lineTo(X(q[0]), Y(q[1])); else ctx.moveTo(X(q[0]), Y(q[1]));
+        }
+        ctx.stroke(); ctx.restore();
+      } else if (etat.n > 0) {
+        ctx.save(); ctx.strokeStyle = "rgba(217,130,43,.7)"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]); ctx.beginPath();
+        A.forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+        ctx.stroke(); ctx.restore();
+      }
+      suite.forEach(function (F, i) {
+        var opa = i === suite.length - 1 ? 1 : 0.35 + 0.5 * i / Math.max(1, suite.length);
+        polygone(F, i ? "rgba(42,127,111," + opa + ")" : "#2a5db0", i ? "rgba(42,127,111," + (opa * 0.12) + ")" : "rgba(42,93,176,.10)", i ? 1.8 : 2.5);
+      });
+      A.forEach(function (p, i) { point(p, i ? "#d9822b" : "#2a5db0", i <= 3 || i === A.length - 1 ? "A" + (i ? "" + sub(i) : "₀") : "", 4); });
+      if (!etat.formule) point(etat.omega, "#222", "Ω", 6.5);
+      mesures = '<span>n = <b>' + etat.n + '</b></span><span>ΩAₙ = kⁿ·ΩA₀ = <b>' + fmt(Math.pow(k, etat.n) * C.abs(C.sub(etat.pts[0], etat.formule ? [0, 0] : etat.omega)), 3) + '</b></span>' +
+        (T.ind ? '' : '<span>angle total = n·θ = <b>' + fmt(etat.n * angleA * 180 / Math.PI, 0) + '°</b></span>');
+      texte = etat.formule ? "Sans centre, les images successives se déplacent sans s'enrouler."
+        : T.ind ? "En appliquant deux fois une similitude indirecte, on obtient une similitude <b>directe</b> (une homothétie de rapport k²) : les images de rang pair ont l'orientation de F, celles de rang impair l'orientation inverse."
+        : "On applique la similitude encore et encore : Aₙ₊₁ = s(Aₙ). Les points Aₙ sont sur une <b>spirale logarithmique</b> de centre Ω : à chaque pas, la distance à Ω est multipliée par k et l'angle augmente de θ. "
+          + (k < 0.999 ? "Ici k < 1 : les figures <b>s'enroulent vers Ω</b>." : k > 1.001 ? "Ici k > 1 : les figures <b>s'éloignent de Ω</b> en tournant." : "Ici k = 1 : c'est une rotation, les points restent sur un cercle.");
+    }
+    el("mesures").innerHTML = mesures;
+    el("explication").innerHTML = texte;
+    el("valK").textContent = fmt(etat.k);
+    el("valT").textContent = fmtAngle(etat.theta);
+    el("valP").textContent = fmt(etat.phi * 180 / Math.PI, 0) + "°";
+    majCalcul(T);
+  }
+  function sub(n) { return String(n).replace(/\d/g, function (c) { return "₀₁₂₃₄₅₆₇₈₉"[c]; }); }
+
+  function cotes(pts, couleur) {
+    var n = FIGURES[etat.figure].noms;
+    ctx.save(); ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = couleur;
+    for (var i = 0; i < pts.length; i++) {
+      if (etat.figure === "drapeau" && i > 0) break;
+      var p = pts[i], q = pts[(i + 1) % pts.length], m = C.sc(0.5, C.add(p, q));
+      var nrm = C.sub(q, p), L = C.abs(nrm), o = [nrm[1] / L, -nrm[0] / L];
+      ctx.fillText(fmt(L), X(m[0] + o[0] * 0.28) - 12, Y(m[1] + o[1] * 0.28) + 4);
+    }
+    ctx.restore();
+  }
+  function angles(pts, couleur) {
+    if (etat.figure !== "triangle") return;
+    for (var i = 0; i < 3; i++) {
+      var p = pts[i], u = C.sub(pts[(i + 1) % 3], p), v = C.sub(pts[(i + 2) % 3], p);
+      var t0 = C.arg(u), t1 = C.arg(v), d = t1 - t0;
+      while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      var deg = Math.abs(d) * 180 / Math.PI;
+      arc(p, 22, t0, t0 + d, couleur, fmt(deg, 0) + "°");
+    }
+  }
+  function orientation(pts, couleur) {
+    // petite flèche circulaire au centre de gravité, dans le sens A → B → C
+    var g = [0, 0]; pts.forEach(function (p) { g = C.add(g, C.sc(1 / pts.length, p)); });
+    var sens = aireSignee(pts) > 0 ? 1 : -1, r = 13;
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = 1.8; ctx.beginPath();
+    ctx.arc(X(g[0]), Y(g[1]), r, 0.3, 0.3 + 4.8 * -sens, sens > 0); ctx.stroke();
+    var fin = 0.3 + 4.8 * -sens, ex = X(g[0]) + r * Math.cos(fin), ey = Y(g[1]) + r * Math.sin(fin);
+    var tang = fin + (sens > 0 ? -Math.PI / 2 : Math.PI / 2);
+    ctx.fillStyle = couleur; ctx.beginPath(); ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - 8 * Math.cos(tang - 0.5), ey - 8 * Math.sin(tang - 0.5));
+    ctx.lineTo(ex - 8 * Math.cos(tang + 0.5), ey - 8 * Math.sin(tang + 0.5)); ctx.fill();
+    ctx.restore();
+  }
+  function aireSignee(pts) { var s = 0; for (var i = 0; i < pts.length; i++) { var p = pts[i], q = pts[(i + 1) % pts.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; }
+  function aire(pts) { return Math.abs(aireSignee(pts)); }
+
+  // écriture lisible de z' = a z + b
+  function ecriture(T) {
+    var a = T.a, b = T.b, v = T.ind ? "z̄" : "z", s;
+    var ra = +a[0].toFixed(3), ia = +a[1].toFixed(3);
+    if (ra === 1 && !ia) s = v; else if (ra === -1 && !ia) s = "−" + v;
+    else if (!ra || !ia) s = fmtC(a, 3) + v; else s = "(" + fmtC(a, 3) + ")" + v;
+    var rb = +b[0].toFixed(3), ib = +b[1].toFixed(3);
+    if (rb || ib) {
+      var tb = fmtC(b, 3);
+      s += tb.charAt(0) === "−" && (!rb || !ib) ? " − " + tb.slice(1) : " + " + (rb && ib ? "(" + tb + ")" : tb);
+    }
+    return s;
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function majCalcul(T) {
+    var lignes = [], textes = [];
+    var ecrit = etat.texteFormule;
+    if (!ecrit) {
+      var aa = calcC(T.a), bb = calcC(T.b);
+      // écriture exacte quand k et θ sont « ronds » : k*(cos(θ)+i*sin(θ))
+      var f = fracPi(C.arg(T.a)), kk = C.abs(T.a);
+      var kTxt = calcK(kk);
+      if (f && (kTxt.indexOf("sqrt") === 0 || Math.abs(kk - +kk.toFixed(3)) < 1e-9)) {
+        var ca = f.calc === "0" ? null : "(cos(" + f.calc + ")+i*sin(" + f.calc + "))";
+        aa = ca ? (Math.abs(kk - 1) < 1e-9 ? ca : kTxt + "*" + ca) : kTxt;
+      }
+      var avecB = function (s) { return s === "0" ? "" : /[+-].*i/.test(s.slice(1)) ? "+(" + s + ")" : /^-/.test(s) ? s : "+" + s; };
+      var facteur = aa === "1" ? "" : (/^(sqrt\(\d+\)|[\d.]+)$/.test(aa) || /^\(/.test(aa) || /\*\(cos/.test(aa) ? aa : "(" + aa + ")") + "*";
+      var v = T.ind ? "zbarre" : "z";
+      var bExact = Math.abs(T.b[0] - +T.b[0].toFixed(3)) < 1e-9 && Math.abs(T.b[1] - +T.b[1].toFixed(3)) < 1e-9;
+      if (bExact || etat.formule) ecrit = facteur + v + avecB(bb);
+      else {
+        // b non décimal (racines) : forme exacte autour du centre, z' = a(z - ω) + ω ou a(zbarre - ω̄) + ω
+        var cw = calcC(T.ind ? C.conj(etat.omega) : etat.omega);
+        ecrit = facteur + (cw === "0" ? v : "(" + v + "-(" + cw + "))") + avecB(calcC(etat.omega));
+      }
+    }
+    lignes.push("naturetransformation(" + ecrit + ")");
+    textes.push("naturetransformation(" + ecrit + ")");
+    if (!etat.formule) {
+      var pts = "[" + etat.pts.map(function (p) { return "[" + calc(p[0]) + "," + calc(p[1]) + "]"; }).join(",") + "]";
+      var om = "[" + calc(etat.omega[0]) + "," + calc(etat.omega[1]) + "]";
+      var cmd;
+      if (T.ind) {
+        // second point de l'axe : Ω + (1, tan φ), ou Ω + (0, 1) pour un axe vertical ; exact quand tan φ est décimal
+        var deg = Math.round(etat.phi * 180 / Math.PI), Pt;
+        var TAN = { 0: "0", 45: "1", 135: "-1", 180: "0" };
+        if (deg === 90) Pt = [calc(etat.omega[0]), calc(etat.omega[1] + 1)];
+        else if (TAN[deg] !== undefined) Pt = [calc(etat.omega[0] + 1), calc(etat.omega[1] + +TAN[deg])];
+        else { var fp = fracPi(etat.phi); Pt = [calc(etat.omega[0] + 1), fp ? calc(etat.omega[1]) + "+tan(" + fp.calc + ")" : calc(etat.omega[1] + Math.tan(etat.phi))]; }
+        cmd = "similitude(" + pts + "," + om + "," + calcK(etat.k) + "," + calcAngle(etat.theta) + ",[" + Pt[0] + "," + Pt[1] + "])";
+      } else cmd = "similitude(" + pts + "," + om + "," + calcK(etat.k) + "," + calcAngle(etat.theta) + ")";
+      lignes.push(cmd); textes.push(cmd);
+    }
+    el("calcul").innerHTML = "Avec la calculatrice : " + textes.map(function (t) { return "<code>" + t.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</code>"; }).join(" et ") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Animation ----------
+  var dernierT = null;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t;
+    etat.t += dt;
+    if (etat.etape === 4) {
+      var maxi = maxIterations();
+      etat.n = Math.min(maxi, Math.floor(etat.t / 0.7));
+      if (etat.t > maxi * 0.7 + 2.5) { etat.t = 0; etat.n = 0; }
+    } else if (etat.t > 7) etat.t = 0;
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function maxIterations() {
+    var k = C.abs(transfo().a);
+    if (etat.formule) return 6;
+    if (k > 1.001) return Math.max(2, Math.min(12, Math.floor(Math.log(7 / Math.max(0.3, C.abs(C.sub(etat.pts[0], etat.omega)))) / Math.log(k)) + 1));
+    return 12;
+  }
+  function lire(oui) {
+    etat.lecture = oui;
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) requestAnimationFrame(boucle);
+  }
+  function rejouer() { etat.t = 0; etat.n = 0; lire(etat.etape !== 2); dessiner(); }
+
+  // ---------- Commandes ----------
+  function parametresModifies() {
+    etat.formule = null; etat.texteFormule = null;
+    el("formule").value = ""; el("formule").classList.remove("erreur"); el("message").textContent = "";
+    dessiner();
+  }
+  el("type").addEventListener("change", function () {
+    etat.ind = this.value === "indirecte"; el("blocAxe").hidden = !etat.ind; parametresModifies(); rejouer();
+  });
+  el("figure").addEventListener("change", function () {
+    etat.figure = this.value; etat.pts = FIGURES[this.value].pts.map(function (p) { return p.slice(); });
+    recadrer(); rejouer();
+  });
+  el("curseurK").addEventListener("input", function () { etat.k = +this.value; parametresModifies(); });
+  el("curseurT").addEventListener("input", function () { etat.theta = +this.value * Math.PI / 180; parametresModifies(); });
+  el("curseurP").addEventListener("input", function () { etat.phi = +this.value * Math.PI / 180; parametresModifies(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  el("recadrer").addEventListener("click", function () { recadrer(); dessiner(); });
+
+  // z' = … : on retrouve le centre, le rapport et l'angle
+  function appliquerFormule(texte) {
+    if (!texte.trim()) { parametresModifies(); return; }
+    try {
+      var T = lireFormule(texte), a = T.a, b = T.b, k = C.abs(a);
+      etat.ind = T.ind; el("type").value = T.ind ? "indirecte" : "directe"; el("blocAxe").hidden = !T.ind;
+      etat.formule = null; etat.texteFormule = texte.replace(/\s+/g, "").replace(/^z['′’]?=/i, "");
+      if (!T.ind) {
+        if (C.proche(a, [1, 0])) etat.formule = T; // translation
+        else { etat.omega = C.div(b, C.sub([1, 0], a)); etat.k = k; etat.theta = C.arg(a); }
+      } else {
+        var det = 1 - k * k;
+        if (Math.abs(det) > 1e-9) {
+          // ω = a ω̄ + b : (1 − ar) x − ai y = br ; −ai x + (1 + ar) y = bi
+          var ar = a[0], ai = a[1];
+          etat.omega = [((1 + ar) * b[0] + ai * b[1]) / det, (ai * b[0] + (1 - ar) * b[1]) / det];
+        } else if (C.proche(appliquer(T, appliquer(T, [0, 0])), [0, 0])) etat.omega = C.sc(0.5, b); // symétrie axiale
+        else etat.formule = T; // symétrie glissée : pas de point fixe
+        etat.k = k; etat.theta = 0; etat.phi = C.arg(a) / 2;
+      }
+      el("curseurK").value = etat.k; el("curseurT").value = Math.round(etat.theta * 180 / Math.PI);
+      el("curseurP").value = Math.round(((etat.phi * 180 / Math.PI) % 180 + 180) % 180);
+      el("formule").classList.remove("erreur"); el("message").textContent = "";
+      recadrer(); etat.t = 0; etat.n = 0; dessiner();
+    } catch (e) {
+      el("formule").classList.add("erreur"); el("message").textContent = "Écriture non comprise : " + e.message;
+    }
+  }
+  el("formule").addEventListener("change", function () { appliquerFormule(this.value); rejouer(); });
+  el("formule").addEventListener("keydown", function (e) { if (e.key === "Enter") { appliquerFormule(this.value); rejouer(); } });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape;
+      el("lecture").parentNode.style.visibility = etat.etape === 2 ? "hidden" : "";
+      if (etat.etape === 2) { lire(false); etat.t = 5; }
+      if (etat.etape === 4) recadrerSpirale();
+      rejouer();
+    });
+  });
+  function recadrerSpirale() {
+    var T = transfo(), F = etat.pts, tous = [];
+    for (var j = 0; j <= maxIterations(); j++) { tous = tous.concat(F); F = F.map(function (p) { return appliquer(T, p); }); }
+    var x0 = Math.min.apply(null, tous.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, tous.map(function (p) { return p[0]; }));
+    var y0 = Math.min.apply(null, tous.map(function (p) { return p[1]; })), y1 = Math.max.apply(null, tous.map(function (p) { return p[1]; }));
+    var dx = Math.max(x1 - x0, 2) * 1.2, dy = Math.max(y1 - y0, 2) * 1.2;
+    vue.s = Math.max(10, Math.min(110, Math.min(W / dx, H / dy)));
+    vue.cx = (x0 + x1) / 2; vue.cy = (y0 + y1) / 2;
+  }
+
+  // Glisser Ω ou un sommet (aimanté au quart d'unité)
+  var prise = null;
+  function cible(ev) {
+    var r = toile.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width, py = (ev.clientY - r.top) * H / r.height;
+    return { px: px, py: py, m: versMaths(px, py) };
+  }
+  function proche(p, c) { return Math.hypot(X(p[0]) - c.px, Y(p[1]) - c.py) < 16; }
+  toile.addEventListener("pointerdown", function (ev) {
+    var c = cible(ev);
+    if (!etat.formule && proche(etat.omega, c)) prise = "omega";
+    else for (var i = 0; i < etat.pts.length; i++) if (proche(etat.pts[i], c)) { prise = i; break; }
+    if (prise !== null) { toile.setPointerCapture(ev.pointerId); toile.style.cursor = "grabbing"; }
+  });
+  toile.addEventListener("pointermove", function (ev) {
+    if (prise === null) return;
+    var m = cible(ev).m, q = [Math.round(m[0] * 4) / 4, Math.round(m[1] * 4) / 4];
+    if (prise === "omega") etat.omega = q; else etat.pts[prise] = q;
+    if (etat.texteFormule && prise === "omega") { etat.texteFormule = null; el("formule").value = ""; }
+    if (!etat.lecture) dessiner();
+  });
+  toile.addEventListener("pointerup", function () { prise = null; toile.style.cursor = ""; });
+
+  // Paramètres d'adresse : similitude.html?z=(1+i)*z+2*i&etape=3 ou ?k=2&theta=60&type=indirecte
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) {
+    var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} }
+  });
+  if (params.type === "indirecte") { etat.ind = true; el("type").value = "indirecte"; el("blocAxe").hidden = false; }
+  if (params.k && isFinite(+params.k)) { etat.k = +params.k; el("curseurK").value = etat.k; }
+  if (params.theta && isFinite(+params.theta)) { etat.theta = +params.theta * Math.PI / 180; el("curseurT").value = +params.theta; }
+  if (params.figure && FIGURES[params.figure]) { etat.figure = params.figure; el("figure").value = params.figure; etat.pts = FIGURES[params.figure].pts.map(function (p) { return p.slice(); }); }
+  if (params.z) { el("formule").value = params.z; appliquerFormule(params.z); }
+  recadrer();
+  var e0 = +(params.etape || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 4 ? e0 : 1) + '"]').click();
+  // ?n=8 : spirale arrêtée sur n itérations (étape 4)
+  if (etat.etape === 4 && params.n && isFinite(+params.n)) { lire(false); etat.n = Math.max(0, Math.min(12, Math.round(+params.n))); dessiner(); }
+})();
+</script>
+</body>
+</html>

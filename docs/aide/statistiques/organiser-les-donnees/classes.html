@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Classes » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Classes</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Statistiques &gt; Organiser les données</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Classes</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">classes </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">permet d’obtenir un tableau statistique sous forme de matrice.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Sa syntaxe est classes(liste,bornes). Liste correspond à la liste que l’on veut ranger en classe, bornes correspond à la liste des bornes d’intervalles.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Une contrainte : le minimum et le maximum de cette liste des bornes doivent être impérativement les mêmes que le minimum et le maximum de la liste initiale.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">L’affichage se fait sous la forme d’une matrice à 4 colonnes.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La première colonne correspond à la borne inférieure de chaque classe, la deuxième à la borne supérieure.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Par une convention, à l’exception du dernier qui est fermé, tous les intervalles de classe sont semi-ouverts à droite.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La troisième colonne de la matrice est celle des effectifs et la dernière celle des fréquences.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt"> Argument et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Classes</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : classes(liste à organiser, liste des bornes)</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Premier exemple</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="classes([5,7,7,2,5,8,6,2,3,4,4,6,5,3,8,1,8,5,2,3],[1,3,7,8])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>l</mi><mi>a</mi><mi>s</mi><mi>s</mi><mi>e</mi><mi>s</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>5,7</mn><mo>,</mo><mn>7,2</mn><mo>,</mo><mn>5,8</mn><mo>,</mo><mn>6,2</mn><mo>,</mo><mn>3,4</mn><mo>,</mo><mn>4,6</mn><mo>,</mo><mn>5,3</mn><mo>,</mo><mn>8,1</mn><mo>,</mo><mn>8,5</mn><mo>,</mo><mn>2,3</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>1,3</mn><mo>,</mo><mn>7,8</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>0.2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>7</mn></mtd><mtd><mn>11</mn></mtd><mtd><mn>0.55</mn></mtd></mtr><mtr><mtd><mn>7</mn></mtd><mtd><mn>8</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>0.25</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer classes([5,7,7,2,5,8,6,2,3,4,4,6,5,3,8,1,8,5,2,3],[1,3,7,8])">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Cela signifie que dans la classe , il y a 4 éléments de la liste, dans la classe , il y en a 11 et dans la classe  il y en a 5.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Deuxième exemple</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Considérons la liste  suivante. </span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Elle correspond à un dé non équilibré.</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi><mo>:</mo><mrow><mo>[</mo><mrow><mn>1,1</mn><mo>,</mo><mn>1,2</mn><mo>,</mo><mn>2,3</mn><mo>,</mo><mn>4,4</mn><mo>,</mo><mn>5,5</mn><mo>,</mo><mn>5,5</mn><mo>,</mo><mn>6,6</mn></mrow><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mn>1</mn><mo>,</mo><mi> </mi><mn>1</mn><mo>,</mo><mi> </mi><mn>1</mn><mo>,</mo><mi> </mi><mn>2</mn><mo>,</mo><mi> </mi><mn>2</mn><mo>,</mo><mi> </mi><mn>3</mn><mo>,</mo><mi> </mi><mn>4</mn><mo>,</mo><mi> </mi><mn>4</mn><mo>,</mo><mi> </mi><mn>5</mn><mo>,</mo><mi> </mi><mn>5</mn><mo>,</mo><mi> </mi><mn>5</mn><mo>,</mo><mi> </mi><mn>5</mn><mo>,</mo><mi> </mi><mn>6</mn><mo>,</mo><mi> </mi><mn>6</mn></mrow><mo>]</mo></mrow></math></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">On fait un tirage sans remise de longueur 1000 dans cette liste et on le range en classes.</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="classes(tirage(L,1000,2),[1,2,4,6])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>l</mi><mi>a</mi><mi>s</mi><mi>s</mi><mi>e</mi><mi>s</mi><mrow><mo>(</mo><mrow><mi>t</mi><mi>i</mi><mi>r</mi><mi>a</mi><mi>g</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>L</mi><mo>,</mo><mn>1000,2</mn></mrow><mo>)</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>1,2</mn><mo>,</mo><mn>4,6</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>222</mn></mtd><mtd><mn>0.22</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>223</mn></mtd><mtd><mn>0.22</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>6</mn></mtd><mtd><mn>555</mn></mtd><mtd><mn>0.56</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer classes(tirage(L,1000,2),[1,2,4,6])">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">On a donc eu 222 « 1 », 223 « 2 ou 3 », 555 « 4,5 ou 6 »</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 4pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Partitions par classes</span></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Classes »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

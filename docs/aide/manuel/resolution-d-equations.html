@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résolution d'équations — Manuel de WordMat</title>
+<meta name="description" content="Résolution d'équations : manuel de WordMat en français.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+body { padding-bottom: 24px; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 8pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.feuille h2 { font-size: 14pt; margin-top: 16pt; }
+.feuille h3 { font-size: 12pt; }
+.feuille p { margin: 0 0 7pt; line-height: 1.4; }
+.feuille math[display="block"] { margin: 6pt 0; }
+.feuille table.tableau { margin: 8pt 0; width: 100%; font-size: 10pt; }
+.feuille table.tableau th, .feuille table.tableau td { border: 1px solid #bbb; padding: 3pt 5pt; vertical-align: middle; font-weight: normal; text-align: left; }
+.feuille table.tableau p { margin: 0; }
+.tableau-defilant { overflow-x: auto; }
+.arbre, .arbre ul { list-style: none; margin: 0; padding-left: 0; }
+.arbre ul { padding-left: 16pt; }
+.arbre li { margin: 3pt 0; }
+.arbre > li { border-bottom: 1px solid #e3e7ee; padding: 4pt 0; }
+.arbre summary { cursor: pointer; }
+.arbre > li > a, .arbre > li > span, .arbre > li > details > summary > * { font-weight: bold; }
+.arbre a[aria-current] { background: #e3ecf8; border-radius: 3px; padding: 0 3px; text-decoration: none; }
+.avenir { color: #9aa0a6; }
+.complet { color: var(--bleu); }
+.partiel { color: #4a5262; }
+.compte { font: 600 .75rem system-ui, sans-serif; color: #8a6d1f; background: #f6efd9; border-radius: 9px; padding: 1px 7px; margin-left: 4px; vertical-align: middle; }
+.compte.plein { color: #1f6b3a; background: #dff2e5; }
+.arbre li[hidden] { display: none; }
+#filtre { width: 100%; font: 1rem system-ui, sans-serif; padding: .5rem .65rem; border: 1px solid var(--bord); border-radius: 6px; margin: 10pt 0 6pt; }
+.legende { font-size: 10pt; color: #666; }
+details.menu { margin: -.6cm 0 .8cm; font: .9rem system-ui, sans-serif; }
+details.menu > summary { cursor: pointer; color: var(--bleu); font-weight: 600; }
+details.menu .arbre { margin-top: 6pt; max-height: 60vh; overflow: auto; border: 1px solid #e3e7ee; border-radius: 6px; padding: 4pt 10pt; }
+nav.suite { display: flex; justify-content: space-between; gap: 1em; margin-top: 1cm; padding-top: 8pt; border-top: 1px solid #e3e7ee; font: .9rem system-ui, sans-serif; }
+nav.suite a { color: var(--bleu); text-decoration: none; }
+nav.suite a:hover { text-decoration: underline; }
+@media (max-width: 700px) { details.menu { margin: 0 0 12px; } }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="index.html">← Sommaire du manuel</a><span class="sep">·</span><a href="../index.html">Aide des macros</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">mathword.fr</a></nav>
+<details class="menu"><summary>Aller à une autre page du manuel</summary>
+<ul class="arbre">
+<li data-cherche="preface"><a href="preface.html">Préface</a></li>
+<li data-cherche="prise en main rapide"><a href="prise-en-main-rapide.html">1. Prise en main rapide</a></li>
+<li data-cherche="champs mathematiques (editeur d'equations) vue d'ensemble des raccourcis dans les champs mathematiques"><details><summary><a href="champs-mathematiques.html">2. Champs mathématiques (éditeur d'équations)</a> <span class="compte plein">1/1</span></summary>
+<ul>
+<li><a href="vue-d-ensemble-des-raccourcis-dans-les-champs-mathematiques.html">Vue d'ensemble des raccourcis dans les champs mathématiques</a></li>
+</ul></details></li>
+<li data-cherche="raccourcis clavier"><a href="raccourcis-clavier.html">3. Raccourcis clavier</a></li>
+<li data-cherche="parametres calcul formel (cas) notation sauvegarde avance"><details><summary><span class="complet" title="Toutes les sous-parties sont disponibles">4. Paramètres</span> <span class="compte plein">4/4</span></summary>
+<ul>
+<li><a href="calcul-formel-cas.html">Calcul formel (CAS)</a></li>
+<li><a href="notation.html">Notation</a></li>
+<li><a href="sauvegarde.html">Sauvegarde</a></li>
+<li><a href="avance.html">Avancé</a></li>
+</ul></details></li>
+<li data-cherche="calcul logarithmes signes de multiplication implicites reduire"><details><summary><a href="calcul.html">5. Calcul</a> <span class="compte plein">3/3</span></summary>
+<ul>
+<li><a href="logarithmes.html">Logarithmes</a></li>
+<li><a href="signes-de-multiplication-implicites.html">Signes de multiplication implicites</a></li>
+<li><a href="reduire.html">Réduire</a></li>
+</ul></details></li>
+<li data-cherche="resolution d'equations equations trigonometriques exemples d'equations que wordmath sait resoudre : inequations resolution de systemes d'equations tester vrai/faux"><details open><summary><a href="resolution-d-equations.html" aria-current="page">6. Résolution d'équations</a> <span class="compte">1/5</span></summary>
+<ul>
+<li><a href="equations-trigonometriques.html">Équations trigonométriques</a></li>
+<li><span class="avenir" title="Page à venir">Exemples d'équations que Wordmath sait résoudre :</span></li>
+<li><span class="avenir" title="Page à venir">Inéquations</span></li>
+<li><span class="avenir" title="Page à venir">Résolution de systèmes d'équations</span></li>
+<li><span class="avenir" title="Page à venir">Tester vrai/faux</span></li>
+</ul></details></li>
+<li data-cherche="definitions champs de definition definitions temporaires fonctions definies par morceaux constantes physiques hypotheses"><details><summary><span class="avenir" title="Page à venir">7. Définitions</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Champs de définition</span></li>
+<li><span class="avenir" title="Page à venir">Définitions temporaires</span></li>
+<li><span class="avenir" title="Page à venir">Fonctions définies par morceaux</span></li>
+<li><span class="avenir" title="Page à venir">Constantes physiques</span></li>
+<li><span class="avenir" title="Page à venir">Hypothèses</span></li>
+</ul></details></li>
+<li data-cherche="graphiques geogebra gnuplot graph excel champ de pentes (champ de directions) graphiques 3d solide de revolution graphiques statistiques donnees serie d'observations non groupees serie d'observations groupees test d'adequation (gof) ajustement d'histogramme droite de henry et diagramme qq comparaison de graphiques"><details><summary><span class="avenir" title="Page à venir">8. Graphiques</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">GeoGebra</span></li>
+<li><span class="avenir" title="Page à venir">GnuPlot</span></li>
+<li><span class="avenir" title="Page à venir">Graph</span></li>
+<li><span class="avenir" title="Page à venir">Excel</span></li>
+<li><span class="avenir" title="Page à venir">Champ de pentes (champ de directions)</span></li>
+<li><span class="avenir" title="Page à venir">Graphiques 3D</span>
+<ul>
+<li><span class="avenir" title="Page à venir">Solide de révolution</span></li>
+</ul></li>
+<li><span class="avenir" title="Page à venir">Graphiques statistiques</span>
+<ul>
+<li><span class="avenir" title="Page à venir">Données</span></li>
+<li><span class="avenir" title="Page à venir">Série d'observations non groupées</span></li>
+<li><span class="avenir" title="Page à venir">Série d'observations groupées</span></li>
+<li><span class="avenir" title="Page à venir">Test d'adéquation (GOF)</span></li>
+<li><span class="avenir" title="Page à venir">Ajustement d'histogramme</span></li>
+<li><span class="avenir" title="Page à venir">Droite de Henry et diagramme QQ</span></li>
+<li><span class="avenir" title="Page à venir">Comparaison de graphiques</span></li>
+</ul></li>
+</ul></details></li>
+<li data-cherche="regression regression dans word regression dans excel regression sinusoidale regression definie par l'utilisateur"><details><summary><span class="avenir" title="Page à venir">9. Régression</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Régression dans Word</span></li>
+<li><span class="avenir" title="Page à venir">Régression dans Excel</span></li>
+<li><span class="avenir" title="Page à venir">Régression sinusoïdale</span></li>
+<li><span class="avenir" title="Page à venir">Régression définie par l'utilisateur</span></li>
+</ul></details></li>
+<li data-cherche="probabilites denombrement, loi binomiale et tests loi normale ꭓ² loi et tests χ² - test loi de student (loi t)"><details><summary><span class="avenir" title="Page à venir">10. Probabilités</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Dénombrement, loi binomiale et tests</span></li>
+<li><span class="avenir" title="Page à venir">Loi normale</span></li>
+<li><span class="avenir" title="Page à venir">ꭓ² loi et tests</span>
+<ul>
+<li><span class="avenir" title="Page à venir">χ² - Test</span></li>
+</ul></li>
+<li><span class="avenir" title="Page à venir">Loi de Student (loi t)</span></li>
+</ul></details></li>
+<li data-cherche="analyse calcul differentiel calcul integral limites"><details><summary><span class="avenir" title="Page à venir">11. Analyse</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Calcul différentiel</span></li>
+<li><span class="avenir" title="Page à venir">Calcul intégral</span></li>
+<li><span class="avenir" title="Page à venir">Limites</span></li>
+</ul></details></li>
+<li data-cherche="equations differentielles equations differentielles couplees"><details><summary><span class="avenir" title="Page à venir">12. Équations différentielles</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Équations différentielles couplées</span></li>
+</ul></details></li>
+<li data-cherche="vecteurs"><span class="avenir" title="Page à venir">13. Vecteurs</span></li>
+<li data-cherche="matrices"><span class="avenir" title="Page à venir">14. Matrices</span></li>
+<li data-cherche="nombres complexes"><span class="avenir" title="Page à venir">15. Nombres complexes</span></li>
+<li data-cherche="formulaire"><span class="avenir" title="Page à venir">16. Formulaire</span></li>
+<li data-cherche="listes"><span class="avenir" title="Page à venir">17. Listes</span></li>
+<li data-cherche="symboles de somme et de produit"><span class="avenir" title="Page à venir">18. Symboles de somme et de produit</span></li>
+<li data-cherche="resolution de triangles"><span class="avenir" title="Page à venir">19. Résolution de triangles</span></li>
+<li data-cherche="unites"><span class="avenir" title="Page à venir">20. Unités</span></li>
+<li data-cherche="fonctions speciales fonction w de lambert"><details><summary><span class="avenir" title="Page à venir">21. Fonctions spéciales</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Fonction W de Lambert</span></li>
+</ul></details></li>
+<li data-cherche="programmation / champs de code langage de programmation"><details><summary><span class="avenir" title="Page à venir">22. Programmation / champs de code</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Langage de programmation</span></li>
+</ul></details></li>
+<li data-cherche="latex convertir des champs mathematiques en latex modele latex word comme editeur pour miktex"><details><summary><span class="avenir" title="Page à venir">23. Latex</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Convertir des champs mathématiques en LaTeX</span></li>
+<li><span class="avenir" title="Page à venir">Modèle LaTeX</span></li>
+<li><span class="avenir" title="Page à venir">Word comme éditeur pour MiKTeX</span></li>
+</ul></details></li>
+<li data-cherche="equations numerotees"><span class="avenir" title="Page à venir">24. Équations numérotées</span></li>
+<li data-cherche="de word a html"><span class="avenir" title="Page à venir">25. De Word à HTML</span></li>
+<li data-cherche="astuces pour aller plus vite"><span class="avenir" title="Page à venir">26. Astuces pour aller plus vite</span></li>
+<li data-cherche="differences entre mac et windows"><span class="avenir" title="Page à venir">27. Différences entre Mac et Windows</span></li>
+<li data-cherche="programmes externes"><span class="avenir" title="Page à venir">28. Programmes externes</span></li>
+<li data-cherche="debogage"><span class="avenir" title="Page à venir">29. Débogage</span></li>
+<li data-cherche="conseils pour le technicien installation problemes d'antivirus ou wordmath est-il installe ?"><details><summary><span class="avenir" title="Page à venir">30. Conseils pour le technicien</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Installation</span></li>
+<li><span class="avenir" title="Page à venir">Problèmes d'antivirus</span></li>
+<li><span class="avenir" title="Page à venir">Où Wordmath est-il installé ?</span></li>
+</ul></details></li>
+</ul>
+</details>
+<h1 id="resolution-d-equations">Résolution d'équations</h1>
+<p>Pour résoudre une équation, il faut d'abord la saisir dans un champ mathématique.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn><mo>=</mo><mn>6</mn><mi>x</mi><mo>−</mo><mn>5</mn></mrow></math></p>
+<p>Il y a ensuite deux façons de la résoudre, le curseur étant placé quelque part dans le champ mathématique :</p>
+<ol type="1">
+<li><p>Utiliser le raccourci clavier par défaut <strong>Alt + L</strong></p></li>
+<li><p>Cliquer sur <strong>Résoudre</strong> dans le menu</p></li>
+</ol>
+<p>Une fenêtre s'ouvre alors avec plusieurs options, mais le plus souvent il suffit d'appuyer sur Entrée pour résoudre l'équation.</p>
+<p>Exemple de résultat :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn><mo>=</mo><mn>6</mn><mi>x</mi><mo>−</mo><mn>5</mn></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue par rapport à x par Wordmath.</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow></math></p>
+<p><strong>Équations à plusieurs variables</strong></p>
+<p>Prenons une autre équation bien connue pour explorer davantage les possibilités de la fenêtre qui s'ouvre :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math></p>
+<p>On appuie de nouveau sur <strong>Alt + L</strong> pour résoudre l'équation.</p>
+<p><img  style="width:6.69306in;height:2.48611in" / src="images/resolution-d-equations-image1.png"></p>
+<p>Comme l'équation contient plusieurs variables, on choisit, à gauche de la boîte de dialogue, parmi les 3 variables celle par rapport à laquelle résoudre.</p>
+<p><strong>Définitions</strong> affiche les définitions déjà présentes dans le document (voir la section <a href="#_Ref213145985">7</a> <em><a href="#_Ref213145993">Définitions</a> &gt; <a href="#_Ref213146035">Définitions temporaires</a></em> p.<a href="#_Ref213146040">36</a>). <strong>Définitions temporaires</strong> : ce sont des définitions valables uniquement pour ce calcul. Il n'est pas nécessaire d'y écrire quoi que ce soit. À droite figurent quelques réglages utiles pour la résolution d'équations. Les modifications faites ici ne valent que pour ce calcul.</p>
+<p>Essayons de résoudre l'équation par rapport à b en passant du mode numérique au mode exact :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue comme suit b par WordMat.avec les hypothèses/conditions suivantes :</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>c</mi><mn>2</mn></msup><mo>≥</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mi>−</mi><msqrt><mrow><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></msqrt><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>b</mi><mo>=</mo><msqrt><mrow><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></p>
+<p>On obtient la solution générale de l'équation. Le mode exact n'est pas strictement nécessaire, mais l'expression est souvent plus « jolie ».</p>
+<p>S'il s'agit de trouver les côtés d'un triangle précis, on peut remplacer par les nombres dans l'équation ou utiliser la zone de texte des définitions temporaires.</p>
+<p><img  style="width:2.65762in;height:0.74299in" / src="images/resolution-d-equations-image2.png"></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue comme suit b par WordMat.avec les hypothèses/conditions suivantes :</em><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>2</mn><mo>,</mo><mi>c</mi><mo>=</mo><mn>5</mn></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mi>−</mi><mn>4.5826</mn><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>b</mi><mo>=</mo><mn>4.5826</mn></mrow></math></p>
+<p>Remarquez que Wordmath indique dans le document les définitions utilisées.</p>
+<p><strong>Résolution analytique et numérique</strong></p>
+<p>À droite de la fenêtre, on peut choisir la <em>méthode de résolution</em>.</p>
+<p>Par défaut, Wordmath essaie d'abord des méthodes analytiques, puis passe aux méthodes numériques en cas d'échec.</p>
+<p>Après la résolution, Wordmath indique par une note que des méthodes numériques ont été utilisées. Exemple :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>5</mn><mo>=</mo><mrow><mi mathvariant="normal">ln</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue comme suit x par WordMat.</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mn>0.0067382529</mn><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>x</mi><mo>=</mo><mn>2.426172931</mn></mrow></math></p>
+<p><em>Des méthodes numériques ont été appliquées pour résoudre l'équation. D'autres solutions peuvent exister.</em></p>
+<p>Quand des méthodes numériques ont été utilisées, les solutions sont un peu moins sûres et il peut très bien y en avoir d'autres.</p>
+<p>Résolution analytique : l'équation est résolue par manipulation symbolique et règles de calcul algébrique. On obtient des solutions exactes et la meilleure garantie d'avoir trouvé toutes les solutions. Toutes les équations ne peuvent pas être résolues ainsi.</p>
+<p>Résolution numérique : les solutions sont trouvées en « essayant » un grand nombre de valeurs. La méthode fonctionne sur presque toutes les équations, mais des solutions peuvent être oubliées et de fausses solutions trouvées. (On utilise notamment une combinaison de dichotomie et de méthode de Newton.)</p>
+<p>La résolution numérique n'est possible que si l'équation ne contient qu'une variable.</p>
+<p>Résolution graphique : les graphes du membre de gauche et du membre de droite sont tracés dans le même repère. Les solutions de l'équation sont les abscisses des points d'intersection. Pensez à zoomer et dézoomer.</p>
+<p>Dans de rares cas, la résolution peut prendre longtemps, et Wordmat l'indique ainsi :</p>
+<div class="tableau-defilant"><table class="tableau">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr>
+<th><img  style="width:1.25298in;height:1.13101in" / src="images/resolution-d-equations-image3.png"></th>
+<th>Wordmat s'arrête automatiquement au bout de 30 s, et vous pouvez toujours appuyer sur Arrêter.</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>Cela ne veut pas dire que l'équation ne peut pas être r)ésolue. Vous pouvez essayer ceci :</p>
+<ol type="1">
+<li><p>Choisir explicitement dans le menu une résolution numérique. L'équation ne sera pas d'abord traitée de façon analytique.</p></li>
+</ol>
+<p><img  style="width:3.58801in;height:0.86607in" / src="images/resolution-d-equations-image4.png"></p>
+<ol start="2" type="1">
+<li><p>Essayer GeoGebra comme moteur de calcul formel. GeoGebra résout peut-être mieux cette équation précise.</p></li>
+<li><p>Résolution numérique et graphique avec GeoGebra : vérifiez que GeoGebra est choisi comme moteur de calcul formel, puis sélectionnez « Résoudre la ou les équations par une méthode numérique » dans le menu, comme au point 1. GeoGebra s'ouvre, trace les deux membres de l'équation et marque les points d'intersection.</p></li>
+</ol>
+<p>Exemple :</p>
+<p>Cette équation ne peut pas être résolue de façon analytique. Wordmath va longtemps essayer de la résoudre : il faut utiliser l'une des méthodes ci-dessus.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>2</mn><mrow><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn></mrow></math></p>
+<p><em>WordMat n'a pas pu résoudre l'équation</em></p>
+<p><em>L'équation est résolue numériquement par rapport à x par Wordmath.</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>≈</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>494752</mn><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mo>∨</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>x</mi><mo>≈</mo><mn>1</mn><mo>,</mo><mn>974169</mn></mrow></math></p>
+<p>Graphiquement avec GeoGebra :</p>
+<p><img  style="width:3.56845in;height:2.72024in" alt="ggb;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" / src="images/resolution-d-equations-image5.png"></p>
+<p><strong>Indiquer la variable à la main</strong></p>
+<p>Dans la fenêtre où l'on choisit la variable de résolution, un champ en bas permet d'écrire soi-même une variable. Il est utile dans deux cas :</p>
+<ol type="1">
+<li><p>Si l'équation contient une variable ou une fonction définie plus haut dans le document (voir la section <a href="#_Ref213146543">7</a> <a href="#_Ref213146562">Définitions</a>) et que cette définition fait intervenir une autre variable, celle-ci n'apparaît pas dans la liste. Vous pouvez alors l'indiquer vous-même. Exemple :</p></li>
+</ol>
+<blockquote>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mspace width="0.222em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≔</mo><mi>a</mi><mo>⋅</mo><mi>x</mi><mo>+</mo><mi>b</mi></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>5</mn></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue comme suit x par WordMat.avec les hypothèses/conditions suivantes :</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>≠</mo><mn>0</mn></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mn>5</mn><mo>−</mo><mi>b</mi></mrow><mi>a</mi></mfrac></mrow></math></p>
+</blockquote>
+<ol start="2" type="1">
+<li><p>On peut aussi résoudre une équation par rapport à une sous-expression. Par exemple, résoudre une relation avec cosinus par rapport à cos(C) plutôt qu'à C (angles réglés en radians). Ou résoudrecette équation par rapport à 1+r.</p></li>
+</ol>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mi>n</mi></msub><mo>=</mo><msub><mi>K</mi><mn>0</mn></msub><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>n</mi></msup></mrow></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mo>⇕</mo></math> <em>L'équation est résolue comme suit r+1 par WordMat.avec les hypothèses/conditions suivantes :</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mn>0</mn></msub><mo>≠</mo><mn>0</mn><mspace width="0.222em"></mspace><mo>,</mo><msub><mi>K</mi><mn>0</mn></msub><mo>⋅</mo><msub><mi>K</mi><mi>n</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>+</mo><mn>1</mn><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>K</mi><mi>n</mi></msub><msub><mi>K</mi><mn>0</mn></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mfrac><mn>1</mn><mi>n</mi></mfrac></msup></mrow></math></p>
+<p><em>La solution est incertaine. Vous pouvez également essayer d'utiliser des méthodes numériques</em></p>
+
+<nav class="suite"><span><a href="reduire.html">← Réduire</a></span><span><a href="equations-trigonometriques.html">Équations trigonométriques →</a></span></nav>
+<footer class="pied">Manuel de WordMat : Mikael Samsøe Sørensen, <a href="https://www.eduap.com" target="_blank" rel="noopener">eduap.com</a> ·
+traduction française : <a href="https://mathword.fr/">mathword.fr</a></footer>
+</main>
+</body>
+</html>

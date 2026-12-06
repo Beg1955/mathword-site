@@ -1,0 +1,16 @@
+<!-- {"titre": "Simplifications et Equations", "titre_page": "", "description": "", "date": "2025-04-03", "modifie": "2025-04-03", "ancienne_adresse": "/simplifications-et-equations/"} -->
+<figure class="illustration"><img src="/medias/2025/04/simplification-equation-800.jpg" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous présente diverses simplifications et équations dans WordMat. </p><p>Elle permet en particulier de découvrir le raccourci clavier ALT + L qui conduit à la résolution d’équation.</p>
+<div class="video" data-youtube="dyVw4P-WShc"></div>
+<p>Cette vidéo aborde les calculs du point de vue de Maxima essentiellement. Il convient de les reprendre un peu avec GeoGebra.</p><p>Commençons par l’exemple de la fraction rationnelle donnée dans le film :</p>
+<div class="formules">\[\mathit{simplify}\left(\frac{(x-1)^2}{(x+1)(x+2)}\right)=\frac{(x-1)^2}{(x+1)(x+2)}\]\[\mathit{factor}\left(\frac{(x-1)^2}{(x+1)(x+2)}\right)=\frac{(x-1)^2}{(x+1)(x+2)}\]</div>
+<p>Expand retourne aussi un résultat bien différent de celui obtenu par Maxima.</p>
+<div class="formules">\[\mathit{expand}\left(\frac{(x-1)^2}{(x+1)(x+2)}\right)=\frac{x^2-2x+1}{x^2+3x+2}\]</div>
+<p>En ce qui concerne les fractions rationnelles, Maxima a bien plus d’efficacité que Geogebra, comme on peut le voir dans la vidéo.</p>
+<p>Nous avons vu que Maxima ne parvenait pas à résoudre l’équation </p>
+<p><img alt="\sin (x)=\frac{1}{2} \cdot \cos (x)" loading="lazy" src="http://s0.wp.com/latex.php?latex=%5Csin+%28x%29%3D%5Cfrac%7B1%7D%7B2%7D+%5Ccdot+%5Ccos+%28x%29&amp;bg=ffffff&amp;fg=000&amp;s=0&amp;c=20201002"/>. </p>
+<p>Nous allons voir comment la résoudre en deux étapes.</p><p>Première étape : on remplace le sinus</p>
+<div class="formules">\[\mathit{subst}\left(\cos(x)\cdot\tan(x),\sin(x),\sin(x)=\frac{1}{2}\cdot\cos\ (x)\right)\]\[\cos(x)\cdot\tan(x)=\frac{\cos(x)}{2}\]</div>
+<p>On résout l’équation obtenue</p>
+<div class="formules">\[\mathit{solve}\left(\cos(x)\cdot\tan(x)=\frac{\cos(x)}{2},x\right)\]\[\left[x=\tan^{-1}\left(\frac{1}{2}\right),x=\frac{\pi}{2}\right]\]</div>
+<p class="bouton-lien"><a class="bouton plein" href="/plan-du-site/">Retour au plan du site</a></p>

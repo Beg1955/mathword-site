@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — calcul approché d'une intégrale</title>
+<meta name="description" content="Animation interactive : approximation d'une intégrale par les rectangles à gauche et à droite, les trapèzes et la méthode de Simpson, et comparaison des erreurs.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 150px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-g { color: var(--bleu); } .c-d { color: var(--vert); } .c-t { color: var(--orange); } .c-s { color: var(--violet); } .c-e { color: var(--rouge); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+table.cmp { border-collapse: collapse; font: .88rem Consolas, ui-monospace, monospace; margin: 8px 0; width: 100%; }
+table.cmp th, table.cmp td { border: 1px solid var(--bord); padding: 3px 6px; text-align: right; }
+table.cmp th { background: var(--panneau); font-family: system-ui, sans-serif; }
+.tableau { overflow-x: auto; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .86rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Calcul approché d'une intégrale</h1>
+  <p class="sous-titre">On découpe [a ; b] en n intervalles de largeur h = (b − a)/n, et on remplace la courbe par des morceaux simples.</p>
+
+  <div class="etapes" role="group" aria-label="Méthodes">
+    <button type="button" data-etape="1" aria-pressed="true">1. Rectangles à gauche<span>hauteur f(xₖ)</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Rectangles à droite<span>hauteur f(xₖ₊₁)</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Trapèzes<span>cordes</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Simpson<span>paraboles</span></button>
+    <button type="button" data-etape="5" aria-pressed="false">5. Comparaison<span>erreur en fonction de n</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="520" aria-label="Courbe et figures qui approchent l'aire"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="tableau" id="tableau"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Intégrale</label>
+      <select id="exemple">
+        <option value="x^2|0|2">∫₀² x² dx = 8/3</option>
+        <option value="exp(x)|0|1">∫₀¹ eˣ dx = e − 1</option>
+        <option value="sqrt(x)|0|4">∫₀⁴ √x dx = 16/3</option>
+        <option value="sin(x)|0|pi">∫₀^π sin x dx = 2</option>
+        <option value="1/x|1|2">∫₁² dx/x = ln 2</option>
+        <option value="4/(1+x^2)|0|1">∫₀¹ 4/(1 + x²) dx = π</option>
+        <option value="x^3-3*x+3|-1|2">∫₋₁² (x³ − 3x + 3) dx</option>
+        <option value="perso">Autre…</option>
+      </select>
+    </div>
+    <div>
+      <label for="saisie">f(x) =</label>
+      <input type="text" id="saisie" value="x^2" spellcheck="false" autocomplete="off">
+      <div class="message" id="message"></div>
+    </div>
+    <div>
+      <label for="borneA">a =</label>
+      <input type="text" id="borneA" value="0" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="borneB">b =</label>
+      <input type="text" id="borneB" value="2" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="curseurN">n = <span id="valN"></span></label>
+      <input type="range" id="curseurN" min="1" max="64" step="1" value="4">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- Lecture sûre de f ----------
+  var FONCTIONS = { sin: "Math.sin", cos: "Math.cos", tan: "Math.tan", exp: "Math.exp", ln: "Math.log", log: "Math.log",
+    sqrt: "Math.sqrt", abs: "Math.abs", atan: "Math.atan", arctan: "Math.atan" };
+  function normaliser(t) {
+    return String(t).replace(/\s+/g, "").replace(/^f\(x\)=/i, "").replace(/%pi|π/g, "pi").replace(/%e(?![a-z])/g, "e")
+      .replace(/²/g, "^2").replace(/³/g, "^3").replace(/−/g, "-").replace(/×|·/g, "*").replace(/,/g, ".");
+  }
+  function compiler(texte) {
+    var s = normaliser(texte);
+    if (!s) throw new Error("expression vide");
+    var jetons = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/gi);
+    if (!jetons || jetons.join("") !== s) throw new Error("caractère non reconnu");
+    var sortie = [], prec = null;
+    jetons.forEach(function (j) {
+      var valeur = /^[\d.]/.test(j) || /^[a-z]/i.test(j) || j === "(";
+      if (valeur && prec && (/^[\d.]/.test(prec) || prec === ")" || prec === "x" || prec === "pi" || prec === "e") && !(FONCTIONS[prec] && j === "(")) sortie.push("*");
+      if (/^[a-z]+$/i.test(j)) {
+        var m = j.toLowerCase();
+        if (m === "x") sortie.push("x"); else if (m === "pi") sortie.push("Math.PI"); else if (m === "e") sortie.push("Math.E");
+        else if (FONCTIONS[m]) sortie.push(FONCTIONS[m]); else throw new Error("« " + j + " » inconnu");
+        prec = m;
+      } else { sortie.push(j === "^" ? "**" : j); prec = j; }
+    });
+    var corps = sortie.join("").replace(/(^|[(*/+\-])-([^*]+?)\*\*/g, "$1-1*$2**");
+    var f = new Function("x", '"use strict"; return (' + corps + ");");
+    f(0.5);
+    return f;
+  }
+  function borne(t) {
+    var s = normaliser(t);
+    var v = compiler(s.replace(/(^|[^a-z])x(?![a-z])/g, "$10"))(0); // a et b peuvent s'écrire pi, pi/2, 2*pi…
+    if (!isFinite(v)) throw new Error("borne non comprise");
+    return v;
+  }
+
+  // ---------- Calculs ----------
+  var etat = { f: compiler("x^2"), texte: "x^2", aTxt: "0", bTxt: "2", a: 0, b: 2, n: 4, etape: 1, lecture: false, t: 0 };
+  function f(x) { var y = etat.f(x); return typeof y === "number" && isFinite(y) ? y : NaN; }
+  var METHODES = {
+    1: { nom: "rectangles à gauche", c: "#2a5db0", ordre: 1 },
+    2: { nom: "rectangles à droite", c: "#2a7f6f", ordre: 1 },
+    3: { nom: "trapèzes", c: "#d9822b", ordre: 2 },
+    4: { nom: "Simpson", c: "#7a4bb0", ordre: 4 }
+  };
+  function approx(m, n) {
+    var a = etat.a, b = etat.b, h = (b - a) / n, s = 0, k;
+    if (m === 1) { for (k = 0; k < n; k++) s += f(a + k * h); return h * s; }
+    if (m === 2) { for (k = 1; k <= n; k++) s += f(a + k * h); return h * s; }
+    if (m === 3) { for (k = 1; k < n; k++) s += f(a + k * h); return h * (s + (f(a) + f(b)) / 2); }
+    if (n % 2) n++; h = (b - a) / n; // Simpson : n pair
+    s = f(a) + f(b);
+    for (k = 1; k < n; k++) s += (k % 2 ? 4 : 2) * f(a + k * h);
+    return h / 3 * s;
+  }
+  // valeur « exacte » : Simpson très fin, ou Gauss si une borne est singulière (√x en 0 reste correct)
+  function exacte() {
+    var a = etat.a, b = etat.b, N = 200000;
+    if (!isFinite(f(a)) || !isFinite(f(b))) { // point milieu, insensible aux bornes
+      var h = (b - a) / 200000, s = 0; for (var k = 0; k < 200000; k++) s += f(a + (k + 0.5) * h); return h * s;
+    }
+    return approx(4, N);
+  }
+  var valeurExacte = 8 / 3;
+
+  // ---------- Affichage des nombres ----------
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(d === undefined ? 6 : d)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function fmtErr(e) {
+    if (!isFinite(e)) return "—";
+    if (Math.abs(e) < 1e-12 * (1 + Math.abs(valeurExacte))) return "0 (aux arrondis près)";
+    if (Math.abs(e) >= 1e-3) return fmt(e, 5);
+    var p = Math.floor(Math.log10(Math.abs(e))), m = e / Math.pow(10, p);
+    return fmt(m, 2) + "·10" + String(p).replace("-", "⁻").replace(/\d/g, function (c) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]; });
+  }
+
+  // ---------- Dessin ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var M = { g: 50, d: 20, h: 26, b: 34 }, vue;
+  function X(x) { return M.g + (x - vue.x0) / (vue.x1 - vue.x0) * (W - M.g - M.d); }
+  function Y(y) { return H - M.b - (y - vue.y0) / (vue.y1 - vue.y0) * (H - M.h - M.b); }
+  function pas(e) { var p = Math.pow(10, Math.floor(Math.log10(e / 6))); return e / p > 30 ? p * 5 : e / p > 12 ? p * 2 : p; }
+  function cadrer() {
+    var a = etat.a, b = etat.b, L = b - a, x0 = a - 0.12 * L, x1 = b + 0.12 * L, ys = [0];
+    for (var i = 0; i <= 300; i++) { var y = f(x0 + (x1 - x0) * i / 300); if (isFinite(y)) ys.push(y); }
+    ys.sort(function (p, q) { return p - q; });
+    var lo = Math.min(0, ys[Math.floor(ys.length * 0.02)]), hi = Math.max(0, ys[Math.floor(ys.length * 0.98)]);
+    if (hi - lo < 1e-9) hi = lo + 1;
+    vue = { x0: x0, x1: x1, y0: lo - (hi - lo) * 0.08, y1: hi + (hi - lo) * 0.12 };
+  }
+  function repere() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    var px = pas(vue.x1 - vue.x0), py = pas(vue.y1 - vue.y0);
+    ctx.lineWidth = 1; ctx.strokeStyle = "#edf0f5"; ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    for (var x = Math.ceil(vue.x0 / px) * px; x <= vue.x1; x += px) { ctx.beginPath(); ctx.moveTo(X(x), M.h); ctx.lineTo(X(x), H - M.b); ctx.stroke(); ctx.fillText(fmt(x, 3), X(x) - 6, H - M.b + 16); }
+    for (var y = Math.ceil(vue.y0 / py) * py; y <= vue.y1; y += py) { ctx.beginPath(); ctx.moveTo(M.g, Y(y)); ctx.lineTo(W - M.d, Y(y)); ctx.stroke(); ctx.fillText(fmt(y, 3), 6, Y(y) + 4); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(M.g, Y(0)); ctx.lineTo(W - M.d, Y(0)); ctx.stroke();
+    if (vue.x0 <= 0 && vue.x1 >= 0) { ctx.beginPath(); ctx.moveTo(X(0), M.h); ctx.lineTo(X(0), H - M.b); ctx.stroke(); }
+  }
+  function courbe() {
+    ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h, W - M.g - M.d, H - M.h - M.b); ctx.clip();
+    ctx.strokeStyle = "#222"; ctx.lineWidth = 2.6; ctx.beginPath();
+    var leve = true;
+    for (var i = 0; i <= 500; i++) { var x = vue.x0 + (vue.x1 - vue.x0) * i / 500, y = f(x); if (!isFinite(y)) { leve = true; continue; } if (leve) { ctx.moveTo(X(x), Y(y)); leve = false; } else ctx.lineTo(X(x), Y(y)); }
+    ctx.stroke(); ctx.restore();
+  }
+  function aireExacte() { // aire sous la courbe entre a et b, en gris clair
+    ctx.save(); ctx.fillStyle = "rgba(0,0,0,.06)"; ctx.beginPath(); ctx.moveTo(X(etat.a), Y(0));
+    for (var i = 0; i <= 200; i++) { var x = etat.a + (etat.b - etat.a) * i / 200, y = f(x); ctx.lineTo(X(x), Y(isFinite(y) ? y : 0)); }
+    ctx.lineTo(X(etat.b), Y(0)); ctx.closePath(); ctx.fill(); ctx.restore();
+    [etat.a, etat.b].forEach(function (x, i) { ctx.save(); ctx.strokeStyle = "#999"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(x), M.h); ctx.lineTo(X(x), H - M.b); ctx.stroke(); ctx.restore(); ctx.fillStyle = "#555"; ctx.font = "600 14px system-ui, sans-serif"; ctx.fillText(i ? "b" : "a", X(x) + 4, M.h + 14); });
+  }
+  // une pièce de la méthode m sur [x, x + h] (pour Simpson : [x, x + 2h]) ; r ∈ [0 ; 1] = avancement du dessin
+  function piece(m, k, h, r) {
+    var c = METHODES[m].c, a = etat.a, xg = a + k * h, xd = xg + h;
+    ctx.save(); ctx.globalAlpha = 0.25 + 0.55 * r; ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X(xg), Y(0));
+    if (m === 1 || m === 2) {
+      var hh = f(m === 1 ? xg : xd) * r;
+      ctx.lineTo(X(xg), Y(hh)); ctx.lineTo(X(xd), Y(hh)); ctx.lineTo(X(xd), Y(0));
+    } else if (m === 3) {
+      ctx.lineTo(X(xg), Y(f(xg) * r)); ctx.lineTo(X(xd), Y(f(xd) * r)); ctx.lineTo(X(xd), Y(0));
+    } else {
+      xd = xg + 2 * h; var y0 = f(xg), y1 = f(xg + h), y2 = f(xd);
+      for (var i = 0; i <= 30; i++) {
+        var t = i / 30, x = xg + 2 * h * t; // parabole de Lagrange passant par les trois points
+        var P = y0 * (1 - t) * (1 - 2 * t) + y1 * 4 * t * (1 - t) + y2 * t * (2 * t - 1);
+        ctx.lineTo(X(x), Y(P * r));
+      }
+      ctx.lineTo(X(xd), Y(0));
+    }
+    ctx.closePath(); ctx.globalAlpha *= 0.45; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke(); ctx.restore();
+    // points utilisés
+    var pts = m === 1 ? [xg] : m === 2 ? [xd] : m === 3 ? [xg, xd] : [xg, xg + h, xg + 2 * h];
+    pts.forEach(function (x) { var y = f(x); if (isFinite(y)) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(x), Y(y), 3.5, 0, 2 * Math.PI); ctx.fill(); } });
+  }
+
+  function nEff(m) { return m === 4 && etat.n % 2 ? etat.n + 1 : etat.n; }
+  function dessiner() {
+    var mesures = "", texte = "", tableau = "";
+    ctx.clearRect(0, 0, W, H);
+    if (etat.etape <= 4) {
+      var m = etat.etape, n = nEff(m), h = (etat.b - etat.a) / n, nb = m === 4 ? n / 2 : n;
+      repere(); aireExacte();
+      var duree = Math.min(0.45, 4 / nb), fait = etat.t / duree, somme = 0, k;
+      var w = m === 4 ? 2 * h : h;
+      for (k = 0; k < nb; k++) {
+        var r = Math.max(0, Math.min(1, fait - k));
+        if (r <= 0) break;
+        piece(m, m === 4 ? 2 * k : k, h, r);
+        if (r >= 1) { // contribution de la pièce
+          var xg = etat.a + k * w;
+          somme += m === 1 ? h * f(xg) : m === 2 ? h * f(xg + h) : m === 3 ? h * (f(xg) + f(xg + h)) / 2 : h / 3 * (f(xg) + 4 * f(xg + h) + f(xg + 2 * h));
+        }
+      }
+      courbe();
+      var A = approx(m, n), e = A - valeurExacte, complet = fait >= nb;
+      ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = METHODES[m].c;
+      ctx.fillText(METHODES[m].nom + " : n = " + n + ", h = " + fmt(h, 5), M.g + 6, M.h - 6);
+      mesures = '<span>n = <b>' + n + '</b>, h = <b>' + fmt(h, 5) + '</b></span><span style="color:' + METHODES[m].c + '">somme en cours = <b>' + fmt(complet ? A : somme) + '</b></span>' +
+        '<span>intégrale ≈ <b>' + fmt(valeurExacte, 8) + '</b></span><span class="c-e">erreur = <b>' + (complet ? fmtErr(e) : "…") + '</b></span>';
+      var mono = monotonie();
+      if (m === 1) texte = "Sur chaque intervalle [xₖ ; xₖ₊₁], on prend un rectangle de hauteur <b>f(xₖ)</b> (le bord gauche) : <b>Rₙ = h × [f(x₀) + f(x₁) + … + f(xₙ₋₁)]</b>. " + (mono > 0 ? "Ici f est croissante : les rectangles sont <b>sous</b> la courbe, Rₙ est une valeur par défaut." : mono < 0 ? "Ici f est décroissante : les rectangles <b>dépassent</b> la courbe, Rₙ est une valeur par excès." : "") + " L'erreur est de l'ordre de h : <b>quand n double, elle est environ divisée par 2</b>.";
+      else if (m === 2) texte = "On prend cette fois la hauteur <b>f(xₖ₊₁)</b> (le bord droit) : <b>Sₙ = h × [f(x₁) + … + f(xₙ)]</b>. " + (mono > 0 ? "f étant croissante, Sₙ est une valeur par excès : l'intégrale est <b>encadrée</b> par Rₙ et Sₙ." : mono < 0 ? "f étant décroissante, Sₙ est une valeur par défaut : l'intégrale est <b>encadrée</b> par Sₙ et Rₙ." : "") + " Même ordre d'erreur : h.";
+      else if (m === 3) texte = "On joint les points de la courbe par des segments (des <b>cordes</b>) : chaque pièce est un trapèze d'aire h × (f(xₖ) + f(xₖ₊₁))/2. C'est la <b>moyenne des deux méthodes des rectangles</b> : Tₙ = (Rₙ + Sₙ)/2. L'erreur est de l'ordre de h² : <b>quand n double, elle est environ divisée par 4</b>. Si f est convexe, les trapèzes sont au-dessus de la courbe.";
+      else texte = "On regroupe les intervalles par deux et on remplace la courbe par la <b>parabole</b> qui passe par les trois points : aire h/3 × (f(x₀) + 4 f(x₁) + f(x₂)). D'où <b>Simpson : h/3 × [f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + f(xₙ)]</b> (n pair). L'erreur est de l'ordre de h⁴ : <b>quand n double, elle est environ divisée par 16</b> ; la méthode est exacte pour les polynômes de degré ≤ 3.";
+    } else {
+      // comparaison : erreur en fonction de n (échelles logarithmiques) et tableau
+      var ns = [2, 4, 8, 16, 32, 64, 128, 256], lignes = [];
+      var errs = {}; [1, 2, 3, 4].forEach(function (mm) { errs[mm] = ns.map(function (n) { return Math.abs(approx(mm, n) - valeurExacte); }); });
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      var tous = []; [1, 2, 3, 4].forEach(function (mm) { errs[mm].forEach(function (v) { if (v > 1e-15) tous.push(Math.log10(v)); }); });
+      var lmin = Math.floor(Math.min.apply(null, tous.concat([-1]))), lmax = Math.ceil(Math.max.apply(null, tous.concat([0])));
+      var gx = function (n) { return M.g + 20 + (Math.log2(n) - 1) / 7 * (W - M.g - M.d - 60); };
+      var gy = function (l) { return M.h + 10 + (lmax - l) / (lmax - lmin) * (H - M.h - M.b - 20); };
+      ctx.font = "12px system-ui, sans-serif"; ctx.lineWidth = 1;
+      for (var l = lmin; l <= lmax; l++) { ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(M.g, gy(l)); ctx.lineTo(W - M.d, gy(l)); ctx.stroke(); ctx.fillStyle = "#8a93a3"; ctx.fillText("10" + String(l).replace("-", "⁻").replace(/\d/g, function (c) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]; }), 6, gy(l) + 4); }
+      ns.forEach(function (n) { ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(gx(n), M.h); ctx.lineTo(gx(n), H - M.b); ctx.stroke(); ctx.fillStyle = "#8a93a3"; ctx.fillText(n, gx(n) - 6, H - M.b + 16); });
+      ctx.fillStyle = "#555"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText("n", W - M.d - 10, H - M.b + 16); ctx.fillText("erreur (échelle logarithmique)", M.g + 6, M.h - 6);
+      [1, 2, 3, 4].forEach(function (mm, i) {
+        ctx.strokeStyle = METHODES[mm].c; ctx.fillStyle = METHODES[mm].c; ctx.lineWidth = 2.4; ctx.setLineDash(mm === 2 ? [6, 4] : []); ctx.beginPath();
+        var debut = true;
+        ns.forEach(function (n, j) { var v = errs[mm][j]; if (v <= 1e-15) return; if (debut) { ctx.moveTo(gx(n), gy(Math.log10(v))); debut = false; } else ctx.lineTo(gx(n), gy(Math.log10(v))); });
+        ctx.stroke(); ctx.setLineDash([]);
+        ns.forEach(function (n, j) { var v = errs[mm][j]; if (v > 1e-15) { ctx.beginPath(); ctx.arc(gx(n), gy(Math.log10(v)), 4, 0, 2 * Math.PI); ctx.fill(); } });
+        ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText(METHODES[mm].nom, W - M.d - 170, M.h + 18 + i * 18);
+      });
+      tableau = '<table class="cmp"><tr><th>n</th>' + [1, 2, 3, 4].map(function (mm) { return '<th style="color:' + METHODES[mm].c + '">' + METHODES[mm].nom + '</th>'; }).join("") + '</tr>' +
+        ns.slice(0, 6).map(function (n, j) { return '<tr><td>' + n + '</td>' + [1, 2, 3, 4].map(function (mm) { return '<td>' + fmt(approx(mm, n), 8) + ' <span class="c-e">(' + fmtErr(approx(mm, n) - valeurExacte) + ')</span></td>'; }).join("") + '</tr>'; }).join("") + '</table>';
+      var rapport = function (mm) { var e1 = errs[mm][2], e2 = errs[mm][3]; return e2 > 1e-14 ? fmt(e1 / e2, 1) : "—"; };
+      mesures = '<span>intégrale ≈ <b>' + fmt(valeurExacte, 10) + '</b></span><span>quand n passe de 8 à 16, l\'erreur est divisée par : <b class="c-g">' + rapport(1) + '</b> (gauche), <b class="c-d">' + rapport(2) + '</b> (droite), <b class="c-t">' + rapport(3) + '</b> (trapèzes), <b class="c-s">' + rapport(4) + '</b> (Simpson)</span>';
+      texte = "En échelle logarithmique, l'erreur décroît en ligne droite : la pente donne l'<b>ordre</b> de la méthode. Rectangles : erreur ≈ C·h (divisée par <b>2</b> quand n double) ; trapèzes : C·h² (divisée par <b>4</b>) ; Simpson : C·h⁴ (divisée par <b>16</b>). Pour la même précision, Simpson demande beaucoup moins de calculs. Ce sont des ordres de grandeur : pour √x sur [0 ; 4], la racine n'est pas dérivable en 0 et les erreurs diminuent moins vite ; pour 4/(1 + x²) sur [0 ; 1], f‴(0) = f‴(1) = 0 et l'erreur de Simpson diminue même plus vite (divisée par 64).";
+    }
+    el("mesures").innerHTML = mesures;
+    el("tableau").innerHTML = tableau;
+    el("explication").innerHTML = texte;
+    el("valN").textContent = etat.etape === 4 && etat.n % 2 ? etat.n + " (Simpson : " + (etat.n + 1) + ")" : etat.n;
+    majCalcul();
+  }
+  function monotonie() {
+    var s = 0, prec = f(etat.a);
+    for (var i = 1; i <= 100; i++) { var y = f(etat.a + (etat.b - etat.a) * i / 100); if (!isFinite(y) || !isFinite(prec)) { prec = y; continue; } if (y > prec + 1e-12) s |= 1; else if (y < prec - 1e-12) s |= 2; prec = y; }
+    return s === 1 ? 1 : s === 2 ? -1 : 0;
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function versCalculatrice(t) {
+    return normaliser(t).replace(/(\d)(?=[a-z(])/gi, "$1*").replace(/\)(?=[a-z(\d])/gi, ")*").replace(/x(?=\()/g, "x*").replace(/pi/g, "%pi");
+  }
+  function substituer(F, expr) { return F.replace(/(^|[^a-z_])x(?![a-z])/gi, "$1(" + expr + ")"); }
+  function majCalcul() {
+    var F = versCalculatrice(etat.texte), a = versCalculatrice(etat.aTxt), b = versCalculatrice(etat.bTxt);
+    var n = etat.etape === 4 ? nEff(4) : etat.n, h = (etat.b - etat.a) / n;
+    var hTxt = String(+h.toPrecision(12)), a0 = a.indexOf("%pi") >= 0 ? String(+etat.a.toPrecision(12)) : a;
+    var en = function (e) { return substituer(F, a0 + "+(" + e + ")*" + hTxt); };
+    var lignes = ["integrer(" + F + ",x," + a + "," + b + ")"];
+    if (etat.etape === 1 || etat.etape === 5) lignes.push(hTxt + "*sommetermes(" + en("k") + ",k,0," + (n - 1) + ")");
+    if (etat.etape === 2 || etat.etape === 5) lignes.push(hTxt + "*sommetermes(" + en("k") + ",k,1," + n + ")");
+    if (etat.etape === 3 || etat.etape === 5) lignes.push(hTxt + "*(sommetermes(" + en("k") + ",k,0," + n + ")-(" + substituer(F, a) + "+" + substituer(F, b) + ")/2)");
+    if (etat.etape === 4 || etat.etape === 5) {
+      var ns = n % 2 ? n + 1 : n, hs = String(+((etat.b - etat.a) / ns).toPrecision(12)), ens = function (e) { return substituer(F, a0 + "+(" + e + ")*" + hs); };
+      lignes.push(hs + "/3*(" + substituer(F, a) + "+" + substituer(F, b) + "+4*sommetermes(" + ens("2*k-1") + ",k,1," + ns / 2 + ")" + (ns > 2 ? "+2*sommetermes(" + ens("2*k") + ",k,1," + (ns / 2 - 1) + ")" : "") + ")");
+    }
+    el("calcul").innerHTML = "Avec la calculatrice (n = " + n + ") :" + lignes.map(function (l) { return "<code>" + l.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Animation : les pièces apparaissent une à une, puis n double ----------
+  var dernierT = null;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    var m = etat.etape, nb = m === 4 ? nEff(4) / 2 : etat.n, duree = Math.min(0.45, 4 / nb);
+    if (etat.t > nb * duree + 1.8) { // pièce terminée : on double n (jusqu'à 64), puis on recommence
+      etat.n = etat.n >= 64 ? (m === 4 ? 2 : 1) : etat.n * 2; el("curseurN").value = etat.n; etat.t = 0;
+    }
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) { etat.lecture = oui && etat.etape !== 5; el("lecture").textContent = etat.lecture ? "❚❚ Pause" : "▶ Lecture"; if (etat.lecture) requestAnimationFrame(boucle); }
+  function toutAfficher() { lire(false); etat.t = 1e6; dessiner(); }
+  function rejouer() { etat.t = 0; if (etat.etape === 5) { toutAfficher(); return; } dessiner(); lire(true); }
+
+  // ---------- Commandes ----------
+  function changer(texte, aT, bT) {
+    try {
+      var g = compiler(texte), a = borne(aT), b = borne(bT);
+      if (!(b > a)) throw new Error("il faut a < b");
+      etat.f = g; etat.texte = texte; etat.aTxt = aT; etat.bTxt = bT; etat.a = a; etat.b = b;
+      valeurExacte = exacte();
+      ["saisie", "borneA", "borneB"].forEach(function (id) { el(id).classList.remove("erreur"); }); el("message").textContent = "";
+      cadrer(); return true;
+    } catch (e) { el("saisie").classList.add("erreur"); el("message").textContent = "Non compris : " + e.message; return false; }
+  }
+  el("exemple").addEventListener("change", function () {
+    if (this.value === "perso") { el("saisie").focus(); return; }
+    var p = this.value.split("|"); el("saisie").value = p[0]; el("borneA").value = p[1]; el("borneB").value = p[2];
+    if (changer(p[0], p[1], p[2])) rejouer();
+  });
+  ["saisie", "borneA", "borneB"].forEach(function (id) {
+    var maj = function () { el("exemple").value = "perso"; if (changer(el("saisie").value, el("borneA").value, el("borneB").value)) rejouer(); };
+    el(id).addEventListener("change", maj);
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") maj(); });
+  });
+  el("curseurN").addEventListener("input", function () { etat.n = +this.value; toutAfficher(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape;
+      el("lecture").parentNode.style.visibility = etat.etape === 5 ? "hidden" : "";
+      if (etat.etape === 5) toutAfficher(); else rejouer();
+    });
+  });
+
+  // Paramètres d'adresse : integration-numerique.html?f=exp(x)&a=0&b=1&n=4&etape=3 (lecture=0 : figure complète)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  if (+params.n >= 1 && +params.n <= 64) { etat.n = Math.round(+params.n); el("curseurN").value = etat.n; }
+  if (params.f) { el("saisie").value = params.f; el("exemple").value = "perso"; }
+  if (params.a !== undefined) el("borneA").value = params.a;
+  if (params.b !== undefined) el("borneB").value = params.b;
+  changer(el("saisie").value, el("borneA").value, el("borneB").value);
+  var e0 = +(params.etape || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 5 ? e0 : 1) + '"]').click();
+  if (params.lecture === "0") toutAfficher();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!-- {"titre": "Les nouveautés de la version 1.35.4 de WordMat", "titre_page": "Présentation", "description": "", "date": "2025-09-13", "modifie": "2025-09-13", "ancienne_adresse": "/les-nouveautes-de-la-version-1-35-4-de-wordmat/"} -->
+<p>La dernière version de WordMat apporte des nouveautés tout à fait remarquables tant sur un plan pédagogique que sur un plan mathématique.</p>
+<figure class="illustration"><img src="/medias/2025/09/nouveautes-Wordmat.webp" alt="" loading="lazy"></figure>
+<h2>Installation</h2>
+<p>Sous Windows, comme dans pas mal des versions précédentes, on peut rencontrer quelques problèmes d’installation.</p>
+<p>Mikael Sorensen prévient l’utilisateur : <em>Si votre navigateur bloque le téléchargement parce qu’il dit que le fichier est malveillant, vous pouvez exporter le fichier en toute sécurité ou utiliser le navigateur Edge. Le fichier n’est pas infecté par un logiciel malveillant ou un virus. C’est un faux positif. Si vous recevez un avertissement concernant « éditeur inconnu » lors de l’installation, cliquez sur « plus d’infos » et « exécuter quand même »</em></p>
+<p>J’ai installé cette version de WordMat à deux reprises pour les besoins du site.</p>
+<p>La première fois, tout s’est bien passé, à un détail près que je vais évoquer (et qui semble apparaître dans toutes les installations avec Windows). </p>
+<p>La seconde fois je suis tombé sur ce fameux « faux positif ». J’ai demandé à Windows Defender s’il y avait un virus, la réponse a été négative. J’ai alors relancé l’installation et tout s’est bien passé.</p>
+<p>Le détail dont je parlais plus haut est le suivant : en fin d’installation apparaît une erreur concernant un fichier « latex.dotm ». Vous pouvez sauter cette étape (skip) ou attendre et accepter l’invitation de la sécurité Windows. Il suffit alors d’autoriser l’installation du fichier :</p>
+<figure><img src="/medias/2025/09/defender.webp" alt="" loading="lazy"></figure>
+<h2>Un bug corrigé</h2>
+<p>J’avais signalé dans certaines vidéos que Maxima ne fonctionnait pas bien si un signe « = » apparaissait , il était nécessaire d’utiliser la commande Maxima pour effectuer les calculs. </p><p>Cette contrainte a disparu et l’on peut maintenant travailler directement avec un signe « = » aussi bien dans Maxima que dans Geogebra.</p>
+<div class="formules">\[\mathit{solve}\left(x^2+2x=3\right){\color{teal}{=\left[x=-3,x=1\right]}}\]</div>
+<h2>Couleur</h2>
+<p>On peut choisir la couleur de sortie des calculs, comme on peut le voir ci-dessus. </p><p>Dans paramètres, Notation, on trouve maintenant « couleur de sortie ».</p>
+<figure><img src="/medias/2025/09/couleur.webp" alt="" loading="lazy"></figure>
+<p>Par exemple, si on choisit « rouge » dans l’équation précédente :</p>
+<div class="formules">\[\mathit{solve}\left(x^2+2x=3\right){\color{red}{=\left[x=-3,x=1\right]}}\]</div>
+<h2>Langue</h2>
+<p>Vous pouvez remarquer dans l’écran précédent que la plupart des instructions (à part les couleurs) sont en français.</p>
+<p>La version 1.35.4 permet en effet de choisir la langue d’un très grand nombre de menus présents dans WordMat, ce qui facilite son utilisation avec des élèves.</p><p>Dans Paramètres, on va jusqu’à « Avancé » et l’on peut choisir la langue.</p>
+<figure><img src="/medias/2025/09/langues.webp" alt="" loading="lazy"></figure>
+<h2>Code</h2>
+<p>Dans l’écran ci-dessus, on peut voir un nouvel onglet « code ».</p>
+<p>La vidéo ci-dessous explique l’utilisation de ce nouvel onglet. </p>
+<p>Pour résumer, il sera possible de franciser des fonctions élémentaires de Maxima, d’en créer de nouvelles (macros) et même de créer des bibliothèques de macros disponibles dans tous les documents Word.</p><p>A mon sens, il s’agit d’une innovation capitale sur le plan pédagogique et sur le plan mathématique.</p>
+<div class="video" data-youtube="7ECq_fuqh_k"></div>
+<h2>Un petit bug subsiste</h2>
+<p>Il y a un petit problème que  Mikael Sorensen corrigera pour la prochaine version.</p><p>Si l’on tape un calcul dans Maxima, il ne s’accomplit pas retournant une erreur assez surprenante. Il y a toutefois une solution simple avant la prochaine version :</p><p>Dans la fenêtre « code » dont il est question ci-dessus, il suffit de rentrer par exemple :</p><p>resoudre(eq):=solve(eq);  (ne pas oublier le ;).</p><p>Et là tout fonctionne…</p>
+<h2><a href="/plan-du-site/">Retour au plan du site</a></h2>

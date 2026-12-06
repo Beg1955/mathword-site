@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — champ de gradients</title>
+<meta name="description" content="Animation interactive : le champ des vecteurs gradients d'une fonction de deux variables, perpendiculaire aux lignes de niveau ; les lignes de plus grande pente qu'il dessine, et le comportement des flèches autour d'un maximum, d'un minimum et d'un point col.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #6c4bb4;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 180px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+.formules { font: .92rem Consolas, "Cascadia Mono", ui-monospace, monospace; color: var(--doux); margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.mesures { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.c-gf { color: var(--rouge); } .c-desc { color: var(--bleu); } .c-niv { color: var(--orange); } .c-min { color: var(--bleu); } .c-max { color: var(--rouge); } .c-col { color: var(--violet); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+label.case { display: flex; gap: 6px; align-items: center; font-size: .95rem; color: var(--texte); margin: 0 0 6px; }
+select { width: 100%; font: .95rem system-ui, sans-serif; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; white-space: nowrap; }
+.boutons button.second { background: #fff; color: var(--bleu); }
+.bilan { color: var(--doux); font-size: .92rem; margin: 10px 0 0; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Le champ de gradients</h1>
+  <p class="sous-titre">f est l'altitude d'un relief. En chaque point de la carte, la flèche ∇f indique la direction où l'on monte le plus vite ; sa longueur est la pente.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Le champ<span>∇f orthogonal aux lignes de niveau</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Suivre les flèches<span>lignes de plus grande pente</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Les points critiques<span>∇f = 0 : maximum, minimum, col</span></button>
+  </div>
+
+  <div class="formules" id="formules"></div>
+  <div class="scene"><canvas id="toile" width="940" height="560" aria-label="Carte à lignes de niveau couverte des flèches du gradient ; à droite, le détail au point choisi, le profil de f le long d'une ligne de plus grande pente ou la liste des points critiques"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="cas">Fonction</label>
+      <select id="cas">
+        <option value="1">f(x,y) = x² + y² (une cuvette)</option>
+        <option value="2">f(x,y) = x² − y² (une selle)</option>
+        <option value="3">f(x,y) = x·e^(−x²−y²) (une colline et un creux)</option>
+        <option value="4">f(x,y) = x³ − 3x + y² (un creux et un col)</option>
+      </select>
+    </div>
+    <div>
+      <label class="case"><input type="checkbox" id="unitaire"> flèches de même longueur (unitaire)</label>
+      <label class="case"><input type="checkbox" id="niveaux" checked> lignes de niveau</label>
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+  <p class="bilan" id="bilan"></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var R2 = Math.SQRT1_2, E = Math.exp(-0.5) * R2;
+  var CAS = {
+    1: { f: function (x, y) { return x * x + y * y; }, gf: function (x, y) { return [2 * x, 2 * y]; },
+         vue: [-3, 3, -3, 3], niveaux: [0.5, 1, 2, 3, 4.5, 6, 8, 10, 13], depart: [2.2, 1.1], lam: 2, P: [1.5, 1],
+         crit: [{ p: [0, 0], type: "min", f: "0", h: "hessienne diag(2 ; 2)" }],
+         formules: ["f(x,y) = x² + y²", "∇f = (2x ; 2y)", "champgradient(x^2+y^2)"],
+         bilan: "Les flèches s'éloignent toutes de O : ∇f = (2x ; 2y) est le vecteur 2·OM, perpendiculaire aux cercles de niveau. En O, le gradient est nul : c'est le minimum. En suivant les flèches à l'envers, on descend en ligne droite vers O." },
+    2: { f: function (x, y) { return x * x - y * y; }, gf: function (x, y) { return [2 * x, -2 * y]; },
+         vue: [-3, 3, -3, 3], niveaux: [-6, -3.7, -2.2, -0.75, 0, 0.75, 2.3, 3.8, 6], depart: [0.25, 2.4], lam: 2, P: [1.6, 0.8],
+         crit: [{ p: [0, 0], type: "col", f: "0", h: "hessienne diag(2 ; −2)" }],
+         formules: ["f(x,y) = x² − y²", "∇f = (2x ; −2y)", "champgradient(x^2-y^2)"],
+         bilan: "Autour de O, les flèches arrivent par l'axe des ordonnées et repartent par l'axe des abscisses : O est un point col. f y est minimale dans la direction de x et maximale dans celle de y. Les lignes de niveau x² − y² = k sont des hyperboles ; celle de niveau 0 est formée des deux droites y = ±x, qui se croisent au col." },
+    3: { f: function (x, y) { return x * Math.exp(-x * x - y * y); },
+         gf: function (x, y) { var e = Math.exp(-x * x - y * y); return [e * (1 - 2 * x * x), -2 * x * y * e]; },
+         vue: [-2, 2, -2, 2], niveaux: [-0.4, -0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4], depart: [0.15, -1.3], lam: 1.2, P: [0.2, 0.9],
+         crit: [{ p: [R2, 0], type: "max", f: "e^(−1/2)/√2 ≈ 0,429", h: "x = 1/√2 ≈ 0,707" },
+                { p: [-R2, 0], type: "min", f: "−e^(−1/2)/√2 ≈ −0,429", h: "x = −1/√2" }],
+         formules: ["f(x,y) = x·e^(−x²−y²)", "∇f = e^(−x²−y²)·(1 − 2x² ; −2xy)", "champgradient(x*exp(-x^2-y^2),[-2,2],[-2,2])"],
+         bilan: "Les flèches convergent vers le sommet (1/√2 ; 0) et fuient le creux (−1/√2 ; 0). Loin de O, f est presque plate : les flèches deviennent minuscules. L'option unitaire les rend toutes visibles (elle garde la direction, pas la pente)." },
+    4: { f: function (x, y) { return x * x * x - 3 * x + y * y; }, gf: function (x, y) { return [3 * x * x - 3, 2 * y]; },
+         vue: [-2.5, 2.5, -2.5, 2.5], niveaux: [-1.5, -1, 0, 1, 2, 3, 4.5, 6.5, 9], depart: [-0.4, 1.6], lam: 4, P: [0.2, 1.2],
+         crit: [{ p: [1, 0], type: "min", f: "−2", h: "hessienne diag(6 ; 2)" },
+                { p: [-1, 0], type: "col", f: "2", h: "hessienne diag(−6 ; 2)" }],
+         formules: ["f(x,y) = x³ − 3x + y²", "∇f = (3x² − 3 ; 2y)", "champgradient(x^3-3*x+y^2)"],
+         bilan: "Deux points critiques : (1 ; 0), où toutes les flèches s'éloignent (minimum local, f = −2), et (−1 ; 0), où elles arrivent par un axe et repartent par l'autre (point col, f = 2). La ligne de niveau 2 se croise elle-même au col. Le minimum n'est que local : f tend vers −∞ quand x → −∞." }
+  };
+  var NOMS = { min: "minimum", max: "maximum", col: "point col" };
+  var COUL = { min: "#2a5db0", max: "#c0392b", col: "#6c4bb4" };
+
+  var toile = document.getElementById("toile"), ctx = toile.getContext("2d");
+  var el = function (id) { return document.getElementById(id); };
+  var etat = { cas: CAS[1], etape: 1, unitaire: false, niv: true, lecture: false, pousse: 1, P: [1.5, 1], phase: 0,
+               depart: [2.2, 1.1], monte: null, desc: null, prog: 1, part: [], tpart: 0, segNiv: [], M: 1 };
+
+  function fmt(v, n) {
+    if (!isFinite(v)) return "—";
+    var s = v.toFixed(n === undefined ? 2 : n);
+    if (/^-0[.,]?0*$/.test(s)) s = s.slice(1);
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function norme(u) { return Math.sqrt(u[0] * u[0] + u[1] * u[1]); }
+
+  var CARTE = 560, R = { x0: 600, x1: 925 };
+  function MX(x) { var v = etat.cas.vue; return (x - v[0]) / (v[1] - v[0]) * CARTE; }
+  function MY(y) { var v = etat.cas.vue; return CARTE - (y - v[2]) / (v[3] - v[2]) * CARTE; }
+  function XM(px) { var v = etat.cas.vue; return v[0] + px / CARTE * (v[1] - v[0]); }
+  function YM(py) { var v = etat.cas.vue; return v[2] + (CARTE - py) / CARTE * (v[3] - v[2]); }
+  function dedans(p, m) { var v = etat.cas.vue; m = m || 0; return p[0] >= v[0] - m && p[0] <= v[1] + m && p[1] >= v[2] - m && p[1] <= v[3] + m; }
+
+  function lignesNiveau(c) {
+    var v = etat.cas.vue, F = etat.cas.f, N = 140, dx = (v[1] - v[0]) / N, dy = (v[3] - v[2]) / N, i, j, val = [];
+    for (i = 0; i <= N; i++) { val[i] = []; for (j = 0; j <= N; j++) val[i][j] = F(v[0] + i * dx, v[2] + j * dy) - c; }
+    var segs = [];
+    for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+      var x0 = v[0] + i * dx, y0 = v[2] + j * dy;
+      var a = val[i][j], b = val[i + 1][j], d = val[i + 1][j + 1], e = val[i][j + 1], pts = [];
+      if ((a < 0) !== (b < 0)) pts.push([x0 + dx * a / (a - b), y0]);
+      if ((b < 0) !== (d < 0)) pts.push([x0 + dx, y0 + dy * b / (b - d)]);
+      if ((e < 0) !== (d < 0)) pts.push([x0 + dx * e / (e - d), y0 + dy]);
+      if ((a < 0) !== (e < 0)) pts.push([x0, y0 + dy * a / (a - e)]);
+      for (var k = 0; k + 1 < pts.length; k += 2) segs.push([MX(pts[k][0]), MY(pts[k][1]), MX(pts[k + 1][0]), MY(pts[k + 1][1])]);
+    }
+    return segs;
+  }
+  function tracerSegs(segs, couleur, largeur, tirets) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.setLineDash(tirets || []);
+    ctx.beginPath();
+    segs.forEach(function (s) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); });
+    ctx.stroke(); ctx.restore();
+  }
+  // flèche en pixels, de (x, y) à (x + dx, y + dy)
+  function fleche(x, y, dx, dy, couleur, epaisseur, tete) {
+    var L = Math.sqrt(dx * dx + dy * dy); if (L < 0.5) return;
+    var ex = dx / L, ey = dy / L, t = Math.min(tete || 7, L * 0.45), x2 = x + dx, y2 = y + dy;
+    ctx.strokeStyle = couleur; ctx.fillStyle = couleur; ctx.lineWidth = epaisseur || 1.6;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2 - ex * t * 0.6, y2 - ey * t * 0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ex * t - ey * t * 0.45, y2 - ey * t + ex * t * 0.45);
+    ctx.lineTo(x2 - ex * t + ey * t * 0.45, y2 - ey * t - ex * t * 0.45); ctx.closePath(); ctx.fill();
+  }
+  function point(px, py, couleur, nom, r) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, r || 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 14px system-ui, sans-serif"; ctx.fillText(nom, px + 10, py - 8); }
+  }
+
+  // ---------- Grille des flèches (comme champgradient : 13 × 13 points) ----------
+  var NG = 12;
+  function grille() {
+    var v = etat.cas.vue, h = (v[1] - v[0]) / NG, pts = [], M = 0;
+    for (var i = 0; i <= NG; i++) for (var j = 0; j <= NG; j++) {
+      var x = v[0] + i * h, y = v[2] + j * h, g = etat.cas.gf(x, y);
+      pts.push([x, y, g]); M = Math.max(M, norme(g));
+    }
+    etat.grille = pts; etat.M = M; etat.h = h;
+  }
+  function vecteurPx(g, facteur) {
+    // longueur à l'écran du vecteur ∇f dessiné à l'échelle du champ
+    var ech = CARTE / (etat.cas.vue[1] - etat.cas.vue[0]), n = norme(g);
+    var L = etat.unitaire ? (n > 1e-12 ? 0.8 * etat.h : 0) : 0.9 * etat.h * n / etat.M;
+    L *= ech * (facteur || 1);
+    return n > 1e-12 ? [g[0] / n * L, -g[1] / n * L] : [0, 0];
+  }
+
+  // ---------- Lignes de plus grande pente ----------
+  function chemin(M0, sens) {
+    var c = etat.cas, v = c.vue, base = (v[1] - v[0]) / 400, pas = base, M = M0.slice(), pts = [M.slice()], fin = "sort", s = 0, ab = [0];
+    for (var k = 0; k < 4000; k++) {
+      var g = c.gf(M[0], M[1]), n = norme(g);
+      if (!(n > 1e-10)) { fin = "crit"; break; }
+      var N = [M[0] + sens * pas * g[0] / n, M[1] + sens * pas * g[1] / n];
+      if (sens * (c.f(N[0], N[1]) - c.f(M[0], M[1])) <= 0) { pas /= 2; if (pas < base / 2000) { fin = "crit"; break; } continue; }
+      M = N; s += pas; pts.push(M.slice()); ab.push(s);
+      if (!dedans(M, 0.02 * (v[1] - v[0]))) { fin = "sort"; break; }
+    }
+    var proche = null;
+    if (fin === "crit") c.crit.forEach(function (q) { if (norme([q.p[0] - M[0], q.p[1] - M[1]]) < 0.08 * (v[1] - v[0])) proche = q; });
+    return { pts: pts, ab: ab, fin: fin, crit: proche, L: s };
+  }
+  function calculerChemins() {
+    etat.monte = chemin(etat.depart, 1);
+    etat.desc = chemin(etat.depart, -1);
+  }
+
+  // ---------- Particules autour des points critiques ----------
+  function semerParticules() {
+    var c = etat.cas, v = c.vue, r = 0.09 * (v[1] - v[0]), part = [];
+    c.crit.forEach(function (q, iq) {
+      var rr = q.type === "max" ? 2.6 * r : r;
+      for (var k = 0; k < 16; k++) { var a = (k + 0.5) * Math.PI / 8; part.push({ p: [q.p[0] + rr * Math.cos(a), q.p[1] + rr * Math.sin(a)], q: iq, trace: [] }); }
+    });
+    etat.part = part; etat.tpart = 0;
+  }
+  function avancerParticules(dt) {
+    var c = etat.cas, k = 0.55 / c.lam;
+    etat.part.forEach(function (o) {
+      for (var s = 0; s < 4; s++) { var g = c.gf(o.p[0], o.p[1]); o.p[0] += g[0] * k * dt / 4; o.p[1] += g[1] * k * dt / 4; }
+      o.trace.push(o.p.slice()); if (o.trace.length > 40) o.trace.shift();
+    });
+    etat.tpart += dt;
+    if (etat.tpart > 3.2) semerParticules();
+  }
+
+  function preparer() {
+    var c = etat.cas;
+    grille();
+    etat.segNiv = c.niveaux.map(function (n) { return lignesNiveau(n); });
+    el("formules").innerHTML = c.formules.map(function (s) { return "<span>" + s + "</span>"; }).join("");
+    el("bilan").textContent = c.bilan;
+    calculerChemins(); semerParticules();
+  }
+
+  // ---------- Dessin ----------
+  function dessiner() {
+    var c = etat.cas, W = toile.width, H = toile.height, v = c.vue, k;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    // repère
+    ctx.strokeStyle = "#edf0f5"; ctx.lineWidth = 1;
+    for (k = Math.ceil(v[0]); k <= v[1]; k++) { ctx.beginPath(); ctx.moveTo(MX(k), 0); ctx.lineTo(MX(k), CARTE); ctx.stroke(); }
+    for (k = Math.ceil(v[2]); k <= v[3]; k++) { ctx.beginPath(); ctx.moveTo(0, MY(k)); ctx.lineTo(CARTE, MY(k)); ctx.stroke(); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.2; ctx.beginPath();
+    ctx.moveTo(0, MY(0)); ctx.lineTo(CARTE, MY(0)); ctx.moveTo(MX(0), 0); ctx.lineTo(MX(0), CARTE); ctx.stroke();
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    for (k = Math.ceil(v[0]); k <= v[1]; k++) if (k) ctx.fillText(k, MX(k) + 3, MY(0) + 14);
+    for (k = Math.ceil(v[2]); k <= v[3]; k++) if (k) ctx.fillText(k, MX(0) + 4, MY(k) - 3);
+    if (etat.niv) etat.segNiv.forEach(function (s) { tracerSegs(s, "#aab2bf", 1.2, [5, 4]); });
+
+    // champ
+    var attenue = etat.etape !== 1;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+    ctx.globalAlpha = attenue ? 0.45 : 1;
+    etat.grille.forEach(function (q) {
+      var d = vecteurPx(q[2], etat.pousse);
+      fleche(MX(q[0]), MY(q[1]), d[0], d[1], "#c0392b", 1.6, 7);
+    });
+    ctx.restore();
+
+    if (etat.etape === 1) dessinerEtape1();
+    else if (etat.etape === 2) dessinerEtape2();
+    else dessinerEtape3();
+    ctx.fillStyle = "#e6ebf3"; ctx.fillRect(CARTE, 0, 2, H);
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0";
+    ctx.fillText(["", "Carte : lignes de niveau et ∇f", "Carte : lignes de plus grande pente", "Carte : où ∇f s'annule"][etat.etape], 10, 22);
+  }
+
+  function dessinerEtape1() {
+    var c = etat.cas, P = etat.P, g = c.gf(P[0], P[1]), n = norme(g), fP = c.f(P[0], P[1]);
+    tracerSegs(lignesNiveau(fP), "#d9822b", 2.5);
+    var px = MX(P[0]), py = MY(P[1]);
+    if (n > 1e-9) {
+      // tangente à la ligne de niveau et angle droit
+      var ux = g[0] / n, uy = -g[1] / n, t = 46;
+      ctx.strokeStyle = "#d9822b"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(px - uy * t, py + ux * t); ctx.lineTo(px + uy * t, py - ux * t); ctx.stroke(); ctx.setLineDash([]);
+      var a = 11; ctx.strokeStyle = "#222"; ctx.lineWidth = 1.2; ctx.beginPath();
+      ctx.moveTo(px + ux * a, py + uy * a); ctx.lineTo(px + ux * a + uy * a, py + uy * a - ux * a); ctx.lineTo(px + uy * a, py - ux * a); ctx.stroke();
+      var d = vecteurPx(g, 2.2); if (norme(d) < 30) { var s = 30 / Math.max(norme(d), 1e-9); d = [d[0] * s, d[1] * s]; }
+      fleche(px, py, d[0], d[1], "#c0392b", 3.2, 13);
+      ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#c0392b"; ctx.fillText("∇f(P)", px + d[0] + 6, py + d[1] - 4);
+    }
+    point(px, py, "#222", "P", 6);
+    ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = "#d9822b";
+    ctx.fillText("ligne de niveau f = " + fmt(fP, 2) + " passant par P", 10, CARTE - 12);
+
+    // panneau de droite : la « boussole » en P
+    var cx = (R.x0 + R.x1) / 2, cy = 190, r = 110;
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0"; ctx.fillText("Au point P, vu de près", R.x0, 24);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#666"; ctx.fillText("Déplacez P sur la carte (glisser).", R.x0, 44);
+    ctx.strokeStyle = "#cfd6e2"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
+    if (n > 1e-9) {
+      var ex = g[0] / n, ey = -g[1] / n;
+      ctx.strokeStyle = "#d9822b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - ey * r, cy + ex * r); ctx.lineTo(cx + ey * r, cy - ex * r); ctx.stroke();
+      ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - ex * r * 0.85, cy - ey * r * 0.85); ctx.stroke(); ctx.setLineDash([]);
+      fleche(cx, cy, ex * r * 0.85, ey * r * 0.85, "#c0392b", 4, 16);
+      var a2 = 14; ctx.strokeStyle = "#222"; ctx.lineWidth = 1.3; ctx.beginPath();
+      ctx.moveTo(cx + ex * a2, cy + ey * a2); ctx.lineTo(cx + ex * a2 + ey * a2, cy + ey * a2 - ex * a2); ctx.lineTo(cx + ey * a2, cy - ex * a2); ctx.stroke();
+      ctx.font = "600 14px system-ui, sans-serif";
+      // étiquette posée au-delà du cercle, dans la direction (dx, dy), sans sortir du panneau
+      var etiquette = function (t, dx, dy, coul) {
+        var w = ctx.measureText(t).width, x = cx + dx * (r + 14), y = cy + dy * (r + 14);
+        x = dx > 0.3 ? x : dx < -0.3 ? x - w : x - w / 2; y = dy > 0.3 ? y + 12 : dy < -0.3 ? y : y + 5;
+        x = Math.min(Math.max(x, R.x0), R.x1 - w); y = Math.min(Math.max(y, 62), 330);
+        ctx.fillStyle = coul; ctx.fillText(t, x, y);
+      };
+      etiquette("monte le plus vite", ex, ey, "#c0392b");
+      etiquette("descend le plus vite", -ex, -ey, "#2a5db0");
+      etiquette("reste à niveau", ey, -ex, "#d9822b");
+    } else {
+      ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#6c4bb4"; ctx.fillText("∇f(P) = 0 : point critique", cx - 90, cy);
+    }
+    point(cx, cy, "#222", null, 5);
+    var y = 340;
+    ctx.font = "13px system-ui, sans-serif";
+    [["#c0392b", "∇f(P) : plus forte montée, longueur = pente"], ["#2a5db0", "−∇f(P) : plus forte descente"], ["#d9822b", "ligne de niveau : tangente ⟂ ∇f(P)"], ["#aab2bf", "autres lignes de niveau"]].forEach(function (l, i) {
+      ctx.fillStyle = l[0]; ctx.fillRect(R.x0, y + i * 24, 22, 4); ctx.fillStyle = "#444"; ctx.fillText(l[1], R.x0 + 30, y + 6 + i * 24);
+    });
+    ctx.fillStyle = "#666";
+    ctx.fillText(etat.unitaire ? "Flèches unitaires : seule la direction compte." : "Flèches à l'échelle : la plus longue ≈ un pas de grille.", R.x0, 460);
+  }
+
+  function partiel(ch, frac) { return Math.max(1, Math.round(frac * (ch.pts.length - 1)) + 1); }
+  function dessinerEtape2() {
+    var c = etat.cas, L = Math.max(etat.monte.L, etat.desc.L), fr = etat.prog;
+    function tracer(ch, coul) {
+      var lim = fr * L, n = 0; while (n < ch.ab.length && ch.ab[n] <= lim) n++;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+      ctx.strokeStyle = coul; ctx.lineWidth = 3.2; ctx.beginPath();
+      for (var i = 0; i < n; i++) { var q = ch.pts[i]; if (i) ctx.lineTo(MX(q[0]), MY(q[1])); else ctx.moveTo(MX(q[0]), MY(q[1])); }
+      ctx.stroke(); ctx.restore();
+      var q2 = ch.pts[Math.max(n - 1, 0)];
+      if (n > 1 && dedans(q2)) point(MX(q2[0]), MY(q2[1]), coul, null, 6);
+      return n;
+    }
+    var nM = tracer(etat.monte, "#c0392b"), nD = tracer(etat.desc, "#2a5db0");
+    c.crit.forEach(function (q) { point(MX(q.p[0]), MY(q.p[1]), COUL[q.type], null, 5); });
+    point(MX(etat.depart[0]), MY(etat.depart[1]), "#222", "M₀", 7);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#666"; ctx.fillText("Cliquez sur la carte pour changer de point de départ M₀.", 10, CARTE - 12);
+
+    // profil de f le long du chemin
+    var Px0 = R.x0 + 10, Px1 = R.x1, Py0 = 70, Py1 = 330;
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0"; ctx.fillText("Altitude le long du chemin", R.x0, 24);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#666"; ctx.fillText("f en fonction de la distance parcourue s", R.x0, 44);
+    var pts = [];
+    for (var i = etat.desc.pts.length - 1; i > 0; i--) pts.push([-etat.desc.ab[i], etat.desc.pts[i]]);
+    for (i = 0; i < etat.monte.pts.length; i++) pts.push([etat.monte.ab[i], etat.monte.pts[i]]);
+    var smin = -etat.desc.L, smax = etat.monte.L, fmin = Infinity, fmax = -Infinity;
+    pts.forEach(function (q) { var fv = c.f(q[1][0], q[1][1]); q.push(fv); fmin = Math.min(fmin, fv); fmax = Math.max(fmax, fv); });
+    var mg = (fmax - fmin) * 0.1 || 1;
+    var SX = function (s) { return Px0 + (s - smin) / ((smax - smin) || 1) * (Px1 - Px0); }, SY = function (fv) { return Py1 - (fv - fmin + mg) / (fmax - fmin + 2 * mg) * (Py1 - Py0); };
+    ctx.strokeStyle = "#cfd6e2"; ctx.lineWidth = 1; ctx.strokeRect(Px0, Py0, Px1 - Px0, Py1 - Py0);
+    ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(SX(0), Py0); ctx.lineTo(SX(0), Py1); ctx.stroke();
+    var lim = fr * L;
+    ["d", "m"].forEach(function (cote) {
+      ctx.strokeStyle = cote === "m" ? "#c0392b" : "#2a5db0"; ctx.lineWidth = 2.5; ctx.beginPath(); var debut = true;
+      pts.forEach(function (q) { if ((cote === "m" ? q[0] >= 0 : q[0] <= 0) && Math.abs(q[0]) <= lim) { if (debut) { ctx.moveTo(SX(q[0]), SY(q[2])); debut = false; } else ctx.lineTo(SX(q[0]), SY(q[2])); } });
+      ctx.stroke();
+    });
+    point(SX(0), SY(c.f(etat.depart[0], etat.depart[1])), "#222", null, 5);
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    ctx.fillText("descente", Px0, Py1 + 15); ctx.fillText("M₀", SX(0) - 8, Py1 + 15); ctx.fillText("montée", Px1 - 44, Py1 + 15);
+    var y = 380; ctx.font = "13px system-ui, sans-serif";
+    [["#c0392b", "en suivant ∇f : on monte"], ["#2a5db0", "en suivant −∇f : on descend"]].forEach(function (l, i) {
+      ctx.fillStyle = l[0]; ctx.fillRect(R.x0, y + i * 24, 22, 4); ctx.fillStyle = "#444"; ctx.fillText(l[1], R.x0 + 30, y + 6 + i * 24);
+    });
+    ctx.fillStyle = "#666";
+    ctx.fillText("Le chemin coupe chaque ligne de niveau", R.x0, 446);
+    ctx.fillText("à angle droit, et f varie toujours", R.x0, 464);
+    ctx.fillText("dans le même sens le long de lui.", R.x0, 482);
+  }
+
+  function dessinerEtape3() {
+    var c = etat.cas;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+    etat.part.forEach(function (o) {
+      var q = c.crit[o.q], col = COUL[q.type];
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 2; ctx.beginPath();
+      o.trace.forEach(function (p, i) { if (i) ctx.lineTo(MX(p[0]), MY(p[1])); else ctx.moveTo(MX(p[0]), MY(p[1])); }); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(MX(o.p[0]), MY(o.p[1]), 3.2, 0, 2 * Math.PI); ctx.fill();
+    });
+    ctx.restore();
+    c.crit.forEach(function (q) {
+      var px = MX(q.p[0]), py = MY(q.p[1]);
+      ctx.strokeStyle = COUL[q.type]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 13, 0, 2 * Math.PI); ctx.stroke();
+      point(px, py, COUL[q.type], null, 6);
+      ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = COUL[q.type]; ctx.fillText(NOMS[q.type], px + 16, py - 14);
+    });
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#666"; ctx.fillText("Les points colorés se laissent porter par les flèches ∇f.", 10, CARTE - 12);
+
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0"; ctx.fillText("Les points critiques (∇f = 0)", R.x0, 24);
+    var y = 60;
+    c.crit.forEach(function (q) {
+      ctx.fillStyle = COUL[q.type]; ctx.beginPath(); ctx.arc(R.x0 + 7, y - 5, 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.font = "600 14px system-ui, sans-serif";
+      ctx.fillText("(" + fmt(q.p[0], 3) + " ; " + fmt(q.p[1], 0) + ") : " + NOMS[q.type], R.x0 + 20, y);
+      ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#444";
+      ctx.fillText("f = " + q.f + "  ·  " + q.h, R.x0 + 20, y + 20);
+      y += 56;
+    });
+    y = Math.max(y + 10, 200);
+    ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0"; ctx.fillText("Lire le type sur les flèches", R.x0, y);
+    ctx.font = "13px system-ui, sans-serif";
+    [["max", "maximum : les flèches convergent"], ["min", "minimum : les flèches s'éloignent"], ["col", "col : elles arrivent par une direction"], ["", "et repartent par l'autre"]].forEach(function (l, i) {
+      if (l[0]) { ctx.fillStyle = COUL[l[0]]; ctx.beginPath(); ctx.arc(R.x0 + 7, y + 22 + i * 22, 5, 0, 2 * Math.PI); ctx.fill(); }
+      ctx.fillStyle = "#444"; ctx.fillText(l[1], R.x0 + 20, y + 26 + i * 22);
+    });
+    ctx.fillStyle = "#666";
+    ctx.fillText("La calculatrice : pointscritiques(f) et", R.x0, y + 136);
+    ctx.fillText("naturepointcritique(f) donnent ces points.", R.x0, y + 154);
+  }
+
+  function texte() {
+    var c = etat.cas, P = etat.P, g = c.gf(P[0], P[1]), n = norme(g), mes, txt;
+    if (etat.etape === 1) {
+      mes = '<span>P = (<b>' + fmt(P[0]) + ' ; ' + fmt(P[1]) + '</b>)</span><span class="c-niv">f(P) = <b>' + fmt(c.f(P[0], P[1]), 3) + '</b></span>' +
+            '<span class="c-gf">∇f(P) = (<b>' + fmt(g[0], 3) + ' ; ' + fmt(g[1], 3) + '</b>)</span><span>||∇f(P)|| = <b>' + fmt(n, 3) + '</b></span>';
+      txt = "Chaque <b class='c-gf'>flèche rouge</b> est le vecteur gradient ∇f = (∂f/∂x ; ∂f/∂y) calculé au pied de la flèche, sur une grille de 13 × 13 points comme le fait <b>champgradient</b>. " +
+            "Au point P, ∇f(P) est <b>perpendiculaire</b> à la <b class='c-niv'>ligne de niveau</b> : le long de cette ligne f ne varie pas, donc la dérivée dans sa direction, ∇f(P)·u, est nulle. " +
+            (etat.unitaire ? "Avec l'option unitaire, toutes les flèches ont la même longueur : on ne lit plus que la direction." : "Les flèches sont longues là où les lignes de niveau sont serrées : la pente y est forte.");
+    } else if (etat.etape === 2) {
+      var m = etat.monte, d = etat.desc;
+      function fin(ch, mot) {
+        if (ch.fin === "crit" && ch.crit) return mot + " s'arrête au " + NOMS[ch.crit.type] + " (" + fmt(ch.crit.p[0], 2) + " ; " + fmt(ch.crit.p[1], 2) + ")";
+        if (ch.fin === "crit") return mot + " s'arrête là où ∇f s'annule";
+        return mot + " sort de la fenêtre";
+      }
+      mes = '<span>M₀ = (<b>' + fmt(etat.depart[0]) + ' ; ' + fmt(etat.depart[1]) + '</b>)</span><span>f(M₀) = <b>' + fmt(c.f(etat.depart[0], etat.depart[1]), 3) + '</b></span>' +
+            '<span class="c-gf">' + fin(m, "la montée") + '</span><span class="c-desc">' + fin(d, "la descente") + '</span>';
+      txt = "Partons de M₀ et avançons toujours dans la direction de la flèche : on suit une <b>ligne de plus grande pente</b>, la ligne que suivrait l'eau en sens inverse. " +
+            "En <b class='c-gf'>rouge</b> on suit ∇f (on monte), en <b class='c-desc'>bleu</b> on suit −∇f (on descend, comme une bille qui roule). " +
+            "Ces chemins coupent les lignes de niveau à angle droit et ne peuvent s'arrêter qu'en un point où ∇f = 0, ou bien quitter la carte. À droite, f augmente sans cesse le long du chemin.";
+    } else {
+      mes = c.crit.map(function (q) { return '<span class="c-' + q.type + '">(' + fmt(q.p[0], 3) + ' ; ' + fmt(q.p[1], 0) + ') : <b>' + NOMS[q.type] + '</b></span>'; }).join("");
+      txt = "Là où ∇f = 0, il n'y a plus de flèche : ce sont les <b>points critiques</b>. Les flèches voisines disent leur nature : elles <b class='c-max'>convergent</b> vers un maximum, " +
+            "<b class='c-min'>s'éloignent</b> d'un minimum, et autour d'un <b class='c-col'>point col</b> elles arrivent par une direction et repartent par l'autre. " +
+            "Les points colorés, posés près de chaque point critique, se laissent porter par le champ ∇f et montrent ce mouvement.";
+    }
+    el("mesures").innerHTML = mes;
+    el("explication").innerHTML = txt;
+  }
+
+  function tout() { dessiner(); texte(); }
+
+  // ---------- Animation ----------
+  var dernierT = null;
+  function boucle(ts) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((ts - dernierT) / 1000, 0.05);
+    dernierT = ts;
+    if (etat.etape === 1) {
+      if (etat.pousse < 1) etat.pousse = Math.min(1, etat.pousse + dt / 1.5);
+      else {
+        // P fait le tour d'une ellipse autour du centre de la vue
+        var v = etat.cas.vue, cx = (v[0] + v[1]) / 2, cy = (v[2] + v[3]) / 2, rx = (v[1] - v[0]) * 0.27;
+        etat.phase += dt * 2 * Math.PI / 14;
+        etat.P = [cx + rx * Math.cos(etat.phase), cy + rx * 0.75 * Math.sin(etat.phase)];
+      }
+    } else if (etat.etape === 2) {
+      etat.prog = Math.min(1, etat.prog + dt / 4);
+      if (etat.prog >= 1) lire(false);
+    } else avancerParticules(dt);
+    tout();
+    if (etat.lecture) requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    etat.lecture = oui;
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) requestAnimationFrame(boucle);
+  }
+  function rejouer() {
+    if (etat.etape === 1) { etat.pousse = 0; etat.phase = Math.atan2(etat.P[1], etat.P[0]); }
+    else if (etat.etape === 2) etat.prog = 0;
+    else semerParticules();
+    tout(); lire(true);
+  }
+  function choisirCas(n) {
+    etat.cas = CAS[n]; el("cas").value = n; etat.P = CAS[n].P.slice(); etat.depart = CAS[n].depart.slice();
+    preparer(); tout();
+  }
+
+  el("cas").addEventListener("change", function () { lire(false); choisirCas(+this.value); rejouer(); });
+  el("unitaire").addEventListener("change", function () { etat.unitaire = this.checked; tout(); });
+  el("niveaux").addEventListener("change", function () { etat.niv = this.checked; tout(); });
+  el("lecture").addEventListener("click", function () { if (!etat.lecture && etat.etape === 2 && etat.prog >= 1) etat.prog = 0; lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; lire(false); rejouer();
+    });
+  });
+
+  // Pointeur : étape 1, déplacer P ; étape 2, choisir M₀
+  var glisse = false;
+  function versCarte(ev) {
+    var r = toile.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * toile.width, sy = (ev.clientY - r.top) / r.height * toile.height;
+    if (sx > CARTE) return null;
+    return [XM(sx), YM(sy)];
+  }
+  toile.addEventListener("pointerdown", function (ev) {
+    var p = versCarte(ev); if (!p) return;
+    if (etat.etape === 1) { glisse = true; lire(false); toile.setPointerCapture(ev.pointerId); etat.P = p; tout(); }
+    else if (etat.etape === 2) { etat.depart = p; calculerChemins(); etat.prog = 0; tout(); lire(true); }
+  });
+  toile.addEventListener("pointermove", function (ev) { if (glisse) { var p = versCarte(ev); if (p) { etat.P = p; tout(); } } });
+  toile.addEventListener("pointerup", function () { glisse = false; });
+
+  // Paramètres d'URL : champ-gradients.html?cas=2&etape=1&unitaire=1&x=0.3&y=2
+  var q = new URLSearchParams(location.search);
+  var n0 = +(q.get("cas") || 1); if (!CAS[n0]) n0 = 1;
+  etat.unitaire = q.get("unitaire") === "1"; el("unitaire").checked = etat.unitaire;
+  choisirCas(n0);
+  if (q.get("x") !== null && q.get("y") !== null && isFinite(+q.get("x")) && isFinite(+q.get("y"))) {
+    etat.depart = [+q.get("x"), +q.get("y")]; etat.P = etat.depart.slice(); calculerChemins();
+  }
+  var e0 = +(q.get("etape") || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 3 ? e0 : 1) + '"]').click();
+})();
+</script>
+</body>
+</html>

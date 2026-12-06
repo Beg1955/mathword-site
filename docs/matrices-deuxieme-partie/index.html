@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrices deuxième partie – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/matrices-deuxieme-partie/">
+<meta property="og:title" content="Matrices deuxième partie">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/matrices-deuxieme-partie/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Algèbre linéaire</p>
+<h1>Matrices deuxième partie</h1>
+<p class="date">Publié le 23 avril 2025</p>
+<figure class="illustration"><img src="../medias/2025/04/matrices-2-le-retour-1.webp" alt="" loading="lazy"></figure>
+<p>Dans cette page, vous allez trouver une vidéo qui vous permettra de voir quelles sont les façons usuelles d’entrer une matrice dans Word.</p><p>Elle vous parlera du format d’une matrice ou de ses éléments, de ses lignes et de ses colonnes.</p><p>Elle vous apprendra à insérer ou supprimer des lignes et des colonnes dans une matrice, mais aussi à extraire une sous-matrice.</p><p>Enfin, nous verrons comment construire des fonctions absentes de Maxima comme le calcul des mineurs ou des cofacteurs d’une matrice et enfin de la comatrice, ce qui nous permettra de retrouver l’inverse d’une matrice inversible.</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=4hv_04Uhuwk" data-youtube="4hv_04Uhuwk" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/4hv_04Uhuwk/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>Regardons ce qui se passe du côté de Geogebra.</p>
+<p>Evidemment, pour entrer une matrice avec Geogebra dans Wordmat, les trois façons vues dans la vidéo restent d’actualité, puisqu’elles concernent Word et non spécifiquement Maxima.</p><p>Il existe toutefois une autre façon d’entrée une matrice dans Geogebra :</p>
+<div class="formules">\[M=\{\{1{,}1{,}0\},\{0{,}1{,}1\},\{1{,}0{,}1\}\}=\begin{pmatrix}1&amp;1&amp;0\\0&amp;1&amp;1\\1&amp;0&amp;1\end{pmatrix}\]</div>
+<p>Remarquons que cette méthode existe aussi dans Maxima, mais avec des crochets au lieu des accolades.</p>
+<div class="formules">\[M=\mathit{matrix}[[1{,}0{,}1],[0{,}1{,}1],[1{,}0{,}1]]=\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\1&amp;0&amp;1\end{bmatrix}\]</div>
+<h2>Format d'une matrice</h2>
+<p>Geogebra possède deux fonctions pour déterminer le format d’une matrice : la fonction <strong>length</strong> identique à celle de Maxima, qui retourne donc le nombre de lignes d’une matrice et la commande <strong>dimension</strong> qui retourne le couple formé du nombre de lignes et du nombre de colonnes. Avec les matrices A,B et C de la vidéo :</p>
+<div class="formules">\[\begin{aligned}&amp;\mathit{length}(A)=3\\&amp;\mathit{length}(C)=2\end{aligned}\]</div>
+<div class="formules">\[\begin{aligned}&amp;\mathit{dimension}(A)=\{3,3\}\\&amp;\mathit{dimension}(B)=\{3,4\}\end{aligned}\]</div>
+<p>Pour obtenir un élément d’une matrice, ou une ligne, on utilise l’instruction <strong>element</strong>. Nous retrouverons cette fonction dans les listes.</p>
+<div class="formules">\[\mathit{element}(A,1{,}2)=-1\]</div>
+<div class="formules">\[\mathit{element}(A,1)=\{2,-1,3\}\]</div>
+<p>En conclusion, on peut constater que Geogebra n’a pas la richesse de Maxima sur les matrices. </p><p>En pratique, le calcul matriciel est dans Geogebra souvent relié à la géométrie, ce qui explique qu’il n’ait pas été une priorité des programmeurs.</p>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../matrices-premiere-partie/index.html">← Matrices première partie</a><span></span></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — l'égalité de Bézout</title>
+<meta name="description" content="Animation interactive : algorithme d'Euclide étendu en tableau, combinaisons au + bv multiples du PGCD, infinité de couples solutions, équation ax + by = c et inverse modulo n.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; align-items: end; margin-bottom: 8px; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: 1rem Consolas, ui-monospace, monospace; padding: .4rem .55rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+select { font-family: system-ui, sans-serif; font-size: .92rem; }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.boutons button { flex: 1 1 120px; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); }
+.boutons button.principal { background: var(--bleu); color: #fff; }
+.boutons button:disabled { opacity: .4; cursor: default; }
+/* tableau de l'algorithme étendu */
+.zone { border: 1px solid var(--bord); border-radius: 8px; background: #fff; padding: 10px; overflow-x: auto; }
+table.ext { border-collapse: collapse; margin: 0 auto; font: 1.15rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+table.ext th, table.ext td { border: 1px solid var(--bord); padding: 6px 14px; text-align: center; min-width: 64px; }
+table.ext th { background: var(--panneau); font: 600 .9rem system-ui, sans-serif; color: #444; }
+table.ext td.op { font: .85rem system-ui, sans-serif; color: #666; text-align: left; min-width: 230px; border: 0; }
+table.ext tr.nouvelle td { animation: apparait .5s ease-out; }
+table.ext tr.source td.r, table.ext tr.source td.u, table.ext tr.source td.v { background: #e8eef9; }
+table.ext tr.source2 td.r, table.ext tr.source2 td.u, table.ext tr.source2 td.v { background: #fdf0e1; }
+table.ext tr.pgcd td.r, table.ext tr.pgcd td.u, table.ext tr.pgcd td.v { background: var(--vert); color: #fff; font-weight: 600; }
+table.ext tr.zero td.r { color: var(--rouge); }
+td.u, td.v { color: var(--violet); }
+@keyframes apparait { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 8px 0 2px; }
+.mesures b { font-weight: 600; }
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.carte { border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px; background: #fff; }
+.carte h3 { margin: 0 0 6px; font-size: 1rem; color: var(--bleu); }
+.carte .ligne { font: 1.1rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; margin: 4px 0; animation: apparait .5s ease-out; }
+.ok { color: var(--vert); font-weight: 600; } .ko { color: var(--rouge); font-weight: 600; }
+.conclusion { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: #eaf5f2; border-left: 3px solid var(--vert); display: none; }
+.conclusion.visible { display: block; animation: apparait .5s ease-out; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 640px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } table.ext { font-size: 1rem; } table.ext td.op { min-width: 150px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>L'égalité de Bézout</h1>
+  <p class="sous-titre">Si d = PGCD(a ; b), il existe des entiers u et v tels que <b>a·u + b·v = d</b>. Comment les trouver, et que nous apprennent-ils ?</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Euclide étendu<span>le tableau r, u, v</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Les combinaisons<span>au + bv : multiples de d</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Une infinité de couples<span>points d'une droite</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Applications<span>ax + by = c, inverse modulo</span></button>
+  </div>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Exemple</label>
+      <select id="exemple">
+        <option value="240|46">240 et 46</option>
+        <option value="17|5">17 et 5 (premiers entre eux)</option>
+        <option value="60|48">60 et 48</option>
+        <option value="1071|462">1071 et 462</option>
+        <option value="6|10">6 et 10</option>
+        <option value="26|7">26 et 7</option>
+        <option value="">Autres nombres…</option>
+      </select>
+    </div>
+    <div><label for="nombreA">a =</label><input type="text" id="nombreA" value="240" inputmode="numeric" spellcheck="false" autocomplete="off"></div>
+    <div><label for="nombreB">b =</label><input type="text" id="nombreB" value="46" inputmode="numeric" spellcheck="false" autocomplete="off"></div>
+    <div id="blocC" hidden><label for="nombreC">c (pour ax + by = c) =</label><input type="text" id="nombreC" value="4" inputmode="numeric" spellcheck="false" autocomplete="off"></div>
+  </div>
+  <div class="message" id="message"></div>
+
+  <div class="boutons">
+    <button type="button" id="precedent">◀ Précédent</button>
+    <button type="button" id="suivant" class="principal">Suivant ▶</button>
+    <button type="button" id="lecture">▶ Lecture</button>
+    <button type="button" id="recommencer">↺ Recommencer</button>
+  </div>
+
+  <div class="zone" id="zoneTableau"></div>
+  <div class="scene" id="scene" hidden><canvas id="toile" width="940" height="430" aria-label="Droite graduée ou plan des couples (u ; v)"></canvas></div>
+  <div class="cartes" id="cartes" hidden></div>
+  <div class="mesures" id="mesures"></div>
+  <div class="conclusion" id="conclusion"></div>
+  <div class="explication" id="explication"></div>
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var etat = { etape: 1, a: 240, b: 46, c: 4, pas: 0, lecture: null };
+  var L = [], D = 1, U = 0, Vb = 0;
+  var esp = function (n) { var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); return (n < 0 ? "−" : "") + s; };
+  var par = function (n) { return n < 0 ? "(" + esp(n) + ")" : esp(n); };
+  function pgcd(x, y) { x = Math.abs(x); y = Math.abs(y); while (y) { var t = x % y; x = y; y = t; } return x; }
+
+  // ---------- Algorithme d'Euclide étendu : lignes (r, q, u, v) avec r = a·u + b·v ----------
+  function calculer() {
+    var a = etat.a, b = etat.b;
+    L = [{ r: a, u: 1, v: 0 }, { r: b, u: 0, v: 1 }];
+    while (L[L.length - 1].r !== 0) {
+      var p = L[L.length - 2], c = L[L.length - 1], q = Math.floor(p.r / c.r);
+      c.q = q;
+      L.push({ r: p.r - q * c.r, u: p.u - q * c.u, v: p.v - q * c.v });
+    }
+    var der = L[L.length - 2]; D = der.r; U = der.u; Vb = der.v;
+  }
+
+  // ---------- Étape 1 : le tableau ----------
+  function etape1() {
+    var n = Math.min(etat.pas + 2, L.length), h = '<table class="ext"><tr><th>ligne</th><th>reste r</th><th>quotient q</th><th>u</th><th>v</th><th>vérification a·u + b·v</th></tr>';
+    for (var i = 0; i < n; i++) {
+      var l = L[i], cls = [];
+      if (i === n - 1 && i >= 2) cls.push("nouvelle");
+      if (i === n - 3 && n - 1 >= 2) cls.push("source"); if (i === n - 2 && n - 1 >= 2) cls.push("source2");
+      if (l.r === D && L[i + 1] && L[i + 1].r === 0 && n === L.length) cls.push("pgcd");
+      if (l.r === 0) cls.push("zero");
+      var op = i === 0 ? "a = a × 1 + b × 0" : i === 1 ? "b = a × 0 + b × 1" : "L" + (i) + " = L" + (i - 2) + " − " + L[i - 1].q + " × L" + (i - 1);
+      h += '<tr class="' + cls.join(" ") + '"><td>L' + i + '</td><td class="r">' + esp(l.r) + '</td><td>' + (l.q !== undefined && i < n - 1 ? esp(l.q) : l.r === 0 ? "" : (i < n - 1 ? "" : "…")) + '</td><td class="u">' + esp(l.u) + '</td><td class="v">' + esp(l.v) + '</td><td class="op">' +
+        esp(etat.a) + " × " + par(l.u) + " + " + esp(etat.b) + " × " + par(l.v) + " = " + esp(etat.a * l.u + etat.b * l.v) + (etat.a * l.u + etat.b * l.v === l.r ? " ✓" : " ✗") + '<br><small>' + op + '</small></td></tr>';
+    }
+    el("zoneTableau").innerHTML = h + "</table>";
+    var fini = n === L.length;
+    el("mesures").innerHTML = n > 2 && !fini ? '<span>Nouvelle ligne : on retranche ' + L[n - 2].q + ' fois la ligne L' + (n - 2) + ' à la ligne L' + (n - 3) + ', dans les trois colonnes r, u et v.</span>' : "";
+    finir(fini, "Le dernier reste non nul est <b>d = " + esp(D) + "</b>, sur la ligne où u = " + esp(U) + " et v = " + esp(Vb) + " : <b>" + esp(etat.a) + " × " + par(U) + " + " + esp(etat.b) + " × " + par(Vb) + " = " + esp(D) + "</b> ✓");
+    return L.length - 2;
+  }
+
+  // ---------- Étape 2 : les valeurs de a·u + b·v sur une droite graduée ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var couples = [];
+  function preparerCouples() {
+    couples = [];
+    var K = 6;
+    for (var s = 0; s <= 2 * K; s++) for (var u = -K; u <= K; u++) { var v = s - K; couples.push([u, v]); }
+    // ordre « aléatoire » mais reproductible
+    couples.sort(function (p, q) { return ((p[0] * 7919 + p[1] * 104729) % 97) - ((q[0] * 7919 + q[1] * 104729) % 97); });
+    couples.unshift([U, Vb]);
+  }
+  function etape2() {
+    var nb = Math.min(couples.length, 1 + etat.pas * 12), M = Math.max(4 * D, Math.min(60 * D, Math.max(etat.a, etat.b) * 2));
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    var x0 = 40, x1 = W - 40, y = H / 2 + 40, X = function (n) { return x0 + (n + M) / (2 * M) * (x1 - x0); };
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    // graduations : les multiples de d en vert
+    var pasG = Math.max(1, Math.round(M / 30));
+    for (var k = -M; k <= M; k++) {
+      var mult = k % D === 0;
+      if (!mult && (x1 - x0) / (2 * M) < 3) continue;
+      ctx.strokeStyle = mult ? "#2a7f6f" : "#d8dde6"; ctx.lineWidth = mult ? 1.6 : 1;
+      ctx.beginPath(); ctx.moveTo(X(k), y - (mult ? 9 : 4)); ctx.lineTo(X(k), y + (mult ? 9 : 4)); ctx.stroke();
+      if (mult && (k / D) % Math.max(1, Math.round(M / D / 10)) === 0) { ctx.fillStyle = "#2a7f6f"; ctx.font = "12px system-ui, sans-serif"; ctx.fillText(esp(k), X(k) - 8, y + 26); }
+    }
+    // valeurs atteintes
+    var vus = {}, horsChamp = 0;
+    for (var i = 0; i < nb; i++) {
+      var p = couples[i], val = etat.a * p[0] + etat.b * p[1];
+      if (Math.abs(val) > M) { horsChamp++; continue; }
+      vus[val] = (vus[val] || 0) + 1;
+      var h = vus[val];
+      ctx.fillStyle = i === 0 ? "#2a7f6f" : "rgba(42,93,176,.75)";
+      ctx.beginPath(); ctx.arc(X(val), y - 12 - (h - 1) * 9, i === 0 ? 7 : 4.5, 0, 2 * Math.PI); ctx.fill();
+    }
+    ctx.fillStyle = "#2a7f6f"; ctx.font = "600 14px system-ui, sans-serif";
+    ctx.fillText("d = " + esp(D), X(D) - 14, y - 40 - ((vus[D] || 1) - 1) * 9);
+    ctx.fillStyle = "#444"; ctx.font = "600 15px system-ui, sans-serif";
+    ctx.fillText("Valeurs de " + esp(etat.a) + "·u + " + esp(etat.b) + "·v pour " + nb + " couples (u ; v) avec |u|, |v| ≤ 6", 40, 30);
+    var touches = Object.keys(vus).map(Number), tousMult = touches.every(function (t) { return t % D === 0; });
+    var minPos = Math.min.apply(null, touches.filter(function (t) { return t > 0; }).concat([Infinity]));
+    el("mesures").innerHTML = '<span>valeurs distinctes : <b>' + touches.length + '</b></span><span class="' + (tousMult ? "ok" : "ko") + '">toutes multiples de ' + esp(D) + ' : <b>' + (tousMult ? "oui" : "non") + '</b></span><span>plus petite valeur positive : <b>' + (isFinite(minPos) ? esp(minPos) : "—") + '</b></span>';
+    finir(nb >= couples.length, "Toutes les combinaisons a·u + b·v sont des <b>multiples de d = " + esp(D) + "</b>, et d lui-même est atteint (u = " + esp(U) + ", v = " + esp(Vb) + ") : d est le <b>plus petit entier strictement positif</b> qui s'écrit a·u + b·v.");
+    return Math.ceil((couples.length - 1) / 12);
+  }
+
+  // ---------- Étape 3 : les couples (u ; v) sur la droite a·u + b·v = d ----------
+  function etape3() {
+    var pu = etat.b / D, pv = -etat.a / D, K = 3, kc = Math.max(-K, Math.min(K, etat.pas - K));
+    var us = [], vs = []; for (var k = -K; k <= K; k++) { us.push(U + k * pu); vs.push(Vb + k * pv); }
+    var umin = Math.min.apply(null, us), umax = Math.max.apply(null, us), vmin = Math.min.apply(null, vs), vmax = Math.max.apply(null, vs);
+    var mu = (umax - umin) * 0.12 || 2, mv = (vmax - vmin) * 0.12 || 2;
+    var X = function (u) { return 60 + (u - (umin - mu)) / (umax - umin + 2 * mu) * (W - 100); };
+    var Y = function (v) { return H - 40 - (v - (vmin - mv)) / (vmax - vmin + 2 * mv) * (H - 80); };
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.2;
+    if (umin - mu < 0 && umax + mu > 0) { ctx.beginPath(); ctx.moveTo(X(0), 20); ctx.lineTo(X(0), H - 30); ctx.stroke(); }
+    if (vmin - mv < 0 && vmax + mv > 0) { ctx.beginPath(); ctx.moveTo(50, Y(0)); ctx.lineTo(W - 30, Y(0)); ctx.stroke(); }
+    ctx.fillStyle = "#555"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText("u", W - 40, Y(0) - 6); ctx.fillText("v", X(0) + 6, 30);
+    // la droite
+    ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(umin - mu), Y((D - etat.a * (umin - mu)) / etat.b)); ctx.lineTo(X(umax + mu), Y((D - etat.a * (umax + mu)) / etat.b)); ctx.stroke();
+    ctx.fillStyle = "#2a5db0"; ctx.fillText(esp(etat.a) + "u + " + esp(etat.b) + "v = " + esp(D), 60, 26);
+    for (k = -K; k <= K; k++) {
+      var u = U + k * pu, v = Vb + k * pv, actif = k === kc;
+      ctx.fillStyle = k === 0 ? "#2a7f6f" : actif ? "#d9822b" : "rgba(42,93,176,.6)";
+      ctx.beginPath(); ctx.arc(X(u), Y(v), actif || k === 0 ? 7 : 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.font = (actif ? "600 " : "") + "13px system-ui, sans-serif"; ctx.fillText("(" + esp(u) + " ; " + esp(v) + ")", X(u) + 9, Y(v) - 8);
+    }
+    if (kc !== 0) { // vecteur de passage
+      ctx.strokeStyle = "#d9822b"; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(X(U), Y(Vb)); ctx.lineTo(X(U + kc * pu), Y(Vb + kc * pv)); ctx.stroke(); ctx.setLineDash([]);
+    }
+    var uk = U + kc * pu, vk = Vb + kc * pv;
+    el("mesures").innerHTML = '<span>k = <b>' + kc + '</b></span><span>u = ' + esp(U) + ' + ' + par(kc) + ' × ' + esp(pu) + ' = <b>' + esp(uk) + '</b></span><span>v = ' + esp(Vb) + ' − ' + par(kc) + ' × ' + esp(-pv) + ' = <b>' + esp(vk) + '</b></span><span class="ok">' + esp(etat.a) + ' × ' + par(uk) + ' + ' + esp(etat.b) + ' × ' + par(vk) + ' = ' + esp(etat.a * uk + etat.b * vk) + ' ✓</span>';
+    finir(etat.pas >= 2 * K, "Les couples sont <b>(u ; v) = (" + esp(U) + " + " + esp(pu) + "k ; " + esp(Vb) + " − " + esp(-pv) + "k)</b>, k ∈ ℤ : on passe de l'un au suivant en ajoutant b/d = " + esp(pu) + " à u et en retranchant a/d = " + esp(-pv) + " à v. Ce sont les points à coordonnées entières de la droite.");
+    return 2 * K;
+  }
+
+  // ---------- Étape 4 : applications ----------
+  function etape4() {
+    var a = etat.a, b = etat.b, c = etat.c, lignes1 = [], lignes2 = [];
+    lignes1.push("PGCD(" + esp(a) + " ; " + esp(b) + ") = " + esp(D));
+    if (c % D !== 0) lignes1.push('<span class="ko">' + esp(D) + " ne divise pas " + esp(c) + " : aucune solution</span> (a·x + b·y est toujours un multiple de " + esp(D) + ").");
+    else {
+      var m = c / D, x0 = U * m, y0 = Vb * m;
+      lignes1.push("On multiplie Bézout par " + esp(c) + " / " + esp(D) + " = " + esp(m) + " :");
+      lignes1.push(esp(a) + " × " + par(x0) + " + " + esp(b) + " × " + par(y0) + " = " + esp(c) + ' <span class="ok">✓</span>');
+      lignes1.push("Solutions : <b>x = " + esp(x0) + " + " + esp(b / D) + "k, y = " + esp(y0) + " − " + esp(a / D) + "k</b>, k ∈ ℤ.");
+    }
+    if (D === 1) {
+      var inv = ((U % b) + b) % b;
+      lignes2.push(esp(a) + " × " + par(U) + " + " + esp(b) + " × " + par(Vb) + " = 1");
+      lignes2.push("donc " + esp(a) + " × " + par(U) + " ≡ 1 (mod " + esp(b) + ")");
+      lignes2.push("L'inverse de " + esp(a) + " modulo " + esp(b) + " est <b>" + esp(inv) + "</b> : " + esp(a) + " × " + esp(inv) + " = " + esp(a * inv) + " = " + esp(b) + " × " + esp(Math.floor(a * inv / b)) + " + 1 " + '<span class="ok">✓</span>');
+    } else {
+      lignes2.push('PGCD = ' + esp(D) + ' ≠ 1 : <span class="ko">' + esp(a) + " n'a pas d'inverse modulo " + esp(b) + "</span>.");
+      lignes2.push("En effet " + esp(a) + "·u − 1 devrait être multiple de " + esp(b) + ", donc 1 = a·u − b·k serait multiple de " + esp(D) + ".");
+    }
+    var n1 = Math.min(lignes1.length, etat.pas + 1), n2 = Math.max(0, Math.min(lignes2.length, etat.pas + 1 - lignes1.length));
+    el("cartes").innerHTML = '<div class="carte"><h3>Résoudre ' + esp(a) + 'x + ' + esp(b) + 'y = ' + esp(c) + '</h3>' + lignes1.slice(0, n1).map(function (l) { return '<div class="ligne">' + l + '</div>'; }).join("") + '</div>' +
+      '<div class="carte"><h3>Inverse de ' + esp(a) + ' modulo ' + esp(b) + '</h3>' + lignes2.slice(0, n2).map(function (l) { return '<div class="ligne">' + l + '</div>'; }).join("") + '</div>';
+    el("mesures").innerHTML = "";
+    finir(etat.pas >= lignes1.length + lignes2.length - 1, "<b>Théorème de Bézout</b> : a et b sont premiers entre eux si et seulement s'il existe u et v tels que a·u + b·v = 1. Et l'équation a·x + b·y = c a des solutions si et seulement si PGCD(a ; b) divise c.");
+    return lignes1.length + lignes2.length - 1;
+  }
+
+  // ---------- Pilotage ----------
+  var EXPLI = {
+    1: "On écrit chaque reste de l'algorithme d'Euclide sous la forme <b>r = a·u + b·v</b>. Les deux premières lignes sont évidentes (a = a×1 + b×0, b = a×0 + b×1). Ensuite, comme r = (dividende) − q × (diviseur), on fait <b>la même opération sur u et sur v</b> que sur r. Pas besoin de « remonter » les calculs : les coefficients se construisent en descendant.",
+    2: "Pourquoi d est-il la plus petite combinaison positive ? Tout diviseur commun de a et b divise a·u + b·v : <b>toutes les combinaisons sont des multiples de d</b> (les points tombent sur les graduations vertes). Et d est lui-même une combinaison, grâce au tableau.",
+    3: "Si a·u + b·v = d, alors a·(u + kb/d) + b·(v − ka/d) = d aussi : on obtient <b>une infinité de couples</b>. Ils sont alignés : ce sont les points à coordonnées entières de la droite d'équation a·u + b·v = d, régulièrement espacés.",
+    4: "Deux usages essentiels : <b>les équations diophantiennes</b> a·x + b·y = c (on multiplie l'égalité de Bézout par c/d) et <b>l'inverse modulo n</b> (si a·u + n·v = 1, alors a·u ≡ 1 modulo n), utile en cryptographie (RSA)."
+  };
+  var maxPas = 0;
+  function dessiner() {
+    var e = etat.etape;
+    el("zoneTableau").hidden = e !== 1; el("scene").hidden = !(e === 2 || e === 3); el("cartes").hidden = e !== 4; el("blocC").hidden = e !== 4;
+    maxPas = e === 1 ? etape1() : e === 2 ? etape2() : e === 3 ? etape3() : etape4();
+    el("precedent").disabled = etat.pas <= 0; el("suivant").disabled = etat.pas >= maxPas;
+    el("explication").innerHTML = EXPLI[e];
+  }
+  function finir(fini, texte) { el("conclusion").className = "conclusion" + (fini ? " visible" : ""); el("conclusion").innerHTML = fini ? texte : ""; }
+  function majCalcul() {
+    var a = etat.a, b = etat.b, lignes = ["bezout(" + a + "," + b + ")", "PGCD(" + a + "," + b + ",euclide)", "diophlin(" + a + "," + b + "," + etat.c + ",k)"];
+    if (D === 1) lignes.push("mod(" + a + "*" + (((U % b) + b) % b) + "," + b + ")");
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>" +
+      " — voir aussi <a href=\"pgcd-euclide.html?a=" + a + "&b=" + b + "&etape=4\">la remontée des divisions</a>";
+  }
+  function avancer() { if (etat.pas >= maxPas) return false; etat.pas++; dessiner(); return true; }
+  function lire(oui) {
+    if (etat.lecture) { clearInterval(etat.lecture); etat.lecture = null; }
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) { if (etat.pas >= maxPas) { etat.pas = 0; dessiner(); } etat.lecture = setInterval(function () { if (!avancer()) lire(false); }, etat.etape === 2 ? 900 : 1800); }
+  }
+  function changer() {
+    var a = el("nombreA").value.replace(/[\s .]/g, ""), b = el("nombreB").value.replace(/[\s .]/g, ""), c = el("nombreC").value.replace(/[\s .]/g, "").replace(/−/g, "-");
+    var ok = /^\d{1,9}$/.test(a) && /^\d{1,9}$/.test(b) && +a > 0 && +b > 0 && /^-?\d{1,12}$/.test(c);
+    ["nombreA", "nombreB", "nombreC"].forEach(function (id) { el(id).classList.toggle("erreur", !ok); });
+    el("message").textContent = ok ? "" : "Entrez deux entiers strictement positifs a et b (au plus 9 chiffres) et un entier c.";
+    if (!ok) return;
+    lire(false); etat.a = +a; etat.b = +b; etat.c = +c; etat.pas = 0;
+    calculer(); preparerCouples(); majCalcul(); dessiner();
+  }
+  el("suivant").addEventListener("click", function () { lire(false); avancer(); });
+  el("precedent").addEventListener("click", function () { lire(false); if (etat.pas > 0) { etat.pas--; dessiner(); } });
+  el("recommencer").addEventListener("click", function () { lire(false); etat.pas = 0; dessiner(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("exemple").addEventListener("change", function () { if (!this.value) { el("nombreA").focus(); return; } var p = this.value.split("|"); el("nombreA").value = p[0]; el("nombreB").value = p[1]; changer(); });
+  ["nombreA", "nombreB", "nombreC"].forEach(function (id) {
+    el(id).addEventListener("change", function () { if (id !== "nombreC") el("exemple").value = ""; changer(); });
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { if (id !== "nombreC") el("exemple").value = ""; changer(); } });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      lire(false); etat.etape = +b.dataset.etape; etat.pas = 0; dessiner();
+    });
+  });
+
+  // Paramètres d'adresse : bezout.html?a=240&b=46&c=4&etape=1 (lecture=1 : lecture automatique)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  if (/^\d+$/.test(params.a || "") && /^\d+$/.test(params.b || "")) { el("nombreA").value = params.a; el("nombreB").value = params.b; el("exemple").value = ""; }
+  if (/^-?\d+$/.test(params.c || "")) el("nombreC").value = params.c;
+  var e0 = +(params.etape || 1); etat.etape = e0 >= 1 && e0 <= 4 ? e0 : 1;
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === etat.etape); });
+  changer();
+  if (params.lecture === "1") lire(true);
+})();
+</script>
+</body>
+</html>

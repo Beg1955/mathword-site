@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiches d'aide — Macros Maxima</title>
+<link rel="stylesheet" href="moteur/fiche.css?v=4efe6c0a27">
+<style>
+body { padding-bottom: 24px; }
+.feuille h1 { color: var(--bleu); font-size: 22pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.theme { border-bottom: 1px solid #e3e7ee; padding: 6pt 0; }
+.theme summary { cursor: pointer; font-size: 14pt; font-weight: bold; color: var(--bleu); }
+.theme .nb { font-weight: normal; font-size: 10pt; color: #777; }
+.feuille h3 { font-size: 11.5pt; color: #444; margin: 8pt 0 2pt; }
+.categorie[hidden], .theme[hidden] { display: none; }
+#aucun { color: #777; font-style: italic; }
+.feuille ul { margin: 0 0 6pt; padding-left: 18pt; }
+.feuille li { margin: 2pt 0; }
+.noms { color: #666; font: .85em Consolas, ui-monospace, monospace; }
+.voir { color: #666; font-size: .9em; }
+.feuille a.video { font: 600 .72em system-ui, sans-serif; color: #fff; background: #2a7f6f; border-radius: 3px; padding: .05em .45em; text-decoration: none; white-space: nowrap; }
+.feuille a.video:hover { background: #1f6356; color: #fff; }
+#filtre { width: 100%; font: 1rem system-ui, sans-serif; padding: .5rem .65rem; border: 1px solid var(--bord); border-radius: 6px; margin: 10pt 0 4pt; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="https://mathword.fr/">← Accueil de mathword.fr</a><span class="sep">·</span><a href="calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="manuel/index.html">Manuel de WordMat</a></nav>
+<h1>Fiches d'aide des macros Maxima</h1>
+<p class="intro">Chaque fiche présente une macro Maxima utilisable dans Word avec WordMat.
+Les exemples se calculent directement dans la page : cliquez sur ▶, ou modifiez la saisie en bas de l'écran. Rien à installer.</p>
+<p class="lien-lexique"><a href="lexique/index.html">Lexique des fonctions Maxima utilisées dans les macros</a></p>
+<input id="filtre" type="search" placeholder="Tapez le nom d'une fonction ou d'une fiche…" aria-label="Rechercher" autocomplete="off" autofocus>
+<details class="theme"><summary>Algèbre <span class="nb">(26)</span></summary>
+<div class="categorie"><h3>Equations</h3>
+<ul>
+<li data-cherche="eliminer eliminer"><a href="algebre/equations/eliminer.html">Eliminer</a> <span class="noms">eliminer</span></li>
+<li data-cherche="matrice d'un systeme lineaire matricesysteme"><a href="algebre/equations/matrice-d-un-systeme-lineaire.html">Matrice d'un système linéaire</a> <span class="noms">matricesysteme</span></li>
+<li data-cherche="operations sur les lignes d'un systeme oplignessysteme"><a href="algebre/equations/operations-sur-les-lignes-d-un-systeme.html">Opérations sur les lignes d'un système</a> <span class="noms">oplignessysteme</span></li>
+<li data-cherche="permuter les lignes d'un systeme lineaire permutlignesysteme"><a href="algebre/equations/permuter-les-lignes-d-un-systeme-lineaire.html">Permuter les lignes d'un système linéaire</a> <span class="noms">permutlignesysteme</span></li>
+<li data-cherche="resoudre dans r poser resoudrer"><a href="algebre/equations/resoudre-dans-r.html">Résoudre dans R</a> <span class="noms">poser, resoudreR</span></li>
+<li data-cherche="verifier sqrt verifier"><a href="algebre/equations/verifier.html">Vérifier</a> <span class="noms">sqrt, verifier</span></li>
+</ul></div>
+<div class="categorie"><h3>Outils</h3>
+<ul>
+<li data-cherche="developper pas a pas developperpasapas"><a href="algebre/outils/developper-pas-a-pas.html">Développer pas à pas</a> <span class="noms">developperpasapas</span></li>
+<li data-cherche="factoriser factoriser"><a href="algebre/outils/factoriser.html">Factoriser</a> <span class="noms">factoriser</span></li>
+<li data-cherche="signe signe"><a href="algebre/outils/signe.html">Signe</a> <span class="noms">signe</span></li>
+<li data-cherche="simplifier simplifier"><a href="algebre/outils/simplifier.html">Simplifier</a> <span class="noms">simplifier</span></li>
+<li data-cherche="substituer substituer"><a href="algebre/outils/substituer.html">Substituer</a> <span class="noms">substituer</span></li>
+<li data-cherche="verifier sqrt verifier"><a href="algebre/equations/verifier.html">Vérifier</a> <span class="noms">sqrt, verifier</span></li>
+</ul></div>
+<div class="categorie"><h3>Polynômes</h3>
+<ul>
+<li data-cherche="construire un polynome polynome"><a href="algebre/polynomes/construire-un-polynome.html">Construire un polynôme</a> <span class="noms">polynome</span></li>
+<li data-cherche="coordonnees d'un polynome coordonnees polynomecoordonnees"><a href="algebre/polynomes/coordonnees-d-un-polynome.html">Coordonnées d'un polynôme</a> <span class="noms">coordonnees, polynomecoordonnees</span></li>
+<li data-cherche="decomposition en elements simples elementssimples"><a href="algebre/polynomes/decomposition-en-elements-simples.html">Décomposition en éléments simples</a> <span class="noms">elementssimples</span></li>
+<li data-cherche="diviseurs "><a href="algebre/polynomes/diviseurs.html">Diviseurs</a></li>
+<li data-cherche="diviseurs communs "><a href="algebre/polynomes/diviseurs-communs.html">Diviseurs communs</a></li>
+<li data-cherche="division euclidienne "><a href="algebre/polynomes/division-euclidienne.html">Division euclidienne</a></li>
+<li data-cherche="egalite de bezout "><a href="algebre/polynomes/egalite-de-bezout.html">Egalité de Bézout</a></li>
+<li data-cherche="forme canonique formecanonique"><a href="algebre/polynomes/forme-canonique.html">Forme canonique</a> <span class="noms">formecanonique</span></li>
+<li data-cherche="nombres premiers "><a href="algebre/polynomes/nombres-premiers.html">Nombres premiers</a></li>
+<li data-cherche="ordonner un polynome coefficient degre ordonner valuation"><a href="algebre/polynomes/ordonner-un-polynome.html">Ordonner un polynôme</a> <span class="noms">coefficient, degre, ordonner, valuation</span></li>
+<li data-cherche="pgcd "><a href="algebre/polynomes/pgcd.html">PGCD</a></li>
+<li data-cherche="ppcm "><a href="algebre/polynomes/ppcm.html">PPCM</a></li>
+<li data-cherche="quotient euclidien "><a href="algebre/polynomes/quotient-euclidien.html">Quotient euclidien</a></li>
+<li data-cherche="reste euclidien "><a href="algebre/polynomes/reste-euclidien.html">Reste euclidien</a></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Algèbre linéaire <span class="nb">(26)</span></summary>
+<div class="categorie"><h3>Application linéaire</h3>
+<ul>
+<li data-cherche="image im image"><a href="algebre-lineaire/applications-lineaires/image.html">Image</a> <span class="noms">Im, image</span></li>
+<li data-cherche="matrice d'une application lineaire matriceal"><a href="algebre-lineaire/applications-lineaires/matrice-d-une-application-lineaire.html">Matrice d'une application linéaire</a> <span class="noms">matriceAL</span></li>
+<li data-cherche="matrice vers application lineaire almatrice"><a href="algebre-lineaire/applications-lineaires/matrice-vers-application-lineaire.html">Matrice vers application linéaire</a> <span class="noms">ALmatrice</span></li>
+<li data-cherche="noyau ker noyau"><a href="algebre-lineaire/applications-lineaires/noyau.html">Noyau</a> <span class="noms">ker, noyau</span></li>
+<li data-cherche="rang rang"><a href="algebre-lineaire/applications-lineaires/rang.html">Rang</a> <span class="noms">rang</span></li>
+</ul></div>
+<div class="categorie"><h3>Applications linéaires</h3>
+<ul>
+<li data-cherche="image im image"><a href="algebre-lineaire/applications-lineaires/image.html">Image</a> <span class="noms">Im, image</span></li>
+<li data-cherche="matrice d'un endomorphisme de rn[x] matriceendomorphisme"><a href="algebre-lineaire/applications-lineaires/matrice-d-un-endomorphisme-de-rn-x.html">Matrice d'un endomorphisme de Rn[x]</a> <span class="noms">matriceendomorphisme</span></li>
+<li data-cherche="matrice d'une application lineaire matriceal"><a href="algebre-lineaire/applications-lineaires/matrice-d-une-application-lineaire.html">Matrice d'une application linéaire</a> <span class="noms">matriceAL</span></li>
+<li data-cherche="matrice vers application lineaire almatrice"><a href="algebre-lineaire/applications-lineaires/matrice-vers-application-lineaire.html">Matrice vers application linéaire</a> <span class="noms">ALmatrice</span></li>
+<li data-cherche="noyau ker noyau"><a href="algebre-lineaire/applications-lineaires/noyau.html">Noyau</a> <span class="noms">ker, noyau</span></li>
+<li data-cherche="polynomes propres d'un endomorphisme de rn[x] polynomespropres"><a href="algebre-lineaire/applications-lineaires/polynomes-propres-d-un-endomorphisme-de-rn-x.html">Polynômes propres d'un endomorphisme de Rn[x]</a> <span class="noms">polynomespropres</span></li>
+<li data-cherche="rang rang"><a href="algebre-lineaire/applications-lineaires/rang.html">Rang</a> <span class="noms">rang</span></li>
+</ul></div>
+<div class="categorie"><h3>Famille de vecteurs</h3>
+<ul>
+<li data-cherche="base incomplete completerbase"><a href="algebre-lineaire/famille-de-vecteurs/base-incomplete.html">Base incomplète</a> <span class="noms">completerbase</span></li>
+<li data-cherche="combinaison lineaire combinaisonlineaire"><a href="algebre-lineaire/famille-de-vecteurs/combinaison-lineaire.html">Combinaison linéaire</a> <span class="noms">combinaisonlineaire</span></li>
+<li data-cherche="famille libre famillelibre"><a href="algebre-lineaire/famille-de-vecteurs/famille-libre.html">Famille libre</a> <span class="noms">famillelibre</span></li>
+<li data-cherche="orthogonal orthogonal"><a href="algebre-lineaire/famille-de-vecteurs/orthogonal.html">Orthogonal</a> <span class="noms">orthogonal</span></li>
+<li data-cherche="orthonormalisation orthonormalisation orthonormaliser"><a href="algebre-lineaire/famille-de-vecteurs/orthonormalisation.html">Orthonormalisation</a> <span class="noms">Orthonormalisation, orthonormaliser</span></li>
+<li data-cherche="test d'orthogonalite familleorthogonale"><a href="algebre-lineaire/famille-de-vecteurs/test-d-orthogonalite.html">Test d'orthogonalité</a> <span class="noms">familleorthogonale</span></li>
+<li data-cherche="test de liberte testliberte"><a href="algebre-lineaire/famille-de-vecteurs/test-de-liberte.html">Test de liberté</a> <span class="noms">testliberte</span></li>
+</ul></div>
+<div class="categorie"><h3>Formes quadratiques</h3>
+<ul>
+<li data-cherche="forme quadratique formequadratique matsym"><a href="algebre-lineaire/formes-quadratiques/forme-quadratique.html">Forme quadratique</a> <span class="noms">formequadratique, matsym</span></li>
+<li data-cherche="matrice d'une forme quadratique matricequadratique"><a href="algebre-lineaire/formes-quadratiques/matrice-d-une-forme-quadratique.html">Matrice d'une forme quadratique</a> <span class="noms">matricequadratique</span></li>
+<li data-cherche="matrice de gram matricegram"><a href="algebre-lineaire/formes-quadratiques/matrice-de-gram.html">Matrice de Gram</a> <span class="noms">matricegram</span></li>
+<li data-cherche="orthonormalisation de polynomes "><a href="algebre-lineaire/formes-quadratiques/orthonormalisation-de-polynomes.html">Orthonormalisation de polynômes</a></li>
+<li data-cherche="produit scalaire defini par une integrale testproduitscalaire"><a href="algebre-lineaire/formes-quadratiques/produit-scalaire-defini-par-une-integrale.html">Produit scalaire défini par une intégrale</a> <span class="noms">testproduitscalaire</span></li>
+<li data-cherche="projete orthogonal pour un produit scalaire "><a href="algebre-lineaire/formes-quadratiques/projete-orthogonal-pour-un-produit-scalaire.html">Projeté orthogonal pour un produit scalaire</a></li>
+<li data-cherche="reduction de gauss reductiongauss"><a href="algebre-lineaire/formes-quadratiques/reduction-de-gauss.html">Réduction de Gauss</a> <span class="noms">reductiongauss</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Algorithmique <span class="nb">(1)</span></summary>
+<div class="categorie"><h3>Programmes</h3>
+<ul>
+<li data-cherche="programmes personnels binaire derivees dichotomie doubler estpremier euclide fact fibonacci listepremiers mention moyliste seuil somme syracuse tgte valeurs"><a href="algorithmique/programmes/programmes-personnels.html">Programmes personnels</a> <span class="noms">binaire, derivees, dichotomie, doubler, estpremier, euclide, fact, fibonacci, listepremiers, mention, moyliste, seuil, somme, syracuse, tgte, valeurs</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Analyse <span class="nb">(47)</span></summary>
+<div class="categorie"><h3>Calcul différentiel</h3>
+<ul>
+<li data-cherche="derivee d'un produit deriveeproduit"><a href="analyse/calcul-differentiel/derivee-d-un-produit.html">Dérivée d'un produit</a> <span class="noms">deriveeproduit</span></li>
+<li data-cherche="derivee d'un quotient deriveequotient"><a href="analyse/calcul-differentiel/derivee-d-un-quotient.html">Dérivée d'un quotient</a> <span class="noms">deriveequotient</span></li>
+<li data-cherche="derivee directionnelle deriveedirectionnelle"><a href="analyse/calcul-differentiel/derivee-directionnelle.html">Dérivée directionnelle</a> <span class="noms">deriveedirectionnelle</span></li>
+<li data-cherche="derivees partielles "><a href="analyse/calcul-differentiel/derivees-partielles.html">Dérivées partielles</a></li>
+<li data-cherche="extremums globaux extremumsglobaux"><a href="analyse/calcul-differentiel/extremums-globaux.html">Extremums globaux</a> <span class="noms">extremumsglobaux</span></li>
+<li data-cherche="extremums sous contrainte extremumscontrainte"><a href="analyse/calcul-differentiel/extremums-sous-contrainte.html">Extremums sous contrainte</a> <span class="noms">extremumscontrainte</span></li>
+<li data-cherche="formule de leibniz leibniz"><a href="analyse/calcul-differentiel/formule-de-leibniz.html">Formule de Leibniz</a> <span class="noms">leibniz</span></li>
+<li data-cherche="formule de taylor a l’ordre 2 taylorordre2"><a href="analyse/calcul-differentiel/formule-de-taylor-a-l-ordre-2.html">Formule de Taylor à l’ordre 2</a> <span class="noms">taylorordre2</span></li>
+<li data-cherche="gradient gradient"><a href="analyse/calcul-differentiel/gradient.html">Gradient</a> <span class="noms">gradient</span></li>
+<li data-cherche="matrice hessienne hessienne"><a href="analyse/calcul-differentiel/matrice-hessienne.html">Matrice hessienne</a> <span class="noms">hessienne</span></li>
+<li data-cherche="nature des points critiques naturepointcritique"><a href="analyse/calcul-differentiel/nature-des-points-critiques.html">Nature des points critiques</a> <span class="noms">naturepointcritique</span></li>
+<li data-cherche="plan tangent a une surface "><a href="analyse/calcul-differentiel/plan-tangent-a-une-surface.html">Plan tangent à une surface</a></li>
+<li data-cherche="points critiques pointscritiques"><a href="analyse/calcul-differentiel/points-critiques.html">Points critiques</a> <span class="noms">pointscritiques</span></li>
+<li data-cherche="tangente a une courbe equationtangente"><a href="analyse/calcul-differentiel/tangente-a-une-courbe.html">Tangente à une courbe</a> <span class="noms">equationtangente</span></li>
+</ul></div>
+<div class="categorie"><h3>Calcul intégral</h3>
+<ul>
+<li data-cherche="changement de variables changementdevariable"><a href="analyse/calcul-integral/changement-de-variables.html">Changement de variables</a> <span class="noms">changementdevariable</span></li>
+<li data-cherche="encadrement d'une integrale encadrement"><a href="analyse/calcul-integral/encadrement-d-une-integrale.html">Encadrement d'une intégrale</a> <span class="noms">encadrement</span></li>
+<li data-cherche="integration par parties ipp"><a href="analyse/calcul-integral/integration-par-parties.html">Intégration par parties</a> <span class="noms">ipp</span></li>
+<li data-cherche="integrer integrer integrer"><a href="analyse/calcul-integral/integrer.html">Intégrer</a> <span class="noms">Intégrer, integrer</span></li>
+<li data-cherche="linearite de l'integrale linearite"><a href="analyse/calcul-integral/linearite-de-l-integrale.html">Linéarité de l'intégrale</a> <span class="noms">linearite</span></li>
+<li data-cherche="nature d'une integrale generalisee natureintegrale"><a href="analyse/calcul-integral/nature-d-une-integrale-generalisee.html">Nature d'une intégrale généralisée</a> <span class="noms">natureintegrale</span></li>
+<li data-cherche="primitive d'une derivee "><a href="analyse/calcul-integral/primitive-d-une-derivee.html">Primitive d'une dérivée</a></li>
+</ul></div>
+<div class="categorie"><h3>Développements limités</h3>
+<ul>
+<li data-cherche="developpement limite dl developpementlimite"><a href="analyse/developpements-limites/developpement-limite.html">Développement limité</a> <span class="noms">DL, developpementlimite</span></li>
+<li data-cherche="equivalents equivalent equivalents"><a href="analyse/developpements-limites/equivalents.html">Équivalents</a> <span class="noms">equivalent, Équivalents</span></li>
+<li data-cherche="formule de taylor-lagrange taylor"><a href="analyse/developpements-limites/formule-de-taylor-lagrange.html">Formule de Taylor-Lagrange</a> <span class="noms">Taylor</span></li>
+</ul></div>
+<div class="categorie"><h3>Équations différentielles</h3>
+<ul>
+<li data-cherche="equations differentielles equadiff"><a href="analyse/equations-differentielles/equations-differentielles.html">Équations différentielles</a> <span class="noms">equadiff</span></li>
+</ul></div>
+<div class="categorie"><h3>Fonctions</h3>
+<ul>
+<li data-cherche="continuite continuite continuite"><a href="analyse/fonctions/continuite.html">Continuité</a> <span class="noms">Continuité, continuite</span></li>
+<li data-cherche="convexite et points d’inflexion concavite pointinflexion"><a href="analyse/fonctions/convexite-et-points-d-inflexion.html">Convexité et points d’inflexion</a> <span class="noms">concavite, pointinflexion</span></li>
+<li data-cherche="developper un logarithme developperln"><a href="analyse/fonctions/developper-un-logarithme.html">Développer un logarithme</a> <span class="noms">developperln</span></li>
+<li data-cherche="developper une exponentielle developperexp"><a href="analyse/fonctions/developper-une-exponentielle.html">Développer une exponentielle</a> <span class="noms">developperexp</span></li>
+<li data-cherche="extremums extremums"><a href="analyse/fonctions/extremums.html">Extremums</a> <span class="noms">extremums</span></li>
+<li data-cherche="fonction par intervalles integrate parmorceaux"><a href="analyse/fonctions/fonction-par-intervalles.html">Fonction par intervalles</a> <span class="noms">integrate, parmorceaux</span></li>
+<li data-cherche="fonction reciproque fonctionreciproque"><a href="analyse/fonctions/fonction-reciproque.html">Fonction réciproque</a> <span class="noms">fonctionreciproque</span></li>
+<li data-cherche="fonction utilisateur courbespe hermite"><a href="analyse/fonctions/fonction-utilisateur.html">Fonction utilisateur</a> <span class="noms">courbespe, hermite</span></li>
+<li data-cherche="limites limites lim limite"><a href="analyse/fonctions/limites.html">Limites</a> <span class="noms">Limites, lim, limite</span></li>
+<li data-cherche="parite parite parite"><a href="analyse/fonctions/parite.html">Parité</a> <span class="noms">Parité, parite</span></li>
+<li data-cherche="regrouper des exponentielles regrouperexp"><a href="analyse/fonctions/regrouper-des-exponentielles.html">Regrouper des exponentielles</a> <span class="noms">regrouperexp</span></li>
+<li data-cherche="regrouper des logarithmes regrouperln"><a href="analyse/fonctions/regrouper-des-logarithmes.html">Regrouper des logarithmes</a> <span class="noms">regrouperln</span></li>
+<li data-cherche="restriction d’une fonction diff restriction"><a href="analyse/fonctions/restriction-d-une-fonction.html">Restriction d’une fonction</a> <span class="noms">diff, restriction</span></li>
+<li data-cherche="tableau de signes tableaudesignes"><a href="analyse/fonctions/tableau-de-signes.html">Tableau de signes</a> <span class="noms">tableaudesignes</span></li>
+<li data-cherche="tableau de variations tableaudevariationsa tableaudevariationsb"><a href="analyse/fonctions/tableau-de-variations.html">Tableau de variations</a> <span class="noms">tableaudevariationsa, tableaudevariationsb</span></li>
+<li data-cherche="tableau de variations de la reciproque tableaureciproqueb"><a href="analyse/fonctions/tableau-de-variations-de-la-reciproque.html">Tableau de variations de la réciproque</a> <span class="noms">tableaureciproqueb</span></li>
+<li data-cherche="theoreme des valeurs intermediaires tvi"><a href="analyse/fonctions/theoreme-des-valeurs-intermediaires.html">Théorème des valeurs intermédiaires</a> <span class="noms">TVI</span></li>
+</ul></div>
+<div class="categorie"><h3>Fonctions trigonométriques</h3>
+<ul>
+<li data-cherche="developpement trigonometrique developpertrig"><a href="analyse/fonctions-trigonometriques/developpement-trigonometrique.html">Développement trigonométrique</a> <span class="noms">developpertrig</span></li>
+<li data-cherche="lineariser lineariser lineariser"><a href="analyse/fonctions-trigonometriques/lineariser.html">Linéariser</a> <span class="noms">Linéariser, lineariser</span></li>
+</ul></div>
+<div class="categorie"><h3>Graphiques</h3>
+<ul>
+<li data-cherche="champ de gradients champgradient"><a href="analyse/graphiques/champ-de-gradients.html">Champ de gradients</a> <span class="noms">champgradient</span></li>
+<li data-cherche="graphiques de fonctions courbeparametree courbepolaire exp max tangentecourbe"><a href="analyse/graphiques/graphiques-de-fonctions.html">Graphiques de fonctions</a> <span class="noms">courbeparametree, courbepolaire, exp, max, tangentecourbe</span></li>
+</ul></div>
+<div class="categorie"><h3>Séries entières</h3>
+<ul>
+<li data-cherche="developpement en serie entiere serieentiere"><a href="analyse/series-entieres/developpement-en-serie-entiere.html">Développement en série entière</a> <span class="noms">serieentiere</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Calcul matriciel <span class="nb">(22)</span></summary>
+<div class="categorie"><h3>Décompositions</h3>
+<ul>
+<li data-cherche="decomposition lu decompositionlu"><a href="calcul-matriciel/decompositions/decomposition-lu.html">Décomposition LU</a> <span class="noms">decompositionLU</span></li>
+<li data-cherche="decomposition qr decompositionqr"><a href="calcul-matriciel/decompositions/decomposition-qr.html">Décomposition QR</a> <span class="noms">decompositionQR</span></li>
+<li data-cherche="methode de doolittle doolittle"><a href="calcul-matriciel/decompositions/methode-de-doolittle.html">Méthode de Doolittle</a> <span class="noms">doolittle</span></li>
+<li data-cherche="resolution lu resolutionlu"><a href="calcul-matriciel/decompositions/resolution-lu.html">Résolution LU</a> <span class="noms">resolutionLU</span></li>
+</ul></div>
+<div class="categorie"><h3>Eléments propres</h3>
+<ul>
+<li data-cherche="polynome caracteristique polycaracteristique"><a href="calcul-matriciel/elements-propres/polynome-caracteristique.html">Polynôme caractéristique</a> <span class="noms">polycaracteristique</span></li>
+<li data-cherche="sous-espaces propres ajoutecolonne sousespacepropre transpose"><a href="calcul-matriciel/elements-propres/sous-espaces-propres.html">Sous-espaces propres</a> <span class="noms">ajoutecolonne, sousespacepropre, transpose</span></li>
+<li data-cherche="valeurs propres valeurspropres valpropres"><a href="calcul-matriciel/elements-propres/valeurs-propres.html">Valeurs propres</a> <span class="noms">valeurspropres, valpropres</span></li>
+</ul></div>
+<div class="categorie"><h3>Matrices particulières</h3>
+<ul>
+<li data-cherche="elements d'une rotation elementsrotation"><a href="calcul-matriciel/matrices-particulieres/elements-d-une-rotation.html">Eléments d'une rotation</a> <span class="noms">elementsrotation</span></li>
+<li data-cherche="matrice d'une rotation vectorielle matrotation"><a href="calcul-matriciel/matrices-particulieres/matrice-d-une-rotation-vectorielle.html">Matrice d'une rotation vectorielle</a> <span class="noms">matrotation</span></li>
+<li data-cherche="matrice d'une symetrie orthogonale symortho"><a href="calcul-matriciel/matrices-particulieres/matrice-d-une-symetrie-orthogonale.html">Matrice d'une symétrie orthogonale</a> <span class="noms">symortho</span></li>
+<li data-cherche="matrice orthogonale matriceorthogonale"><a href="calcul-matriciel/matrices-particulieres/matrice-orthogonale.html">Matrice orthogonale</a> <span class="noms">matriceorthogonale</span></li>
+</ul></div>
+<div class="categorie"><h3>Outils</h3>
+<ul>
+<li data-cherche="comatrice comatrice det"><a href="calcul-matriciel/outils/comatrice.html">Comatrice</a> <span class="noms">comatrice, det</span></li>
+<li data-cherche="construire une matrice matrice"><a href="calcul-matriciel/outils/construire-une-matrice.html">Construire une matrice</a> <span class="noms">matrice</span></li>
+<li data-cherche="creer une matrice creematrice"><a href="calcul-matriciel/outils/creer-une-matrice.html">Créer une matrice</a> <span class="noms">creematrice</span></li>
+<li data-cherche="format d'une matrice format"><a href="calcul-matriciel/outils/format-d-une-matrice.html">Format d'une matrice</a> <span class="noms">format</span></li>
+<li data-cherche="forme echelonnee reduite formeechelonneereduite"><a href="calcul-matriciel/outils/forme-echelonnee-reduite.html">Forme échelonnée réduite</a> <span class="noms">formeechelonneereduite</span></li>
+<li data-cherche="liste vers matrice listeversmatrice"><a href="calcul-matriciel/outils/liste-vers-matrice.html">Liste vers matrice</a> <span class="noms">listeversmatrice</span></li>
+<li data-cherche="melanger "><a href="calcul-matriciel/outils/melanger.html">Mélanger</a></li>
+</ul></div>
+<div class="categorie"><h3>Pivot de Gauss</h3>
+<ul>
+<li data-cherche="matrice de permutation matpermutation"><a href="calcul-matriciel/pivot-de-gauss/matrice-de-permutation.html">Matrice de permutation</a> <span class="noms">matpermutation</span></li>
+<li data-cherche="matrice de transvection mattransvection"><a href="calcul-matriciel/pivot-de-gauss/matrice-de-transvection.html">Matrice de transvection</a> <span class="noms">mattransvection</span></li>
+<li data-cherche="operations sur les lignes oplignes"><a href="calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes.html">Opérations sur les lignes</a> <span class="noms">oplignes</span></li>
+<li data-cherche="permuter les lignes permutlignes"><a href="calcul-matriciel/pivot-de-gauss/permuter-les-lignes.html">Permuter les lignes</a> <span class="noms">permutlignes</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Ensembles <span class="nb">(17)</span></summary>
+<div class="categorie"><h3>Opérations</h3>
+<ul>
+<li data-cherche="complementaire complementaire complementaire"><a href="ensembles/operations/complementaire.html">Complémentaire</a> <span class="noms">Complémentaire, complementaire</span></li>
+<li data-cherche="difference entre ensembles differenceensembles"><a href="ensembles/operations/difference-entre-ensembles.html">Différence entre ensembles</a> <span class="noms">differenceensembles</span></li>
+<li data-cherche="difference symetrique differencesymetrique"><a href="ensembles/operations/difference-symetrique.html">Différence symétrique</a> <span class="noms">differencesymetrique</span></li>
+<li data-cherche="intersection intersection inter"><a href="ensembles/operations/intersection.html">Intersection</a> <span class="noms">Intersection, inter</span></li>
+<li data-cherche="parties d'un ensemble "><a href="ensembles/operations/parties-d-un-ensemble.html">Parties d'un ensemble</a></li>
+<li data-cherche="sous ensemble "><a href="ensembles/operations/sous-ensemble.html">Sous ensemble</a></li>
+<li data-cherche="union union"><a href="ensembles/operations/union.html">Union</a> <span class="noms">union</span></li>
+</ul></div>
+<div class="categorie"><h3>Outils</h3>
+<ul>
+<li data-cherche="cardinal d'un ensemble card"><a href="ensembles/outils/cardinal-d-un-ensemble.html">Cardinal d'un ensemble</a> <span class="noms">card</span></li>
+<li data-cherche="creer un ensemble creerensemble"><a href="ensembles/outils/creer-un-ensemble.html">Créer un ensemble</a> <span class="noms">creerensemble</span></li>
+<li data-cherche="ensemble vers liste ensembleversliste"><a href="ensembles/outils/ensemble-vers-liste.html">Ensemble vers liste</a> <span class="noms">ensembleversliste</span></li>
+<li data-cherche="liste vers ensemble listeversensemble"><a href="ensembles/outils/liste-vers-ensemble.html">Liste vers ensemble</a> <span class="noms">listeversensemble</span></li>
+</ul></div>
+<div class="categorie"><h3>Sous-ensembles</h3>
+<ul>
+<li data-cherche="classes d'equivalence classesequivalence"><a href="ensembles/sous-ensembles/classes-d-equivalence.html">Classes d'équivalence</a> <span class="noms">classesequivalence</span></li>
+<li data-cherche="nombres de bell belln"><a href="ensembles/sous-ensembles/nombres-de-bell.html">Nombres de Bell</a> <span class="noms">belln</span></li>
+<li data-cherche="nombres de stirling stirling"><a href="ensembles/sous-ensembles/nombres-de-stirling.html">Nombres de Stirling</a> <span class="noms">stirling</span></li>
+<li data-cherche="parties d'un ensemble ensembleparties"><a href="ensembles/sous-ensembles/parties-d-un-ensemble.html">Parties d'un ensemble</a> <span class="noms">ensembleparties</span></li>
+<li data-cherche="partitions d'un ensemble partitionsensemble"><a href="ensembles/sous-ensembles/partitions-d-un-ensemble.html">Partitions d'un ensemble</a> <span class="noms">partitionsensemble</span></li>
+<li data-cherche="sous ensemble sousensemble"><a href="ensembles/sous-ensembles/sous-ensemble.html">Sous ensemble</a> <span class="noms">sousensemble</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Géométrie <span class="nb">(57)</span></summary>
+<div class="categorie"><h3>Cercles</h3>
+<ul>
+<li data-cherche="centre d'un cercle centrecercle"><a href="geometrie/cercles/centre-d-un-cercle.html">Centre d'un cercle</a> <span class="noms">centrecercle</span></li>
+<li data-cherche="cercle cercle resoudre subst"><a href="geometrie/cercles/cercle.html">Cercle</a> <span class="noms">cercle, resoudre, subst</span></li>
+<li data-cherche="cercle circonscrit cerclecirconscrit"><a href="geometrie/cercles/cercle-circonscrit.html">Cercle circonscrit</a> <span class="noms">cerclecirconscrit</span></li>
+<li data-cherche="cercle inscrit cercleinscrit"><a href="geometrie/cercles/cercle-inscrit.html">Cercle inscrit</a> <span class="noms">cercleinscrit</span></li>
+<li data-cherche="rayon d'un cercle rayoncercle"><a href="geometrie/cercles/rayon-d-un-cercle.html">Rayon d'un cercle</a> <span class="noms">rayoncercle</span></li>
+<li data-cherche="tangente tangente"><a href="geometrie/cercles/tangente.html">Tangente</a> <span class="noms">tangente</span></li>
+</ul></div>
+<div class="categorie"><h3>Droites</h3>
+<ul>
+<li data-cherche="bissectrice bissectrice"><a href="geometrie/droites/bissectrice.html">Bissectrice</a> <span class="noms">bissectrice</span></li>
+<li data-cherche="coefficient directeur coefficientdirecteur pente"><a href="geometrie/droites/coefficient-directeur.html">Coefficient directeur</a> <span class="noms">coefficientdirecteur, pente</span></li>
+<li data-cherche="droite droite"><a href="geometrie/droites/droite.html">Droite</a> <span class="noms">droite</span></li>
+<li data-cherche="hauteur hauteur"><a href="geometrie/droites/hauteur.html">Hauteur</a> <span class="noms">hauteur</span></li>
+<li data-cherche="mediane (triangle) "><a href="geometrie/droites/mediane-triangle.html">Médiane (triangle)</a></li>
+<li data-cherche="mediatrice mediatrice mediatrice"><a href="geometrie/droites/mediatrice.html">Médiatrice</a> <span class="noms">Médiatrice, mediatrice</span></li>
+<li data-cherche="parallele parallele parallele"><a href="geometrie/droites/parallele.html">Parallèle</a> <span class="noms">Parallèle, parallele</span></li>
+<li data-cherche="perpendiculaire perpendiculaire"><a href="geometrie/droites/perpendiculaire.html">Perpendiculaire</a> <span class="noms">perpendiculaire</span></li>
+<li data-cherche="representation parametrique parametrique"><a href="geometrie/droites/representation-parametrique.html">Représentation paramétrique</a> <span class="noms">parametrique</span></li>
+<li data-cherche="vecteur directeur vecteurdirecteur"><a href="geometrie/droites/vecteur-directeur.html">Vecteur directeur</a> <span class="noms">vecteurdirecteur</span></li>
+<li data-cherche="vecteur normal vecteurnormal"><a href="geometrie/droites/vecteur-normal.html">Vecteur normal</a> <span class="noms">vecteurnormal</span></li>
+</ul></div>
+<div class="categorie"><h3>Graphiques</h3>
+<ul>
+<li data-cherche="graphiques geometriques cube graphiques polygone prisme pyramide segment tetraedre tracerggb triangle"><a href="geometrie/graphiques/graphiques-geometriques.html">Graphiques géométriques</a> <span class="noms">cube, graphiques, polygone, prisme, pyramide, segment, tetraedre, tracerggb, triangle</span></li>
+</ul></div>
+<div class="categorie"><h3>Mesures</h3>
+<ul>
+<li data-cherche="aire d’un polygone airepolygone"><a href="geometrie/mesures/aire-d-un-polygone.html">Aire d’un polygone</a> <span class="noms">airepolygone</span></li>
+<li data-cherche="angles angle"><a href="geometrie/mesures/angles.html">Angles</a> <span class="noms">angle</span></li>
+<li data-cherche="distance distance"><a href="geometrie/mesures/distance.html">Distance</a> <span class="noms">distance</span></li>
+<li data-cherche="norme norme"><a href="geometrie/mesures/norme.html">Norme</a> <span class="noms">norme</span></li>
+<li data-cherche="volume d’un polyedre volumepolyedre"><a href="geometrie/mesures/volume-d-un-polyedre.html">Volume d’un polyèdre</a> <span class="noms">volumepolyedre</span></li>
+</ul></div>
+<div class="categorie"><h3>Outils</h3>
+<ul>
+<li data-cherche="point sur pointsur"><a href="geometrie/outils/point-sur.html">Point sur</a> <span class="noms">pointsur</span></li>
+<li data-cherche="produit scalaire prodscal produitscalaire"><a href="geometrie/outils/produit-scalaire.html">Produit scalaire</a> <span class="noms">prodscal, produitscalaire</span></li>
+<li data-cherche="produit vectoriel produitvectoriel prodvect"><a href="geometrie/outils/produit-vectoriel.html">Produit vectoriel</a> <span class="noms">produitvectoriel, prodvect</span></li>
+</ul></div>
+<div class="categorie"><h3>Plans</h3>
+<ul>
+<li data-cherche="plan plan"><a href="geometrie/plans/plan.html">Plan</a> <span class="noms">plan</span></li>
+<li data-cherche="plan bissecteur planbissecteur"><a href="geometrie/plans/plan-bissecteur.html">Plan bissecteur</a> <span class="noms">planbissecteur</span></li>
+<li data-cherche="plan mediateur planmediateur"><a href="geometrie/plans/plan-mediateur.html">Plan médiateur</a> <span class="noms">planmediateur</span></li>
+</ul></div>
+<div class="categorie"><h3>Points</h3>
+<ul>
+<li data-cherche="barycentre barycentre"><a href="geometrie/points/barycentre.html">Barycentre</a> <span class="noms">barycentre</span></li>
+<li data-cherche="centre de gravite centregravite droitemediane isobarycentre"><a href="geometrie/points/centre-de-gravite.html">Centre de gravité</a> <span class="noms">centregravite, droitemediane, isobarycentre</span></li>
+<li data-cherche="centre du cercle circonscrit centrecerclecirconscrit"><a href="geometrie/points/centre-du-cercle-circonscrit.html">Centre du cercle circonscrit</a> <span class="noms">centrecerclecirconscrit</span></li>
+<li data-cherche="centre du cercle inscrit centrecercleinscrit"><a href="geometrie/points/centre-du-cercle-inscrit.html">Centre du cercle inscrit</a> <span class="noms">centrecercleinscrit</span></li>
+<li data-cherche="milieu milieu"><a href="geometrie/points/milieu.html">Milieu</a> <span class="noms">milieu</span></li>
+<li data-cherche="orthocentre orthocentre"><a href="geometrie/points/orthocentre.html">Orthocentre</a> <span class="noms">orthocentre</span></li>
+</ul></div>
+<div class="categorie"><h3>Sphères</h3>
+<ul>
+<li data-cherche="centre d'une sphere centresphere"><a href="geometrie/spheres/centre-d-une-sphere.html">Centre d'une sphère</a> <span class="noms">centresphere</span></li>
+<li data-cherche="plan tangent plantangent"><a href="geometrie/spheres/plan-tangent.html">Plan tangent</a> <span class="noms">plantangent</span></li>
+<li data-cherche="rayon d'une sphere rayonsphere"><a href="geometrie/spheres/rayon-d-une-sphere.html">Rayon d'une sphère</a> <span class="noms">rayonsphere</span></li>
+<li data-cherche="sphere sphere sphere"><a href="geometrie/spheres/sphere.html">Sphère</a> <span class="noms">Sphère, sphere</span></li>
+</ul></div>
+<div class="categorie"><h3>Tests</h3>
+<ul>
+<li data-cherche="test  d'alignement testalignement"><a href="geometrie/tests/test-d-alignement.html">Test  d'alignement</a> <span class="noms">testalignement</span></li>
+<li data-cherche="test  de colinearite testcolinearite"><a href="geometrie/tests/test-de-colinearite.html">Test  de colinéarité</a> <span class="noms">testcolinearite</span></li>
+<li data-cherche="test  de concourance testconcourance"><a href="geometrie/tests/test-de-concourance.html">Test  de concourance</a> <span class="noms">testconcourance</span></li>
+<li data-cherche="test  de coplanarite testcoplanarite"><a href="geometrie/tests/test-de-coplanarite.html">Test  de coplanarité</a> <span class="noms">testcoplanarite</span></li>
+<li data-cherche="test  de liberte "><a href="geometrie/tests/test-de-liberte.html">Test  de liberté</a></li>
+<li data-cherche="test de cocyclicite cocycliques"><a href="nombres-complexes/geometrie/test-de-cocyclicite.html">Test de cocyclicité</a> <span class="noms">cocycliques</span></li>
+<li data-cherche="test de position de deux droites testdroites"><a href="geometrie/tests/test-de-position-de-deux-droites.html">Test de position de deux droites</a> <span class="noms">testdroites</span></li>
+</ul></div>
+<div class="categorie"><h3>Transformations</h3>
+<ul>
+<li data-cherche="affinite affinite affinite"><a href="geometrie/transformations/affinite.html">Affinité</a> <span class="noms">Affinité, affinite</span></li>
+<li data-cherche="projection projection"><a href="geometrie/transformations/projection.html">Projection</a> <span class="noms">projection</span></li>
+<li data-cherche="projete orthogonal projeteorthogonal resoudresysteme"><a href="geometrie/transformations/projete-orthogonal.html">Projeté orthogonal</a> <span class="noms">projeteorthogonal, resoudresysteme</span></li>
+<li data-cherche="reflexion reflexion"><a href="geometrie/transformations/reflexion.html">Réflexion</a> <span class="noms">reflexion</span></li>
+<li data-cherche="rotation rotation"><a href="geometrie/transformations/rotation.html">Rotation</a> <span class="noms">rotation</span></li>
+<li data-cherche="similitude similitude"><a href="geometrie/transformations/similitude.html">Similitude</a> <span class="noms">similitude</span></li>
+<li data-cherche="symetrie centrale symcent symetriecentrale"><a href="geometrie/transformations/symetrie-centrale.html">Symétrie centrale</a> <span class="noms">symcent, symetriecentrale</span></li>
+<li data-cherche="symetrie orthogonale symetrieorthogonale symorth"><a href="geometrie/transformations/symetrie-orthogonale.html">Symétrie orthogonale</a> <span class="noms">symetrieorthogonale, symorth</span></li>
+<li data-cherche="translation translation"><a href="geometrie/transformations/translation.html">Translation</a> <span class="noms">translation</span></li>
+</ul></div>
+<div class="categorie"><h3>Vecteur</h3>
+<ul>
+<li data-cherche="vecteur vecteur"><a href="geometrie/vecteur/vecteur.html">Vecteur</a> <span class="noms">vecteur</span></li>
+<li data-cherche="vecteur normal vecteurnormal"><a href="geometrie/droites/vecteur-normal.html">Vecteur normal</a> <span class="noms">vecteurnormal</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Listes <span class="nb">(8)</span></summary>
+<div class="categorie"><h3>Opérations sur les listes</h3>
+<ul>
+<li data-cherche="melanger "><a href="listes/operations-sur-les-listes/melanger.html">Mélanger</a></li>
+<li data-cherche="sous liste conditionnelle souslisteconditionnelle"><a href="listes/operations-sur-les-listes/sous-liste-conditionnelle.html">Sous liste conditionnelle</a> <span class="noms">souslisteconditionnelle</span></li>
+</ul></div>
+<div class="categorie"><h3>Outils</h3>
+<ul>
+<li data-cherche="creer une liste creerliste"><a href="listes/outils/creer-une-liste.html">Créer une liste</a> <span class="noms">creerliste</span></li>
+<li data-cherche="liste des positions listedespositions"><a href="listes/outils/liste-des-positions.html">Liste des positions</a> <span class="noms">listedespositions</span></li>
+<li data-cherche="liste utilisateur echantillon userliste"><a href="listes/outils/liste-utilisateur.html">Liste utilisateur</a> <span class="noms">echantillon, userliste</span></li>
+<li data-cherche="melanger melanger melanger"><a href="listes/outils/melanger.html">Mélanger</a> <span class="noms">Mélanger, melanger</span></li>
+<li data-cherche="produit des termes d'une liste produitl"><a href="listes/outils/produit-des-termes-d-une-liste.html">Produit des termes d'une liste</a> <span class="noms">produitL</span></li>
+<li data-cherche="somme des termes d'une liste sommel sommeliste"><a href="listes/outils/somme-des-termes-d-une-liste.html">Somme des termes d'une liste</a> <span class="noms">sommeL, sommeliste</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Nombres <span class="nb">(29)</span></summary>
+<div class="categorie"><h3>Arithmétique</h3>
+<ul>
+<li data-cherche="diviseurs diviseurs"><a href="nombres/arithmetique/diviseurs.html">Diviseurs</a> <span class="noms">diviseurs</span></li>
+<li data-cherche="diviseurs communs diviseurcommun diviseurscommuns"><a href="nombres/arithmetique/diviseurs-communs.html">Diviseurs communs</a> <span class="noms">diviseurcommun, diviseurscommuns</span></li>
+<li data-cherche="division de fractions fractiondivision"><a href="nombres/arithmetique/division-de-fractions.html">Division de fractions</a> <span class="noms">fractiondivision</span></li>
+<li data-cherche="division euclidienne division"><a href="nombres/arithmetique/division-euclidienne.html">Division euclidienne</a> <span class="noms">division</span></li>
+<li data-cherche="egalite de bezout bezout"><a href="nombres/arithmetique/egalite-de-bezout.html">Egalité de Bézout</a> <span class="noms">bezout</span></li>
+<li data-cherche="nombres premiers longueur premiers"><a href="nombres/arithmetique/nombres-premiers.html">Nombres premiers</a> <span class="noms">longueur, premiers</span></li>
+<li data-cherche="pgcd pgcd"><a href="nombres/arithmetique/pgcd.html">PGCD</a> <span class="noms">PGCD</span></li>
+<li data-cherche="ppcm ppcm"><a href="nombres/arithmetique/ppcm.html">PPCM</a> <span class="noms">PPCM</span></li>
+<li data-cherche="quotient euclidien quotienteucl quotienteuclidien"><a href="nombres/arithmetique/quotient-euclidien.html">Quotient euclidien</a> <span class="noms">quotienteucl, quotienteuclidien</span></li>
+<li data-cherche="reste euclidien resteeucl resteeuclidien"><a href="nombres/arithmetique/reste-euclidien.html">Reste euclidien</a> <span class="noms">resteeucl, resteeuclidien</span></li>
+<li data-cherche="simplification de fractions fractionsimplifier"><a href="nombres/arithmetique/simplification-de-fractions.html">Simplification de fractions</a> <span class="noms">fractionsimplifier</span></li>
+<li data-cherche="somme de fractions fractionsomme"><a href="nombres/arithmetique/somme-de-fractions.html">Somme de fractions</a> <span class="noms">fractionsomme</span></li>
+</ul></div>
+<div class="categorie"><h3>Equations</h3>
+<ul>
+<li data-cherche="equation diophantienne lineaire diophlin"><a href="nombres/equations/equation-diophantienne-lineaire.html">Equation diophantienne linéaire</a> <span class="noms">diophlin</span></li>
+<li data-cherche="theoreme des restes chinois trc"><a href="nombres/equations/theoreme-des-restes-chinois.html">Théorème des restes chinois</a> <span class="noms">trc</span></li>
+</ul></div>
+<div class="categorie"><h3>Espaces quotients</h3>
+<ul>
+<li data-cherche="carres modulo n carresmodulo"><a href="nombres/espaces-quotients/carres-modulo-n.html">Carrés modulo n</a> <span class="noms">carresmodulo</span></li>
+<li data-cherche="diviseurs de zero diviseursdezero"><a href="nombres/espaces-quotients/diviseurs-de-zero.html">Diviseurs de zéro</a> <span class="noms">diviseursdezero</span></li>
+<li data-cherche="elements inversibles inversibles"><a href="nombres/espaces-quotients/elements-inversibles.html">Eléments inversibles</a> <span class="noms">inversibles</span></li>
+<li data-cherche="equation modulo n resoudremodulo"><a href="nombres/espaces-quotients/equation-modulo-n.html">Equation modulo n</a> <span class="noms">resoudremodulo</span></li>
+<li data-cherche="generateurs generateurs generateurs"><a href="nombres/espaces-quotients/generateurs.html">Générateurs</a> <span class="noms">Générateurs, generateurs</span></li>
+<li data-cherche="inverse modulo n inversemodulo"><a href="nombres/espaces-quotients/inverse-modulo-n.html">Inverse modulo n</a> <span class="noms">inversemodulo</span></li>
+<li data-cherche="ordre modulo n ordremodulo"><a href="nombres/espaces-quotients/ordre-modulo-n.html">Ordre modulo n</a> <span class="noms">ordremodulo</span></li>
+<li data-cherche="puissance modulo n puissancemodulo"><a href="nombres/espaces-quotients/puissance-modulo-n.html">Puissance modulo n</a> <span class="noms">puissancemodulo</span></li>
+<li data-cherche="table d'addition tableaddition"><a href="nombres/espaces-quotients/table-d-addition.html">Table d'addition</a> <span class="noms">tableaddition</span></li>
+<li data-cherche="table de multiplication tablemultiplication"><a href="nombres/espaces-quotients/table-de-multiplication.html">Table de multiplication</a> <span class="noms">tablemultiplication</span></li>
+<li data-cherche="table des puissances tablepuissances"><a href="nombres/espaces-quotients/table-des-puissances.html">Table des puissances</a> <span class="noms">tablepuissances</span></li>
+</ul></div>
+<div class="categorie"><h3>Nombres réels</h3>
+<ul>
+<li data-cherche="developpement en fractions continues "><a href="nombres/nombres-reels/developpement-en-fractions-continues.html">Développement en fractions continues</a></li>
+<li data-cherche="fractions continues fraccont fractioncontinue"><a href="nombres/nombres-reels/fractions-continues.html">Fractions continues</a> <span class="noms">fraccont, fractioncontinue</span></li>
+<li data-cherche="simplification de racines carrees calculracine"><a href="nombres/nombres-reels/simplification-de-racines-carrees.html">Simplification de racines carrées</a> <span class="noms">calculracine</span></li>
+<li data-cherche="valeur approchee valeurapprochee"><a href="nombres/nombres-reels/valeur-approchee.html">Valeur approchée</a> <span class="noms">valeurapprochee</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Nombres Complexes <span class="nb">(11)</span></summary>
+<div class="categorie"><h3>Equations</h3>
+<ul>
+<li data-cherche="equations du second degre equationseconddegre"><a href="nombres-complexes/equations/equations-du-second-degre.html">Equations du second degré</a> <span class="noms">equationseconddegre</span></li>
+<li data-cherche="racine carree racinescarrees"><a href="nombres-complexes/equations/racine-carree.html">Racine carrée</a> <span class="noms">racinescarrees</span></li>
+<li data-cherche="racines n-iemes racinesnieme"><a href="nombres-complexes/equations/racines-n-iemes.html">Racines n-ièmes</a> <span class="noms">racinesnieme</span></li>
+</ul></div>
+<div class="categorie"><h3>Fonctions usuelles</h3>
+<ul>
+<li data-cherche="fonctions usuelles argument conjugue formealgebrique formeexponentielle formuleeuler module moivre partieimaginaire partiereelle"><a href="nombres-complexes/fonctions-usuelles/fonctions-usuelles.html">Fonctions usuelles</a> <span class="noms">argument, conjugue, formealgebrique, formeexponentielle, formuleeuler, module, moivre, partieimaginaire, partiereelle</span></li>
+<li data-cherche="forme trigonometrique formetrigonometrique"><a href="nombres-complexes/fonctions-usuelles/forme-trigonometrique.html">Forme trigonométrique</a> <span class="noms">formetrigonometrique</span></li>
+</ul></div>
+<div class="categorie"><h3>Geométrie</h3>
+<ul>
+<li data-cherche="affixe affixe affixeverspoint"><a href="nombres-complexes/geometrie/affixe.html">Affixe</a> <span class="noms">affixe, affixeverspoint</span></li>
+<li data-cherche="lieu lieu"><a href="nombres-complexes/geometrie/lieu.html">Lieu</a> <span class="noms">lieu</span></li>
+<li data-cherche="nature d'un triangle naturetriangle"><a href="nombres-complexes/geometrie/nature-d-un-triangle.html">Nature d'un triangle</a> <span class="noms">naturetriangle</span></li>
+<li data-cherche="nature d'une transformation naturetransformation"><a href="nombres-complexes/geometrie/nature-d-une-transformation.html">Nature d'une transformation</a> <span class="noms">naturetransformation</span></li>
+<li data-cherche="test d'alignement alignes"><a href="nombres-complexes/geometrie/test-d-alignement.html">Test d'alignement</a> <span class="noms">alignes</span></li>
+<li data-cherche="test de cocyclicite cocycliques"><a href="nombres-complexes/geometrie/test-de-cocyclicite.html">Test de cocyclicité</a> <span class="noms">cocycliques</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Probabilités <span class="nb">(25)</span></summary>
+<div class="categorie"><h3>Arbres</h3>
+<ul>
+<li data-cherche="arbre de probabilite arbredeprobabilite"><a href="probabilites/arbres/arbre-de-probabilite.html">Arbre de probabilité</a> <span class="noms">arbredeprobabilite</span></li>
+</ul></div>
+<div class="categorie"><h3>Dénombrement</h3>
+<ul>
+<li data-cherche="arrangements arrangements arrangementfactorielle arrangementfactorielledetail"><a href="probabilites/denombrement/arrangements.html">Arrangements</a> <span class="noms">Arrangements, arrangementfactorielle, arrangementfactorielledetail</span></li>
+<li data-cherche="binome de newton cb binome"><a href="probabilites/denombrement/binome-de-newton.html">Binôme de Newton</a> <span class="noms">Cb, binome</span></li>
+<li data-cherche="combinaisons binomial combinaison combinaisonfactorielle combinaisonfactorielledetail"><a href="probabilites/denombrement/combinaisons.html">Combinaisons</a> <span class="noms">binomial, combinaison, combinaisonfactorielle, combinaisonfactorielledetail</span></li>
+<li data-cherche="triangle de pascal developper expand lignepascal trianglepascal"><a href="probabilites/denombrement/triangle-de-pascal.html">Triangle de Pascal</a> <span class="noms">developper, expand, lignepascal, trianglepascal</span></li>
+</ul></div>
+<div class="categorie"><h3>Loi binomiale</h3>
+<ul>
+<li data-cherche="loi binomiale - esperance ebinomiale"><a href="probabilites/loi-binomiale/loi-binomiale-esperance.html">Loi binomiale - Espérance</a> <span class="noms">Ebinomiale</span></li>
+<li data-cherche="loi binomiale - probabilites probasbinomiale"><a href="probabilites/loi-binomiale/loi-binomiale-probabilites.html">Loi binomiale - Probabilités</a> <span class="noms">probasbinomiale</span></li>
+<li data-cherche="loi binomiale - tableau de loi tableaubinomiale"><a href="probabilites/loi-binomiale/loi-binomiale-tableau-de-loi.html">Loi binomiale - Tableau de loi</a> <span class="noms">tableaubinomiale</span></li>
+<li data-cherche="loi binomiale - variance vbinomiale"><a href="probabilites/loi-binomiale/loi-binomiale-variance.html">Loi binomiale - Variance</a> <span class="noms">Vbinomiale</span></li>
+</ul></div>
+<div class="categorie"><h3>Lois de probabilité</h3>
+<ul>
+<li data-cherche="convergence en loi convergenceloi"><a href="probabilites/lois-de-probabilite/convergence-en-loi.html">Convergence en loi</a> <span class="noms">convergenceloi</span></li>
+<li data-cherche="densite densite densite"><a href="probabilites/lois-de-probabilite/densite.html">Densité</a> <span class="noms">Densité, densite</span></li>
+<li data-cherche="densite associee a une fonction de repartition densiteassociee"><a href="probabilites/lois-de-probabilite/densite-associee-a-une-fonction-de-repartition.html">Densité associée à une fonction de répartition</a> <span class="noms">densiteassociee</span></li>
+<li data-cherche="esperance et variance d'une variable a densite esperance"><a href="probabilites/lois-de-probabilite/esperance-et-variance-d-une-variable-a-densite.html">Espérance et variance d'une variable à densité</a> <span class="noms">esperance</span></li>
+<li data-cherche="fonction de repartition repartition"><a href="probabilites/lois-de-probabilite/fonction-de-repartition.html">Fonction de répartition</a> <span class="noms">repartition</span></li>
+<li data-cherche="loi d'une combinaison lineaire loicombinaison"><a href="probabilites/lois-de-probabilite/loi-d-une-combinaison-lineaire.html">Loi d'une combinaison linéaire</a> <span class="noms">loicombinaison</span></li>
+<li data-cherche="loi de y=h(x) loiimage"><a href="probabilites/lois-de-probabilite/loi-de-y-h-x.html">Loi de Y=h(X)</a> <span class="noms">loiimage</span></li>
+<li data-cherche="loi donnee par une serie loiserie"><a href="probabilites/lois-de-probabilite/loi-donnee-par-une-serie.html">Loi donnée par une série</a> <span class="noms">loiserie</span></li>
+<li data-cherche="loi du maximum et du minimum loimaximum loiminimum"><a href="probabilites/lois-de-probabilite/loi-du-maximum-et-du-minimum.html">Loi du maximum et du minimum</a> <span class="noms">loimaximum, loiminimum</span></li>
+<li data-cherche="lois continues probabilitecontinue"><a href="probabilites/lois-de-probabilite/lois-continues.html">Lois continues</a> <span class="noms">probabilitecontinue</span></li>
+<li data-cherche="lois discretes probabilitediscrete"><a href="probabilites/lois-de-probabilite/lois-discretes.html">Lois discrètes</a> <span class="noms">probabilitediscrete</span></li>
+</ul></div>
+<div class="categorie"><h3>Variables aléatoires</h3>
+<ul>
+<li data-cherche="esperance et moments momentn"><a href="probabilites/variables-aleatoires/esperance-et-moments.html">Espérance et moments</a> <span class="noms">momentn</span></li>
+<li data-cherche="inegalite de bienayme-tchebychev p bienaymetchebychev tchebychev"><a href="probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev.html">Inégalité de Bienaymé-Tchebychev</a> <span class="noms">P, bienaymetchebychev, tchebychev</span></li>
+<li data-cherche="inegalite de markov markov"><a href="probabilites/variables-aleatoires/inegalite-de-markov.html">Inégalité de Markov</a> <span class="noms">markov</span></li>
+<li data-cherche="tableau de loi tableauprobabilite"><a href="probabilites/variables-aleatoires/tableau-de-loi.html">Tableau de loi</a> <span class="noms">tableauprobabilite</span></li>
+<li data-cherche="variance variancex"><a href="probabilites/variables-aleatoires/variance.html">Variance</a> <span class="noms">varianceX</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Statistiques <span class="nb">(12)</span></summary>
+<div class="categorie"><h3>Calculer</h3>
+<ul>
+<li data-cherche="ecart type ecarttype"><a href="statistiques/calculer/ecart-type.html">Écart type</a> <span class="noms">ecarttype</span></li>
+<li data-cherche="effectifs et effectifs cumules effectifs"><a href="statistiques/calculer/effectifs-et-effectifs-cumules.html">Effectifs et effectifs cumulés</a> <span class="noms">effectifs</span></li>
+<li data-cherche="frequences et frequences cumulees frequences"><a href="statistiques/calculer/frequences-et-frequences-cumulees.html">Fréquences et fréquences cumulées</a> <span class="noms">frequences</span></li>
+<li data-cherche="moyenne moyenne"><a href="statistiques/calculer/moyenne.html">Moyenne</a> <span class="noms">moyenne</span></li>
+<li data-cherche="variance variance"><a href="statistiques/calculer/variance.html">Variance</a> <span class="noms">variance</span></li>
+</ul></div>
+<div class="categorie"><h3>Echantillons</h3>
+<ul>
+<li data-cherche="construction d'un echantillon tableau"><a href="statistiques/echantillons/construction-d-un-echantillon.html">Construction d'un échantillon</a> <span class="noms">tableau</span></li>
+<li data-cherche="sous echantillon sousechantillon"><a href="statistiques/echantillons/sous-echantillon.html">Sous échantillon</a> <span class="noms">sousechantillon</span></li>
+</ul></div>
+<div class="categorie"><h3>Estimation</h3>
+<ul>
+<li data-cherche="intervalle de confiance intervalleconfiance"><a href="statistiques/estimation/intervalle-de-confiance.html">Intervalle de confiance</a> <span class="noms">intervalleconfiance</span></li>
+</ul></div>
+<div class="categorie"><h3>Graphiques</h3>
+<ul>
+<li data-cherche="graphiques statistiques boitemoustaches camembert diagrammebarres diagrammebatons histogramme nuage"><a href="statistiques/graphiques/graphiques-statistiques.html">Graphiques statistiques</a> <span class="noms">boitemoustaches, camembert, diagrammebarres, diagrammebatons, histogramme, nuage</span></li>
+</ul></div>
+<div class="categorie"><h3>Organiser les données</h3>
+<ul>
+<li data-cherche="classes classes"><a href="statistiques/organiser-les-donnees/classes.html">Classes</a> <span class="noms">classes</span></li>
+<li data-cherche="partition par classes partitionparclasses"><a href="statistiques/organiser-les-donnees/partition-par-classes.html">Partition par classes</a> <span class="noms">partitionparclasses</span></li>
+</ul></div>
+<div class="categorie"><h3>Simulations</h3>
+<ul>
+<li data-cherche="tirages tirage"><a href="statistiques/simulations/tirages.html">Tirages</a> <span class="noms">tirage</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Suites <span class="nb">(15)</span></summary>
+<div class="categorie"><h3>Etude des suites</h3>
+<ul>
+<li data-cherche="nature d'une suite naturesuite"><a href="suites/etude-des-suites/nature-d-une-suite.html">Nature d'une suite</a> <span class="noms">naturesuite</span></li>
+<li data-cherche="suite d'integrales suiteintegrale"><a href="suites/etude-des-suites/suite-d-integrales.html">Suite d'intégrales</a> <span class="noms">suiteintegrale</span></li>
+</ul></div>
+<div class="categorie"><h3>Graphiques</h3>
+<ul>
+<li data-cherche="escalier escalier escaliersuite"><a href="suites/graphiques/escalier.html">Escalier</a> <span class="noms">Escalier, escaliersuite</span></li>
+<li data-cherche="nuage de points nuagesuite"><a href="suites/graphiques/nuage-de-points.html">Nuage de points</a> <span class="noms">nuagesuite</span></li>
+<li data-cherche="suite recurrente - nuage de points "><a href="suites/graphiques/suite-recurrente-nuage-de-points.html">Suite récurrente - Nuage de points</a></li>
+</ul></div>
+<div class="categorie"><h3>Raisonnement par récurrence</h3>
+<ul>
+<li data-cherche="raisonnement par recurrence recurrence"><a href="suites/raisonnement-par-recurrence/raisonnement-par-recurrence.html">Raisonnement par récurrence</a> <span class="noms">recurrence</span></li>
+</ul></div>
+<div class="categorie"><h3>Sommes</h3>
+<ul>
+<li data-cherche="changement d'indice "><a href="suites/sommes/changement-d-indice.html">Changement d'indice</a></li>
+<li data-cherche="nature d'une serie natureserie"><a href="suites/sommes/nature-d-une-serie.html">Nature d'une série</a> <span class="noms">natureserie</span></li>
+<li data-cherche="produit des termes produit produittermes"><a href="suites/sommes/produit-des-termes.html">Produit des termes</a> <span class="noms">produit, produittermes</span></li>
+<li data-cherche="produit ecrit avec des factorielles produitfactorielle"><a href="suites/sommes/produit-ecrit-avec-des-factorielles.html">Produit écrit avec des factorielles</a> <span class="noms">produitfactorielle</span></li>
+<li data-cherche="somme des termes sommetermes sum"><a href="suites/sommes/somme-des-termes.html">Somme des termes</a> <span class="noms">sommetermes, sum</span></li>
+<li data-cherche="somme des termes d'une suite recurrente sommerecurrente video"><a href="suites/sommes/somme-des-termes-d-une-suite-recurrente.html">Somme des termes d'une suite récurrente</a> <a class="video" href="suites/sommes/somme-des-termes-d-une-suite-recurrente.html#video" title="Voir la vidéo (4 min 35)">▶ vidéo</a> <span class="noms">sommerecurrente</span></li>
+</ul></div>
+<div class="categorie"><h3>Suites récurrentes</h3>
+<ul>
+<li data-cherche="calcul des termes suiterec"><a href="suites/suites-recurrentes/calcul-des-termes.html">Calcul des termes</a> <span class="noms">suiterec</span></li>
+<li data-cherche="ecriture explicite recurrentversexplicite"><a href="suites/suites-recurrentes/ecriture-explicite.html">Ecriture explicite</a> <span class="noms">recurrentversexplicite</span></li>
+<li data-cherche="termes d'une suite termes"><a href="suites/suites-recurrentes/termes-d-une-suite.html">Termes d'une suite</a> <span class="noms">termes</span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Fiches mathématiques <span class="nb">(27)</span></summary>
+<div class="categorie"><ul>
+<li data-cherche="affinites affinite"><a href="fiches-maths/affinite.html">Affinités</a> <span class="voir">— voir aussi <a href="geometrie/transformations/affinite.html">Affinité</a></span></li>
+<li data-cherche="aire d'un polygone "><a href="fiches-maths/aire-polygone.html">Aire d'un polygone</a></li>
+<li data-cherche="algorithme de gosper somme des termes"><a href="fiches-maths/algorithme-gosper.html">Algorithme de Gosper</a> <span class="voir">— voir aussi <a href="suites/sommes/somme-des-termes.html">Somme des termes</a></span></li>
+<li data-cherche="algorithme de zeilberger somme des termes"><a href="fiches-maths/algorithme-zeilberger.html">Algorithme de Zeilberger</a> <span class="voir">— voir aussi <a href="suites/sommes/somme-des-termes.html">Somme des termes</a></span></li>
+<li data-cherche="bases de grobner et elimination eliminer"><a href="fiches-maths/bases-grobner.html">Bases de Gröbner et élimination</a> <span class="voir">— voir aussi <a href="algebre/equations/eliminer.html">Eliminer</a></span></li>
+<li data-cherche="bissectrice d'un angle bissectrice"><a href="fiches-maths/bissectrice-angle.html">Bissectrice d'un angle</a> <span class="voir">— voir aussi <a href="geometrie/droites/bissectrice.html">Bissectrice</a></span></li>
+<li data-cherche="critere de sylvester "><a href="fiches-maths/critere-sylvester.html">Critère de Sylvester</a></li>
+<li data-cherche="decomposition lu decomposition lu resolution lu methode de doolittle"><a href="fiches-maths/decomposition-lu.html">Décomposition LU</a> <span class="voir">— voir aussi <a href="calcul-matriciel/decompositions/decomposition-lu.html">Décomposition LU</a>, <a href="calcul-matriciel/decompositions/resolution-lu.html">Résolution LU</a>, <a href="calcul-matriciel/decompositions/methode-de-doolittle.html">Méthode de Doolittle</a></span></li>
+<li data-cherche="decomposition qr decomposition qr"><a href="fiches-maths/decomposition-qr.html">Décomposition QR</a> <span class="voir">— voir aussi <a href="calcul-matriciel/decompositions/decomposition-qr.html">Décomposition QR</a></span></li>
+<li data-cherche="extremums sous contrainte extremums sous contrainte"><a href="fiches-maths/extremums-sous-contrainte.html">Extremums sous contrainte</a> <span class="voir">— voir aussi <a href="analyse/calcul-differentiel/extremums-sous-contrainte.html">Extremums sous contrainte</a></span></li>
+<li data-cherche="fractions continues fractions continues"><a href="fiches-maths/fractions-continues.html">Fractions continues</a> <span class="voir">— voir aussi <a href="nombres/nombres-reels/fractions-continues.html">Fractions continues</a></span></li>
+<li data-cherche="loi d'inertie de sylvester reduction de gauss"><a href="fiches-maths/loi-inertie-sylvester.html">Loi d'inertie de Sylvester</a> <span class="voir">— voir aussi <a href="algebre-lineaire/formes-quadratiques/reduction-de-gauss.html">Réduction de Gauss</a></span></li>
+<li data-cherche="matrice d'une forme quadratique "><a href="fiches-maths/matrice-forme-quadratique.html">Matrice d'une forme quadratique</a></li>
+<li data-cherche="methode de doolittle methode de doolittle"><a href="fiches-maths/methode-doolittle.html">Méthode de Doolittle</a> <span class="voir">— voir aussi <a href="calcul-matriciel/decompositions/methode-de-doolittle.html">Méthode de Doolittle</a></span></li>
+<li data-cherche="methode de gauss-jordan forme echelonnee reduite"><a href="fiches-maths/methode-gauss-jordan.html">Méthode de Gauss-Jordan</a> <span class="voir">— voir aussi <a href="calcul-matriciel/outils/forme-echelonnee-reduite.html">Forme échelonnée réduite</a></span></li>
+<li data-cherche="methode trigonometrique de viete factoriser"><a href="fiches-maths/methode-viete.html">Méthode trigonométrique de Viète</a> <span class="voir">— voir aussi <a href="algebre/outils/factoriser.html">Factoriser</a></span></li>
+<li data-cherche="nombres de bell nombres de bell"><a href="fiches-maths/nombres-bell.html">Nombres de Bell</a> <span class="voir">— voir aussi <a href="ensembles/sous-ensembles/nombres-de-bell.html">Nombres de Bell</a></span></li>
+<li data-cherche="nombres de stirling nombres de stirling"><a href="fiches-maths/nombres-stirling.html">Nombres de Stirling</a> <span class="voir">— voir aussi <a href="ensembles/sous-ensembles/nombres-de-stirling.html">Nombres de Stirling</a></span></li>
+<li data-cherche="plans bissecteurs plan bissecteur"><a href="fiches-maths/plan-bissecteur.html">Plans bissecteurs</a> <span class="voir">— voir aussi <a href="geometrie/plans/plan-bissecteur.html">Plan bissecteur</a></span></li>
+<li data-cherche="position relative de deux droites de l'espace test  de coplanarite test de position de deux droites"><a href="fiches-maths/position-droites-espace.html">Position relative de deux droites de l'espace</a> <span class="voir">— voir aussi <a href="geometrie/tests/test-de-coplanarite.html">Test  de coplanarité</a>, <a href="geometrie/tests/test-de-position-de-deux-droites.html">Test de position de deux droites</a></span></li>
+<li data-cherche="procede de gram-schmidt matrice orthogonale"><a href="fiches-maths/gram-schmidt.html">Procédé de Gram-Schmidt</a> <span class="voir">— voir aussi <a href="calcul-matriciel/matrices-particulieres/matrice-orthogonale.html">Matrice orthogonale</a></span></li>
+<li data-cherche="reduction de gauss reduction de gauss"><a href="fiches-maths/reduction-gauss.html">Réduction de Gauss</a> <span class="voir">— voir aussi <a href="algebre-lineaire/formes-quadratiques/reduction-de-gauss.html">Réduction de Gauss</a></span></li>
+<li data-cherche="reflexion de householder matrice orthogonale"><a href="fiches-maths/reflexion-householder.html">Réflexion de Householder</a> <span class="voir">— voir aussi <a href="calcul-matriciel/matrices-particulieres/matrice-orthogonale.html">Matrice orthogonale</a></span></li>
+<li data-cherche="similitudes similitude"><a href="fiches-maths/similitude.html">Similitudes</a> <span class="voir">— voir aussi <a href="geometrie/transformations/similitude.html">Similitude</a></span></li>
+<li data-cherche="splines d'hermite fonction utilisateur"><a href="fiches-maths/spline-hermite.html">Splines d'Hermite</a> <span class="voir">— voir aussi <a href="analyse/fonctions/fonction-utilisateur.html">Fonction utilisateur</a></span></li>
+<li data-cherche="theoreme spectral sous-espaces propres"><a href="fiches-maths/theoreme-spectral.html">Théorème spectral</a> <span class="voir">— voir aussi <a href="calcul-matriciel/elements-propres/sous-espaces-propres.html">Sous-espaces propres</a></span></li>
+<li data-cherche="transformee de cayley matrice orthogonale"><a href="fiches-maths/transformee-cayley.html">Transformée de Cayley</a> <span class="voir">— voir aussi <a href="calcul-matriciel/matrices-particulieres/matrice-orthogonale.html">Matrice orthogonale</a></span></li>
+</ul></div>
+</details>
+<details class="theme"><summary>Exercices <span class="nb">(9)</span></summary>
+<p class="voir"><a href="exercices/index.html">Sommaire des exercices</a></p>
+<div class="categorie"><h3>Algèbre linéaire</h3>
+<ul>
+<li data-cherche="exercice le theoreme du rang sur un exemple algebre lineaire"><a href="exercices/theoreme-du-rang.html">Le théorème du rang sur un exemple</a></li>
+<li data-cherche="exercice polynome caracteristique par le pivot de gauss algebre lineaire"><a href="exercices/polynome-caracteristique-gauss.html">Polynôme caractéristique par le pivot de Gauss</a></li>
+<li data-cherche="exercice reduction d'une forme quadratique algebre lineaire"><a href="exercices/forme-quadratique-gauss.html">Réduction d'une forme quadratique</a></li>
+</ul></div>
+<div class="categorie"><h3>Géométrie</h3>
+<ul>
+<li data-cherche="exercice la droite d'euler geometrie"><a href="exercices/droite-euler.html">La droite d'Euler</a></li>
+<li data-cherche="exercice une similitude de l'espace geometrie"><a href="exercices/similitude-espace.html">Une similitude de l'espace</a></li>
+</ul></div>
+<div class="categorie"><h3>Nombres</h3>
+<ul>
+<li data-cherche="exercice combien de soldats ? nombres"><a href="exercices/restes-chinois.html">Combien de soldats ?</a></li>
+<li data-cherche="exercice mesurer un volume avec deux seaux nombres"><a href="exercices/transvasements.html">Mesurer un volume avec deux seaux</a></li>
+</ul></div>
+<div class="categorie"><h3>Probabilités</h3>
+<ul>
+<li data-cherche="exercice simuler des tirages dans une urne probabilites"><a href="exercices/simulation-urne.html">Simuler des tirages dans une urne</a></li>
+</ul></div>
+<div class="categorie"><h3>Suites</h3>
+<ul>
+<li data-cherche="exercice une suite arithmetico-geometrique suites"><a href="exercices/suite-arithmetico-geometrique.html">Une suite arithmético-géométrique</a></li>
+</ul></div>
+</details>
+<p id="aucun" hidden>Aucune fiche ne correspond.</p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<script>
+const filtre = document.getElementById('filtre');
+function filtrer() {
+  const q = filtre.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let total = 0;
+  document.querySelectorAll('details.theme').forEach(d => {
+    let n = 0;
+    d.querySelectorAll('.categorie').forEach(c => {
+      let k = 0;
+      c.querySelectorAll('li[data-cherche]').forEach(li => { li.hidden = !!q && !li.dataset.cherche.includes(q); if (!li.hidden) k++; });
+      c.hidden = k === 0; n += k;
+    });
+    d.hidden = n === 0; d.open = !!q && n > 0; total += n;
+  });
+  document.getElementById('aucun').hidden = total > 0;
+}
+filtre.addEventListener('input', filtrer);
+// Entrée : ouvre directement la fiche si une seule correspond
+filtre.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const visibles = [...document.querySelectorAll('li[data-cherche]')].filter(li => !li.hidden);
+  if (filtre.value.trim() && visibles.length === 1) location.href = visibles[0].querySelector('a').href;
+});
+</script>
+</body>
+</html>

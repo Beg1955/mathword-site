@@ -1,0 +1,7 @@
+# export brut de WordPress (gardé en local seulement)
+_import/
+# essais de charte
+propositions/
+.claude/
+__pycache__/
+*.tmp

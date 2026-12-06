@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Médiane (triangle) — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Médiane (triangle) » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Médiane (triangle)</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Géométrie &gt; Droites  </span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Médiane dans un triangle</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">droitemediane </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">permet d’obtenir la médiane d’un triangle à passant par un sommet pour des points du plan ou de l’espace. </span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Rappel</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Pour être certain d’avoir un triangle propre, il convient de faire un test d’alignement qui n’est pas prévu dans la fonction.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande est « droitemediane » pour ne pas confondre avec la médiane en statistiques</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Argument et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Calcul de la médiane issue de N dans le triangle MNP</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : droitemediane(M, N ,P) où M,N et P sont des points du plan ou de l’espace. Cette commande retourne la médiane issue de N.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="droitemediane([2,3],[4,7],[-1,8])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>r</mi><mi>o</mi><mi>i</mi><mi>t</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>a</mi><mi>n</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>2,3</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>4,7</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mo>−</mo><mn>1,8</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mn>3</mn><mo>·</mo><mi>x</mi><mo>+</mo><mn>7</mn><mo>·</mo><mi>y</mi><mo>−</mo><mn>37</mn><mo>=</mo><mn>0</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer droitemediane([2,3],[4,7],[-1,8])">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="droitemediane([4,7],[2,3],[-1,8])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>r</mi><mi>o</mi><mi>i</mi><mi>t</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>a</mi><mi>n</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>4,7</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>2,3</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mo>−</mo><mn>1,8</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mn>9</mn><mo>·</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo>−</mo><mn>21</mn><mo>=</mo><mn>0</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer droitemediane([4,7],[2,3],[-1,8])">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="droitemediane([2,3,6],[-1,3,-1],[1,1,1])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>r</mi><mi>o</mi><mi>i</mi><mi>t</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>a</mi><mi>n</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>2,3</mn><mo>,</mo><mn>6</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mo>−</mo><mn>1,3</mn><mo>,</mo><mo>−</mo><mn>1</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>1,1</mn><mo>,</mo><mn>1</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mo>−</mo><mrow><mo>(</mo><mrow><mn>9</mn><mo>·</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>+</mo><mn>5</mn><mo>·</mo><mi>z</mi><mo>−</mo><mn>4</mn><mo>=</mo><mn>0</mn><mo>,</mo><mi> </mi><mo>−</mo><mrow><mo>(</mo><mrow><mn>2</mn><mo>·</mo><mi>x</mi></mrow><mo>)</mo></mrow><mo>−</mo><mn>5</mn><mo>·</mo><mi>y</mi><mo>+</mo><mn>13</mn><mo>=</mo><mn>0</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer droitemediane([2,3,6],[-1,3,-1],[1,1,1])">▶</button></span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:11pt 0 4pt 0"><a href="mediatrice.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Médiatrice</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="hauteur.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Hauteur</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Médiane (triangle) »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

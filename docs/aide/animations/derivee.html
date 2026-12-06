@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — le nombre dérivé</title>
+<meta name="description" content="Animation interactive : de la sécante à la tangente, puis construction de la fonction dérivée point par point.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2; --grille: #edf0f5; --axe: #8a93a3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 180px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.mesures { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.c-sec { color: var(--rouge); } .c-tan { color: var(--vert); } .c-der { color: var(--orange); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons button.second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Le nombre dérivé, en mouvement</h1>
+  <p class="sous-titre">De la sécante à la tangente, puis de la tangente à la fonction dérivée.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Sécante → tangente<span>h tend vers 0</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. La tangente glisse<span>a parcourt la courbe</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Fonction dérivée<span>on trace a ↦ f′(a)</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="560" aria-label="Graphique animé de la courbe, de la sécante et de la tangente"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="choix">Fonction f</label>
+      <select id="choix">
+        <option value="x^2">f(x) = x²</option>
+        <option value="x^3-3*x">f(x) = x³ − 3x</option>
+        <option value="sin(x)">f(x) = sin x</option>
+        <option value="exp(x)">f(x) = eˣ</option>
+        <option value="ln(x)">f(x) = ln x</option>
+        <option value="sqrt(x)">f(x) = √x</option>
+        <option value="1/x">f(x) = 1/x</option>
+        <option value="perso">Autre fonction…</option>
+      </select>
+    </div>
+    <div>
+      <label for="saisie">f(x) =</label>
+      <input type="text" id="saisie" value="x^2" spellcheck="false" autocomplete="off">
+      <div class="message" id="message"></div>
+    </div>
+    <div>
+      <label for="curseurA">a = <span id="valA"></span></label>
+      <input type="range" id="curseurA" min="-4" max="4" step="0.01" value="1">
+    </div>
+    <div>
+      <label for="curseurH">h = <span id="valH"></span></label>
+      <input type="range" id="curseurH" min="-3" max="3" step="0.001" value="2">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Analyse sûre d'une expression (syntaxe de la calculatrice) ----------
+  var FONCTIONS = { sin:"Math.sin", cos:"Math.cos", tan:"Math.tan", exp:"Math.exp", ln:"Math.log", log:"Math.log",
+    sqrt:"Math.sqrt", abs:"Math.abs", asin:"Math.asin", acos:"Math.acos", atan:"Math.atan", arcsin:"Math.asin",
+    arccos:"Math.acos", arctan:"Math.atan", sinh:"Math.sinh", cosh:"Math.cosh", tanh:"Math.tanh", sh:"Math.sinh", ch:"Math.cosh", th:"Math.tanh" };
+  function compiler(texte) {
+    var s = String(texte).replace(/\s+/g, "").replace(/²/g, "^2").replace(/³/g, "^3").replace(/π/g, "pi").replace(/,/g, ".");
+    if (!s) throw new Error("expression vide");
+    var jetons = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/gi);
+    if (!jetons || jetons.join("") !== s) throw new Error("caractère non reconnu");
+    var sortie = [], prec = null;
+    jetons.forEach(function (j) {
+      var estValeur = /^[\d.]/.test(j) || /^[a-z]/i.test(j) || j === "(";
+      // multiplication implicite : 2x, 2(x+1), x(x+1), )(
+      if (estValeur && prec && (/^[\d.]/.test(prec) || prec === ")" || prec === "x" || prec === "pi" || prec === "e")) {
+        if (!(FONCTIONS[prec] && j === "(")) sortie.push("*");
+      }
+      if (/^[a-z]+$/i.test(j)) {
+        var m = j.toLowerCase();
+        if (m === "x") sortie.push("x");
+        else if (m === "pi") sortie.push("Math.PI");
+        else if (m === "e") sortie.push("Math.E");
+        else if (FONCTIONS[m]) sortie.push(FONCTIONS[m]);
+        else throw new Error("« " + j + " » inconnu");
+        prec = m;
+      } else {
+        sortie.push(j === "^" ? "**" : j);
+        prec = j;
+      }
+    });
+    var corps = sortie.join("").replace(/(^|[(*/+\-])-([^*]+?)\*\*/g, "$1-1*$2**"); // -x^2 = -(x^2)
+    var f = new Function("x", '"use strict"; return (' + corps + ");");
+    f(0.5); // test de syntaxe
+    return f;
+  }
+
+  // ---------- État ----------
+  var toile = document.getElementById("toile"), ctx = toile.getContext("2d");
+  var el = function (id) { return document.getElementById(id); };
+  var etat = { f: compiler("x^2"), texte: "x^2", a: 1, h: 2, etape: 1, lecture: false, t: 0, trace: [] };
+  var vue = { xmin: -4.5, xmax: 4.5, ymin: -3, ymax: 6 };
+
+  function derivee(a) {
+    var f = etat.f, d = 1e-5;
+    var v = (f(a + d) - f(a - d)) / (2 * d);
+    return isFinite(v) ? v : NaN;
+  }
+  function definie(x) { var y = etat.f(x); return typeof y === "number" && isFinite(y); }
+
+  // Cadre automatique selon la fonction
+  function cadrer() {
+    var ys = [];
+    for (var x = -4; x <= 4; x += 0.02) { var y = etat.f(x); if (isFinite(y)) ys.push(y); }
+    if (!ys.length) { vue.ymin = -3; vue.ymax = 6; return; }
+    ys.sort(function (p, q) { return p - q; });
+    var bas = ys[Math.floor(ys.length * 0.04)], haut = ys[Math.floor(ys.length * 0.96)];
+    bas = Math.min(bas, -1); haut = Math.max(haut, 1);
+    var marge = (haut - bas) * 0.15;
+    vue.ymin = Math.max(bas - marge, -12); vue.ymax = Math.min(haut + marge, 12);
+  }
+
+  // ---------- Dessin ----------
+  var W, H, haut, bas; // zone haute = courbe, zone basse = dérivée (étape 3)
+  function zones() {
+    W = toile.width; H = toile.height;
+    if (etat.etape === 3) { haut = { y0: 0, y1: H * 0.58 }; bas = { y0: H * 0.6, y1: H }; }
+    else { haut = { y0: 0, y1: H }; bas = null; }
+  }
+  function X(x) { return (x - vue.xmin) / (vue.xmax - vue.xmin) * W; }
+  function Yz(z, y, ymin, ymax) { return z.y1 - (y - ymin) / (ymax - ymin) * (z.y1 - z.y0); }
+  function Y(y) { return Yz(haut, y, vue.ymin, vue.ymax); }
+  var vueD = { ymin: -4, ymax: 4 };
+  function YD(y) { return Yz(bas, y, vueD.ymin, vueD.ymax); }
+
+  function pas(etendue) { var p = Math.pow(10, Math.floor(Math.log10(etendue / 6))); return etendue / p > 30 ? p * 5 : etendue / p > 12 ? p * 2 : p; }
+
+  function repere(z, ymin, ymax, Yf, nom) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, z.y0, W, z.y1 - z.y0); ctx.clip();
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, z.y0, W, z.y1 - z.y0);
+    ctx.lineWidth = 1; ctx.strokeStyle = "#edf0f5";
+    var px = pas(vue.xmax - vue.xmin), py = pas(ymax - ymin);
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    for (var x = Math.ceil(vue.xmin / px) * px; x <= vue.xmax; x += px) {
+      ctx.beginPath(); ctx.moveTo(X(x), z.y0); ctx.lineTo(X(x), z.y1); ctx.stroke();
+    }
+    for (var y = Math.ceil(ymin / py) * py; y <= ymax; y += py) {
+      ctx.beginPath(); ctx.moveTo(0, Yf(y)); ctx.lineTo(W, Yf(y)); ctx.stroke();
+    }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    var y0 = Math.min(Math.max(Yf(0), z.y0 + 1), z.y1 - 1);
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), z.y0); ctx.lineTo(X(0), z.y1); ctx.stroke();
+    for (x = Math.ceil(vue.xmin / px) * px; x <= vue.xmax; x += px) {
+      if (Math.abs(x) < 1e-9) continue;
+      ctx.fillText(+x.toFixed(4), X(x) + 3, y0 + 14);
+    }
+    for (y = Math.ceil(ymin / py) * py; y <= ymax; y += py) {
+      if (Math.abs(y) < 1e-9) continue;
+      ctx.fillText(+y.toFixed(4), X(0) + 4, Yf(y) - 3);
+    }
+    if (nom) { ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = "#d9822b"; ctx.fillText(nom, 10, z.y0 + 20); }
+    ctx.restore();
+  }
+
+  function courbe(g, Yf, z, couleur, largeur) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, z.y0, W, z.y1 - z.y0); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.beginPath();
+    var levé = true, dernier = null;
+    for (var i = 0; i <= W; i += 2) {
+      var x = vue.xmin + i / W * (vue.xmax - vue.xmin), y = g(x);
+      if (!isFinite(y) || (dernier !== null && Math.abs(Yf(y) - dernier) > (z.y1 - z.y0))) { levé = true; dernier = null; continue; }
+      var py = Yf(y);
+      if (levé) { ctx.moveTo(i, py); levé = false; } else ctx.lineTo(i, py);
+      dernier = py;
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  function droite(xa, ya, pente, couleur, largeur, tirets) {
+    if (!isFinite(pente)) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, haut.y0, W, haut.y1 - haut.y0); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.setLineDash(tirets || []);
+    ctx.beginPath();
+    ctx.moveTo(X(vue.xmin), Y(ya + pente * (vue.xmin - xa)));
+    ctx.lineTo(X(vue.xmax), Y(ya + pente * (vue.xmax - xa)));
+    ctx.stroke(); ctx.restore();
+  }
+
+  function point(px, py, couleur, nom, dx, dy) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, px + (dx || 9), py + (dy || -9)); }
+  }
+
+  function fmt(v, n) {
+    if (!isFinite(v)) return "—";
+    var s = v.toFixed(n === undefined ? 3 : n);
+    if (/^-0\.0*$/.test(s)) s = s.slice(1);
+    return s.replace(".", ",").replace("-", "−");
+  }
+
+  function dessiner() {
+    zones();
+    ctx.clearRect(0, 0, W, H);
+    repere(haut, vue.ymin, vue.ymax, Y, null);
+    courbe(etat.f, Y, haut, "#2a5db0", 3);
+
+    var a = etat.a, f = etat.f, fa = f(a), d = derivee(a);
+    var mesures = "", texte = "";
+    var okA = isFinite(fa);
+
+    if (etat.etape === 1) {
+      var h = etat.h, b = a + h, fb = f(b);
+      var pente = (fb - fa) / h;
+      var proche = Math.abs(h) < 0.02;
+      if (okA && isFinite(fb) && Math.abs(h) > 1e-9) {
+        // triangle Δx, Δy
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(X(a), Y(fa)); ctx.lineTo(X(b), Y(fa)); ctx.lineTo(X(b), Y(fb)); ctx.stroke(); ctx.restore();
+        ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#c0392b";
+        if (Math.abs(X(b) - X(a)) > 40) ctx.fillText("h", (X(a) + X(b)) / 2 - 4, Y(fa) + (fb > fa ? 16 : -6));
+        if (Math.abs(Y(fb) - Y(fa)) > 30) ctx.fillText("f(a+h) − f(a)", X(b) + 6, (Y(fa) + Y(fb)) / 2);
+        droite(a, fa, d, "rgba(42,127,111,.35)", 2, [7, 6]);
+        droite(a, fa, pente, "#c0392b", proche ? 1.5 : 2.5);
+        point(X(b), Y(fb), "#c0392b", "M", 9, 18);
+      }
+      if (okA) point(X(a), Y(fa), "#222", "A");
+      mesures = '<span>a = <b>' + fmt(a, 2) + '</b></span><span>h = <b>' + fmt(h, 3) + '</b></span>' +
+        '<span class="c-sec">taux = (f(a+h) − f(a)) / h = <b>' + fmt(pente, 4) + '</b></span>' +
+        '<span class="c-tan">f′(a) ≈ <b>' + fmt(d, 4) + '</b></span>';
+      texte = proche
+        ? "Quand h devient très petit, M se confond presque avec A : la <b class='c-sec'>sécante</b> se superpose à la <b class='c-tan'>tangente</b> et le taux d'accroissement se rapproche de <b class='c-tan'>f′(a) = " + fmt(d, 4) + "</b>. C'est la définition du nombre dérivé : f′(a) = lim<sub>h→0</sub> (f(a+h) − f(a)) / h."
+        : "La droite <b class='c-sec'>(AM)</b> est une sécante ; sa pente est le <b>taux d'accroissement</b> de f entre a et a+h. Faites tendre h vers 0 (lecture ▶ ou curseur h) : M glisse vers A.";
+    } else {
+      if (okA && isFinite(d)) {
+        droite(a, fa, d, "#2a7f6f", 2.5);
+        // triangle de pente unité
+        ctx.save(); ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(X(a), Y(fa)); ctx.lineTo(X(a + 1), Y(fa)); ctx.lineTo(X(a + 1), Y(fa + d)); ctx.stroke(); ctx.restore();
+        ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#2a7f6f";
+        ctx.fillText("1", X(a + 0.5) - 3, Y(fa) + (d > 0 ? 15 : -6));
+        ctx.fillText(fmt(d, 2), X(a + 1) + 6, Y(fa + d / 2) + 4);
+        point(X(a), Y(fa), "#222", "A");
+      }
+      mesures = '<span>a = <b>' + fmt(a, 2) + '</b></span><span>f(a) = <b>' + fmt(fa, 3) + '</b></span>' +
+        '<span class="c-tan">pente de la tangente f′(a) = <b>' + fmt(d, 3) + '</b></span>';
+      var sens = !isFinite(d) ? "" : Math.abs(d) < 0.03 ? "La tangente est <b>horizontale</b> : f′(a) = 0, f peut admettre un extremum ici."
+        : d > 0 ? "f′(a) > 0 : la tangente monte, f est <b>croissante</b> au voisinage de a." : "f′(a) < 0 : la tangente descend, f est <b>décroissante</b> au voisinage de a.";
+      if (etat.etape === 2) texte = "Le nombre dérivé change avec a : c'est la pente de la <b class='c-tan'>tangente</b> en chaque point. Le petit triangle montre de combien la tangente monte quand on avance de 1. " + sens;
+      else texte = "On reporte, pour chaque a, le point (a ; f′(a)) dans le graphique du bas : il dessine la <b class='c-der'>fonction dérivée f′</b>. " + sens;
+
+      if (etat.etape === 3) {
+        repere(bas, vueD.ymin, vueD.ymax, YD, "f′");
+        ctx.save(); ctx.beginPath(); ctx.rect(0, bas.y0, W, bas.y1 - bas.y0); ctx.clip();
+        courbe(derivee, YD, bas, "rgba(217,130,43,.18)", 2);
+        ctx.strokeStyle = "#d9822b"; ctx.lineWidth = 3; ctx.beginPath();
+        var debut = true;
+        etat.trace.forEach(function (p) {
+          if (!isFinite(p[1])) { debut = true; return; }
+          if (debut) { ctx.moveTo(X(p[0]), YD(p[1])); debut = false; } else ctx.lineTo(X(p[0]), YD(p[1]));
+        });
+        ctx.stroke(); ctx.restore();
+        if (okA && isFinite(d)) {
+          ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = "#999"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(X(a), Y(fa)); ctx.lineTo(X(a), YD(d)); ctx.stroke(); ctx.restore();
+          point(X(a), Math.min(Math.max(YD(d), bas.y0), bas.y1), "#d9822b", "(a ; f′(a))");
+        }
+        ctx.fillStyle = "#cfd6e2"; ctx.fillRect(0, haut.y1, W, bas.y0 - haut.y1);
+      }
+    }
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0";
+    ctx.fillText("f(x) = " + etat.texte, 10, 22);
+    el("mesures").innerHTML = mesures;
+    el("explication").innerHTML = texte;
+    el("valA").textContent = fmt(a, 2);
+    el("valH").textContent = fmt(etat.h, 3);
+  }
+
+  // ---------- Animation ----------
+  var dernierT = null;
+  function domaine() {
+    var g = null, d = null;
+    for (var x = -4; x <= 4; x += 0.01) {
+      var y = etat.f(x);
+      if (isFinite(y) && y >= vue.ymin && y <= vue.ymax && isFinite(derivee(x))) { if (g === null) g = x; d = x; }
+    }
+    return g === null ? [-4, 4] : [Math.max(g + 0.05, -4), Math.min(d - 0.05, 4)];
+  }
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t;
+    if (etat.etape === 1) {
+      // h décroît de façon géométrique, alternativement par la droite puis par la gauche
+      etat.t += dt;
+      var signe = Math.floor(etat.t / 6) % 2 === 0 ? 1 : -1;
+      var phase = (etat.t % 6) / 5;
+      etat.h = phase >= 1 ? signe * 0.001 : signe * 2 * Math.pow(0.0005, phase);
+      if (!definie(etat.a + etat.h)) etat.h = -etat.h;
+    } else {
+      var dom = domaine();
+      etat.a += dt * 0.8;
+      if (etat.a > dom[1]) { etat.a = dom[0]; etat.trace = []; }
+      if (etat.etape === 3) etat.trace.push([etat.a, derivee(etat.a)]);
+    }
+    el("curseurA").value = etat.a; el("curseurH").value = etat.h;
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    etat.lecture = oui;
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) requestAnimationFrame(boucle);
+  }
+  function rejouer() {
+    etat.t = 0; etat.trace = [];
+    if (etat.etape === 1) { etat.h = 2; if (!definie(etat.a)) etat.a = domaine()[0] + 1; }
+    else etat.a = domaine()[0];
+    if (etat.etape === 3) cadrerDerivee();
+    lire(true);
+  }
+  function cadrerDerivee() {
+    var ys = [], dom = domaine();
+    for (var x = dom[0]; x <= dom[1]; x += 0.02) { var y = derivee(x); if (isFinite(y)) ys.push(y); }
+    ys.sort(function (p, q) { return p - q; });
+    if (!ys.length) return;
+    var b = Math.min(ys[Math.floor(ys.length * 0.04)], -1), h = Math.max(ys[Math.floor(ys.length * 0.96)], 1);
+    var m = (h - b) * 0.15; vueD.ymin = Math.max(b - m, -12); vueD.ymax = Math.min(h + m, 12);
+  }
+
+  // ---------- Commandes ----------
+  function changerFonction(texte) {
+    try {
+      var f = compiler(texte);
+      etat.f = f; etat.texte = texte; etat.trace = [];
+      el("saisie").classList.remove("erreur"); el("message").textContent = "";
+      cadrer(); cadrerDerivee();
+      if (!definie(etat.a)) { var dom = domaine(); etat.a = Math.min(Math.max(1, dom[0]), dom[1]); }
+      dessiner();
+    } catch (e) {
+      el("saisie").classList.add("erreur"); el("message").textContent = "Expression non comprise : " + e.message;
+    }
+  }
+  el("choix").addEventListener("change", function () {
+    if (this.value === "perso") { el("saisie").focus(); el("saisie").select(); return; }
+    el("saisie").value = this.value; changerFonction(this.value);
+  });
+  el("saisie").addEventListener("input", function () { el("choix").value = "perso"; changerFonction(this.value); });
+  el("curseurA").addEventListener("input", function () { lire(false); etat.a = +this.value; if (etat.etape === 3) etat.trace.push([etat.a, derivee(etat.a)]); dessiner(); });
+  el("curseurH").addEventListener("input", function () { lire(false); etat.h = +this.value || 0.001; dessiner(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape;
+      el("curseurH").parentNode.style.display = etat.etape === 1 ? "" : "none";
+      rejouer();
+    });
+  });
+
+  // Glisser le point A directement sur la courbe
+  var glisse = false;
+  function versA(ev) {
+    var r = toile.getBoundingClientRect();
+    var x = vue.xmin + (ev.clientX - r.left) / r.width * (vue.xmax - vue.xmin);
+    if (definie(x)) { etat.a = Math.max(-4, Math.min(4, x)); el("curseurA").value = etat.a; if (etat.etape === 3) etat.trace.push([etat.a, derivee(etat.a)]); dessiner(); }
+  }
+  toile.addEventListener("pointerdown", function (ev) { glisse = true; lire(false); toile.setPointerCapture(ev.pointerId); versA(ev); });
+  toile.addEventListener("pointermove", function (ev) { if (glisse) versA(ev); });
+  toile.addEventListener("pointerup", function () { glisse = false; });
+
+  // Paramètres d'URL : animation-derivee.html?f=x^3-3*x&a=1&etape=2 (pour un lien depuis la calculatrice)
+  var p = new URLSearchParams(location.search);
+  // f lu tel quel : URLSearchParams changerait « + » en espace (x^2+1 deviendrait x^21)
+  var fBrut = (/[?&]f=([^&#]*)/.exec(location.search) || [])[1];
+  if (fBrut) { try { fBrut = decodeURIComponent(fBrut); } catch (e) {} el("saisie").value = fBrut; el("choix").value = "perso"; }
+  if (p.get("a") && isFinite(+p.get("a"))) etat.a = +p.get("a");
+  changerFonction(el("saisie").value);
+  var e0 = +(p.get("etape") || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 3 ? e0 : 1) + '"]').click();
+})();
+</script>
+</body>
+</html>

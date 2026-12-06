@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mw-theme" content="Probabilités">
+<title>Simuler des tirages dans une urne — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Simuler des tirages dans une urne » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p class="ex-tete">Exercice · Probabilités · Lycée</p>
+<h1>Simuler des tirages dans une urne</h1>
+<p class="notions"><b>Notions :</b> simulation, fréquence, loi des grands nombres, intervalle de fluctuation, tirages avec et sans remise, loi d'une variable aléatoire, espérance. <b>Macros :</b> <code>tirage</code>, <code>frequences</code>, <code>creerliste</code>, <code>sommeL</code>, <code>binomial</code>.</p>
+<p class="donnees"><span>Données <b id="num-variante">1</b> sur 18 : chaque jeu de données a sa propre correction, calculée par les macros.</span><button type="button" id="autres-donnees">Autres données</button></p>
+<div id="variantes">
+<div class="variante " data-n="1">
+<div class="enonce">
+<p>Une urne contient 5 boules rouges et 3 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,1,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,1,0,0,0],50,2)"><code>tirage([1,1,1,1,1,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,1,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,0,0,0],50,2))"><code>frequences(tirage([1,1,1,1,1,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,1,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(3,2),5*3,binomial(5,2)]/binomial(8,2)"><code>[binomial(3,2),5*3,binomial(5,2)]/binomial(8,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(3,2),5*3,binomial(5,2)]/binomial(8,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*5/8"><code>2*5/8</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*5/8">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C1%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(3%2C2)%2C5*3%2Cbinomial(5%2C2)%5D%2Fbinomial(8%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 5/8 ≈ 0.625. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.593 ; 0.657] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.25.</li>
+<li>Il y a binomial(8, 2) = 28 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(3, 2)/28 = 3/28 ≈ 0.107 ; P(X = 1) = 5 × 3/28 = 15/28 ≈ 0.536 ; P(X = 2) = binomial(5, 2)/28 = 5/14 ≈ 0.357. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 5/4 ≈ 1.25, c'est-à-dire 2 × 5/8 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="2" hidden>
+<div class="enonce">
+<p>Une urne contient 4 boules rouges et 3 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,0,0,0],50,2)"><code>tirage([1,1,1,1,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0,0],50,2))"><code>frequences(tirage([1,1,1,1,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(3,2),4*3,binomial(4,2)]/binomial(7,2)"><code>[binomial(3,2),4*3,binomial(4,2)]/binomial(7,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(3,2),4*3,binomial(4,2)]/binomial(7,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*4/7"><code>2*4/7</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*4/7">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(3%2C2)%2C4*3%2Cbinomial(4%2C2)%5D%2Fbinomial(7%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 4/7 ≈ 0.571. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.54 ; 0.603] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.143.</li>
+<li>Il y a binomial(7, 2) = 21 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(3, 2)/21 = 1/7 ≈ 0.143 ; P(X = 1) = 4 × 3/21 = 4/7 ≈ 0.571 ; P(X = 2) = binomial(4, 2)/21 = 2/7 ≈ 0.286. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 8/7 ≈ 1.143, c'est-à-dire 2 × 4/7 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="3" hidden>
+<div class="enonce">
+<p>Une urne contient 2 boules rouges et 5 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,0,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,0,0,0,0,0],50,2)"><code>tirage([1,1,0,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,0,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0,0,0],50,2))"><code>frequences(tirage([1,1,0,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,0,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,0,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,0,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,0,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(5,2),2*5,binomial(2,2)]/binomial(7,2)"><code>[binomial(5,2),2*5,binomial(2,2)]/binomial(7,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(5,2),2*5,binomial(2,2)]/binomial(7,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*2/7"><code>2*2/7</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*2/7">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C0%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(5%2C2)%2C2*5%2Cbinomial(2%2C2)%5D%2Fbinomial(7%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 2/7 ≈ 0.286. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.254 ; 0.317] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.571.</li>
+<li>Il y a binomial(7, 2) = 21 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(5, 2)/21 = 10/21 ≈ 0.476 ; P(X = 1) = 2 × 5/21 = 10/21 ≈ 0.476 ; P(X = 2) = binomial(2, 2)/21 = 1/21 ≈ 0.048. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 4/7 ≈ 0.571, c'est-à-dire 2 × 2/7 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="4" hidden>
+<div class="enonce">
+<p>Une urne contient 2 boules rouges et 6 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,0,0,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,0,0,0,0,0,0],50,2)"><code>tirage([1,1,0,0,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,0,0,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0,0,0,0],50,2))"><code>frequences(tirage([1,1,0,0,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,0,0,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,0,0,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,0,0,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,0,0,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(6,2),2*6,binomial(2,2)]/binomial(8,2)"><code>[binomial(6,2),2*6,binomial(2,2)]/binomial(8,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(6,2),2*6,binomial(2,2)]/binomial(8,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*2/8"><code>2*2/8</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*2/8">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C0%2C0%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(6%2C2)%2C2*6%2Cbinomial(2%2C2)%5D%2Fbinomial(8%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 2/8 ≈ 0.25. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.218 ; 0.282] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.5.</li>
+<li>Il y a binomial(8, 2) = 28 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(6, 2)/28 = 15/28 ≈ 0.536 ; P(X = 1) = 2 × 6/28 = 3/7 ≈ 0.429 ; P(X = 2) = binomial(2, 2)/28 = 1/28 ≈ 0.036. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 1/2 ≈ 0.5, c'est-à-dire 2 × 2/8 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="5" hidden>
+<div class="enonce">
+<p>Une urne contient 3 boules rouges et 6 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,0,0,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,0,0,0,0,0,0],50,2)"><code>tirage([1,1,1,0,0,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,0,0,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0,0,0,0,0],50,2))"><code>frequences(tirage([1,1,1,0,0,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,0,0,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(6,2),3*6,binomial(3,2)]/binomial(9,2)"><code>[binomial(6,2),3*6,binomial(3,2)]/binomial(9,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(6,2),3*6,binomial(3,2)]/binomial(9,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*3/9"><code>2*3/9</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*3/9">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C0%2C0%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(6%2C2)%2C3*6%2Cbinomial(3%2C2)%5D%2Fbinomial(9%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 3/9 ≈ 0.333. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.302 ; 0.365] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.667.</li>
+<li>Il y a binomial(9, 2) = 36 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(6, 2)/36 = 5/12 ≈ 0.417 ; P(X = 1) = 3 × 6/36 = 1/2 ≈ 0.5 ; P(X = 2) = binomial(3, 2)/36 = 1/12 ≈ 0.083. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 2/3 ≈ 0.667, c'est-à-dire 2 × 3/9 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="6" hidden>
+<div class="enonce">
+<p>Une urne contient 5 boules rouges et 2 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,1,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,1,0,0],50,2)"><code>tirage([1,1,1,1,1,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,1,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,0,0],50,2))"><code>frequences(tirage([1,1,1,1,1,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,1,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(2,2),5*2,binomial(5,2)]/binomial(7,2)"><code>[binomial(2,2),5*2,binomial(5,2)]/binomial(7,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(2,2),5*2,binomial(5,2)]/binomial(7,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*5/7"><code>2*5/7</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*5/7">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C1%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(2%2C2)%2C5*2%2Cbinomial(5%2C2)%5D%2Fbinomial(7%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 5/7 ≈ 0.714. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.683 ; 0.746] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.429.</li>
+<li>Il y a binomial(7, 2) = 21 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(2, 2)/21 = 1/21 ≈ 0.048 ; P(X = 1) = 5 × 2/21 = 10/21 ≈ 0.476 ; P(X = 2) = binomial(5, 2)/21 = 10/21 ≈ 0.476. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 10/7 ≈ 1.429, c'est-à-dire 2 × 5/7 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="7" hidden>
+<div class="enonce">
+<p>Une urne contient 4 boules rouges et 2 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,0,0],50,2)"><code>tirage([1,1,1,1,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0],50,2))"><code>frequences(tirage([1,1,1,1,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(2,2),4*2,binomial(4,2)]/binomial(6,2)"><code>[binomial(2,2),4*2,binomial(4,2)]/binomial(6,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(2,2),4*2,binomial(4,2)]/binomial(6,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*4/6"><code>2*4/6</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*4/6">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(2%2C2)%2C4*2%2Cbinomial(4%2C2)%5D%2Fbinomial(6%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 4/6 ≈ 0.667. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.635 ; 0.698] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.333.</li>
+<li>Il y a binomial(6, 2) = 15 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(2, 2)/15 = 1/15 ≈ 0.067 ; P(X = 1) = 4 × 2/15 = 8/15 ≈ 0.533 ; P(X = 2) = binomial(4, 2)/15 = 2/5 ≈ 0.4. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 4/3 ≈ 1.333, c'est-à-dire 2 × 4/6 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="8" hidden>
+<div class="enonce">
+<p>Une urne contient 4 boules rouges et 6 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,0,0,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,0,0,0,0,0,0],50,2)"><code>tirage([1,1,1,1,0,0,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,0,0,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0,0,0,0,0],50,2))"><code>frequences(tirage([1,1,1,1,0,0,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,0,0,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(6,2),4*6,binomial(4,2)]/binomial(10,2)"><code>[binomial(6,2),4*6,binomial(4,2)]/binomial(10,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(6,2),4*6,binomial(4,2)]/binomial(10,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*4/10"><code>2*4/10</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*4/10">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C0%2C0%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(6%2C2)%2C4*6%2Cbinomial(4%2C2)%5D%2Fbinomial(10%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 4/10 ≈ 0.4. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.368 ; 0.432] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.8.</li>
+<li>Il y a binomial(10, 2) = 45 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(6, 2)/45 = 1/3 ≈ 0.333 ; P(X = 1) = 4 × 6/45 = 8/15 ≈ 0.533 ; P(X = 2) = binomial(4, 2)/45 = 2/15 ≈ 0.133. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 4/5 ≈ 0.8, c'est-à-dire 2 × 4/10 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="9" hidden>
+<div class="enonce">
+<p>Une urne contient 6 boules rouges et 2 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,1,1,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,1,1,0,0],50,2)"><code>tirage([1,1,1,1,1,1,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,1,1,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,1,0,0],50,2))"><code>frequences(tirage([1,1,1,1,1,1,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,1,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,1,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,1,1,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,1,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(2,2),6*2,binomial(6,2)]/binomial(8,2)"><code>[binomial(2,2),6*2,binomial(6,2)]/binomial(8,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(2,2),6*2,binomial(6,2)]/binomial(8,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*6/8"><code>2*6/8</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*6/8">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C1%2C1%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(2%2C2)%2C6*2%2Cbinomial(6%2C2)%5D%2Fbinomial(8%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 6/8 ≈ 0.75. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.718 ; 0.782] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.5.</li>
+<li>Il y a binomial(8, 2) = 28 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(2, 2)/28 = 1/28 ≈ 0.036 ; P(X = 1) = 6 × 2/28 = 3/7 ≈ 0.429 ; P(X = 2) = binomial(6, 2)/28 = 15/28 ≈ 0.536. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 3/2 ≈ 1.5, c'est-à-dire 2 × 6/8 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="10" hidden>
+<div class="enonce">
+<p>Une urne contient 3 boules rouges et 5 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,0,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,0,0,0,0,0],50,2)"><code>tirage([1,1,1,0,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,0,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0,0,0,0],50,2))"><code>frequences(tirage([1,1,1,0,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,0,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(5,2),3*5,binomial(3,2)]/binomial(8,2)"><code>[binomial(5,2),3*5,binomial(3,2)]/binomial(8,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(5,2),3*5,binomial(3,2)]/binomial(8,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*3/8"><code>2*3/8</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*3/8">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C0%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(5%2C2)%2C3*5%2Cbinomial(3%2C2)%5D%2Fbinomial(8%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 3/8 ≈ 0.375. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.343 ; 0.407] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.75.</li>
+<li>Il y a binomial(8, 2) = 28 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(5, 2)/28 = 5/14 ≈ 0.357 ; P(X = 1) = 3 × 5/28 = 15/28 ≈ 0.536 ; P(X = 2) = binomial(3, 2)/28 = 3/28 ≈ 0.107. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 3/4 ≈ 0.75, c'est-à-dire 2 × 3/8 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="11" hidden>
+<div class="enonce">
+<p>Une urne contient 6 boules rouges et 3 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,1,1,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,1,1,0,0,0],50,2)"><code>tirage([1,1,1,1,1,1,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,1,1,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,1,0,0,0],50,2))"><code>frequences(tirage([1,1,1,1,1,1,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,1,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,1,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,1,1,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,1,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(3,2),6*3,binomial(6,2)]/binomial(9,2)"><code>[binomial(3,2),6*3,binomial(6,2)]/binomial(9,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(3,2),6*3,binomial(6,2)]/binomial(9,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*6/9"><code>2*6/9</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*6/9">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C1%2C1%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(3%2C2)%2C6*3%2Cbinomial(6%2C2)%5D%2Fbinomial(9%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 6/9 ≈ 0.667. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.635 ; 0.698] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.333.</li>
+<li>Il y a binomial(9, 2) = 36 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(3, 2)/36 = 1/12 ≈ 0.083 ; P(X = 1) = 6 × 3/36 = 1/2 ≈ 0.5 ; P(X = 2) = binomial(6, 2)/36 = 5/12 ≈ 0.417. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 4/3 ≈ 1.333, c'est-à-dire 2 × 6/9 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="12" hidden>
+<div class="enonce">
+<p>Une urne contient 6 boules rouges et 4 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,1,1,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,1,1,0,0,0,0],50,2)"><code>tirage([1,1,1,1,1,1,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,1,1,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,1,0,0,0,0],50,2))"><code>frequences(tirage([1,1,1,1,1,1,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,1,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,1,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,1,1,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,1,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(4,2),6*4,binomial(6,2)]/binomial(10,2)"><code>[binomial(4,2),6*4,binomial(6,2)]/binomial(10,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(4,2),6*4,binomial(6,2)]/binomial(10,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*6/10"><code>2*6/10</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*6/10">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C1%2C1%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(4%2C2)%2C6*4%2Cbinomial(6%2C2)%5D%2Fbinomial(10%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 6/10 ≈ 0.6. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.568 ; 0.632] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.2.</li>
+<li>Il y a binomial(10, 2) = 45 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(4, 2)/45 = 2/15 ≈ 0.133 ; P(X = 1) = 6 × 4/45 = 8/15 ≈ 0.533 ; P(X = 2) = binomial(6, 2)/45 = 1/3 ≈ 0.333. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 6/5 ≈ 1.2, c'est-à-dire 2 × 6/10 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="13" hidden>
+<div class="enonce">
+<p>Une urne contient 2 boules rouges et 4 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,0,0,0,0],50,2)"><code>tirage([1,1,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0,0],50,2))"><code>frequences(tirage([1,1,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(4,2),2*4,binomial(2,2)]/binomial(6,2)"><code>[binomial(4,2),2*4,binomial(2,2)]/binomial(6,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(4,2),2*4,binomial(2,2)]/binomial(6,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*2/6"><code>2*2/6</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*2/6">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(4%2C2)%2C2*4%2Cbinomial(2%2C2)%5D%2Fbinomial(6%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 2/6 ≈ 0.333. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.302 ; 0.365] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.667.</li>
+<li>Il y a binomial(6, 2) = 15 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(4, 2)/15 = 2/5 ≈ 0.4 ; P(X = 1) = 2 × 4/15 = 8/15 ≈ 0.533 ; P(X = 2) = binomial(2, 2)/15 = 1/15 ≈ 0.067. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 2/3 ≈ 0.667, c'est-à-dire 2 × 2/6 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="14" hidden>
+<div class="enonce">
+<p>Une urne contient 3 boules rouges et 2 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,0,0],50,2)"><code>tirage([1,1,1,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0],50,2))"><code>frequences(tirage([1,1,1,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0],1000,2))"><code>frequences(tirage([1,1,1,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(2,2),3*2,binomial(3,2)]/binomial(5,2)"><code>[binomial(2,2),3*2,binomial(3,2)]/binomial(5,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(2,2),3*2,binomial(3,2)]/binomial(5,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*3/5"><code>2*3/5</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*3/5">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(2%2C2)%2C3*2%2Cbinomial(3%2C2)%5D%2Fbinomial(5%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 3/5 ≈ 0.6. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.568 ; 0.632] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.2.</li>
+<li>Il y a binomial(5, 2) = 10 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(2, 2)/10 = 1/10 ≈ 0.1 ; P(X = 1) = 3 × 2/10 = 3/5 ≈ 0.6 ; P(X = 2) = binomial(3, 2)/10 = 3/10 ≈ 0.3. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 6/5 ≈ 1.2, c'est-à-dire 2 × 3/5 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="15" hidden>
+<div class="enonce">
+<p>Une urne contient 2 boules rouges et 3 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,0,0,0],50,2)"><code>tirage([1,1,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0],50,2))"><code>frequences(tirage([1,1,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,0,0,0],1000,2))"><code>frequences(tirage([1,1,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(3,2),2*3,binomial(2,2)]/binomial(5,2)"><code>[binomial(3,2),2*3,binomial(2,2)]/binomial(5,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(3,2),2*3,binomial(2,2)]/binomial(5,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*2/5"><code>2*2/5</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*2/5">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(3%2C2)%2C2*3%2Cbinomial(2%2C2)%5D%2Fbinomial(5%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 2/5 ≈ 0.4. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.368 ; 0.432] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.8.</li>
+<li>Il y a binomial(5, 2) = 10 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(3, 2)/10 = 3/10 ≈ 0.3 ; P(X = 1) = 2 × 3/10 = 3/5 ≈ 0.6 ; P(X = 2) = binomial(2, 2)/10 = 1/10 ≈ 0.1. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 4/5 ≈ 0.8, c'est-à-dire 2 × 2/5 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="16" hidden>
+<div class="enonce">
+<p>Une urne contient 5 boules rouges et 4 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,1,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,1,0,0,0,0],50,2)"><code>tirage([1,1,1,1,1,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,1,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,0,0,0,0],50,2))"><code>frequences(tirage([1,1,1,1,1,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,1,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,1,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,1,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,1,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(4,2),5*4,binomial(5,2)]/binomial(9,2)"><code>[binomial(4,2),5*4,binomial(5,2)]/binomial(9,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(4,2),5*4,binomial(5,2)]/binomial(9,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*5/9"><code>2*5/9</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*5/9">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C1%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(4%2C2)%2C5*4%2Cbinomial(5%2C2)%5D%2Fbinomial(9%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 5/9 ≈ 0.556. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.524 ; 0.587] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 1.111.</li>
+<li>Il y a binomial(9, 2) = 36 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(4, 2)/36 = 1/6 ≈ 0.167 ; P(X = 1) = 5 × 4/36 = 5/9 ≈ 0.556 ; P(X = 2) = binomial(5, 2)/36 = 5/18 ≈ 0.278. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 10/9 ≈ 1.111, c'est-à-dire 2 × 5/9 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="17" hidden>
+<div class="enonce">
+<p>Une urne contient 3 boules rouges et 4 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,0,0,0,0],50,2)"><code>tirage([1,1,1,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0,0,0],50,2))"><code>frequences(tirage([1,1,1,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(4,2),3*4,binomial(3,2)]/binomial(7,2)"><code>[binomial(4,2),3*4,binomial(3,2)]/binomial(7,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(4,2),3*4,binomial(3,2)]/binomial(7,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*3/7"><code>2*3/7</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*3/7">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(4%2C2)%2C3*4%2Cbinomial(3%2C2)%5D%2Fbinomial(7%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 3/7 ≈ 0.429. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.397 ; 0.46] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.857.</li>
+<li>Il y a binomial(7, 2) = 21 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(4, 2)/21 = 2/7 ≈ 0.286 ; P(X = 1) = 3 × 4/21 = 4/7 ≈ 0.571 ; P(X = 2) = binomial(3, 2)/21 = 1/7 ≈ 0.143. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 6/7 ≈ 0.857, c'est-à-dire 2 × 3/7 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="18" hidden>
+<div class="enonce">
+<p>Une urne contient 4 boules rouges et 5 boules blanches, indiscernables au toucher. On code une boule rouge par 1 et une boule blanche par 0 : l'urne est représentée par la liste L = [1,1,1,1,0,0,0,0,0].</p>
+<ol>
+<li>On tire une boule au hasard, on note sa couleur et on la remet dans l'urne. Simuler 50 tirages et donner la fréquence des boules rouges. Quelle est la probabilité p de tirer une boule rouge ?</li>
+<li>Recommencer avec 1 000 tirages. La fréquence obtenue est-elle dans l'intervalle [p − 1/√1000 ; p + 1/√1000] ?</li>
+<li>On tire maintenant deux boules simultanément (sans remise) et on note X le nombre de boules rouges obtenues. Simuler 1 000 fois cette expérience et donner les fréquences des valeurs 0, 1 et 2 de X, ainsi que la moyenne des valeurs obtenues.</li>
+<li>Déterminer la loi de X et son espérance. Comparer avec la simulation.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<p>Les résultats des simulations changent à chaque clic sur ▶ : c'est normal, ce sont des tirages au hasard.</p>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="tirage([1,1,1,1,0,0,0,0,0],50,2)"><code>tirage([1,1,1,1,0,0,0,0,0],50,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer tirage([1,1,1,1,0,0,0,0,0],50,2)">▶</button></span><span class="dit">Option 2 : tirages avec remise. La liste des 50 boules tirées.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0,0,0,0],50,2))"><code>frequences(tirage([1,1,1,1,0,0,0,0,0],50,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0,0,0,0],50,2))">▶</button></span><span class="dit">Colonnes : valeur (0 ou 1), fréquence, fréquence cumulée.</span></li>
+<li><span class="exemple" data-saisie="frequences(tirage([1,1,1,1,0,0,0,0,0],1000,2))"><code>frequences(tirage([1,1,1,1,0,0,0,0,0],1000,2))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(tirage([1,1,1,1,0,0,0,0,0],1000,2))">▶</button></span><span class="dit">Avec 1 000 tirages, la fréquence de 1 se rapproche de p.</span></li>
+<li><span class="exemple" data-saisie="frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0],2,1)),k,1,1000))"><code>frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0],2,1)),k,1,1000))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer frequences(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0],2,1)),k,1,1000))">▶</button></span><span class="dit">Option 1 : deux boules sans remise ; sommeL compte les rouges ; creerliste répète 1 000 fois.</span></li>
+<li><span class="exemple" data-saisie="sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0],2,1)),k,1,1000))/1000"><code>sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0],2,1)),k,1,1000))/1000</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer sommeL(creerliste(sommeL(tirage([1,1,1,1,0,0,0,0,0],2,1)),k,1,1000))/1000">▶</button></span><span class="dit">Moyenne des 1 000 valeurs de X.</span></li>
+<li><span class="exemple" data-saisie="[binomial(5,2),4*5,binomial(4,2)]/binomial(9,2)"><code>[binomial(5,2),4*5,binomial(4,2)]/binomial(9,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [binomial(5,2),4*5,binomial(4,2)]/binomial(9,2)">▶</button></span><span class="dit">Loi exacte : P(X = 0), P(X = 1), P(X = 2).</span></li>
+<li><span class="exemple" data-saisie="2*4/9"><code>2*4/9</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer 2*4/9">▶</button></span><span class="dit">Espérance de X.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22L%20%3A%20%5B1%2C1%2C1%2C1%2C0%2C0%2C0%2C0%2C0%5D%22%2C%22frequences(tirage(L%2C1000%2C2))%22%2C%22frequences(creerliste(sommeL(tirage(L%2C2%2C1))%2Ck%2C1%2C1000))%22%2C%22%5Bbinomial(5%2C2)%2C4*5%2Cbinomial(4%2C2)%5D%2Fbinomial(9%2C2)%22%5D">Ouvrir dans la calculatrice (4 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>p = 4/9 ≈ 0.444. Sur 50 tirages, la fréquence des boules rouges varie beaucoup d'une simulation à l'autre.</li>
+<li>Pour n = 1 000, l'intervalle est [0.413 ; 0.476] environ. La fréquence observée y tombe dans environ 95 % des simulations : elle se stabilise autour de p (loi des grands nombres).</li>
+<li>Les fréquences obtenues sont proches des probabilités de la question 4, et la moyenne est proche de l'espérance 0.889.</li>
+<li>Il y a binomial(9, 2) = 36 tirages possibles de deux boules, tous équiprobables. P(X = 0) = binomial(5, 2)/36 = 5/18 ≈ 0.278 ; P(X = 1) = 4 × 5/36 = 5/9 ≈ 0.556 ; P(X = 2) = binomial(4, 2)/36 = 1/6 ≈ 0.167. E(X) = 0 × P(X = 0) + 1 × P(X = 1) + 2 × P(X = 2) = 8/9 ≈ 0.889, c'est-à-dire 2 × 4/9 : en moyenne, chaque boule tirée est rouge avec la probabilité p.</li>
+</ol>
+</details>
+</div>
+</div>
+<p class="aretenir"><b>À retenir.</b> Une simulation ne donne jamais exactement la probabilité, mais la fréquence s'en approche quand le nombre d'expériences augmente (loi des grands nombres) : pour n expériences, elle tombe dans l'intervalle [p − 1/√n ; p + 1/√n] environ 95 fois sur 100. Le calcul exact (ici avec binomial) et la simulation se confirment l'un l'autre.</p>
+<p class="voir aretenir"><b>Fiches d'aide :</b> <a href="../statistiques/simulations/tirages.html">Tirages</a> · <a href="../statistiques/calculer/frequences-et-frequences-cumulees.html">Fréquences et fréquences cumulées</a> · <a href="../listes/outils/creer-une-liste.html">Créer une liste</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur une étape, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script>
+// une variante au hasard (ou celle de l'adresse : …#donnees=7) ; « Autres données » passe à la suivante
+(function () {
+  const boite = document.getElementById('variantes');
+  const toutes = [...boite.querySelectorAll('.variante')];
+  const nb = Math.max(...toutes.map(v => +v.dataset.n));
+  const montrer = n => {
+    toutes.forEach(v => { v.hidden = +v.dataset.n !== n; });
+    document.getElementById('num-variante').textContent = n;
+    history.replaceState(null, '', '#donnees=' + n);
+    const visibles = toutes.filter(v => !v.hidden);
+    const champ = document.getElementById('saisie'), premier = visibles.map(v => v.querySelector('.exemple')).find(x => x);
+    if (champ && premier) { champ.value = ''; champ.placeholder = premier.dataset.saisie; }
+    const f = visibles.find(v => v.dataset.figure);
+    if (f && window.mwFigure) window.mwFigure(JSON.parse(f.dataset.figure));
+  };
+  const m = /donnees=(\d+)/.exec(location.hash);
+  let n = m && +m[1] >= 1 && +m[1] <= nb ? +m[1] : 1 + Math.floor(Math.random() * nb);
+  montrer(n);
+  document.getElementById('autres-donnees').addEventListener('click', () => { n = n % nb + 1; montrer(n); });
+})();
+</script>
+<script src="../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

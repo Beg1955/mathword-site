@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inéquations logarithmiques et exponentielles – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/inequations-logarithmiques-et-exponentielles/">
+<meta property="og:title" content="Inéquations logarithmiques et exponentielles">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/inequations-logarithmiques-et-exponentielles/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Équations et inéquations</p>
+<h1>Une équation particulière</h1>
+<p class="date">Publié le 8 septembre 2025 · mis à jour le 11 septembre 2025</p>
+<figure><img src="../medias/2025/09/LambertW.webp" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous présente la résolution des inéquations logartithmiques et exponentielles avec WordMat.</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=ZCq_ntBNMdc" data-youtube="ZCq_ntBNMdc" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/ZCq_ntBNMdc/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>Soit a un nombre réel. Combien de solutions possèdent l’équation x exp(x) = a  en fonction des valeurs du réel a?</p>
+<p>Nous pourrions faire cette recherche simplement en étudiant la fonction définie sur IR par f(x)=x exp(x). </p>
+<p>Une représentation graphique nous suffira.</p>
+<figure><img src="../medias/2025/09/lambert.webp" alt="" loading="lazy"></figure>
+<p>On peut visualiser que le minimum de cette fonction se situe en x=-1. On a f(-1)=-1/e.</p><p>Si a &lt; -1/e, l’équation n’a pas de solution réelle.</p><p>Si a = -1/e, l’équation a une seule solution : x = -1</p><p>Si -1/e &lt; a &lt; 0, l’équation a deux solutions réelles : l’une négative, l’une positive.</p><p>Si a = 0, l’équation a une seule solution : x = 0</p><p>Si a &gt;0, l’équation a une seule solution réelle strictement positive.</p>
+<h2>Cette équation dans WordMat</h2>
+<p>Avec Maxima, nous n’irons souvent pas très loin. Il faudra plutôt se tourner du côté de GeoGebra.</p>
+<figure><img src="../medias/2025/09/menu-CAS.webp" alt="" loading="lazy"></figure>
+<p>Examinons quelques équations de la forme x exp(x) = a</p>
+<div class="formules">\[\mathit{solve}\left(x\ e^x=0\right){\color{teal}{=\{x=0\}}}\]\[\mathit{solve}\left(x\ e^x=-3\right){\color{teal}{=\{\,\square\,\}}}\]\[\mathit{solve}\left(x\ e^x=-\frac{1}{e}\right){\color{teal}{=\{x=-1\}}}\]\[\mathit{solve}\left(x\ e^x=2\right){\color{teal}{=\{x=\mathit{LambertW}(2)\}}}\]\[\mathit{solve}\left(x\ e^x=-\frac{1}{2e}\right){\color{teal}{=\left\{x=\mathit{LambertW}\left(-\frac{1}{2e},-1\right),x=\mathit{LambertW}\left(-\frac{1}{2e}\right)\right\}}}\]</div>
+<p>Nous voyons apparaître une expression que nous avons rencontrée dans la vidéo : LambertW.</p>
+<p>Pour le cas de l’équation x exp(x) = 2, dont nous avons vu qu’elle admet une unique solution positive, LambertW(2) correspond à cette solution.</p>
+<p>Dans celui de l’équation x exp(x) = -1/2e, nous savons que cette équation admet deux solutions. L’une strictement positive LambertW(-1/2e), et l’autre strictement négative notée par GeoGebra : LambertW(-1/2e,-1).</p><p>En math, on écrira plutôt :</p>
+<p>Ou plus simplement dans le cas d’une solution unique W(2)</p>
+<div class="formules">\[\left\{x=W_{-1}\left(-\frac{1}{2e}\right),x=W_0\left(-\frac{1}{2e}\right)\right\}\]</div>
+<p>Dans le cas d’une seule solution, on écrit souvent simplement W(2)</p>
+<h2>Qu'est-ce que LambertW ?</h2>
+<p>Par un « gros » abus de langage, on pourrait présenter LambertW comme « la fonction inverse » dans IR de f(x) = x exp(x). Par exemple avec Geogebra :</p>
+<div class="formules">\[f(x):=x\ e^x\]\[\mathit{solve}\left(f(x)=a\right){\color{teal}{=\{x=\mathit{LambertW}(a),x=\mathit{LambertW}(a,-1)\}}}\]</div>
+<h2>Résolution d'équations avec Lambert W</h2>
+<p>Commençons par une équation simple : 3x exp(2x) = 1. Avec GeoGebra :</p>
+<div class="formules">\[\mathit{solve}\left(3x\ e^{2x}=1\right){\color{teal}{=\left\{x=\frac{1}{2}\mathit{LambertW}\left(\frac{2}{3}\right)\right\}}}\]\[\text{On pose }t=2x\Leftrightarrow x=\frac{t}{2}\]\[3x\ e^{2x}=1\Leftrightarrow \frac{3t}{2}\ e^t=1\Leftrightarrow t\ e^t=\frac{2}{3}\]\[\frac{2}{3}\ge 0\text{ d’où la solution}\]</div>
+<h2>Equations logarithmiques : Attention !</h2>
+<p>Certaines équations avec des logarithmes ont des solutions qui s’expriment avec l’instruction LambertW. Par exemple : ln(3x) + 2x =0 comme nous allons le voir ci-dessous :</p>
+<div class="formules">\[\begin{aligned}\ln(3x)+2x=0\ &amp;\underbrace{\Leftrightarrow}_{\substack{x\to e^x\\ \text{bijective}}}\ e^{\ln(3x)+2x}=1\\ &amp;\Leftrightarrow 3xe^{2x}=1\end{aligned}\]</div>
+<p>On reconnaît l’équation vu juste au dessus dont nous connaissons la solution (que nous avons d’ailleurs vérifiée).</p>
+<p>Si l’on demande à Maxima, la résolution de cette équation, on obtient totalement n’importe quoi (la version du logiciel Maxima ne retourne aucune solution) :</p>
+<div class="formules">\[\mathit{solve}\left(\ln(2x)+3x=0\right){\color{teal}{=\left[x=-\left(\frac{\ln(2\cdot x)}{3}\right)\right]}}\]</div>
+<p>Mais avec Geogebra, c’est pire … Parce que la solution a un air de cohérence (mais reste incompréhensible)</p>
+<div class="formules">\[\mathit{solve}\left(\ln(2x)+3x=0\right){\color{teal}{=\left\{x=\frac{1}{2}e^{-\mathit{LambertW}\left(\frac{3}{2}\right)}\right\}}}\]</div>
+<h2><a href="../plan-du-site/index.html">Retour au plan du site</a></h2>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../inequations-premiere-partie/index.html">← Inéquations Première partie</a><a href="../inequations-trigonometriques/index.html">Inéquations trigonométriques →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

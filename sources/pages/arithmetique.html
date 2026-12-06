@@ -1,0 +1,22 @@
+<!-- {"titre": "Arithmétique", "titre_page": "", "description": "", "date": "2025-04-09", "modifie": "2025-04-09", "ancienne_adresse": "/arithmetique/"} -->
+<figure class="illustration"><img src="/medias/2025/04/arithmetique-1.webp" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous montre des instructions Maxima pour effectuer des calculs arithétiques.</p><p>Elle montre en particulier certains problèmes que l’on rencontre, mais aussi comment il sera possible à partir de macros personnalisées de surmonter ces difficultés.</p>
+<div class="video" data-youtube="eWaGdnx0JHY"></div>
+<p>Comme dans les pages précédentes, il faut jeter un coup d’oeil du côté de Geogebra.</p>
+<p>Commençons par la décomposition en facteurs premiers.</p>
+<p>Nous retrouvons des fonctions équivalentes à celles de Maxima.</p>
+<div class="formules">\[\mathit{factor}(245)=5\cdot 7^2\]\[\mathit{factors}(245)=\begin{pmatrix}5&amp;1\\7&amp;2\end{pmatrix}\]\[\mathit{primefactors}(245)=\{5,7,7\}\]</div>
+<div class="formules">\[\mathit{isprime}(245)=\mathit{false}\]\[\mathit{isprime}(2711)=\mathit{true}\]\[\mathit{nextprime}(245)=251\]\[\mathit{previousprime}(2711)=2707\]</div>
+<p>On retrouve les tests de primalité vues dans la vidéo avec « primep ».</p><p>Mais également les deux fonctions permettant de trouver l’entier premier précédent ou suivant un entier donné.</p>
+<p>Il n’existe pas dans GeoGebra de fonctions équivalentes à « primes » de Maxima, fonction qui permettait de trouver la liste des nombres premiers compris entre deux nombres.</p>
+<p>On peut utiliser le fonction keepif permettant de ne conserver dans une liste que les nombres respectant une certaine propriété. </p>
+<p>La liste est obtenue par l’instruction sequence qui sera vue plus tard.</p>
+<div class="formules">\[\mathit{keepif}\big(\mathit{isprime}(x),x,\mathit{sequence}(k,k,3{,}18)\big)=\{3,5,7,11,13,17\}\]</div>
+<p>Dans GeoGebra, les problèmes rencontrées avec la division euclidienne façon Maxima n’existent pas.</p><p>En contrepartie, il est difficile de créer des macros comme on peut le faire dans Maxima</p>
+<div class="formules">\[\mathit{mod}(47{,}6)=5\]\[\mathit{mod}(-56{,}6)=4\]\[\mathit{div}(47{,}6)=7\]\[\mathit{div}(-56{,}6)=-10\]\[\mathit{division}(-56{,}6)=\{-10,4\}\]</div>
+<div class="formules">\[\mathit{divisors}(245)=6\]\[\mathit{divisorslist}(245)=\{1,5,7,35,49,245\}\]\[\mathit{divisorssum}(245)=342\]</div>
+<p>On retrouve des fonctions équivalentes en ce qui concerne les diviseurs d’un nombre. Attention toutefois à divisors qui dans Maxoma retourne la liste des diviseurs et dans GeoGebra simplement le nombre de diviseurs.</p>
+<p>Pas de problèmes non plus pour la recherche du PGCD, du PPCM et de la formule de Bézout.</p>
+<div class="formules">\[\gcd(245{,}130)=5\]\[\mathit{lcm}(245{,}130)=6370\]\[\mathit{ExtendedGCD}(245{,}130)=\{-9,17,5\}\]</div>
+<p>Une fois encore, il est difficile de privilégier Maxima ou GeoGebra. C’est vraiment dans l’utilisation conjointe des deux que l’on peut optimiser l’utilisation de Wordmat, du moins tant que nous ne disposons pas de macros personnalisées.</p>
+<p class="bouton-lien"><a class="bouton plein" href="/plan-du-site/">Retour au plan du site</a></p>

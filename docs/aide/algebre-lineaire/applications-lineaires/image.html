@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Image » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Image</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Algèbre linéaire &gt; Applications linéaires</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Image</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">image </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">permet d’obtenir une base de l’image d’une application linéaire à partir des relations qui la définissent ou de sa matrice. On peut aussi utiliser l’instruction </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Im</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Le résultat est une matrice dont, si elle n’est pas réduite au vecteur nul, les colonnes forment une base de l’image.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">L’image d'une application linéaire est l'ensemble des vecteurs de qui ont un antécédent dans . C’est un sous-espace vectoriel de </span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Dans un espace vectoriel de dimension finie, on a le théorème du rang qui dit que la somme des dimensions du noyau et de l’image est égale à la dimension de . Sous forme matricielle, la dimension de l’image est égale au rang de la matrice.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt"> Argument et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Image d’une application linéaire</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : image(liste des relations, liste des variables) ou image(matrice)</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="image([2*x+y,x+3*y,-x-y],[x,y])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi><mi>m</mi><mi>a</mi><mi>g</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>,</mo><mo>−</mo><mi>x</mi><mo>−</mo><mi>y</mi></mrow><mo>]</mo></mrow><mo>,</mo><mo>[</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>]</mo></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer image([2*x+y,x+3*y,-x-y],[x,y])">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span style="font-size:12pt;font-family:'Cambria Math',Carlito,'Segoe UI',Arial,sans-serif">Cas particulier d’une application de  dans </span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="image([u+v],[u,v])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi><mi>m</mi><mi>a</mi><mi>g</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mi>u</mi><mo>+</mo><mi>v</mi></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mn>1</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer image([u+v],[u,v])">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span style="font-size:12pt;font-family:'Cambria Math',Carlito,'Segoe UI',Arial,sans-serif">Illustration du théorème du rang</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="image((matrice([2,3,5,-2],[-1,-2,3,1],[0,3,1,2])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi><mi>m</mi><mi>a</mi><mi>g</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>5</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer image((matrice([2,3,5,-2],[-1,-2,3,1],[0,3,1,2])))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="rang((matrice([2,3,5,-2],[-1,-2,3,1],[0,3,1,2])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi><mi>a</mi><mi>n</mi><mi>g</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>5</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mn>3</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer rang((matrice([2,3,5,-2],[-1,-2,3,1],[0,3,1,2])))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="noyau((matrice([2,3,5,-2],[-1,-2,3,1],[0,3,1,2])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mi>o</mi><mi>y</mi><mi>a</mi><mi>u</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>5</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>36</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>11</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mn>17</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer noyau((matrice([2,3,5,-2],[-1,-2,3,1],[0,3,1,2])))">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 4pt 0"><a href="matrice-vers-application-lineaire.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Matrice vers application linéaire</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">. </span><a href="matrice-d-une-application-lineaire.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Application linéaire vers matrice</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">. </span><a href="noyau.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Noyau</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">. </span><a href="rang.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Rang</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">.</span></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Image »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

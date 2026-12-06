@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordonnées d'un polynôme — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Coordonnées d'un polynôme » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Coordonnées d’un polynôme</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Algèbre &gt; Polynômes</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Passer des coordonnées dans la base canonique au polynôme, et inversement</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Dans la base canonique (1, x, …, xⁿ) de ℝₙ[x], le polynôme c₀ + c₁x + … + cₙxⁿ a pour coordonnées (c₀, c₁, …, cₙ). La commande polynomecoordonnees écrit le polynôme à partir de ses coordonnées (liste ou matrice colonne, par exemple un vecteur propre donné par sousespacepropre), et coordonnees fait l’inverse.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Syntaxe et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Des coordonnées au polynôme</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : polynomecoordonnees([c₀, …, cₙ], x) ; la variable x peut être omise.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="polynomecoordonnees([3,0,-30,0,35])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mi>o</mi><mi>l</mi><mi>y</mi><mi>n</mi><mi>o</mi><mi>m</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>o</mi><mi>r</mi><mi>d</mi><mi>o</mi><mi>n</mi><mi>n</mi><mi>e</mi><mi>e</mi><mi>s</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>3,0</mn><mo>,</mo><mo>−</mo><mn>30,0</mn><mo>,</mo><mn>35</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mn>35</mn><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>4</mn></mrow></msup><mo>−</mo><mn>30</mn><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>+</mo><mn>3</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer polynomecoordonnees([3,0,-30,0,35])">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="polynomecoordonnees([1,2,1],t)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mi>o</mi><mi>l</mi><mi>y</mi><mi>n</mi><mi>o</mi><mi>m</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>o</mi><mi>r</mi><mi>d</mi><mi>o</mi><mi>n</mi><mi>n</mi><mi>e</mi><mi>e</mi><mi>s</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>1,2</mn><mo>,</mo><mn>1</mn></mrow><mo>]</mo></mrow><mo>,</mo><mi>t</mi></mrow><mo>)</mo></mrow><mo>=</mo><msup><mrow><mi>t</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>+</mo><mn>2</mn><mo>·</mo><mi>t</mi><mo>+</mo><mn>1</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer polynomecoordonnees([1,2,1],t)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Du polynôme aux coordonnées</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : coordonnees(P, x, n) donne les coordonnées dans ℝₙ[x] ; sans n, n est le degré de P.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="coordonnees(35*x^4-30*x^2+3)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>o</mi><mi>o</mi><mi>r</mi><mi>d</mi><mi>o</mi><mi>n</mi><mi>n</mi><mi>e</mi><mi>e</mi><mi>s</mi><mrow><mo>(</mo><mrow><mn>35</mn><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>4</mn></mrow></msup><mo>−</mo><mn>30</mn><mo>·</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>+</mo><mn>3</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mn>3,0</mn><mo>,</mo><mo>−</mo><mn>30,0</mn><mo>,</mo><mn>35</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer coordonnees(35*x^4-30*x^2+3)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="coordonnees(x^2-1/3,x,4)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mi>o</mi><mi>o</mi><mi>r</mi><mi>d</mi><mi>o</mi><mi>n</mi><mi>n</mi><mi>e</mi><mi>e</mi><mi>s</mi><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>,</mo><mi>x</mi><mo>,</mo><mn>4</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo>,</mo><mn>0,1</mn><mo>,</mo><mn>0,0</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer coordonnees(x^2-1/3,x,4)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">À savoir</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Si le degré de P dépasse n, la macro l’indique : P n’est pas dans ℝₙ[x].</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 0pt 0"><a href="ordonner-un-polynome.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Ordonner un polynôme</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="../../algebre-lineaire/applications-lineaires/polynomes-propres-d-un-endomorphisme-de-rn-x.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Polynômes propres d’un endomorphisme de Rn[x]</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="../../algebre-lineaire/applications-lineaires/matrice-d-un-endomorphisme-de-rn-x.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Matrice d’un endomorphisme de Rn[x]</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Coordonnées d’un polynôme »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

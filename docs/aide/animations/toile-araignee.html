@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — la toile d'araignée</title>
+<meta name="description" content="Animation interactive : construction en toile d'araignée (escalier ou escargot) des termes d'une suite récurrente u(n+1) = f(u(n)), points fixes et nuage de points.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 180px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.termes { font: .88rem Consolas, ui-monospace, monospace; color: #444; margin: 2px 0; overflow-wrap: anywhere; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-f { color: var(--bleu); } .c-d { color: #777; } .c-t { color: var(--orange); } .c-ok { color: var(--vert); } .c-ko { color: var(--rouge); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>La toile d'araignée d'une suite récurrente</h1>
+  <p class="sous-titre">u<sub>n+1</sub> = f(u<sub>n</sub>) : on monte à la courbe, on revient sur la droite y = x, et on recommence.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Construction<span>courbe, puis droite y = x</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Points fixes<span>f(ℓ) = ℓ, attractif ou répulsif</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Termes de la suite<span>toile et nuage de points</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="560" aria-label="Courbe de f, droite y = x et construction des termes de la suite"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="termes" id="termes"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Exemple</label>
+      <select id="exemple">
+        <option value="sqrt(x+2)|0">√(uₙ + 2), u₀ = 0 : escalier</option>
+        <option value="-0.5*x+3|6">−0,5uₙ + 3, u₀ = 6 : escargot</option>
+        <option value="cos(x)|0">cos(uₙ), u₀ = 0 : escargot</option>
+        <option value="x/2+1/x|3">uₙ/2 + 1/uₙ, u₀ = 3 : vers √2</option>
+        <option value="2.8*x*(1-x)|0.1">2,8uₙ(1 − uₙ) : convergence</option>
+        <option value="3.2*x*(1-x)|0.1">3,2uₙ(1 − uₙ) : cycle de période 2</option>
+        <option value="3.9*x*(1-x)|0.1">3,9uₙ(1 − uₙ) : chaos</option>
+        <option value="x^2|0.9">uₙ², u₀ = 0,9 : vers 0</option>
+        <option value="x^2|1.05">uₙ², u₀ = 1,05 : divergence</option>
+        <option value="perso">Autre suite…</option>
+      </select>
+    </div>
+    <div>
+      <label for="saisie">f(x) = (x ou uₙ)</label>
+      <input type="text" id="saisie" value="sqrt(x+2)" spellcheck="false" autocomplete="off">
+      <div class="message" id="message"></div>
+    </div>
+    <div>
+      <label for="u0">u₀ =</label>
+      <input type="text" id="u0" value="0" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="curseurN">nombre de termes N = <span id="valN"></span></label>
+      <input type="range" id="curseurN" min="1" max="60" step="1" value="8">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- Lecture sûre de f (syntaxe de la calculatrice ; uₙ, u_n, u[n] ou x) ----------
+  var FONCTIONS = { sin: "Math.sin", cos: "Math.cos", tan: "Math.tan", exp: "Math.exp", ln: "Math.log", log: "Math.log",
+    sqrt: "Math.sqrt", abs: "Math.abs", atan: "Math.atan", arctan: "Math.atan" };
+  function normaliser(t) {
+    return String(t).replace(/\s+/g, "").replace(/^u\[n\+1\]=|^u_\(?n\+1\)?=|^f\(x\)=/i, "")
+      .replace(/u\[n\]|u_\{n\}|u_n|uₙ|un(?![a-z])/gi, "x").replace(/%pi|π/g, "pi").replace(/%e(?![a-z])/g, "e")
+      .replace(/²/g, "^2").replace(/³/g, "^3").replace(/−/g, "-").replace(/×|·/g, "*").replace(/,/g, ".");
+  }
+  function compiler(texte) {
+    var s = normaliser(texte);
+    if (!s) throw new Error("expression vide");
+    var jetons = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/gi);
+    if (!jetons || jetons.join("") !== s) throw new Error("caractère non reconnu");
+    var sortie = [], prec = null;
+    jetons.forEach(function (j) {
+      var valeur = /^[\d.]/.test(j) || /^[a-z]/i.test(j) || j === "(";
+      if (valeur && prec && (/^[\d.]/.test(prec) || prec === ")" || prec === "x" || prec === "pi" || prec === "e") && !(FONCTIONS[prec] && j === "(")) sortie.push("*");
+      if (/^[a-z]+$/i.test(j)) {
+        var m = j.toLowerCase();
+        if (m === "x") sortie.push("x"); else if (m === "pi") sortie.push("Math.PI"); else if (m === "e") sortie.push("Math.E");
+        else if (FONCTIONS[m]) sortie.push(FONCTIONS[m]); else throw new Error("« " + j + " » inconnu");
+        prec = m;
+      } else { sortie.push(j === "^" ? "**" : j); prec = j; }
+    });
+    var corps = sortie.join("").replace(/(^|[(*/+\-])-([^*]+?)\*\*/g, "$1-1*$2**"); // -x^2 = -(x^2)
+    var f = new Function("x", '"use strict"; return (' + corps + ");");
+    f(0.5);
+    return f;
+  }
+
+  // ---------- État ----------
+  var etat = { f: compiler("sqrt(x+2)"), texte: "sqrt(x+2)", u0: 0, N: 8, etape: 1, lecture: false, t: 0, u: [] };
+  var vue = { x0: -1, x1: 4, y0: -1, y1: 3 };
+
+  function calculerTermes() {
+    var u = [etat.u0];
+    for (var k = 1; k <= etat.N; k++) {
+      var v = etat.f(u[k - 1]);
+      if (typeof v !== "number" || !isFinite(v) || Math.abs(v) > 1e9) { u.push(NaN); break; }
+      u.push(v);
+    }
+    etat.u = u;
+  }
+  function pointsFixes() {
+    var res = [], f = etat.f, a = vue.x0, b = vue.x1, n = 800, g = function (x) { return f(x) - x; };
+    var xp = a, gp = g(a);
+    for (var i = 1; i <= n; i++) {
+      var x = a + (b - a) * i / n, gx = g(x);
+      if (isFinite(gp) && isFinite(gx) && (gp === 0 || gp * gx < 0)) {
+        var lo = xp, hi = x;
+        for (var j = 0; j < 60; j++) { var m = (lo + hi) / 2; if (g(lo) * g(m) <= 0) hi = m; else lo = m; }
+        var l = (lo + hi) / 2;
+        // changement de signe sans zéro (asymptote, comme pour 1/x en 0) : écarté
+        if (!(Math.abs(g(l)) < 1e-6 * (1 + Math.abs(l)))) { xp = x; gp = gx; continue; }
+        if (!res.length || Math.abs(res[res.length - 1] - l) > 1e-6) res.push(l);
+      }
+      xp = x; gp = gx;
+    }
+    return res.map(function (l) { var h = 1e-5, d = (f(l + h) - f(l - h)) / (2 * h); return { l: l, d: d }; });
+  }
+
+  // cadre : mêmes unités sur les deux axes (la droite y = x reste à 45°)
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var zone = { x: 0, y: 0, w: W, h: H };
+  function cadrer() {
+    var pts = [etat.u0], ref = Math.abs(etat.u0) + 1;
+    etat.u.forEach(function (v) { if (isFinite(v) && Math.abs(v) < 60 * ref) pts.push(v); });
+    var a = Math.min.apply(null, pts), b = Math.max.apply(null, pts);
+    if (b - a < 1) { a -= 0.5; b += 0.5; }
+    var m = (b - a) * 0.25;
+    a -= m; b += m;
+    if (a > 0 && a < (b - a) * 0.6) a = -(b - a) * 0.08; // on montre l'origine si elle est proche
+    // ordonnées : f sur [a, b], dans la limite du raisonnable
+    var ya = Math.min(a, 0), yb = b;
+    for (var i = 0; i <= 200; i++) { var y = etat.f(a + (b - a) * i / 200); if (isFinite(y) && Math.abs(y) < 3 * (b - a) + Math.abs(b)) { ya = Math.min(ya, y); yb = Math.max(yb, y); } }
+    vue = { x0: a, x1: b, y0: ya - (yb - ya) * 0.06, y1: yb + (yb - ya) * 0.06 };
+  }
+  function echelle() {
+    // unité commune, centrée dans la zone
+    var s = Math.min(zone.w / (vue.x1 - vue.x0), zone.h / (vue.y1 - vue.y0));
+    return { s: s, cx: (vue.x0 + vue.x1) / 2, cy: (vue.y0 + vue.y1) / 2 };
+  }
+  var E;
+  function X(x) { return zone.x + zone.w / 2 + (x - E.cx) * E.s; }
+  function Y(y) { return zone.y + zone.h / 2 - (y - E.cy) * E.s; }
+  function invX(px) { return E.cx + (px - zone.x - zone.w / 2) / E.s; }
+  function invY(py) { return E.cy - (py - zone.y - zone.h / 2) / E.s; }
+
+  function pas(e) { var p = Math.pow(10, Math.floor(Math.log10(e / 6))); return e / p > 30 ? p * 5 : e / p > 12 ? p * 2 : p; }
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(d === undefined ? 4 : d)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function sub(n) { return String(n).replace(/\d/g, function (c) { return "₀₁₂₃₄₅₆₇₈₉"[c]; }); }
+
+  function repere() {
+    ctx.save(); ctx.beginPath(); ctx.rect(zone.x, zone.y, zone.w, zone.h); ctx.clip();
+    ctx.fillStyle = "#fff"; ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+    var xa = invX(zone.x), xb = invX(zone.x + zone.w), yb = invY(zone.y), ya = invY(zone.y + zone.h);
+    var p = pas(xb - xa);
+    ctx.lineWidth = 1; ctx.strokeStyle = "#edf0f5"; ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    for (var x = Math.ceil(xa / p) * p; x <= xb; x += p) { ctx.beginPath(); ctx.moveTo(X(x), zone.y); ctx.lineTo(X(x), zone.y + zone.h); ctx.stroke(); }
+    for (var y = Math.ceil(ya / p) * p; y <= yb; y += p) { ctx.beginPath(); ctx.moveTo(zone.x, Y(y)); ctx.lineTo(zone.x + zone.w, Y(y)); ctx.stroke(); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(zone.x, Y(0)); ctx.lineTo(zone.x + zone.w, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), zone.y); ctx.lineTo(X(0), zone.y + zone.h); ctx.stroke();
+    for (x = Math.ceil(xa / p) * p; x <= xb; x += p) if (Math.abs(x) > p / 2) ctx.fillText(fmt(x, 3), X(x) + 3, Y(0) + 14);
+    for (y = Math.ceil(ya / p) * p; y <= yb; y += p) if (Math.abs(y) > p / 2) ctx.fillText(fmt(y, 3), X(0) + 4, Y(y) - 3);
+    // droite y = x et courbe de f
+    ctx.strokeStyle = "#999"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(X(xa), Y(xa)); ctx.lineTo(X(xb), Y(xb)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2.6; ctx.beginPath();
+    var leve = true;
+    for (var i = 0; i <= 500; i++) {
+      x = xa + (xb - xa) * i / 500; y = etat.f(x);
+      if (!isFinite(y) || Math.abs(Y(y)) > 1e5) { leve = true; continue; }
+      if (leve) { ctx.moveTo(X(x), Y(y)); leve = false; } else ctx.lineTo(X(x), Y(y));
+    }
+    ctx.stroke();
+    ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = "#777"; ctx.fillText("y = x", X(xb) - 50, Y(xb) + 22);
+    ctx.fillStyle = "#2a5db0"; ctx.fillText("y = f(x)", zone.x + 10, zone.y + 40);
+    ctx.restore();
+  }
+  function point(px, py, couleur, nom, dx, dy) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 14px system-ui, sans-serif"; ctx.fillText(nom, px + (dx || 6), py + (dy || -8)); }
+  }
+
+  // segments de la toile : (u0,0) → (u0,u1) → (u1,u1) → (u1,u2) → (u2,u2) …
+  function segments() {
+    var s = [], u = etat.u;
+    if (!isFinite(u[0])) return s;
+    s.push([[u[0], 0], [u[0], u[1]], "monte"]);
+    for (var k = 1; k < u.length && isFinite(u[k]); k++) {
+      s.push([[u[k - 1], u[k]], [u[k], u[k]], "droite"]);
+      if (k + 1 < u.length && isFinite(u[k + 1])) s.push([[u[k], u[k]], [u[k], u[k + 1]], "monte"]);
+    }
+    return s.filter(function (seg) { return isFinite(seg[1][1]); });
+  }
+  function dureeSegment() { return Math.max(0.12, Math.min(0.7, 7 / Math.max(1, segments().length))); }
+
+  function dessinerToile(avance) {
+    var segs = segments(), nb = Math.min(segs.length, avance), u = etat.u;
+    ctx.save(); ctx.beginPath(); ctx.rect(zone.x, zone.y, zone.w, zone.h); ctx.clip();
+    ctx.strokeStyle = "#d9822b"; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    var entier = Math.floor(nb), reste = nb - entier, bout = null;
+    for (var i = 0; i < Math.min(segs.length, Math.ceil(nb)); i++) {
+      var a = segs[i][0], b = segs[i][1], r = i < entier ? 1 : reste;
+      var c = [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
+      ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(c[0]), Y(c[1])); ctx.stroke();
+      bout = c;
+    }
+    // termes reportés sur l'axe des abscisses (les premiers seulement, pour rester lisible)
+    var montes = Math.floor((entier + 1) / 2); // nombre de termes déjà atteints sur la droite
+    ctx.font = "600 13px system-ui, sans-serif";
+    for (var k = 0; k <= Math.min(montes, u.length - 1); k++) {
+      if (!isFinite(u[k])) break;
+      if (k > 0) { ctx.save(); ctx.strokeStyle = "rgba(42,127,111,.5)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(u[k]), Y(u[k])); ctx.lineTo(X(u[k]), Y(0)); ctx.stroke(); ctx.restore(); }
+      point(X(u[k]), Y(0), "#2a7f6f", k <= 4 || k === montes ? "u" + sub(k) : "", -6, 18);
+    }
+    ctx.restore();
+    if (bout) point(X(bout[0]), Y(bout[1]), "#c0392b");
+    return segs.length;
+  }
+
+  function nuage(avance) {
+    // nuage de points (n ; uₙ) dans la zone de droite, mêmes ordonnées que la toile
+    var u = etat.u, z = { x: W * 0.6 + 10, y: 0, w: W * 0.4 - 10, h: H };
+    var montes = Math.floor((Math.floor(avance) + 1) / 2);
+    ctx.save(); ctx.fillStyle = "#fbfcfe"; ctx.fillRect(z.x, z.y, z.w, z.h);
+    ctx.strokeStyle = "#cfd6e2"; ctx.beginPath(); ctx.moveTo(z.x, 0); ctx.lineTo(z.x, H); ctx.stroke();
+    var N = Math.max(etat.N, 4), gx = function (n) { return z.x + 34 + n / N * (z.w - 50); };
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(gx(0), Y(0)); ctx.lineTo(z.x + z.w - 8, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx(0), 0); ctx.lineTo(gx(0), H); ctx.stroke();
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    var pn = Math.max(1, Math.round(pas(N)));
+    for (var n = pn; n <= N; n += pn) ctx.fillText(n, gx(n) - 4, Y(0) + 14);
+    ctx.font = "600 13px system-ui, sans-serif"; ctx.fillStyle = "#555"; ctx.fillText("n", z.x + z.w - 16, Y(0) - 6);
+    ctx.fillText("uₙ", gx(0) + 6, 18);
+    // pointillés horizontaux : même hauteur que sur la toile
+    for (var k = 0; k <= Math.min(montes, u.length - 1); k++) {
+      if (!isFinite(u[k])) break;
+      if (k === montes) { ctx.save(); ctx.strokeStyle = "rgba(42,127,111,.5)"; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(X(u[k]), Y(u[k])); ctx.lineTo(gx(k), Y(u[k])); ctx.stroke(); ctx.restore(); }
+      point(gx(k), Y(u[k]), "#2a7f6f");
+    }
+    ctx.restore();
+  }
+
+  function dessiner() {
+    var avance = etat.t / dureeSegment();
+    E = null;
+    if (etat.etape === 3) { zone = { x: 0, y: 0, w: W * 0.6, h: H }; } else zone = { x: 0, y: 0, w: W, h: H };
+    E = echelle();
+    ctx.clearRect(0, 0, W, H);
+    repere();
+    var mesures = "", texte = "", u = etat.u;
+    var total = dessinerToile(avance);
+    var fixes = pointsFixes();
+    if (etat.etape === 2) {
+      fixes.forEach(function (p, i) {
+        var att = Math.abs(p.d) < 1 - 1e-6, rep = Math.abs(p.d) > 1 + 1e-6, coul = att ? "#2a7f6f" : rep ? "#c0392b" : "#777";
+        // petit morceau de tangente
+        ctx.save(); ctx.strokeStyle = coul; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
+        var h = (vue.x1 - vue.x0) * 0.08; ctx.beginPath(); ctx.moveTo(X(p.l - h), Y(p.l - h * p.d)); ctx.lineTo(X(p.l + h), Y(p.l + h * p.d)); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.strokeStyle = coul; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(p.l), Y(p.l), 9, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+        point(X(p.l), Y(p.l), coul, "ℓ" + (fixes.length > 1 ? sub(i + 1) : ""), 10, -10);
+      });
+    }
+    if (etat.etape === 3) nuage(avance);
+    // mesures
+    var dernier = -1; for (var k = 0; k < u.length; k++) if (isFinite(u[k])) dernier = k;
+    var nAtteint = Math.min(dernier, Math.floor((Math.floor(avance) + 1) / 2));
+    mesures = '<span>u' + sub(nAtteint) + ' = <b>' + fmt(u[nAtteint], 6) + '</b></span>';
+    if (etat.etape === 2) mesures += fixes.length ? fixes.map(function (p, i) {
+      var att = Math.abs(p.d) < 1 - 1e-6, rep = Math.abs(p.d) > 1 + 1e-6;
+      var nom = "ℓ" + (fixes.length > 1 ? sub(i + 1) : "");
+      return '<span class="' + (att ? "c-ok" : rep ? "c-ko" : "") + '">' + nom + ' = <b>' + fmt(p.l, 5) + '</b>, f′(' + nom + ') = <b>' + fmt(p.d, 3) + '</b> : ' + (att ? "attractif" : rep ? "répulsif" : "cas douteux (|f′(ℓ)| = 1)") + '</span>';
+    }).join("") : '<span>aucun point fixe visible</span>';
+    el("mesures").innerHTML = mesures;
+    el("termes").textContent = u.slice(0, Math.min(u.length, 13)).map(function (v, k) { return "u" + sub(k) + " = " + fmt(v, 4); }).join(" ; ") + (u.length > 13 ? " ; …" : "") + (u.length <= etat.N && !isFinite(u[u.length - 1]) ? "  (la suite sort du domaine de f ou diverge)" : "");
+
+    // explications
+    var croissante = fixes.length && fixes.some(function (p) { return p.d > 0; });
+    if (etat.etape === 1) {
+      texte = "On part de <b class='c-t'>u₀</b> sur l'axe des abscisses. On <b>monte</b> (ou on descend) jusqu'à la <b class='c-f'>courbe de f</b> : l'ordonnée obtenue est u₁ = f(u₀). Pour reporter u₁ en abscisse, on se déplace <b>horizontalement jusqu'à la droite y = x</b>, puis on recommence. " +
+        "Si f est croissante, on obtient un <b>escalier</b> (la suite est monotone) ; si f est décroissante, un <b>escargot</b> (les termes sont alternativement au-dessus et au-dessous de la limite).";
+    } else if (etat.etape === 2) {
+      texte = "Si la suite converge vers ℓ et si f est continue, alors <b>f(ℓ) = ℓ</b> : ℓ est l'abscisse d'un point d'intersection de la courbe et de la droite y = x. " +
+        "Un point fixe est <b class='c-ok'>attractif</b> si |f′(ℓ)| < 1 (la toile s'y enroule ou y descend en escalier) et <b class='c-ko'>répulsif</b> si |f′(ℓ)| > 1 (la toile s'en éloigne). Le signe de f′(ℓ) indique la forme : escalier si f′(ℓ) > 0, escargot si f′(ℓ) < 0.";
+    } else {
+      texte = "À droite, le <b>nuage de points</b> (n ; uₙ) : chaque terme est à la même hauteur que sur la toile. On y lit le sens de variation, une éventuelle limite, des oscillations (escargot), un cycle (deux valeurs qui alternent) ou un comportement chaotique.";
+    }
+    el("explication").innerHTML = texte;
+    el("valN").textContent = etat.N;
+    majCalcul();
+    return total;
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function versCalculatrice(t) {
+    var s = normaliser(t).replace(/(^|[^a-z])x(?=\()/gi, "$1x*"); // x(1-x) -> x*(1-x)
+    return s.replace(/\)x(?![a-z])/gi, ")*u_n").replace(/(\d)x(?![a-z])/gi, "$1*u_n").replace(/(^|[^a-z_])x(?![a-z])/gi, "$1u_n").replace(/pi/g, "%pi");
+  }
+  function majCalcul() {
+    // u₀ toujours décimal (0.0 et non 0) : sinon Giac calcule les termes exacts, des radicaux imbriqués qui bloquent la page
+    var u0 = String(+(+etat.u0).toFixed(6)); if (!/\./.test(u0)) u0 += ".0";
+    var f = versCalculatrice(etat.texte), N = Math.min(etat.N, 20);
+    var calcul = "suiterec(u[n+1]=" + f + ",u,n," + N + ",[u_0=" + u0 + "],tous)";
+    var trace = "escaliersuite(u[n+1]=" + f + ",u,n," + N + ",[u_0=" + u0 + "])";
+    var code = function (l) { return "<code>" + l.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</code>"; };
+    // escaliersuite est un tracé (bouton Tracer, GeoGebra) : on ne l'envoie pas dans la feuille de calcul
+    el("calcul").innerHTML = "Avec la calculatrice : " + code(calcul) + " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify([calcul])) + "\">▶ Calculer dans la calculatrice</a>" +
+      "<br>Pour la tracer dans GeoGebra : " + code(trace) + " puis le bouton <b>Tracer</b>.";
+  }
+
+  // ---------- Animation ----------
+  var dernierT = null;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    var total = dessiner();
+    if (etat.t / dureeSegment() > total + 4) etat.t = 0; // pause puis on recommence
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    etat.lecture = oui;
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) requestAnimationFrame(boucle);
+  }
+  function rejouer() { etat.t = 0; dessiner(); lire(true); }
+  function toutAfficher() { lire(false); etat.t = (segments().length + 1) * dureeSegment(); dessiner(); }
+
+  // ---------- Commandes ----------
+  function changer(texte, u0) {
+    try {
+      var f = compiler(texte), v = +String(u0).replace(",", ".");
+      if (!isFinite(v)) throw new Error("u₀ doit être un nombre");
+      etat.f = f; etat.texte = texte; etat.u0 = v;
+      el("saisie").classList.remove("erreur"); el("message").textContent = "";
+      calculerTermes(); cadrer(); rejouer();
+    } catch (e) {
+      el("saisie").classList.add("erreur"); el("message").textContent = "Non compris : " + e.message;
+    }
+  }
+  el("exemple").addEventListener("change", function () {
+    if (this.value === "perso") { el("saisie").focus(); return; }
+    var p = this.value.split("|");
+    el("saisie").value = p[0]; el("u0").value = p[1];
+    changer(p[0], p[1]);
+  });
+  ["saisie", "u0"].forEach(function (id) {
+    el(id).addEventListener("change", function () { el("exemple").value = "perso"; changer(el("saisie").value, el("u0").value); });
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { el("exemple").value = "perso"; changer(el("saisie").value, el("u0").value); } });
+  });
+  el("curseurN").addEventListener("input", function () { etat.N = +this.value; calculerTermes(); cadrer(); toutAfficher(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape;
+      if (etat.etape === 2) toutAfficher(); else rejouer();
+    });
+  });
+
+  // Paramètres d'adresse : toile-araignee.html?f=sqrt(x+2)&u0=0&n=8&etape=1 (lecture=0 : figure complète, sans animation)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  if (+params.n >= 1 && +params.n <= 60) { etat.N = Math.round(+params.n); el("curseurN").value = etat.N; }
+  if (params.f) { el("saisie").value = params.f; el("exemple").value = "perso"; }
+  if (params.u0 !== undefined) el("u0").value = params.u0;
+  var e0 = +(params.etape || 1);
+  etat.etape = e0 >= 1 && e0 <= 3 ? e0 : 1;
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === etat.etape); });
+  changer(el("saisie").value, el("u0").value);
+  if (params.lecture === "0" || etat.etape === 2) toutAfficher();
+})();
+</script>
+</body>
+</html>

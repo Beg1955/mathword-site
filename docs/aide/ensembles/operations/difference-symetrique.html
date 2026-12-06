@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Différence symétrique — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Différence symétrique » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Différence symétrique</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Ensembles &gt; Opérations</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Différence symétrique</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">differencesymetrique </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">retourne la différence symétrique de deux ou plusieurs ensembles</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 4pt 0"><span style="color:#000000;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">On la note en général . Elle garde ce qui est dans ou dans , mais pas dans les deux. C’est une opération commutative.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt"> Argument et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Différence symétrique</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : differencesymetrique(ensemble, ensemble)</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="differencesymetrique({3,5,7,8},{2,3,7,9})"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mi>s</mi><mi>y</mi><mi>m</mi><mi>e</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>q</mi><mi>u</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>3,5</mn><mo>,</mo><mn>7,8</mn></mrow><mo>}</mo></mrow><mo>,</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>2,3</mn><mo>,</mo><mn>7,9</mn></mrow><mo>}</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>2</mn><mo>,</mo><mi> </mi><mn>5</mn><mo>,</mo><mi> </mi><mn>8</mn><mo>,</mo><mi> </mi><mn>9</mn></mrow><mo>}</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer differencesymetrique({3,5,7,8},{2,3,7,9})">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="differencesymetrique({2,3,7,9},{3,5,7,8})"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mi>s</mi><mi>y</mi><mi>m</mi><mi>e</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>q</mi><mi>u</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>2,3</mn><mo>,</mo><mn>7,9</mn></mrow><mo>}</mo></mrow><mo>,</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>3,5</mn><mo>,</mo><mn>7,8</mn></mrow><mo>}</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>2</mn><mo>,</mo><mi> </mi><mn>5</mn><mo>,</mo><mi> </mi><mn>8</mn><mo>,</mo><mi> </mi><mn>9</mn></mrow><mo>}</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer differencesymetrique({2,3,7,9},{3,5,7,8})">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="differencesymetrique({a,b,c},{1,b,c},{a,b,z})"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mi>s</mi><mi>y</mi><mi>m</mi><mi>e</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>q</mi><mi>u</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></mrow><mo>}</mo></mrow><mo>,</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>1</mn><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></mrow><mo>}</mo></mrow><mo>,</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>z</mi></mrow><mo>}</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" symmetric="true">{</mo><mrow><mn>1</mn><mo>,</mo><mi> </mi><mi>b</mi><mo>,</mo><mi> </mi><mi>z</mi></mrow><mo>}</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer differencesymetrique({a,b,c},{1,b,c},{a,b,z})">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 4pt 0"><a href="difference-entre-ensembles.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Différence entre ensembles</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Différence symétrique »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

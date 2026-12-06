@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réduire — Manuel de WordMat</title>
+<meta name="description" content="Réduire : manuel de WordMat en français.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+body { padding-bottom: 24px; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 8pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.feuille h2 { font-size: 14pt; margin-top: 16pt; }
+.feuille h3 { font-size: 12pt; }
+.feuille p { margin: 0 0 7pt; line-height: 1.4; }
+.feuille math[display="block"] { margin: 6pt 0; }
+.feuille table.tableau { margin: 8pt 0; width: 100%; font-size: 10pt; }
+.feuille table.tableau th, .feuille table.tableau td { border: 1px solid #bbb; padding: 3pt 5pt; vertical-align: middle; font-weight: normal; text-align: left; }
+.feuille table.tableau p { margin: 0; }
+.tableau-defilant { overflow-x: auto; }
+.arbre, .arbre ul { list-style: none; margin: 0; padding-left: 0; }
+.arbre ul { padding-left: 16pt; }
+.arbre li { margin: 3pt 0; }
+.arbre > li { border-bottom: 1px solid #e3e7ee; padding: 4pt 0; }
+.arbre summary { cursor: pointer; }
+.arbre > li > a, .arbre > li > span, .arbre > li > details > summary > * { font-weight: bold; }
+.arbre a[aria-current] { background: #e3ecf8; border-radius: 3px; padding: 0 3px; text-decoration: none; }
+.avenir { color: #9aa0a6; }
+.complet { color: var(--bleu); }
+.partiel { color: #4a5262; }
+.compte { font: 600 .75rem system-ui, sans-serif; color: #8a6d1f; background: #f6efd9; border-radius: 9px; padding: 1px 7px; margin-left: 4px; vertical-align: middle; }
+.compte.plein { color: #1f6b3a; background: #dff2e5; }
+.arbre li[hidden] { display: none; }
+#filtre { width: 100%; font: 1rem system-ui, sans-serif; padding: .5rem .65rem; border: 1px solid var(--bord); border-radius: 6px; margin: 10pt 0 6pt; }
+.legende { font-size: 10pt; color: #666; }
+details.menu { margin: -.6cm 0 .8cm; font: .9rem system-ui, sans-serif; }
+details.menu > summary { cursor: pointer; color: var(--bleu); font-weight: 600; }
+details.menu .arbre { margin-top: 6pt; max-height: 60vh; overflow: auto; border: 1px solid #e3e7ee; border-radius: 6px; padding: 4pt 10pt; }
+nav.suite { display: flex; justify-content: space-between; gap: 1em; margin-top: 1cm; padding-top: 8pt; border-top: 1px solid #e3e7ee; font: .9rem system-ui, sans-serif; }
+nav.suite a { color: var(--bleu); text-decoration: none; }
+nav.suite a:hover { text-decoration: underline; }
+@media (max-width: 700px) { details.menu { margin: 0 0 12px; } }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="index.html">← Sommaire du manuel</a><span class="sep">·</span><a href="../index.html">Aide des macros</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">mathword.fr</a></nav>
+<details class="menu"><summary>Aller à une autre page du manuel</summary>
+<ul class="arbre">
+<li data-cherche="preface"><a href="preface.html">Préface</a></li>
+<li data-cherche="prise en main rapide"><a href="prise-en-main-rapide.html">1. Prise en main rapide</a></li>
+<li data-cherche="champs mathematiques (editeur d'equations) vue d'ensemble des raccourcis dans les champs mathematiques"><details><summary><a href="champs-mathematiques.html">2. Champs mathématiques (éditeur d'équations)</a> <span class="compte plein">1/1</span></summary>
+<ul>
+<li><a href="vue-d-ensemble-des-raccourcis-dans-les-champs-mathematiques.html">Vue d'ensemble des raccourcis dans les champs mathématiques</a></li>
+</ul></details></li>
+<li data-cherche="raccourcis clavier"><a href="raccourcis-clavier.html">3. Raccourcis clavier</a></li>
+<li data-cherche="parametres calcul formel (cas) notation sauvegarde avance"><details><summary><span class="complet" title="Toutes les sous-parties sont disponibles">4. Paramètres</span> <span class="compte plein">4/4</span></summary>
+<ul>
+<li><a href="calcul-formel-cas.html">Calcul formel (CAS)</a></li>
+<li><a href="notation.html">Notation</a></li>
+<li><a href="sauvegarde.html">Sauvegarde</a></li>
+<li><a href="avance.html">Avancé</a></li>
+</ul></details></li>
+<li data-cherche="calcul logarithmes signes de multiplication implicites reduire"><details open><summary><a href="calcul.html">5. Calcul</a> <span class="compte plein">3/3</span></summary>
+<ul>
+<li><a href="logarithmes.html">Logarithmes</a></li>
+<li><a href="signes-de-multiplication-implicites.html">Signes de multiplication implicites</a></li>
+<li><a href="reduire.html" aria-current="page">Réduire</a></li>
+</ul></details></li>
+<li data-cherche="resolution d'equations equations trigonometriques exemples d'equations que wordmath sait resoudre : inequations resolution de systemes d'equations tester vrai/faux"><details><summary><a href="resolution-d-equations.html">6. Résolution d'équations</a> <span class="compte">1/5</span></summary>
+<ul>
+<li><a href="equations-trigonometriques.html">Équations trigonométriques</a></li>
+<li><span class="avenir" title="Page à venir">Exemples d'équations que Wordmath sait résoudre :</span></li>
+<li><span class="avenir" title="Page à venir">Inéquations</span></li>
+<li><span class="avenir" title="Page à venir">Résolution de systèmes d'équations</span></li>
+<li><span class="avenir" title="Page à venir">Tester vrai/faux</span></li>
+</ul></details></li>
+<li data-cherche="definitions champs de definition definitions temporaires fonctions definies par morceaux constantes physiques hypotheses"><details><summary><span class="avenir" title="Page à venir">7. Définitions</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Champs de définition</span></li>
+<li><span class="avenir" title="Page à venir">Définitions temporaires</span></li>
+<li><span class="avenir" title="Page à venir">Fonctions définies par morceaux</span></li>
+<li><span class="avenir" title="Page à venir">Constantes physiques</span></li>
+<li><span class="avenir" title="Page à venir">Hypothèses</span></li>
+</ul></details></li>
+<li data-cherche="graphiques geogebra gnuplot graph excel champ de pentes (champ de directions) graphiques 3d solide de revolution graphiques statistiques donnees serie d'observations non groupees serie d'observations groupees test d'adequation (gof) ajustement d'histogramme droite de henry et diagramme qq comparaison de graphiques"><details><summary><span class="avenir" title="Page à venir">8. Graphiques</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">GeoGebra</span></li>
+<li><span class="avenir" title="Page à venir">GnuPlot</span></li>
+<li><span class="avenir" title="Page à venir">Graph</span></li>
+<li><span class="avenir" title="Page à venir">Excel</span></li>
+<li><span class="avenir" title="Page à venir">Champ de pentes (champ de directions)</span></li>
+<li><span class="avenir" title="Page à venir">Graphiques 3D</span>
+<ul>
+<li><span class="avenir" title="Page à venir">Solide de révolution</span></li>
+</ul></li>
+<li><span class="avenir" title="Page à venir">Graphiques statistiques</span>
+<ul>
+<li><span class="avenir" title="Page à venir">Données</span></li>
+<li><span class="avenir" title="Page à venir">Série d'observations non groupées</span></li>
+<li><span class="avenir" title="Page à venir">Série d'observations groupées</span></li>
+<li><span class="avenir" title="Page à venir">Test d'adéquation (GOF)</span></li>
+<li><span class="avenir" title="Page à venir">Ajustement d'histogramme</span></li>
+<li><span class="avenir" title="Page à venir">Droite de Henry et diagramme QQ</span></li>
+<li><span class="avenir" title="Page à venir">Comparaison de graphiques</span></li>
+</ul></li>
+</ul></details></li>
+<li data-cherche="regression regression dans word regression dans excel regression sinusoidale regression definie par l'utilisateur"><details><summary><span class="avenir" title="Page à venir">9. Régression</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Régression dans Word</span></li>
+<li><span class="avenir" title="Page à venir">Régression dans Excel</span></li>
+<li><span class="avenir" title="Page à venir">Régression sinusoïdale</span></li>
+<li><span class="avenir" title="Page à venir">Régression définie par l'utilisateur</span></li>
+</ul></details></li>
+<li data-cherche="probabilites denombrement, loi binomiale et tests loi normale ꭓ² loi et tests χ² - test loi de student (loi t)"><details><summary><span class="avenir" title="Page à venir">10. Probabilités</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Dénombrement, loi binomiale et tests</span></li>
+<li><span class="avenir" title="Page à venir">Loi normale</span></li>
+<li><span class="avenir" title="Page à venir">ꭓ² loi et tests</span>
+<ul>
+<li><span class="avenir" title="Page à venir">χ² - Test</span></li>
+</ul></li>
+<li><span class="avenir" title="Page à venir">Loi de Student (loi t)</span></li>
+</ul></details></li>
+<li data-cherche="analyse calcul differentiel calcul integral limites"><details><summary><span class="avenir" title="Page à venir">11. Analyse</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Calcul différentiel</span></li>
+<li><span class="avenir" title="Page à venir">Calcul intégral</span></li>
+<li><span class="avenir" title="Page à venir">Limites</span></li>
+</ul></details></li>
+<li data-cherche="equations differentielles equations differentielles couplees"><details><summary><span class="avenir" title="Page à venir">12. Équations différentielles</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Équations différentielles couplées</span></li>
+</ul></details></li>
+<li data-cherche="vecteurs"><span class="avenir" title="Page à venir">13. Vecteurs</span></li>
+<li data-cherche="matrices"><span class="avenir" title="Page à venir">14. Matrices</span></li>
+<li data-cherche="nombres complexes"><span class="avenir" title="Page à venir">15. Nombres complexes</span></li>
+<li data-cherche="formulaire"><span class="avenir" title="Page à venir">16. Formulaire</span></li>
+<li data-cherche="listes"><span class="avenir" title="Page à venir">17. Listes</span></li>
+<li data-cherche="symboles de somme et de produit"><span class="avenir" title="Page à venir">18. Symboles de somme et de produit</span></li>
+<li data-cherche="resolution de triangles"><span class="avenir" title="Page à venir">19. Résolution de triangles</span></li>
+<li data-cherche="unites"><span class="avenir" title="Page à venir">20. Unités</span></li>
+<li data-cherche="fonctions speciales fonction w de lambert"><details><summary><span class="avenir" title="Page à venir">21. Fonctions spéciales</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Fonction W de Lambert</span></li>
+</ul></details></li>
+<li data-cherche="programmation / champs de code langage de programmation"><details><summary><span class="avenir" title="Page à venir">22. Programmation / champs de code</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Langage de programmation</span></li>
+</ul></details></li>
+<li data-cherche="latex convertir des champs mathematiques en latex modele latex word comme editeur pour miktex"><details><summary><span class="avenir" title="Page à venir">23. Latex</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Convertir des champs mathématiques en LaTeX</span></li>
+<li><span class="avenir" title="Page à venir">Modèle LaTeX</span></li>
+<li><span class="avenir" title="Page à venir">Word comme éditeur pour MiKTeX</span></li>
+</ul></details></li>
+<li data-cherche="equations numerotees"><span class="avenir" title="Page à venir">24. Équations numérotées</span></li>
+<li data-cherche="de word a html"><span class="avenir" title="Page à venir">25. De Word à HTML</span></li>
+<li data-cherche="astuces pour aller plus vite"><span class="avenir" title="Page à venir">26. Astuces pour aller plus vite</span></li>
+<li data-cherche="differences entre mac et windows"><span class="avenir" title="Page à venir">27. Différences entre Mac et Windows</span></li>
+<li data-cherche="programmes externes"><span class="avenir" title="Page à venir">28. Programmes externes</span></li>
+<li data-cherche="debogage"><span class="avenir" title="Page à venir">29. Débogage</span></li>
+<li data-cherche="conseils pour le technicien installation problemes d'antivirus ou wordmath est-il installe ?"><details><summary><span class="avenir" title="Page à venir">30. Conseils pour le technicien</span> </summary>
+<ul>
+<li><span class="avenir" title="Page à venir">Installation</span></li>
+<li><span class="avenir" title="Page à venir">Problèmes d'antivirus</span></li>
+<li><span class="avenir" title="Page à venir">Où Wordmath est-il installé ?</span></li>
+</ul></details></li>
+</ul>
+</details>
+<h1 id="reduire">Réduire</h1>
+<div class="tableau-defilant"><table class="tableau">
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 79%" />
+</colgroup>
+<thead>
+<tr>
+<th><img  style="width:1.02336in;height:1.84458in" / src="images/reduire-image1.png"></th>
+<th>Sous le bouton Calculer du menu Wordmat se trouvent différentes fonctions pour réduire ou réécrire une expression mathématique.</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table></div>
+<p>Pour un calcul ordinaire, Wordmat effectue une réduction simple.</p>
+<p><strong>Réduire</strong> essaie de réduire l'expression avec des méthodes plus poussées que la réduction simple.</p>
+<p><strong>Factoriser</strong> essaie de factoriser l'expression, c'est-à-dire de mettre en facteur.</p>
+<p><strong>Développer</strong> essaie au contraire de développer toutes les parenthèses.</p>
+<p><strong>Réécrire</strong> ouvre une fenêtre qui offre encore plus de possibilités pour combiner différentes méthodes, dont la mise sous forme canonique (complétion du carré).</p>
+<p><img  style="width:4.02319in;height:2.46262in" / src="images/reduire-image2.png"></p>
+<p>Par défaut, « Réduction automatique » est cochée. Elle peut se combiner avec les autres méthodes.</p>
+<p><strong>Exemple de factorisation :</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mi>x</mi><mo>−</mo><mn>6</mn></mrow></math></p>
+<p><em>L'expression est factorisée par Wordmath.</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></math></p>
+<p><strong>Exemple de développement :</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>+</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><mn>9</mn><mo>=</mo><mn>0</mn></mrow></math></p>
+<p><em>L'expression est développée par Wordmath.</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><mo>⋅</mo><mi>y</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>6</mn><mo>⋅</mo><mi>x</mi><mo>+</mo><mn>4</mn><mo>=</mo><mn>0</mn></mrow></math></p>
+<p><strong>Exemple de complétion du carré :</strong></p>
+<p>La complétion du carré sert typiquement à écrire l'équation d'un cercle.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>6</mn><mo>⋅</mo><mi>x</mi><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><mo>⋅</mo><mi>y</mi><mo>+</mo><mn>13</mn><mo>=</mo><mn>9</mn></mrow></math></p>
+<p><em>L'expression est simplifiée par Wordmath avec les méthodes : simplification automatique, complétion du carré</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>+</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><mn>9</mn><mo>=</mo><mn>0</mn></mrow></math></p>
+<p><strong>Exemple de rationalisation :</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mo>,</mo><mn>24</mn></mrow></math></p>
+<p><em>L'expression est simplifiée par Wordmath avec les méthodes : simplification automatique, rationalisation,</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>81</mn><mn>25</mn></mfrac></math></p>
+<p><strong>Exemple de réduction trigonométrique :</strong></p>
+<p>Si cette case est cochée, la réduction utilise les identités trigonométriques.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi mathvariant="normal">sin</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msup><mrow><mi mathvariant="normal">cos</mi><mo>&#8289;</mo></mrow><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></math></p>
+<p><em>L'expression est simplifiée par Wordmath avec les méthodes : simplification automatique, identités trigonométriques</em></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mn>1</mn></math></p>
+
+<nav class="suite"><span><a href="signes-de-multiplication-implicites.html">← Signes de multiplication implicites</a></span><span><a href="resolution-d-equations.html">6. Résolution d'équations →</a></span></nav>
+<footer class="pied">Manuel de WordMat : Mikael Samsøe Sørensen, <a href="https://www.eduap.com" target="_blank" rel="noopener">eduap.com</a> ·
+traduction française : <a href="https://mathword.fr/">mathword.fr</a></footer>
+</main>
+</body>
+</html>

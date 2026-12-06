@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — division euclidienne des polynômes</title>
+<meta name="description" content="Animation interactive : division euclidienne de deux polynômes posée en potence, étape par étape (diviser, multiplier, soustraire), puis A = B × Q + R et théorème du reste.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; margin-bottom: 8px; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+label.case { display: flex; gap: 6px; align-items: center; color: var(--texte); font-size: .92rem; }
+input[type=text], select { width: 100%; font: 1rem Consolas, ui-monospace, monospace; padding: .4rem .55rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+select { font-family: system-ui, sans-serif; font-size: .92rem; }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.boutons button { flex: 1 1 120px; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); }
+.boutons button.principal { background: var(--bleu); color: #fff; }
+.boutons button:disabled { opacity: .4; cursor: default; }
+/* la division posée */
+.feuille { border: 1px solid var(--bord); border-radius: 8px; background: #fff; padding: 16px 12px; overflow-x: auto; }
+.potence { display: flex; align-items: flex-start; justify-content: center; gap: 0; font: 1.35rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; min-width: max-content; margin: 0 auto; }
+table.gauche { border-collapse: collapse; }
+table.gauche td { padding: 4px 6px; text-align: right; white-space: nowrap; min-width: 3.2em; height: 2.1em; }
+table.gauche td.signe { min-width: .9em; padding: 4px 0; color: var(--rouge); font-weight: 600; }
+table.gauche tr.produit td { color: var(--rouge); border-bottom: 2px solid #444; }
+table.gauche tr.produit td.signe { border-bottom: 0; }
+table.gauche tr.nouvelle td { animation: apparait .5s ease-out; }
+table.gauche td.tete { background: #fdf0e1; border-radius: 4px; color: var(--orange); font-weight: 600; }
+table.gauche td.annule { color: #aaa; text-decoration: line-through; }
+table.gauche tr.reste-final td { color: var(--vert); font-weight: 600; }
+.droite { border-left: 2.5px solid #222; padding-left: 14px; margin-left: 6px; }
+.droite .diviseur { border-bottom: 2.5px solid #222; padding: 4px 6px 6px; white-space: nowrap; }
+.droite .diviseur .tete { background: #e8eef9; color: var(--bleu); font-weight: 600; border-radius: 4px; padding: 0 .15em; }
+.droite .quotient { padding: 6px; white-space: nowrap; color: var(--violet); font-weight: 600; min-height: 2.1em; }
+.droite .quotient .nouveau { background: #f1eafa; border-radius: 4px; animation: apparait .6s ease-out; padding: 0 .1em; }
+@keyframes apparait { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+sup { font-size: .62em; }
+.bulle { margin: 10px auto 0; max-width: 760px; padding: 8px 12px; border-radius: 6px; background: var(--panneau); border-left: 3px solid var(--orange); font-size: .98rem; min-height: 2.6em; }
+.bulle .m { font: 1.08rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+.conclusion { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: #eaf5f2; border-left: 3px solid var(--vert); display: none; }
+.conclusion.visible { display: block; animation: apparait .5s ease-out; }
+.conclusion .m { font: 1.1rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; display: block; margin: 2px 0; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .78em; line-height: 1.05; margin: 0 .08em; }
+.frac > span:first-child { border-bottom: 1.4px solid currentColor; padding: 0 .12em; }
+@media (max-width: 640px) { h1 { font-size: 1.2rem; } .potence { font-size: 1.05rem; } table.gauche td { min-width: 2.6em; padding: 3px 3px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Division euclidienne des polynômes</h1>
+  <p class="sous-titre">Comme pour les nombres : on divise le terme de plus haut degré, on multiplie, on soustrait, et on recommence tant que le degré du reste est au moins celui du diviseur.</p>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Exemple</label>
+      <select id="exemple">
+        <option value="2x^3-3x^2+x-5|x^2-x+1">(2x³ − 3x² + x − 5) ÷ (x² − x + 1)</option>
+        <option value="x^3+2x+1|x+2">(x³ + 2x + 1) ÷ (x + 2) — reste = P(−2)</option>
+        <option value="x^4-1|x-1">(x⁴ − 1) ÷ (x − 1) — reste nul</option>
+        <option value="6x^3+x-2|2x^2+1">(6x³ + x − 2) ÷ (2x² + 1)</option>
+        <option value="x^4+3x^3-x+2|2x^2-1">(x⁴ + 3x³ − x + 2) ÷ (2x² − 1) — fractions</option>
+        <option value="x^5-1|x^2+x+1">(x⁵ − 1) ÷ (x² + x + 1)</option>
+        <option value="x^2+1|x^3-x">(x² + 1) ÷ (x³ − x) — degré trop petit</option>
+        <option value="">Autres polynômes…</option>
+      </select>
+    </div>
+    <div>
+      <label for="polA">dividende A(x) =</label>
+      <input type="text" id="polA" value="2x^3-3x^2+x-5" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="polB">diviseur B(x) =</label>
+      <input type="text" id="polB" value="x^2-x+1" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label class="case"><input type="checkbox" id="zeros"> écrire les termes nuls (0x², 0x…)</label>
+    </div>
+  </div>
+  <div class="message" id="message"></div>
+
+  <div class="boutons">
+    <button type="button" id="precedent">◀ Étape précédente</button>
+    <button type="button" id="suivant" class="principal">Étape suivante ▶</button>
+    <button type="button" id="lecture">▶ Lecture</button>
+    <button type="button" id="recommencer">↺ Recommencer</button>
+  </div>
+
+  <div class="feuille"><div class="potence" id="potence"></div><div class="bulle" id="bulle"></div></div>
+  <div class="conclusion" id="conclusion"></div>
+  <div class="explication">Pour diviser A par B (B non nul), on cherche Q et R tels que <b>A = B × Q + R</b> avec <b>deg R &lt; deg B</b> (ou R = 0). À chaque tour : on <b>divise</b> le terme de plus haut degré du reste par celui de B (c'est un terme du quotient), on <b>multiplie</b> B par ce terme, et on <b>soustrait</b> (ici, on écrit l'opposé du produit en rouge puis on additionne) : le terme de plus haut degré disparaît, le degré baisse.</div>
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- Fractions ----------
+  function pgcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function F(n, d) { d = d === undefined ? 1 : d; if (!d) throw new Error("division par zéro"); if (d < 0) { n = -n; d = -d; } var g = pgcd(n, d); return { n: n / g, d: d / g }; }
+  var Z = F(0);
+  var Fr = {
+    add: function (a, b) { return F(a.n * b.d + b.n * a.d, a.d * b.d); }, sub: function (a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); },
+    mul: function (a, b) { return F(a.n * b.n, a.d * b.d); }, div: function (a, b) { if (!b.n) throw new Error("division par zéro"); return F(a.n * b.d, a.d * b.n); },
+    neg: function (a) { return F(-a.n, a.d); }, nul: function (a) { return a.n === 0; }
+  };
+  function decimal(s) { var p = s.split("."); if (p.length === 1) return F(+s); var dd = Math.pow(10, p[1].length); return F(Math.round(+s * dd), dd); }
+
+  // ---------- Polynômes : tableau c[k] = coefficient de x^k ----------
+  function deg(P) { for (var k = P.length - 1; k >= 0; k--) if (!Fr.nul(P[k])) return k; return -Infinity; }
+  function norm(P) { var d = deg(P); return d === -Infinity ? [] : P.slice(0, d + 1); }
+  function add(P, Q) { var R = []; for (var k = 0; k < Math.max(P.length, Q.length); k++) R.push(Fr.add(P[k] || Z, Q[k] || Z)); return norm(R); }
+  function sub(P, Q) { var R = []; for (var k = 0; k < Math.max(P.length, Q.length); k++) R.push(Fr.sub(P[k] || Z, Q[k] || Z)); return norm(R); }
+  function mul(P, Q) { var R = []; for (var i = 0; i < P.length; i++) for (var j = 0; j < Q.length; j++) R[i + j] = Fr.add(R[i + j] || Z, Fr.mul(P[i], Q[j])); for (var k = 0; k < R.length; k++) R[k] = R[k] || Z; return norm(R); }
+  function monome(c, k) { var P = []; for (var i = 0; i < k; i++) P.push(Z); P.push(c); return P; }
+  function lire(texte) {
+    var s = String(texte).replace(/\s+/g, "").replace(/−|–/g, "-").replace(/×|·/g, "*").replace(/,/g, ".").replace(/X/g, "x").replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁴/g, "^4").replace(/⁵/g, "^5");
+    if (!s) throw new Error("polynôme vide");
+    var j = s.match(/\d+\.?\d*|\.\d+|x|[-+*/^()]/g);
+    if (!j || j.join("") !== s) throw new Error("caractère non reconnu (variable : x)");
+    var pos = 0, voir = function () { return j[pos]; };
+    function somme() { var g = produit(); while (voir() === "+" || voir() === "-") { var op = j[pos++], d = produit(); g = op === "+" ? add(g, d) : sub(g, d); } return g; }
+    function produit() {
+      var g = signe();
+      for (;;) {
+        var t = voir();
+        if (t === "*" || t === "/" || (t !== undefined && /^[\d.x(]/.test(t))) {
+          if (t === "*" || t === "/") pos++;
+          var d = signe();
+          if (t === "/") { if (deg(d) > 0) throw new Error("on ne divise pas par un polynôme dans la saisie"); if (deg(d) < 0) throw new Error("division par zéro"); g = norm(g.map(function (c) { return Fr.div(c, d[0]); })); }
+          else g = mul(g, d);
+        } else return g;
+      }
+    }
+    function signe() { if (voir() === "-") { pos++; return sub([], signe()); } if (voir() === "+") { pos++; return signe(); } return puissance(); }
+    function puissance() {
+      var b = atome();
+      if (voir() === "^") { pos++; var e = signe(); if (deg(e) > 0 || (e[0] && e[0].d !== 1) || (e[0] && e[0].n < 0)) throw new Error("exposant entier positif attendu"); var n = e[0] ? e[0].n : 0; if (n > 30) throw new Error("exposant trop grand"); var r = [F(1)]; for (var k = 0; k < n; k++) r = mul(r, b); return r; }
+      return b;
+    }
+    function atome() {
+      var t = j[pos++];
+      if (t === undefined) throw new Error("expression incomplète");
+      if (t === "x") return [Z, F(1)];
+      if (t === "(") { var g = somme(); if (j[pos++] !== ")") throw new Error("parenthèse fermante manquante"); return g; }
+      if (/^[\d.]/.test(t)) return norm([decimal(t)]);
+      throw new Error("« " + t + " » inattendu");
+    }
+    var r = somme(); if (pos < j.length) throw new Error("« " + j[pos] + " » en trop"); return r;
+  }
+
+  // ---------- Écriture ----------
+  function nb(f) { return f.d === 1 ? String(Math.abs(f.n)) : '<span class="frac"><span>' + Math.abs(f.n) + '</span><span>' + f.d + '</span></span>'; }
+  function puiss(k) { return k === 0 ? "" : k === 1 ? "<i>x</i>" : "<i>x</i><sup>" + k + "</sup>"; }
+  function terme(c, k, premier) { // un terme c·x^k, avec son signe
+    var neg = c.n < 0, un = Math.abs(c.n) === c.d && k > 0;
+    return (premier ? (neg ? "−" : "") : (neg ? " − " : " + ")) + (un ? "" : nb(c)) + puiss(k);
+  }
+  function poly(P, cl) {
+    var d = deg(P); if (d < 0) return "0";
+    var s = "", premier = true;
+    for (var k = d; k >= 0; k--) { if (Fr.nul(P[k])) continue; s += (cl && k === d ? '<span class="tete">' : "") + terme(P[k], k, premier) + (cl && k === d ? "</span>" : ""); premier = false; }
+    return s;
+  }
+  function polyTexte(P) { return poly(P).replace(/<span class="frac"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g, "$1/$2").replace(/<sup>(\d+)<\/sup>/g, "^$1").replace(/<[^>]+>/g, ""); }
+  function versCalc(P) {
+    var d = deg(P); if (d < 0) return "0";
+    var s = "";
+    for (var k = d; k >= 0; k--) {
+      var c = P[k]; if (Fr.nul(c)) continue;
+      var abs = F(Math.abs(c.n), c.d), co = abs.d === 1 ? String(abs.n) : "(" + abs.n + "/" + abs.d + ")";
+      var t = k === 0 ? co : (abs.n === abs.d ? "" : co + "*") + "x" + (k > 1 ? "^" + k : "");
+      s += (c.n < 0 ? "-" : s ? "+" : "") + t;
+    }
+    return s;
+  }
+
+  // ---------- Construction des étapes ----------
+  // une étape : { lignes: [{ P, type, tete, annule }], q: Q partiel, nouveau: degré du terme ajouté au quotient, bulle }
+  var A, B, etapes = [], Qf, Rf;
+  function construire() {
+    etapes = [];
+    var dA = deg(A), dB = deg(B), R = A.slice(), Q = [], lignes = [{ P: A, type: "dividende" }];
+    var bt = '<span class="m">' + terme(B[dB], dB, true) + '</span>';
+    if (dA < dB) {
+      etapes.push({ lignes: lignes, q: [], bulle: "deg A = " + dA + " &lt; deg B = " + dB + " : on ne peut pas diviser. Le quotient est <b>0</b> et le reste est <b>A</b> lui-même." });
+      Qf = []; Rf = A; return;
+    }
+    etapes.push({ lignes: lignes.slice(), q: [], bulle: "On pose la division : A à gauche, B dans la potence. deg A = " + dA + ", deg B = " + dB + " : le quotient sera de degré " + (dA - dB) + "." });
+    var garde = 0;
+    while (deg(R) >= dB && garde++ < 40) {
+      var dR = deg(R), c = Fr.div(R[dR], B[dB]), k = dR - dB, m = monome(c, k);
+      // 1. diviser
+      lignes[lignes.length - 1] = { P: R, type: lignes[lignes.length - 1].type, tete: dR };
+      Q = add(Q, m);
+      etapes.push({ lignes: lignes.slice(), q: Q.slice(), nouveau: k, bulle: "<b>Diviser</b> : terme de plus haut degré du reste ÷ terme de plus haut degré de B : <span class='m'>" + terme(R[dR], dR, true) + " ÷ " + terme(B[dB], dB, true) + " = " + terme(c, k, true) + "</span>, qu'on écrit au quotient." });
+      // 2. multiplier (on écrit l'opposé du produit)
+      var prod = mul(B, m), oppose = sub([], prod);
+      lignes[lignes.length - 1] = { P: R, type: lignes[lignes.length - 1].type };
+      lignes.push({ P: oppose, type: "produit" });
+      etapes.push({ lignes: lignes.slice(), q: Q.slice(), bulle: "<b>Multiplier</b> : <span class='m'>(" + poly(B) + ") × " + terme(c, k, true) + " = " + poly(prod) + "</span>. On écrit son <b>opposé</b> en rouge, sous les termes de même degré." });
+      // 3. soustraire
+      var nouveauR = sub(R, prod);
+      lignes.push({ P: nouveauR, type: "reste", annule: dR });
+      etapes.push({ lignes: lignes.slice(), q: Q.slice(), bulle: "<b>Soustraire</b> (additionner l'opposé) : le terme de degré " + dR + " s'annule. Nouveau reste : <span class='m'>" + poly(nouveauR) + "</span> (degré " + (deg(nouveauR) < 0 ? "−∞, reste nul" : deg(nouveauR)) + ")." + (deg(nouveauR) < dB ? " Son degré est inférieur à celui de B : <b>on s'arrête</b>." : " Son degré est encore ≥ " + dB + " : on recommence.") });
+      R = nouveauR;
+    }
+    lignes[lignes.length - 1].type = "reste-final";
+    etapes[etapes.length - 1].lignes = lignes.slice();
+    Qf = Q; Rf = R;
+  }
+
+  // ---------- Affichage ----------
+  var pas = 0, lecture = null;
+  function afficher() {
+    var E = etapes[pas], dA = deg(A), zeros = el("zeros").checked;
+    var h = '<table class="gauche">';
+    E.lignes.forEach(function (l, i) {
+      var cls = (l.type === "produit" ? "produit" : l.type === "reste-final" && pas === etapes.length - 1 ? "reste-final" : "") + (i === E.lignes.length - 1 && pas > 0 && etapes[pas - 1].lignes.length < E.lignes.length ? " nouvelle" : "");
+      h += '<tr class="' + cls + '"><td class="signe">' + (l.type === "produit" ? "" : "") + '</td>';
+      var dL = deg(l.P), premier = true;
+      for (var k = dA; k >= 0; k--) {
+        var c = l.P[k] || Z, txt = "", tcls = "";
+        if (!Fr.nul(c)) { txt = terme(c, k, premier); premier = false; }
+        else if (l.annule === k) { txt = "0"; tcls = "annule"; }
+        else if (zeros && l.type === "dividende" && k < dL) txt = (premier ? "" : " + ") + "0" + puiss(k);
+        if (l.tete === k) tcls = "tete";
+        h += '<td class="' + tcls + '">' + txt + '</td>';
+      }
+      h += '</tr>';
+    });
+    h += '</table>';
+    var dB = deg(B), q = E.q;
+    var qh = deg(q) < 0 ? (pas === etapes.length - 1 ? "0" : "&nbsp;") : "", premierQ = true;
+    for (var k = deg(q); k >= 0; k--) { if (!q[k] || Fr.nul(q[k])) continue; var t = terme(q[k], k, premierQ); premierQ = false; qh += E.nouveau === k ? '<span class="nouveau">' + t + '</span>' : t; }
+    h += '<div class="droite"><div class="diviseur">' + poly(B, E.nouveau !== undefined) + '</div><div class="quotient">' + qh + '</div></div>';
+    el("potence").innerHTML = h;
+    el("bulle").innerHTML = E.bulle;
+    el("precedent").disabled = pas === 0;
+    el("suivant").disabled = pas >= etapes.length - 1;
+    var fini = pas >= etapes.length - 1;
+    el("conclusion").className = "conclusion" + (fini ? " visible" : "");
+    el("conclusion").innerHTML = fini ? conclusion() : "";
+  }
+  function conclusion() {
+    var verif = add(mul(B, Qf), Rf), ok = sub(verif, A).length === 0, dB = deg(B);
+    var s = "Quotient <b>Q(x) = <span class='m'>" + poly(Qf) + "</span></b>, reste <b>R(x) = <span class='m'>" + poly(Rf) + "</span></b>.<br>" +
+      "<span class='m'>" + poly(A) + " = (" + poly(B) + ")(" + poly(Qf) + ")" + (deg(Rf) < 0 ? "" : (Rf[deg(Rf)].n < 0 ? " − " + poly(sub([], Rf)) : " + " + poly(Rf))) + "</span> " + (ok ? "✓ (on le vérifie en développant)" : "✗") +
+      ", avec deg R = " + (deg(Rf) < 0 ? "−∞ (R = 0)" : deg(Rf)) + " &lt; deg B = " + dB + ".";
+    if (deg(Rf) < 0) s += "<br>Le reste est nul : <b>B divise A</b>, et A = B × Q est une factorisation.";
+    if (dB === 1) {
+      var a = Fr.neg(Fr.div(B[0], B[1])), val = Z, p = F(1);
+      for (var k = 0; k < A.length; k++) { val = Fr.add(val, Fr.mul(A[k] || Z, p)); p = Fr.mul(p, a); }
+      s += "<br><b>Théorème du reste</b> : B s'annule en x = " + (a.n < 0 ? "−" : "") + nb(a) + ", et A(" + (a.n < 0 ? "−" : "") + nb(a) + ") = " + (val.n < 0 ? "−" : "") + nb(val) + " : c'est bien le reste." + (Fr.nul(val) ? " Comme A(a) = 0, (x − a) divise A." : "");
+    }
+    return s;
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function majCalcul() {
+    var a = versCalc(A), b = versCalc(B), lignes = ["division(" + a + "," + b + ",detail)", "quotienteuclidien(" + a + "," + b + ")", "resteeuclidien(" + a + "," + b + ")"];
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Commandes ----------
+  function preparer() {
+    lire_(false);
+    try {
+      A = lire(el("polA").value); B = lire(el("polB").value);
+      if (deg(B) < 0) throw new Error("le diviseur B ne peut pas être nul");
+      if (deg(A) < 0) throw new Error("le dividende est nul : quotient et reste sont nuls");
+      el("polA").classList.remove("erreur"); el("polB").classList.remove("erreur"); el("message").textContent = "";
+    } catch (e) { el("polA").classList.add("erreur"); el("polB").classList.add("erreur"); el("message").textContent = "Polynôme non compris : " + e.message; return; }
+    construire(); pas = 0; afficher(); majCalcul();
+  }
+  function avancer() { if (pas < etapes.length - 1) { pas++; afficher(); return true; } return false; }
+  function lire_(oui) {
+    if (lecture) { clearInterval(lecture); lecture = null; }
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) { if (pas >= etapes.length - 1) { pas = 0; afficher(); } lecture = setInterval(function () { if (!avancer()) lire_(false); }, 2300); }
+  }
+  el("suivant").addEventListener("click", function () { lire_(false); avancer(); });
+  el("precedent").addEventListener("click", function () { lire_(false); if (pas > 0) { pas--; afficher(); } });
+  el("recommencer").addEventListener("click", function () { lire_(false); pas = 0; afficher(); });
+  el("lecture").addEventListener("click", function () { lire_(!lecture); });
+  el("zeros").addEventListener("change", function () { if (etapes.length) afficher(); });
+  el("exemple").addEventListener("change", function () { if (!this.value) { el("polA").focus(); return; } var p = this.value.split("|"); el("polA").value = p[0]; el("polB").value = p[1]; preparer(); });
+  ["polA", "polB"].forEach(function (id) {
+    el(id).addEventListener("change", function () { el("exemple").value = ""; preparer(); });
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { el("exemple").value = ""; preparer(); } });
+  });
+
+  // Paramètres d'adresse : division-polynomes.html?a=x^3+2x+1&b=x+2 (lecture=1 : lecture automatique, zeros=1)
+  var brut = function (nom) { var m = new RegExp("[?&]" + nom + "=([^&]*)").exec(location.search); if (!m) return null; try { return decodeURIComponent(m[1]); } catch (e) { return null; } };
+  if (brut("a") && brut("b")) { el("polA").value = brut("a"); el("polB").value = brut("b"); el("exemple").value = ""; }
+  if (brut("zeros") === "1") el("zeros").checked = true;
+  preparer();
+  if (brut("lecture") === "1") lire_(true);
+})();
+</script>
+</body>
+</html>

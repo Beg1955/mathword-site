@@ -1,0 +1,17 @@
+<!-- {"titre": "Equations", "titre_page": "", "description": "", "date": "2025-04-05", "modifie": "2025-09-11", "ancienne_adresse": "/equations/"} -->
+<figure class="illustration"><img src="/medias/2025/04/Gemini_Generated_Image_u7xa8yu7xa8yu7xa.webp" alt="" loading="lazy"></figure>
+<p>Le titre l’annonce : il va être questions d’équations dans cette page.</p><p>Vous pourrez voir dans la vidéo ci-dessous quelques aspects de la résolution d’équations dans Wordmat quand on utilise le moteur de calcul formel Maxima. </p><p>On pourra y découvrir de vraies difficultés liées au fonctionnement de Maxima, mais aussi de belles perspectives de personnalisation, uniquement possible avec Maxima.</p>
+<div class="video" data-youtube="YJERTZGp41Q"></div>
+<p>Que propose GeoGebra pour la résolution d’équation ? La commande ALT + L fonctionne toujours. Et l’on peut choisir de faire afficher les solutions complexes ou pas.</p>
+<div class="formules">\[x^3-2=0\]\[\Updownarrow\quad \color{gray}{\textit{The equation is solved for }}\,\color{gray}{x}\,\color{gray}{\textit{ by WordMath.}}\]\[x^3-2=0\]\[x=\sqrt[3]{2}\]\[\Updownarrow\quad \color{gray}{\textit{The equation is solved for }}\,\color{gray}{x}\,\color{gray}{\textit{ by WordMath.}}\]\[x^3-2=0\]\[x=\sqrt[3]{2}\left(\frac{\mathrm{i}}{2}\sqrt{3}-\frac{1}{2}\right),\ x=\sqrt[3]{2}\left(\frac{-\mathrm{i}}{2}\sqrt{3}-\frac{1}{2}\right),\ x=\sqrt[3]{2}\]</div>
+<p>Comme avec Maxima, la fonction Solve dans Wormat ne fonctionne pas directement avec le signe « = ». Pour utiliser ALT + B il faut supprimer ce signe. Remarquons que le calcul ci-dessous a été effectué après avoir coché l’option « nombres complexes »</p>
+<div class="formules">\[\mathit{solve}(x^3=2,x)=\]\[\mathit{solve}(x^3-2,x)=\left\{x=\sqrt[3]{2}\right\}\]</div>
+<p>Avec le signe « = », il faut de façon surprenante, utiliser la commande Maxima. On obtient un résultat qui ne tient pas compte, cette fois encore, du fait que l’option « nombres complexes » est cochée.</p>
+<div class="formules">\[\mathit{solve}(x^3=2,x)\]\[\mathit{solve}(x^3=2,x)\]\[\left\{x=\sqrt[3]{2}\right\}\]</div>
+<p>GeoGebra possède une autre fonction pour résoudre les équations « solutions ». Les mêmes contraintes vues plus haut sont encore valables ici.</p>
+<div class="formules">\[\mathit{solutions}(x^3-2,x)=\left\{\sqrt[3]{2}\right\}\]</div>
+<p>Solve ne rend pas les solutions complexes. Alors que faut-il faire pour les obtenir ?</p><p>GeoGebra dispose des commande csolve et csolutions avec les mêmes contraintes que celles vues au-dessus;</p>
+<div class="formules">\[\mathit{Csolve}(x^3-2,x)=\left\{x=\sqrt[3]{2}\left(\frac{\mathrm{i}}{2}\sqrt{3}-\frac{1}{2}\right),\ x=\sqrt[3]{2}\left(\frac{-\mathrm{i}}{2}\sqrt{3}-\frac{1}{2}\right),\ x=\sqrt[3]{2}\right\}\]\[\mathit{Csolutions}(x^3-2,x)=\left\{\frac{\dfrac{\sqrt[3]{2}(\mathrm{i}\cdot\sqrt{3}-1)}{2},\ \sqrt[3]{2}(-\mathrm{i}\cdot\sqrt{3}-1)}{2},\ \sqrt[3]{2}\right\}\]</div>
+<p>Dans la vidéo, vous avez pu voir une macro Maxima personnalisée, qui permet d’obtenir les solutions réelles d’une équation dans un intervalle donné.</p><p>GeoGebra permet de choisir certaines solutions à une équation sans toutefois être aussi précis que la macro présentée.</p>
+<div class="formules">\[\mathit{solve}\big((x^2-1)(x+2),x\big)=\left\{x=-2,x=-1,x=1\right\}\]\[\mathit{solve}\big((x^2-1)(x+2),x,x\gt 0\big)=\left\{x=1\right\}\]</div>
+<p class="bouton-lien"><a class="bouton plein" href="/plan-du-site/">Retour au plan du site</a></p>

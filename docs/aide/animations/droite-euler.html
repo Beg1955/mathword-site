@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — la droite d'Euler</title>
+<meta name="description" content="Animation interactive : centre de gravité, orthocentre et centre du cercle circonscrit d'un triangle, leur alignement sur la droite d'Euler, la relation OH = 3 OG, sa démonstration par une homothétie et le cercle d'Euler.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 140px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; cursor: default; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.explication p { margin: 0 0 6px; } .explication p:last-child { margin-bottom: 0; }
+.c-g { color: var(--vert); font-weight: 600; } .c-h { color: var(--rouge); font-weight: 600; } .c-o { color: var(--violet); font-weight: 600; }
+.c-e { color: var(--orange); font-weight: 600; } .c-n { color: var(--bleu); font-weight: 600; }
+.vec { position: relative; display: inline-block; padding-top: .3em; line-height: 1; }
+.vec::before { content: ""; position: absolute; left: 1px; right: 3px; top: .12em; border-top: 1.4px solid currentColor; }
+.vec::after { content: ""; position: absolute; right: 1px; top: -.03em; border: solid currentColor; border-width: 1.4px 1.4px 0 0; width: .28em; height: .28em; transform: rotate(45deg); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.astuce { color: var(--doux); font-size: .85rem; margin: 6px 0 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>La droite d'Euler</h1>
+  <p class="sous-titre">Le centre de gravité, l'orthocentre et le centre du cercle circonscrit d'un triangle sont toujours alignés.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Centre de gravité<span>les médianes</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Orthocentre<span>les hauteurs</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Cercle circonscrit<span>les médiatrices</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Droite d'Euler<span><i class="vec">OH</i> = 3 <i class="vec">OG</i></span></button>
+    <button type="button" data-etape="5" aria-pressed="false">5. Pourquoi ?<span>une homothétie</span></button>
+    <button type="button" data-etape="6" aria-pressed="false">6. Cercle d'Euler<span>les neuf points</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="600" aria-label="Triangle ABC, ses points remarquables et la droite d'Euler"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="modele">Triangle</label>
+      <select id="modele">
+        <option value="-5,-3;7,-3;-2,5">acutangle (quelconque)</option>
+        <option value="4,-6;2,4;0,1">obtusangle</option>
+        <option value="-4,-3;6,-3;-4,4">rectangle en A</option>
+        <option value="-5,-3;5,-3;0,6">isocèle en C</option>
+        <option value="-4,-3;4,-3;0,4">presque équilatéral</option>
+        <option value="">— personnalisé —</option>
+      </select>
+    </div>
+    <div>
+      <label for="sommets">Sommets A ; B ; C (x,y)</label>
+      <input type="text" id="sommets" spellcheck="false" autocomplete="off" placeholder="-5,-3 ; 7,-3 ; -2,5">
+      <div class="message" id="message"></div>
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+      <button type="button" id="recadrer" class="second" title="Adapter le cadre au triangle">⤢</button>
+    </div>
+  </div>
+  <p class="astuce">Faites glisser les sommets A, B, C : ils s'accrochent aux points à coordonnées entières, et tous les calculs restent exacts.</p>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var toile = el("toile"), ctx = toile.getContext("2d");
+  var W = toile.width, H = toile.height;
+  var COUL = { bleu: "#2a5db0", vert: "#2a7f6f", rouge: "#c0392b", orange: "#d9822b", violet: "#7a4bb0", gris: "#888" };
+
+  // ---------- Fractions exactes ----------
+  function pgcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a; }
+  function F(n, d) {
+    if (d === undefined) d = 1;
+    if (!d) throw new Error("division par zéro");
+    if (d < 0) { n = -n; d = -d; }
+    var g = pgcd(n, d) || 1;
+    return { n: n / g, d: d / g };
+  }
+  var Q = {
+    add: function (a, b) { return F(a.n * b.d + b.n * a.d, a.d * b.d); },
+    sub: function (a, b) { return F(a.n * b.d - b.n * a.d, a.d * b.d); },
+    mul: function (a, b) { return F(a.n * b.n, a.d * b.d); },
+    div: function (a, b) { return F(a.n * b.d, a.d * b.n); },
+    neg: function (a) { return F(-a.n, a.d); },
+    eq: function (a, b) { return a.n === b.n && a.d === b.d; },
+    sgn: function (a) { return a.n > 0 ? 1 : a.n < 0 ? -1 : 0; },
+    val: function (a) { return a.n / a.d; },
+    calc: function (a) { return a.d === 1 ? String(a.n) : a.n + "/" + a.d; },
+    txt: function (a) { return Q.calc(a).replace(/-/g, "−"); }
+  };
+  function lireNombre(s) {
+    s = s.replace(/−/g, "-");
+    var m = /^(-?)(\d+)\/(\d+)$/.exec(s);
+    if (m) return F((m[1] ? -1 : 1) * +m[2], +m[3]);
+    m = /^(-?)(\d*)(?:\.(\d+))?$/.exec(s);
+    if (!m || (!m[2] && !m[3])) throw new Error("« " + s + " » n'est pas un nombre");
+    var dec = m[3] || "", p = Math.pow(10, dec.length);
+    if (dec.length > 4) throw new Error("au plus 4 décimales");
+    return F((m[1] ? -1 : 1) * (+(m[2] || "0") * p + +(dec || "0")), p);
+  }
+  // points exacts [x, y] (fractions)
+  var P = {
+    add: function (u, v) { return [Q.add(u[0], v[0]), Q.add(u[1], v[1])]; },
+    sub: function (u, v) { return [Q.sub(u[0], v[0]), Q.sub(u[1], v[1])]; },
+    sc: function (k, u) { return [Q.mul(k, u[0]), Q.mul(k, u[1])]; },
+    eq: function (u, v) { return Q.eq(u[0], v[0]) && Q.eq(u[1], v[1]); },
+    dot: function (u, v) { return Q.add(Q.mul(u[0], v[0]), Q.mul(u[1], v[1])); },
+    calc: function (u) { return "[" + Q.calc(u[0]) + "," + Q.calc(u[1]) + "]"; },
+    txt: function (u) { return "(" + Q.txt(u[0]) + " ; " + Q.txt(u[1]) + ")"; },
+    vtxt: function (u) { return "(" + Q.txt(u[0]) + " ; " + Q.txt(u[1]) + ")"; },
+    fl: function (u) { return { x: Q.val(u[0]), y: Q.val(u[1]) }; }
+  };
+
+  // ---------- État ----------
+  var etat = {
+    S: null,          // sommets exacts [A, B, C]
+    etape: 1,
+    t: 1,             // avancement de l'animation de l'étape (0 → 1)
+    lecture: false,
+    vue: { cx: 0, cy: 0, s: 40 },
+    geo: null
+  };
+  var NOMS = ["A", "B", "C"];
+
+  // ---------- Géométrie exacte ----------
+  function calculer() {
+    var A = etat.S[0], B = etat.S[1], C = etat.S[2];
+    var x = function (p) { return p[0]; }, y = function (p) { return p[1]; };
+    var D = Q.mul(F(2), Q.add(Q.add(
+      Q.mul(x(A), Q.sub(y(B), y(C))),
+      Q.mul(x(B), Q.sub(y(C), y(A)))),
+      Q.mul(x(C), Q.sub(y(A), y(B)))));
+    if (!D.n) return null; // triangle aplati
+    var n2 = function (p) { return Q.add(Q.mul(x(p), x(p)), Q.mul(y(p), y(p))); };
+    var sA = n2(A), sB = n2(B), sC = n2(C);
+    var Ox = Q.div(Q.add(Q.add(Q.mul(sA, Q.sub(y(B), y(C))), Q.mul(sB, Q.sub(y(C), y(A)))), Q.mul(sC, Q.sub(y(A), y(B)))), D);
+    var Oy = Q.div(Q.add(Q.add(Q.mul(sA, Q.sub(x(C), x(B))), Q.mul(sB, Q.sub(x(A), x(C)))), Q.mul(sC, Q.sub(x(B), x(A)))), D);
+    var O = [Ox, Oy];
+    var somme = P.add(P.add(A, B), C);
+    var G = P.sc(F(1, 3), somme);
+    var Hh = P.sub(somme, P.sc(F(2), O));          // OH⃗ = OA⃗ + OB⃗ + OC⃗
+    var N = P.sc(F(1, 2), P.add(O, Hh));
+    var OA = P.sub(A, O), R2 = P.dot(OA, OA);
+    // nature du triangle (angles)
+    var angles = [[A, B, C], [B, C, A], [C, A, B]].map(function (t) { return Q.sgn(P.dot(P.sub(t[1], t[0]), P.sub(t[2], t[0]))); });
+    var cotes = [P.sub(C, B), P.sub(A, C), P.sub(B, A)].map(function (v) { return P.dot(v, v); }); // a², b², c²
+    // droite d'Euler : a x + b y + c = 0 à coefficients entiers
+    var droite = null;
+    if (!P.eq(O, Hh)) {
+      var a = Q.sub(Hh[1], O[1]), b = Q.sub(O[0], Hh[0]);
+      var c = Q.neg(Q.add(Q.mul(a, O[0]), Q.mul(b, O[1])));
+      var L = [a.d, b.d, c.d].reduce(function (m, d) { return m / pgcd(m, d) * d; }, 1);
+      var e = [a, b, c].map(function (q) { return q.n * (L / q.d); });
+      var g = e.reduce(function (m, v) { return pgcd(m, v); }, 0) || 1;
+      e = e.map(function (v) { return v / g; });
+      if (e[0] < 0 || (e[0] === 0 && e[1] < 0)) e = e.map(function (v) { return -v; });
+      droite = e;
+    }
+    return { A: A, B: B, C: C, G: G, H: Hh, O: O, N: N, R2: R2, angles: angles, cotes: cotes, droite: droite };
+  }
+
+  function equation(e) {
+    var termes = [[e[0], "x"], [e[1], "y"], [e[2], ""]], s = "";
+    termes.forEach(function (t) {
+      var k = t[0]; if (!k) return;
+      var abs = Math.abs(k), corps = t[1] ? (abs === 1 ? t[1] : abs + t[1]) : String(abs);
+      s += s ? (k < 0 ? " − " : " + ") + corps : (k < 0 ? "−" : "") + corps;
+    });
+    return s + " = 0";
+  }
+
+  // ---------- Coordonnées écran ----------
+  function px(p) { var v = etat.vue; return { x: W / 2 + (p.x - v.cx) * v.s, y: H / 2 - (p.y - v.cy) * v.s }; }
+  function unites(q) { var v = etat.vue; return { x: v.cx + (q.x - W / 2) / v.s, y: v.cy - (q.y - H / 2) / v.s }; }
+  function recadrer() {
+    var g = etat.geo, pts = etat.S.map(P.fl);
+    if (g) { pts.push(P.fl(g.H), P.fl(g.O)); }
+    var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var s = Math.min((W - 110) / Math.max(x1 - x0, 1), (H - 110) / Math.max(y1 - y0, 1));
+    etat.vue = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(6, Math.min(60, s)) };
+  }
+
+  // ---------- Outils vectoriels (flottants) ----------
+  var V = {
+    add: function (u, v) { return { x: u.x + v.x, y: u.y + v.y }; },
+    sub: function (u, v) { return { x: u.x - v.x, y: u.y - v.y }; },
+    sc: function (k, u) { return { x: k * u.x, y: k * u.y }; },
+    mil: function (u, v) { return { x: (u.x + v.x) / 2, y: (u.y + v.y) / 2 }; },
+    lin: function (u, v, k) { return { x: u.x + (v.x - u.x) * k, y: u.y + (v.y - u.y) * k }; },
+    n: function (u) { return Math.hypot(u.x, u.y); },
+    u: function (u) { var n = Math.hypot(u.x, u.y) || 1; return { x: u.x / n, y: u.y / n }; },
+    perp: function (u) { return { x: -u.y, y: u.x }; },
+    proj: function (p, a, b) { var d = V.sub(b, a), k = ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / (d.x * d.x + d.y * d.y); return V.lin(a, b, k); }
+  };
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+  function lisse(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  // ---------- Dessin ----------
+  function trait(p, q, coul, ep, pointille, alpha) {
+    var a = px(p), b = px(q);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = coul; ctx.lineWidth = ep || 1.5; ctx.setLineDash(pointille ? [6, 5] : []);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+  }
+  function droiteInf(p, dir, coul, ep, pointille, alpha) {
+    var d = V.u(dir), L = 4000 / etat.vue.s;
+    trait(V.add(p, V.sc(-L, d)), V.add(p, V.sc(L, d)), coul, ep, pointille, alpha);
+  }
+  function texte(s, q, coul, taille, gras) {
+    ctx.save(); ctx.font = (gras ? "600 " : "") + (taille || 15) + "px system-ui, 'Segoe UI', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.strokeText(s, q.x, q.y);
+    ctx.fillStyle = coul; ctx.fillText(s, q.x, q.y); ctx.restore();
+  }
+  function point(p, coul, nom, dx, dy, alpha, rayon) {
+    var a = px(p);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.fillStyle = coul; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(a.x, a.y, rayon || 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) texte(nom, { x: a.x + (dx || 12), y: a.y + (dy || -12) }, coul, 16, true);
+    ctx.restore();
+  }
+  function fleche(p, q, coul, decalage, alpha) {
+    var a = px(p), b = px(q), d = { x: b.x - a.x, y: b.y - a.y }, n = Math.hypot(d.x, d.y);
+    if (n < 2) return;
+    var u = { x: d.x / n, y: d.y / n }, o = { x: -u.y * (decalage || 0), y: u.x * (decalage || 0) };
+    a = { x: a.x + o.x, y: a.y + o.y }; b = { x: b.x + o.x, y: b.y + o.y };
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = coul; ctx.fillStyle = coul; ctx.lineWidth = 2.5;
+    var t = Math.min(11, n * 0.45);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x - u.x * t * 0.8, b.y - u.y * t * 0.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - u.x * t - u.y * t * 0.45, b.y - u.y * t + u.x * t * 0.45);
+    ctx.lineTo(b.x - u.x * t + u.y * t * 0.45, b.y - u.y * t - u.x * t * 0.45);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  // angle droit au point f, entre la direction u (unités) et la direction v (unités)
+  function angleDroit(f, u, v, coul, alpha) {
+    var a = px(f), k = 9;
+    var uu = V.u({ x: u.x, y: -u.y }), vv = V.u({ x: v.x, y: -v.y });
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = coul; ctx.lineWidth = 1.2; ctx.beginPath();
+    ctx.moveTo(a.x + uu.x * k, a.y + uu.y * k);
+    ctx.lineTo(a.x + uu.x * k + vv.x * k, a.y + uu.y * k + vv.y * k);
+    ctx.lineTo(a.x + vv.x * k, a.y + vv.y * k); ctx.stroke(); ctx.restore();
+  }
+  function cercle(c, r, coul, ep, fraction, debut, alpha, pointille) {
+    var a = px(c), R = r * etat.vue.s;
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.strokeStyle = coul; ctx.lineWidth = ep || 1.8; ctx.setLineDash(pointille ? [6, 5] : []);
+    var d = debut || 0, f = fraction === undefined ? 1 : fraction;
+    ctx.beginPath(); ctx.arc(a.x, a.y, R, d, d - 2 * Math.PI * f, true); ctx.stroke(); ctx.restore();
+  }
+  function grille() {
+    var v = etat.vue, s = v.s;
+    var pas = s >= 22 ? 1 : s >= 10 ? 2 : 5;
+    var g = unites({ x: 0, y: H }), d = unites({ x: W, y: 0 });
+    ctx.save(); ctx.lineWidth = 1;
+    for (var x = Math.ceil(g.x); x <= d.x; x++) {
+      var X = px({ x: x, y: 0 }).x;
+      ctx.strokeStyle = x === 0 ? "#9aa5b8" : (x % pas ? "#f3f5f9" : "#e3e8f0");
+      ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke();
+    }
+    for (var y = Math.ceil(g.y); y <= d.y; y++) {
+      var Y = px({ x: 0, y: y }).y;
+      ctx.strokeStyle = y === 0 ? "#9aa5b8" : (y % pas ? "#f3f5f9" : "#e3e8f0");
+      ctx.beginPath(); ctx.moveTo(0, Y); ctx.lineTo(W, Y); ctx.stroke();
+    }
+    ctx.fillStyle = "#8a94a6"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var o = px({ x: 0, y: 0 }), ly = clamp(o.y + 3, 2, H - 14), lx = clamp(o.x - 4, 14, W - 2);
+    for (x = Math.ceil(g.x / pas) * pas; x <= d.x; x += pas) if (x) ctx.fillText(x, px({ x: x, y: 0 }).x, ly);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (y = Math.ceil(g.y / pas) * pas; y <= d.y; y += pas) if (y) ctx.fillText(y, lx, px({ x: 0, y: y }).y);
+    ctx.restore();
+  }
+
+  // éléments flottants de la figure
+  function figure() {
+    var g = etat.geo, S = etat.S.map(P.fl);
+    var f = { S: S, M: [], pied: [], milH: [] };
+    for (var i = 0; i < 3; i++) {
+      var b = S[(i + 1) % 3], c = S[(i + 2) % 3];
+      f.M.push(V.mil(b, c));                 // milieu du côté opposé
+      f.pied.push(V.proj(S[i], b, c));       // pied de la hauteur
+    }
+    if (g) {
+      f.G = P.fl(g.G); f.H = P.fl(g.H); f.O = P.fl(g.O); f.N = P.fl(g.N); f.R = Math.sqrt(Q.val(g.R2));
+      for (i = 0; i < 3; i++) f.milH.push(V.mil(S[i], f.H));
+    }
+    return f;
+  }
+  function triangle(f, alpha, coul) {
+    var a = f.S.map(px);
+    ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.fillStyle = "rgba(42,93,176,.07)"; ctx.strokeStyle = coul || COUL.bleu; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(a[0].x, a[0].y); ctx.lineTo(a[1].x, a[1].y); ctx.lineTo(a[2].x, a[2].y); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  function sommets(f) {
+    var c = f.G || V.sc(1 / 3, V.add(V.add(f.S[0], f.S[1]), f.S[2]));
+    f.S.forEach(function (s, i) {
+      var d = V.u(V.sub(px(s), px(c))); if (!isFinite(d.x)) d = { x: 0, y: -1 };
+      point(s, COUL.bleu, NOMS[i], d.x * 17, d.y * 17, 1, 6);
+    });
+  }
+  // sorties d'un segment du côté : prolongement pointillé si le pied est hors du côté
+  function prolongerCote(i, f, alpha) {
+    var b = f.S[(i + 1) % 3], c = f.S[(i + 2) % 3], p = f.pied[i];
+    var d = V.sub(c, b), k = ((p.x - b.x) * d.x + (p.y - b.y) * d.y) / (d.x * d.x + d.y * d.y);
+    if (k < -1e-9) trait(b, p, COUL.gris, 1.2, true, alpha);
+    else if (k > 1 + 1e-9) trait(c, p, COUL.gris, 1.2, true, alpha);
+  }
+  function hauteurs(f, t, alpha, avecH) {
+    for (var i = 0; i < 3; i++) {
+      var p = t === undefined ? 1 : lisse(seg(t, i * 0.18, i * 0.18 + 0.45));
+      if (p <= 0) continue;
+      var s = f.S[i], pied = f.pied[i];
+      prolongerCote(i, f, (alpha || 1) * p);
+      if (V.n(V.sub(s, pied)) > 1e-9) trait(s, V.lin(s, pied, p), COUL.rouge, 2, false, alpha);
+      if (p >= 1) {
+        var b = f.S[(i + 1) % 3], c = f.S[(i + 2) % 3];
+        var cote = V.n(V.sub(b, pied)) > V.n(V.sub(c, pied)) ? V.sub(b, pied) : V.sub(c, pied);
+        if (V.n(V.sub(s, pied)) > 1e-9) angleDroit(pied, cote, V.sub(s, pied), COUL.rouge, alpha);
+        if (avecH && f.H) { // prolongement jusqu'à H si H n'est pas sur le segment [sommet, pied]
+          var d = V.sub(pied, s), L2 = d.x * d.x + d.y * d.y, k = L2 ? ((f.H.x - s.x) * d.x + (f.H.y - s.y) * d.y) / L2 : 0;
+          if (k < -1e-9) trait(s, f.H, COUL.rouge, 1.3, true, alpha);
+          else if (k > 1 + 1e-9) trait(pied, f.H, COUL.rouge, 1.3, true, alpha);
+        }
+      }
+    }
+  }
+  function medianes(f, t, alpha) {
+    for (var i = 0; i < 3; i++) {
+      var p = t === undefined ? 1 : lisse(seg(t, i * 0.18, i * 0.18 + 0.45));
+      if (p <= 0) continue;
+      trait(f.S[i], V.lin(f.S[i], f.M[i], p), COUL.vert, 2, false, alpha);
+      if (p >= 1 && (alpha === undefined || alpha > 0.5)) point(f.M[i], COUL.vert, NOMS[i] + "′", 0, 15, alpha, 3.5);
+    }
+  }
+  function mediatrices(f, t, alpha, pointille) {
+    for (var i = 0; i < 3; i++) {
+      var p = t === undefined ? 1 : lisse(seg(t, i * 0.15, i * 0.15 + 0.4));
+      if (p <= 0) continue;
+      var m = f.M[i], b = f.S[(i + 1) % 3], c = f.S[(i + 2) % 3];
+      var n = V.u(V.perp(V.sub(c, b)));
+      var L = ((f.O ? V.n(V.sub(f.O, m)) : 0) + 80 / etat.vue.s) * p;
+      trait(V.add(m, V.sc(-L, n)), V.add(m, V.sc(L, n)), COUL.violet, 1.8, pointille, alpha);
+      if (p >= 1 && !pointille) angleDroit(m, V.sub(c, m), n, COUL.violet, alpha);
+    }
+  }
+
+  function dessiner() {
+    ctx.clearRect(0, 0, W, H);
+    grille();
+    var f = figure(), g = etat.geo, t = etat.t, e = etat.etape;
+    if (!g) { triangle(f); sommets(f); return; }
+    var dirE = g.droite ? V.sub(f.H, f.O) : null;
+
+    if (e === 1) {
+      triangle(f); medianes(f, t);
+      var a = seg(t, 0.8, 1);
+      if (a > 0) point(f.G, COUL.vert, "G", 13, -13, a, 5.5);
+    } else if (e === 2) {
+      triangle(f); hauteurs(f, t, 1, t >= 0.8);
+      a = seg(t, 0.8, 1);
+      if (a > 0) point(f.H, COUL.rouge, "H", 13, -13, a, 5.5);
+    } else if (e === 3) {
+      triangle(f); mediatrices(f, seg(t, 0, 0.6));
+      var c = seg(t, 0.55, 1);
+      if (c > 0) {
+        var ang = Math.atan2(-(f.S[0].y - f.O.y), f.S[0].x - f.O.x);
+        cercle(f.O, f.R, COUL.violet, 2, lisse(c), ang);
+        point(f.O, COUL.violet, "O", -13, 14, 1, 5.5);
+      }
+    } else if (e === 4) {
+      cercle(f.O, f.R, COUL.violet, 1.5, 1, 0, 0.22);
+      triangle(f);
+      medianes(f, undefined, 0.16); hauteurs(f, undefined, 0.16, true); mediatrices(f, undefined, 0.16);
+      if (dirE) droiteInf(f.O, dirE, COUL.orange, 2.5, false, lisse(seg(t, 0, 0.3)));
+      if (dirE) {
+        var vOG = V.sub(f.G, f.O);
+        for (var k = 0; k < 3; k++) {
+          var q = lisse(seg(t, 0.32 + 0.16 * k, 0.48 + 0.16 * k));
+          if (q > 0) fleche(V.add(f.O, V.sc(k, vOG)), V.add(f.O, V.sc(k + q, vOG)), COUL.orange, 0);
+        }
+        var r = lisse(seg(t, 0.84, 1));
+        if (r > 0) fleche(f.O, V.lin(f.O, f.H, r), COUL.rouge, 15);
+      }
+      point(f.O, COUL.violet, "O", -13, 14, 1, 5.5);
+      point(f.G, COUL.vert, "G", 2, -16, 1, 5.5);
+      point(f.H, COUL.rouge, "H", 13, -13, 1, 5.5);
+    } else if (e === 5) {
+      var lam = 1 - 1.5 * lisse(seg(t, 0.12, 0.88));
+      if (dirE) droiteInf(f.O, dirE, COUL.orange, 2, false, 0.35);
+      mediatrices(f, undefined, 0.75, true);
+      triangle(f, 0.45); hauteurs(f, undefined, 0.3, true);
+      var img = f.S.map(function (s) { return V.add(f.G, V.sc(lam, V.sub(s, f.G))); });
+      // rayons de l'homothétie
+      f.S.forEach(function (s) { droiteInf(f.G, V.sub(s, f.G), COUL.gris, 1, true, 0.35); });
+      var ip = img.map(px);
+      ctx.save(); ctx.strokeStyle = COUL.orange; ctx.lineWidth = 2.4; ctx.fillStyle = "rgba(217,130,43,.08)";
+      ctx.beginPath(); ctx.moveTo(ip[0].x, ip[0].y); ctx.lineTo(ip[1].x, ip[1].y); ctx.lineTo(ip[2].x, ip[2].y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      for (var i = 0; i < 3; i++) {
+        // hauteur de l'image : même direction que la hauteur de ABC
+        var dirH = V.perp(V.sub(f.S[(i + 2) % 3], f.S[(i + 1) % 3]));
+        droiteInf(img[i], dirH, COUL.rouge, 1.6, false, 0.85);
+        point(img[i], COUL.orange, "h(" + NOMS[i] + ")", 0, -15, 1, 4);
+      }
+      var hH = V.add(f.G, V.sc(lam, V.sub(f.H, f.G)));
+      point(f.O, COUL.violet, "O", -13, 14, 1, 5.5);
+      point(f.H, COUL.rouge, "H", 13, -13, 0.6, 5);
+      point(hH, COUL.rouge, "h(H)", 18, 14, 1, 5.5);
+      point(f.G, COUL.vert, "G", 2, -16, 1, 5.5);
+      sommets(f);
+      return;
+    } else if (e === 6) {
+      cercle(f.O, f.R, COUL.violet, 1.5, 1, 0, 0.25);
+      triangle(f);
+      hauteurs(f, undefined, 0.22, true);
+      if (dirE) droiteInf(f.O, dirE, COUL.orange, 1.8, false, 0.4);
+      var a1 = seg(t, 0, 0.18), a2 = seg(t, 0.18, 0.36), a3 = seg(t, 0.36, 0.54), c6 = seg(t, 0.56, 1);
+      for (i = 0; i < 3; i++) {
+        if (a3 > 0) trait(f.S[i], f.H, COUL.orange, 1, true, 0.5 * a3);
+        if (a1 > 0) point(f.M[i], COUL.vert, NOMS[i] + "′", 0, 15, a1, 5);
+        if (a2 > 0) point(f.pied[i], COUL.rouge, "", 0, 0, a2, 5);
+        if (a3 > 0) point(f.milH[i], COUL.orange, "", 0, 0, a3, 5);
+      }
+      if (c6 > 0) {
+        var ang6 = Math.atan2(-(f.M[0].y - f.N.y), f.M[0].x - f.N.x);
+        cercle(f.N, f.R / 2, COUL.bleu, 2.4, lisse(c6), ang6);
+        point(f.N, COUL.bleu, "N", 13, 14, c6, 5);
+      }
+      point(f.O, COUL.violet, "O", -13, 14, 0.8, 4.5);
+      point(f.H, COUL.rouge, "H", 13, -13, 0.8, 4.5);
+    }
+    sommets(f);
+  }
+
+  // ---------- Textes ----------
+  function sommetAngle(g, signe) { for (var i = 0; i < 3; i++) if (g.angles[i] === signe) return NOMS[i]; return null; }
+  function isocele(g) {
+    var c = g.cotes, n = ["A", "B", "C"];
+    for (var i = 0; i < 3; i++) if (Q.eq(c[(i + 1) % 3], c[(i + 2) % 3])) return n[i];
+    return null;
+  }
+  function racine(q) { // √q en écriture simple si possible
+    var v = Q.val(q), r = Math.sqrt(v), rn = Math.round(Math.sqrt(q.n)), rd = Math.round(Math.sqrt(q.d));
+    if (rn * rn === q.n && rd * rd === q.d) return Q.txt(F(rn, rd));
+    return "√(" + Q.txt(q) + ") ≈ " + r.toFixed(3).replace(".", ",");
+  }
+  function expliquer() {
+    var g = etat.geo, e = etat.etape, x = el("explication");
+    if (!g) { x.innerHTML = "<p>Les trois points sont alignés : ce n'est pas un vrai triangle. Déplacez un sommet.</p>"; return; }
+    var obtus = sommetAngle(g, -1), droit = sommetAngle(g, 0), iso = isocele(g);
+    var OG = P.sub(g.G, g.O), OH = P.sub(g.H, g.O), s = "";
+    if (e === 1) {
+      s = "<p>Une <b>médiane</b> joint un sommet au milieu du côté opposé. Les trois médianes sont concourantes en <span class=\"c-g\">G</span>, le <b>centre de gravité</b> (ou isobarycentre) du triangle.</p>" +
+        "<p>G est situé aux deux tiers de chaque médiane en partant du sommet : AG⃗ = ⅔ AA′⃗. Ses coordonnées sont les moyennes de celles des sommets : <span class=\"c-g\">G" + P.txt(g.G) + "</span>.</p>";
+    } else if (e === 2) {
+      s = "<p>Une <b>hauteur</b> passe par un sommet et est perpendiculaire au côté opposé. Les trois hauteurs sont concourantes en <span class=\"c-h\">H</span>, l'<b>orthocentre</b> : <span class=\"c-h\">H" + P.txt(g.H) + "</span>.</p>";
+      if (droit) s += "<p>Le triangle est rectangle en " + droit + " : deux hauteurs sont des côtés, et l'orthocentre est le sommet " + droit + " lui-même.</p>";
+      else if (obtus) s += "<p>L'angle en " + obtus + " est obtus : les pieds de deux hauteurs tombent sur les prolongements des côtés, et H est à l'extérieur du triangle.</p>";
+      else s += "<p>Le triangle a ses trois angles aigus : H est à l'intérieur du triangle.</p>";
+    } else if (e === 3) {
+      s = "<p>Une <b>médiatrice</b> est la perpendiculaire à un côté en son milieu ; c'est l'ensemble des points équidistants des deux extrémités. Les trois médiatrices sont donc concourantes en un point <span class=\"c-o\">O</span> équidistant de A, B et C : le <b>centre du cercle circonscrit</b>, <span class=\"c-o\">O" + P.txt(g.O) + "</span>, de rayon R = OA = " + racine(g.R2) + ".</p>";
+      if (droit) s += "<p>Le triangle est rectangle en " + droit + " : O est le milieu de l'hypoténuse.</p>";
+      else if (obtus) s += "<p>L'angle en " + obtus + " est obtus : O est à l'extérieur du triangle.</p>";
+    } else if (e === 4) {
+      if (!g.droite) s = "<p>Ici O = G = H : c'est le cas du triangle équilatéral, sans droite d'Euler.</p>";
+      else {
+        s = "<p><span class=\"c-o\">O</span>, <span class=\"c-g\">G</span> et <span class=\"c-h\">H</span> sont alignés sur la <b class=\"c-e\">droite d'Euler</b>, d'équation <b>" + equation(g.droite) + "</b>.</p>" +
+          "<p>Plus précisément, <span class=\"c-h\">OH⃗</span> = 3 <span class=\"c-e\">OG⃗</span> : OG⃗" + P.vtxt(OG) + " et OH⃗" + P.vtxt(OH) + ". G est entre O et H, deux fois plus près de O que de H (GH = 2 GO).</p>";
+        if (iso) s += "<p>Le triangle est isocèle en " + iso + " : sa droite d'Euler est son axe de symétrie.</p>";
+        if (droit) s += "<p>Triangle rectangle en " + droit + " : la droite d'Euler est la médiane issue de " + droit + ".</p>";
+      }
+    } else if (e === 5) {
+      s = "<p>L'<b>homothétie h de centre G et de rapport −½</b> envoie A sur A′, le milieu de [BC] (car GA′⃗ = −½ GA⃗), de même B sur B′ et C sur C′.</p>" +
+        "<p>Une homothétie conserve les directions : la hauteur issue de A, perpendiculaire à (BC), devient la droite passant par A′ perpendiculaire à (B′C′), qui est parallèle à (BC) : c'est la <span class=\"c-o\">médiatrice de [BC]</span>. Les hauteurs de ABC deviennent ses médiatrices, donc leur point commun H devient O.</p>" +
+        "<p>Ainsi GO⃗ = −½ GH⃗ : O, G, H sont alignés et OH⃗ = OG⃗ + GH⃗ = OG⃗ + 2 OG⃗ = 3 OG⃗, pour <b>tout</b> triangle.</p>";
+    } else if (e === 6) {
+      var r2 = Q.mul(F(1, 4), g.R2);
+      s = "<p>Le <b class=\"c-n\">cercle d'Euler</b>, ou cercle des neuf points, passe par les <span class=\"c-g\">milieux des côtés</span>, les <span class=\"c-h\">pieds des hauteurs</span> et les <span class=\"c-e\">milieux de [AH], [BH], [CH]</span>.</p>" +
+        "<p>C'est l'image du cercle circonscrit par l'homothétie de l'étape 5 : son centre <span class=\"c-n\">N" + P.txt(g.N) + "</span> est le milieu de [OH], sur la droite d'Euler, et son rayon est R/2 = " + racine(r2) + ".</p>";
+    }
+    // flèches de vecteurs dessinées en CSS (le caractère combinant ⃗ manque dans certaines polices)
+    x.innerHTML = s.replace(/([A-Z]′?[A-Z]′?)⃗/g, "<span class=\"vec\">$1</span>");
+  }
+  function mesures() {
+    var g = etat.geo, S = etat.S, h = "";
+    h += S.map(function (p, i) { return "<span><b>" + NOMS[i] + "</b>" + P.txt(p) + "</span>"; }).join("");
+    if (g) {
+      h += "<span class=\"c-g\"><b>G</b>" + P.txt(g.G) + "</span>";
+      if (etat.etape >= 2) h += "<span class=\"c-h\"><b>H</b>" + P.txt(g.H) + "</span>";
+      if (etat.etape >= 3) h += "<span class=\"c-o\"><b>O</b>" + P.txt(g.O) + "</span>";
+      if (etat.etape === 6) h += "<span class=\"c-n\"><b>N</b>" + P.txt(g.N) + "</span>";
+    }
+    el("mesures").innerHTML = h;
+  }
+  function calculatrice() {
+    var g = etat.geo, e = etat.etape, S = etat.S.map(P.calc), A = S[0], B = S[1], C = S[2], L = [];
+    var abc = A + "," + B + "," + C;
+    if (!g) { el("calcul").innerHTML = "Dans la calculatrice : <code>testalignement(" + abc + ")</code>"; return; }
+    var Gs = P.calc(g.G), Hs = P.calc(g.H), Os = P.calc(g.O);
+    if (e === 1) L = ["centregravite(" + abc + ")", "droitemediane(" + B + "," + A + "," + C + ")"];
+    else if (e === 2) L = ["orthocentre(" + abc + ")", "hauteur(" + B + "," + A + "," + C + ")"];
+    else if (e === 3) L = ["centrecerclecirconscrit(" + abc + ")", "cerclecirconscrit(" + abc + ")", "mediatrice(" + B + "," + C + ")"];
+    else if (e === 4 || e === 5) {
+      L = ["centregravite(" + abc + ")", "orthocentre(" + abc + ")", "centrecerclecirconscrit(" + abc + ")"];
+      if (g.droite) L = L.concat(e === 4 ? ["testalignement(" + Os + "," + Gs + "," + Hs + ")", "vecteur(" + Os + "," + Hs + ")", "3*vecteur(" + Os + "," + Gs + ")"]
+        : ["vecteur(" + Gs + "," + Os + ")", "-1/2*vecteur(" + Gs + "," + Hs + ")", "milieu(" + B + "," + C + ")"]);
+    } else if (e === 6) L = ["milieu(" + Os + "," + Hs + ")", "cerclecirconscrit(milieu(" + B + "," + C + "),milieu(" + C + "," + A + "),milieu(" + A + "," + B + "))", "cerclecirconscrit(" + abc + ")"];
+    el("calcul").innerHTML = "Dans la calculatrice : " + L.map(function (l) { return "<code>" + l + "</code>"; }).join(" ; ") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(L)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+  function majTextes() { expliquer(); mesures(); calculatrice(); }
+
+  // ---------- Sommets ----------
+  function texteSommets() { return etat.S.map(function (p) { return Q.calc(p[0]) + "," + Q.calc(p[1]); }).join(" ; "); }
+  function lireSommets(s) {
+    s = String(s);
+    var groupes = s.match(/[(\[][^)\]]*[)\]]/g), parties;
+    if (groupes) // notation A(x ; y) ou [x,y] : un sommet par parenthèse
+      parties = groupes.map(function (g) { return g.slice(1, -1).replace(/\s*;\s*/, ","); });
+    else parties = s.split(/\s*;\s*/).filter(function (x) { return x.trim(); });
+    if (parties.length !== 3) throw new Error("il faut trois sommets x,y séparés par « ; », ou A(x ; y) B(x ; y) C(x ; y)");
+    return parties.map(function (p) {
+      var c = p.trim().split(/\s*,\s*|\s+/);
+      if (c.length !== 2) throw new Error("« " + p.trim() + " » : deux coordonnées x,y attendues");
+      return [lireNombre(c[0]), lireNombre(c[1])];
+    });
+  }
+  function fixerSommets(S, cadrer) {
+    etat.S = S; etat.geo = calculer();
+    if (cadrer) recadrer();
+    el("sommets").value = texteSommets(); el("sommets").classList.remove("erreur"); el("message").textContent = "";
+    var v = S.map(function (p) { return Q.calc(p[0]) + "," + Q.calc(p[1]); }).join(";"), m = el("modele");
+    m.value = Array.prototype.some.call(m.options, function (o) { return o.value === v; }) ? v : "";
+    majTextes(); dessiner();
+  }
+
+  // ---------- Animation ----------
+  var dernier = null;
+  function duree() { return etat.etape === 5 ? 6500 : etat.etape === 4 || etat.etape === 6 ? 5000 : 4000; }
+  function boucle(ts) {
+    if (!etat.lecture) { dernier = null; return; }
+    if (dernier !== null) etat.t = Math.min(1, etat.t + (ts - dernier) / duree());
+    dernier = ts;
+    dessiner();
+    if (etat.t >= 1) { etat.lecture = false; dernier = null; majBouton(); return; }
+    requestAnimationFrame(boucle);
+  }
+  function majBouton() { el("lecture").textContent = etat.lecture ? "⏸ Pause" : "▶ Lecture"; }
+  function jouer(depuisZero) {
+    if (depuisZero || etat.t >= 1) etat.t = 0;
+    etat.lecture = true; dernier = null; majBouton(); requestAnimationFrame(boucle);
+  }
+  function choisirEtape(n) {
+    etat.etape = n;
+    document.querySelectorAll(".etapes button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.etape === n)); });
+    majTextes(); jouer(true);
+  }
+
+  // ---------- Interactions ----------
+  document.querySelectorAll(".etapes button").forEach(function (b) { b.addEventListener("click", function () { choisirEtape(+b.dataset.etape); }); });
+  el("lecture").addEventListener("click", function () { if (etat.lecture) { etat.lecture = false; majBouton(); } else jouer(false); });
+  el("rejouer").addEventListener("click", function () { jouer(true); });
+  el("recadrer").addEventListener("click", function () { recadrer(); dessiner(); });
+  el("modele").addEventListener("change", function () { if (this.value) { fixerSommets(lireSommets(this.value), true); jouer(true); } });
+  function saisie() {
+    try { fixerSommets(lireSommets(el("sommets").value), true); jouer(true); }
+    catch (err) { el("sommets").classList.add("erreur"); el("message").textContent = err.message; }
+  }
+  el("sommets").addEventListener("change", saisie);
+  el("sommets").addEventListener("keydown", function (ev) { if (ev.key === "Enter") saisie(); });
+
+  var prise = null;
+  function cible(ev) { var r = toile.getBoundingClientRect(); return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height }; }
+  function sommetSous(c) {
+    for (var i = 0; i < 3; i++) { var a = px(P.fl(etat.S[i])); if (Math.hypot(a.x - c.x, a.y - c.y) < 16) return i; }
+    return null;
+  }
+  toile.addEventListener("pointerdown", function (ev) {
+    prise = sommetSous(cible(ev));
+    if (prise !== null) { toile.setPointerCapture(ev.pointerId); toile.style.cursor = "grabbing"; etat.lecture = false; etat.t = 1; majBouton(); ev.preventDefault(); }
+  });
+  toile.addEventListener("pointermove", function (ev) {
+    var c = cible(ev);
+    if (prise === null) { toile.style.cursor = sommetSous(c) !== null ? "grab" : "default"; return; }
+    var u = unites(c), x = Math.round(u.x), y = Math.round(u.y), S = etat.S.slice();
+    var avant = S[prise];
+    if (Q.val(avant[0]) === x && Q.val(avant[1]) === y) return;
+    S[prise] = [F(x), F(y)];
+    fixerSommets(S, false);
+  });
+  function lacher() { if (prise !== null) { prise = null; toile.style.cursor = "grab"; } }
+  toile.addEventListener("pointerup", lacher);
+  toile.addEventListener("pointercancel", lacher);
+
+  // ---------- Démarrage (réglages : ?A=-5,-3&B=7,-3&C=-2,5&etape=4) ----------
+  var prm = new URLSearchParams(location.search), S0 = lireSommets(el("modele").options[0].value);
+  try { if (prm.get("A") && prm.get("B") && prm.get("C")) S0 = lireSommets(prm.get("A") + ";" + prm.get("B") + ";" + prm.get("C")); } catch (err) { /* réglages ignorés */ }
+  var e0 = clamp(parseInt(prm.get("etape"), 10) || 1, 1, 6);
+  fixerSommets(S0, true);
+  choisirEtape(e0);
+})();
+</script>
+</body>
+</html>

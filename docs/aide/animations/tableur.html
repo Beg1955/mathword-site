@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableur — MathWord</title>
+<meta name="description" content="Tableur hors ligne : formules à la française, recopie vers le bas, échange avec la calculatrice, copie vers Word et fichiers CSV.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2; --grille: #e3e8ef; --entete: #eef2f8; --choix: #dce7fa;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+.barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 10px; background: var(--panneau); border-bottom: 1px solid var(--bord); }
+.barre a.retour { color: var(--bleu); text-decoration: none; font-weight: 600; margin-right: 4px; }
+.barre a.retour:hover { text-decoration: underline; }
+.groupe { display: flex; align-items: center; gap: 3px; padding-right: 8px; border-right: 1px solid var(--bord); }
+.groupe:last-child { border-right: 0; }
+.barre button, .barre select, .barre label.bouton { font: 600 13px system-ui, sans-serif; height: 30px; padding: 0 9px; border: 1px solid var(--bord); background: #fff; color: var(--texte); border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; }
+.barre button:hover, .barre label.bouton:hover { border-color: var(--bleu); }
+.barre button.principal { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.barre button:disabled { opacity: .45; cursor: default; }
+.formule { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-bottom: 1px solid var(--bord); }
+#nom { width: 64px; text-align: center; font: 600 13px Consolas, "Cascadia Mono", ui-monospace, monospace; color: var(--bleu); }
+.formule .fx { color: var(--doux); font-style: italic; font-family: Georgia, serif; }
+#fx { flex: 1; min-width: 0; height: 30px; font: 14px Consolas, "Cascadia Mono", ui-monospace, monospace; padding: 0 8px; border: 1px solid var(--bord); border-radius: 6px; }
+#fx:focus { outline: 2px solid var(--choix); border-color: var(--bleu); }
+.zone { flex: 1; min-height: 0; overflow: auto; position: relative; outline: none; }
+table { border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 13px Consolas, "Cascadia Mono", ui-monospace, monospace; user-select: none; -webkit-user-select: none; }
+th, td { height: 24px; border-right: 1px solid var(--grille); border-bottom: 1px solid var(--grille); padding: 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+th { background: var(--entete); color: var(--doux); font: 600 12px system-ui, sans-serif; text-align: center; position: sticky; z-index: 2; cursor: pointer; }
+thead th { top: 0; }
+thead th.coin { left: 0; z-index: 3; cursor: default; }
+tbody th { left: 0; }
+th.actif { background: #d4def0; color: var(--bleu); }
+table { background: #fff; }
+td { background: transparent; cursor: cell; position: relative; }
+td.deborde { overflow: visible; text-overflow: clip; z-index: 1; }
+td.formel { color: #1d4f91; }
+td.definition { color: var(--vert); font-style: italic; }
+td.attente { color: var(--doux); text-align: center; }
+th .bord { position: absolute; right: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 4; }
+td.nombre { text-align: right; }
+td.erreur { color: var(--rouge); text-align: center; }
+td.formule-c { }
+td.texte-c { color: #333; }
+td.choisie { background: var(--choix); }
+td.active { box-shadow: inset 0 0 0 2px var(--bleu); background: #fff; }
+td.copie { outline: 2px dashed var(--vert); outline-offset: -3px; }
+td.recopie { background: #e7f4f1; }
+td input.edition { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; outline: 2px solid var(--bleu); padding: 0 4px; font: inherit; background: #fff; z-index: 1; min-width: 160px; }
+#capteur { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; border: 0; padding: 0; pointer-events: none; z-index: 0; }
+#poignee { position: absolute; width: 8px; height: 8px; background: var(--bleu); border: 1px solid #fff; cursor: crosshair; z-index: 4; display: none; touch-action: none; }
+.etat { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 4px 10px; border-top: 1px solid var(--bord); background: var(--panneau); font-size: 12.5px; color: var(--doux); min-height: 26px; }
+.etat b { color: var(--texte); font-weight: 600; }
+#avis a { color: #fff; font-weight: 600; }
+#avis .trace .non { display: block; margin-top: 3px; }
+#avis { position: fixed; right: 12px; bottom: 36px; font-size: 13px; color: #fff; background: var(--vert); padding: 5px 11px; border-radius: 5px; display: none; z-index: 10; max-width: 80vw; }
+#aide { position: fixed; top: 50px; right: 12px; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow: auto; background: #fff; border: 1px solid var(--bord); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 10px 16px 14px; z-index: 9; display: none; font-size: 13.5px; }
+#aide h2 { font-size: 1.05rem; color: var(--bleu); margin: 8px 0 4px; }
+#aide code { font: 12.5px Consolas, ui-monospace, monospace; background: var(--panneau); padding: 0 3px; border-radius: 3px; }
+#aide table { font: 12.5px system-ui, sans-serif; user-select: text; border-collapse: collapse; width: 100%; }
+#aide td { width: auto; height: auto; white-space: normal; border: 0; border-bottom: 1px solid var(--grille); padding: 3px 4px; cursor: auto; vertical-align: top; }
+#aide td:first-child { font: 12.5px Consolas, ui-monospace, monospace; color: var(--bleu); white-space: nowrap; }
+#aide .fermer { float: right; }
+@media (max-width: 700px) { .masquable { display: none !important; } .groupe { padding-right: 4px; } }
+</style>
+</head>
+<body>
+<div class="barre" role="toolbar" aria-label="Commandes du tableur">
+  <a class="retour" href="../calculatrice.html">← Calculatrice</a>
+  <div class="groupe">
+    <button type="button" id="annuler" title="Annuler (Ctrl+Z)">↶</button>
+    <button type="button" id="retablir" title="Rétablir (Ctrl+Y)">↷</button>
+    <button type="button" id="recalculer" title="Recalculer (F9) : nouveaux tirages pour ALEA">⟳ Recalculer</button>
+  </div>
+  <div class="groupe">
+    <button type="button" id="versCalc" class="principal" title="Envoyer la sélection dans la calculatrice (liste, matrice, ou une liste par colonne si la première ligne porte des noms)">→ Calculatrice</button>
+    <button type="button" id="tracer" title="Tracer la sélection dans GeoGebra : colonnes de nombres → nuage de points (1re colonne en abscisse), expressions → courbes">📈 Tracer</button>
+    <button type="button" id="copierWord" title="Copier la sélection : elle se colle dans Word comme un tableau (Ctrl+C)">Copier pour Word</button>
+  </div>
+  <div class="groupe">
+    <select id="exemples" title="Charger un exemple (remplace la feuille ; ↶ pour revenir)">
+      <option value="">Exemples…</option>
+      <option value="suite">Suite récurrente</option>
+      <option value="valeurs">Tableau de valeurs</option>
+      <option value="stats">Statistiques</option>
+      <option value="de">Simulation d'un dé</option>
+      <option value="euler">Méthode d'Euler</option>
+      <option value="euclide">Algorithme d'Euclide</option>
+      <option value="formel">Calcul formel : dérivées</option>
+      <option value="arith">Diviseurs, nombres premiers</option>
+    </select>
+  </div>
+  <div class="groupe">
+    <label class="bouton masquable" title="Ouvrir un fichier CSV (Excel, LibreOffice…)">Ouvrir CSV<input type="file" id="fichier" accept=".csv,.txt,text/csv" hidden></label>
+    <button type="button" id="enregistrer" class="masquable" title="Enregistrer en CSV (s'ouvre dans Excel)">Enregistrer CSV</button>
+    <button type="button" id="toutEffacer" title="Effacer toute la feuille">Effacer tout</button>
+    <button type="button" id="boutonAide" title="Formules et fonctions">?</button>
+  </div>
+</div>
+
+<div class="formule">
+  <input type="text" id="nom" readonly aria-label="Cellule active" value="A1">
+  <span class="fx">fx</span>
+  <input type="text" id="fx" spellcheck="false" autocomplete="off" aria-label="Contenu de la cellule (valeur ou formule commençant par =)" placeholder="Une valeur, ou une formule : =A2+1, =SOMME(B2:B10)…">
+</div>
+
+<div class="zone" id="zone" tabindex="0" aria-label="Feuille de calcul">
+  <table id="grille" aria-label="Cellules"><thead></thead><tbody></tbody></table>
+  <div id="poignee" title="Tirer pour recopier vers le bas ou vers la droite"></div>
+</div>
+<input type="text" id="capteur" aria-label="Saisie dans la cellule active" autocomplete="off" spellcheck="false">
+<div class="etat" id="etat" aria-live="polite"></div>
+<div id="avis"></div>
+
+<div id="aide" role="dialog" aria-label="Aide du tableur">
+  <button type="button" class="fermer" id="fermerAide">×</button>
+  <h2>Écrire dans une cellule</h2>
+  <p>Tapez une valeur (<code>2,5</code>, un texte…) ou une formule commençant par <code>=</code> : <code>=A2+1</code>, <code>=2*B3^2-1</code>, <code>=SOMME(B2:B20)</code>. Virgule décimale, <code>;</code> entre les arguments. <code>-x^2</code> se lit −(x²), comme en mathématiques.</p>
+  <p><b>Entrée</b> valide et descend, <b>Tab</b> va à droite, <b>F2</b> ou double-clic modifie, <b>Suppr</b> efface. Pendant l'écriture d'une formule, un clic sur une cellule (ou un glisser sur une plage) écrit sa référence.</p>
+  <p><b>Recopie</b> : tirez le petit carré bleu en bas à droite de la sélection. Les références se décalent (<code>A2</code> → <code>A3</code>) sauf celles bloquées par <code>$</code> (<code>$F$1</code>). Deux nombres sélectionnés (0 et 0,5) se prolongent en suite arithmétique.</p>
+  <h2>Calcul formel et fonctions de la calculatrice</h2>
+  <p>Une formule que le tableur ne connaît pas est calculée par le moteur de la calculatrice (chargé au premier besoin, aussi sans connexion) : <code>=diviseurs(A2)</code>, <code>=factoriser(A2)</code>, <code>=developper((x+1)^3)</code>, <code>=resoudre(A2=0;x)</code>, <code>=limite(A2;x;0)</code>… Une cellule peut contenir une expression (<code>x^2*sin(x)</code>) : <code>=deriver(A2;x)</code> donne sa dérivée, <code>=primitive(A2;x)</code> une primitive, <code>=A2+1</code> reste exact. Les résultats exacts (<code>1/3</code>, <code>2·√2</code>) restent exacts ; SOMME, MOYENNE… en prennent la valeur décimale.</p>
+  <p><b>Fonctions définies</b> : écrivez <code>g(x):=x^3-3*x</code> dans une cellule, puis <code>=g(2)</code>, <code>=g'(x)</code>, <code>=g''(1)</code> ailleurs ; <code>a:=2</code> définit un nombre. Les fonctions définies dans la calculatrice (cadre Données, <code>f(x):=…</code>) sont aussi comprises. Noms acceptés en plus de ceux de la calculatrice : deriver, primitive, limite, pgcd, ppcm, decomposer, estpremier. Survolez une cellule pour lire le résultat complet ou le message d'erreur (<code>#CALC!</code>).</p>
+  <p><b>Colonnes</b> : tirez le bord droit d'une lettre de colonne pour l'élargir ; double-clic sur ce bord : largeur ajustée au contenu.</p>
+  <h2>Avec la calculatrice et Word</h2>
+  <p><b>→ Calculatrice</b> envoie la sélection : une colonne ou une ligne devient une liste <code>[…]</code>, un bloc une <code>matrice(…)</code> ; si la première ligne porte des noms (<code>x</code>, <code>y</code>), chaque colonne devient une donnée <code>x:[…]</code>. Dans l'autre sens, collez (Ctrl+V) un résultat de la calculatrice : <code>[1,2,3]</code> ou <code>matrice([1,2],[3,4])</code> remplit les cellules.</p>
+  <p><b>📈 Tracer</b> ouvre GeoGebra avec la sélection : des colonnes de nombres donnent un nuage de points (la 1re colonne en abscisse ; une seule colonne : abscisses 1, 2, 3…), des cellules contenant des expressions (<code>x^2*sin(x)</code>, une dérivée calculée, <code>g(x):=…</code>) donnent des courbes. On peut tout sélectionner à la fois : nuage et courbe d'ajustement, fonction et dérivée… Si la ligne 1 est sélectionnée avec d'autres, elle est lue comme une ligne d'en-têtes.</p>
+  <p><b>Copier pour Word</b> (ou Ctrl+C) : la sélection se colle dans Word comme un tableau. Un tableau copié dans Excel se colle ici par Ctrl+V.</p>
+  <h2>Fonctions</h2>
+  <table><tbody>
+    <tr><td>SOMME, MOYENNE, MIN, MAX</td><td>sur des plages et des valeurs : <code>=MOYENNE(B2:B20)</code></td></tr>
+    <tr><td>NB, NBVAL</td><td>nombre de cellules contenant un nombre, non vides</td></tr>
+    <tr><td>PRODUIT, SOMMEPROD</td><td><code>=SOMMEPROD(A2:A8;B2:B8)</code> : Σ xᵢnᵢ</td></tr>
+    <tr><td>MEDIANE, VAR.P, ECARTYPE.P</td><td>variance et écart type de la série (population) ; VAR et ECARTYPE : échantillon (division par n−1), comme Excel</td></tr>
+    <tr><td>NB.SI, SOMME.SI</td><td><code>=NB.SI(B2:B99;6)</code>, <code>=NB.SI(B2:B99;"&gt;3")</code></td></tr>
+    <tr><td>SI, ET, OU, NON, SIERREUR</td><td><code>=SI(B2=0;"fin";MOD(A2;B2))</code></td></tr>
+    <tr><td>ALEA, ALEA.ENTRE.BORNES</td><td>nombre au hasard dans [0;1[, entier entre deux bornes ; ⟳ ou F9 refait les tirages</td></tr>
+    <tr><td>ABS, ENT, ARRONDI, TRONQUE</td><td><code>=ARRONDI(A2;3)</code></td></tr>
+    <tr><td>RACINE, PUISSANCE, EXP, LN, LOG</td><td>LOG en base 10 (ou <code>=LOG(x;base)</code>)</td></tr>
+    <tr><td>SIN, COS, TAN, ASIN, ACOS, ATAN, PI</td><td>angles en radians : <code>=SIN(PI()/6)</code></td></tr>
+    <tr><td>MOD, QUOTIENT, PGCD, PPCM</td><td>arithmétique</td></tr>
+    <tr><td>FACT, COMBIN, PERMUTATION</td><td>n!, coefficient binomial, arrangements</td></tr>
+    <tr><td>LOI.BINOMIALE.N</td><td><code>=LOI.BINOMIALE.N(k;n;p;FAUX)</code> : P(X = k) ; VRAI : P(X ≤ k)</td></tr>
+    <tr><td>LOI.NORMALE.N</td><td><code>=LOI.NORMALE.N(x;μ;σ;VRAI)</code> : P(X ≤ x)</td></tr>
+  </tbody></table>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var NC = 26, NL = 200;
+  var el = function (id) { return document.getElementById(id); };
+  var zone = el("zone"), grille = el("grille"), fx = el("fx");
+
+  // ---------- Références ----------
+  function lettre(c) { return String.fromCharCode(65 + c); }
+  function cle(l, c) { return lettre(c) + (l + 1); }
+  function lireCle(k) { var m = /^([A-Z])(\d+)$/.exec(k); return m ? { l: Number(m[2]) - 1, c: m[1].charCodeAt(0) - 65 } : null; }
+
+  // ---------- Données ----------
+  var cellules = {};            // "B3" -> texte saisi ("2,5", "=A2+1", "abc")
+  var valeurs = {}, affiche = {}; // valeurs calculées ; textes affichés
+  var passe = [], futur = [];
+
+  // ---------- Erreurs ----------
+  function Err(code, msg) { this.err = code; this.msg = msg; }
+  function erreur(code) { throw new Err(code); }
+
+  // ---------- Lecture des nombres à la française ----------
+  var RE_NOMBRE = /^\s*[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?\s*$/;
+  function versNombre(t) { return Number(String(t).trim().replace(",", ".")); }
+
+  // ---------- Analyse des formules ----------
+  function jetons(s) {
+    var t = [], i = 0, m;
+    while (i < s.length) {
+      var r = s.slice(i);
+      if (/^\s/.test(r)) { i++; continue; }
+      if ((m = /^(\d+(?:[.,]\d+)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(r))) {
+        t.push({ type: "nb", v: versNombre(m[0]) }); i += m[0].length; continue;
+      }
+      if ((m = /^"((?:[^"]|"")*)"/.exec(r))) { t.push({ type: "txt", v: m[1].replace(/""/g, '"') }); i += m[0].length; continue; }
+      if ((m = /^[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*(?=\s*\()/.exec(r))) { t.push({ type: "fn", v: sansAccents(m[0]).toUpperCase() }); i += m[0].length; continue; }
+      if ((m = /^\$?[A-Za-z]{1,2}\$?\d+(?![A-Za-z0-9_(])/.exec(r))) { t.push({ type: "ref", v: m[0].toUpperCase() }); i += m[0].length; continue; }
+      if ((m = /^[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*/.exec(r))) { t.push({ type: "mot", v: sansAccents(m[0]).toUpperCase() }); i += m[0].length; continue; }
+      if ((m = /^(<=|>=|<>|[-+*\/^()=<>;:,&%])/.exec(r))) { t.push({ type: "op", v: m[0] }); i += m[0].length; continue; }
+      erreur("#NOM?");
+    }
+    return t;
+  }
+  function sansAccents(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  function analyser(s) {
+    var t = jetons(s), i = 0;
+    function voir(v) { return t[i] && t[i].type === "op" && t[i].v === v; }
+    function prendre(v) { if (voir(v)) { i++; return true; } return false; }
+    function comparaison() {
+      var a = concat();
+      while (t[i] && t[i].type === "op" && /^(=|<>|<|>|<=|>=)$/.test(t[i].v)) { var o = t[i++].v; a = { type: "bin", o: o, a: a, b: concat() }; }
+      return a;
+    }
+    function concat() { var a = somme(); while (prendre("&")) a = { type: "bin", o: "&", a: a, b: somme() }; return a; }
+    function somme() {
+      var a = produit();
+      while (voir("+") || voir("-")) { var o = t[i++].v; a = { type: "bin", o: o, a: a, b: produit() }; }
+      return a;
+    }
+    function produit() {
+      var a = unaire();
+      while (voir("*") || voir("/")) { var o = t[i++].v; a = { type: "bin", o: o, a: a, b: unaire() }; }
+      return a;
+    }
+    function unaire() {
+      if (prendre("-")) return { type: "neg", a: unaire() };
+      if (prendre("+")) return unaire();
+      return puissance();
+    }
+    function puissance() {
+      var a = pourcent();
+      if (prendre("^")) return { type: "bin", o: "^", a: a, b: unaire() };
+      return a;
+    }
+    function pourcent() { var a = primaire(); while (prendre("%")) a = { type: "bin", o: "/", a: a, b: { type: "val", v: 100 } }; return a; }
+    function primaire() {
+      var j = t[i];
+      if (!j) erreur("#VALEUR!");
+      if (j.type === "nb" || j.type === "txt") { i++; return { type: "val", v: j.v }; }
+      if (j.type === "ref") {
+        i++;
+        if (prendre(":")) {
+          var k = t[i];
+          if (!k || k.type !== "ref") erreur("#REF!");
+          i++;
+          return { type: "plage", a: j.v, b: k.v };
+        }
+        return { type: "ref", v: j.v };
+      }
+      if (j.type === "fn") {
+        i++; prendre("(");
+        var args = [];
+        if (!prendre(")")) {
+          do { args.push(voir(";") || voir(",") || voir(")") ? { type: "vide" } : comparaison()); } while (prendre(";") || prendre(","));
+          if (!prendre(")")) erreur("#VALEUR!");
+        }
+        return { type: "fn", nom: ALIAS[j.v] || j.v, args: args };
+      }
+      if (j.type === "mot") {
+        i++;
+        if (j.v === "VRAI" || j.v === "TRUE") return { type: "val", v: true };
+        if (j.v === "FAUX" || j.v === "FALSE") return { type: "val", v: false };
+        erreur("#NOM?");
+      }
+      if (prendre("(")) { var e = comparaison(); if (!prendre(")")) erreur("#VALEUR!"); return e; }
+      erreur("#VALEUR!");
+    }
+    var arbre = comparaison();
+    if (i < t.length) erreur("#VALEUR!");
+    return arbre;
+  }
+
+  var ALIAS = { SUM: "SOMME", AVERAGE: "MOYENNE", MOY: "MOYENNE", COUNT: "NB", COUNTA: "NBVAL", IF: "SI", AND: "ET", OR: "OU", NOT: "NON",
+    SQRT: "RACINE", ROUND: "ARRONDI", INT: "ENT", RAND: "ALEA", RANDBETWEEN: "ALEA.ENTRE.BORNES", COUNTIF: "NB.SI", SUMIF: "SOMME.SI",
+    SUMPRODUCT: "SOMMEPROD", MEDIAN: "MEDIANE", STDEV: "ECARTYPE", "STDEV.P": "ECARTYPE.P", STDEVP: "ECARTYPE.P", ECARTYPEP: "ECARTYPE.P",
+    "VAR.S": "VAR", VARP: "VAR.P", POWER: "PUISSANCE", PRODUCT: "PRODUIT", IFERROR: "SIERREUR", GCD: "PGCD", LCM: "PPCM", FACT: "FACT",
+    COMBIN: "COMBIN", PERMUT: "PERMUTATION", TRUNC: "TRONQUE", QUOTIENT: "QUOTIENT", "BINOM.DIST": "LOI.BINOMIALE.N", "LOI.BINOMIALE": "LOI.BINOMIALE.N",
+    "NORM.DIST": "LOI.NORMALE.N", "LOI.NORMALE": "LOI.NORMALE.N", "ECARTYPE.S": "ECARTYPE" };
+
+  // ---------- Évaluation ----------
+  var arbres = {}, enCours = {};
+  function arbreDe(k) {
+    var s = cellules[k];
+    if (!arbres[k] || arbres[k].s !== s) {
+      try { arbres[k] = { s: s, a: analyser(s.slice(1)) }; } catch (e) { arbres[k] = { s: s, e: e instanceof Err ? e : new Err("#VALEUR!") }; }
+    }
+    if (arbres[k].e) throw arbres[k].e;
+    return arbres[k].a;
+  }
+  function valeurCellule(k) {
+    if (k in valeurs) { var v = valeurs[k]; if (v instanceof Err) throw v; return v; }
+    var s = cellules[k];
+    if (s == null || s === "") return null;
+    if (enCours[k]) erreur("#CYCLE!");
+    enCours[k] = true;
+    var r;
+    try {
+      if (s[0] === "=") {
+        try { r = evaluer(arbreDe(k)); if (r && r.plage) r = r.plage[0][0]; }
+        catch (e) {
+          // fonction inconnue du tableur (diviseurs, deriver, f définie…), variable x, cellule contenant une expression,
+          // valeur exacte (1/3, √2) : la formule est confiée au moteur de la calculatrice
+          if (e instanceof Err && /^#(NOM\?|VALEUR!|FORMEL)$/.test(e.err)) r = viaGiac(s.slice(1)); else throw e;
+        }
+        if (typeof r === "number" && !isFinite(r)) r = new Err("#NOMBRE!");
+      }
+      else r = constante(s);
+    } catch (e) { r = e instanceof Err ? e : new Err("#VALEUR!"); }
+    delete enCours[k];
+    valeurs[k] = r;
+    if (r instanceof Err) throw r;
+    return r;
+  }
+  function constante(s) {
+    if (RE_NOMBRE.test(s)) return versNombre(s);
+    var u = s.trim().toUpperCase();
+    if (u === "VRAI") return true; if (u === "FAUX") return false;
+    return s;
+  }
+  function refValide(r) {
+    var m = /^\$?([A-Z]{1,2})\$?(\d+)$/.exec(r);
+    if (!m || m[1].length > 1 || Number(m[2]) < 1 || Number(m[2]) > NL) erreur("#REF!");
+    return m[1] + m[2];
+  }
+  function plage(a, b) {
+    var p = lireCle(refValide(a)), q = lireCle(refValide(b)), lignes = [];
+    for (var l = Math.min(p.l, q.l); l <= Math.max(p.l, q.l); l++) {
+      var ligne = [];
+      for (var c = Math.min(p.c, q.c); c <= Math.max(p.c, q.c); c++) ligne.push(valeurCellule(cle(l, c)));
+      lignes.push(ligne);
+    }
+    return { plage: lignes };
+  }
+  function num(v) {
+    if (v instanceof Err) throw v;
+    if (v == null) return 0;
+    if (typeof v === "number") return v;
+    if (typeof v === "boolean") return v ? 1 : 0;
+    if (v.plage) return num(v.plage[0][0]);
+    if (v instanceof Formel) { if (isFinite(v.n)) return v.n; erreur("#FORMEL"); }
+    if (RE_NOMBRE.test(v)) return versNombre(v);
+    if (v === "") return 0;
+    erreur("#VALEUR!");
+  }
+  function vrai(v) { if (typeof v === "string") erreur("#VALEUR!"); return num(v) !== 0; }
+  function evaluer(n) {
+    switch (n.type) {
+      case "val": return n.v;
+      case "vide": return null;
+      case "ref": return valeurCellule(refValide(n.v));
+      case "plage": return plage(n.a, n.b);
+      case "neg": { var o = evaluer(n.a); if (o instanceof Formel) erreur("#FORMEL"); return -num(o); }
+      case "bin": {
+        var a = evaluer(n.a), b = evaluer(n.b);
+        if (a && a.plage) a = a.plage[0][0]; if (b && b.plage) b = b.plage[0][0];
+        // valeur exacte (1/3, 2·√2, x²…) : le calcul reste exact, dans le moteur de la calculatrice
+        if ((a instanceof Formel || b instanceof Formel) && "+-*/^".indexOf(n.o) >= 0) erreur("#FORMEL");
+        switch (n.o) {
+          case "+": return num(a) + num(b);
+          case "-": return num(a) - num(b);
+          case "*": return num(a) * num(b);
+          case "/": { var d = num(b); if (d === 0) erreur("#DIV/0!"); return num(a) / d; }
+          case "^": { var r = Math.pow(num(a), num(b)); if (isNaN(r)) erreur("#NOMBRE!"); return r; }
+          case "&": return texte(a) + texte(b);
+          default: return comparer(n.o, a, b);
+        }
+      }
+      case "fn": return appeler(n.nom, n.args);
+    }
+    erreur("#VALEUR!");
+  }
+  function texte(v) { if (v instanceof Err) throw v; if (v instanceof Formel) return joli(v.f); return v == null ? "" : typeof v === "number" ? formater(v) : typeof v === "boolean" ? (v ? "VRAI" : "FAUX") : String(v); }
+  function comparer(o, a, b) {
+    if (a instanceof Err) throw a; if (b instanceof Err) throw b;
+    var x = a, y = b;
+    if (x instanceof Formel) x = isFinite(x.n) ? x.n : x.f;
+    if (y instanceof Formel) y = isFinite(y.n) ? y.n : y.f;
+    if (x == null) x = typeof y === "string" ? "" : 0;
+    if (y == null) y = typeof x === "string" ? "" : 0;
+    if (typeof x === "boolean") x = x ? 1 : 0; if (typeof y === "boolean") y = y ? 1 : 0;
+    var c;
+    if (typeof x === "number" && typeof y === "number") c = Math.abs(x - y) < 1e-12 * Math.max(1, Math.abs(x), Math.abs(y)) ? 0 : x < y ? -1 : 1;
+    else if (typeof x === "string" && typeof y === "string") { var p = x.toLowerCase(), q = y.toLowerCase(); c = p === q ? 0 : p < q ? -1 : 1; }
+    else c = typeof x === "number" ? -1 : 1; // nombres avant textes
+    return { "=": c === 0, "<>": c !== 0, "<": c < 0, ">": c > 0, "<=": c <= 0, ">=": c >= 0 }[o];
+  }
+  // toutes les valeurs (plages aplaties) ; nombres seuls pour les plages, comme Excel
+  function aplatir(args, toutes) {
+    var r = [];
+    args.forEach(function (v) {
+      if (v instanceof Err) throw v;
+      if (v && v.plage) v.plage.forEach(function (l) { l.forEach(function (x) {
+        if (x instanceof Err) throw x;
+        if (toutes) { if (x != null && x !== "") r.push(x); }
+        else if (typeof x === "number") r.push(x);
+        else if (x instanceof Formel && isFinite(x.n)) r.push(x.n);
+      }); });
+      else if (v != null) r.push(toutes ? v : num(v));
+    });
+    return r;
+  }
+  function nombres(args) { return aplatir(args, false); }
+  function critere(c) {
+    if (typeof c === "number" || typeof c === "boolean") return function (x) { return x != null && x !== "" && comparer("=", x, c); };
+    var m = /^\s*(<=|>=|<>|<|>|=)?\s*(.*)$/.exec(String(c)), o = m[1] || "=", v = m[2];
+    var val = RE_NOMBRE.test(v) ? versNombre(v) : v;
+    return function (x) { return x != null && x !== "" && (typeof x === typeof val || o === "<>") && comparer(o, x, val); };
+  }
+  function cellulesPlage(v) { if (!v || !v.plage) erreur("#VALEUR!"); return v.plage.reduce(function (a, l) { return a.concat(l); }, []); }
+  function moyenne(x) { if (!x.length) erreur("#DIV/0!"); return x.reduce(function (a, b) { return a + b; }, 0) / x.length; }
+  function variance(x, echantillon) {
+    var n = x.length; if (n < (echantillon ? 2 : 1)) erreur("#DIV/0!");
+    var m = moyenne(x); return x.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / (echantillon ? n - 1 : n);
+  }
+  function entier(v) { var x = num(v); return x < 0 ? Math.ceil(x) : Math.floor(x); }
+  function pgcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a; }
+  function combin(n, k) { n = entier(n); k = entier(k); if (k < 0 || n < 0 || k > n) erreur("#NOMBRE!"); var r = 1; for (var i = 1; i <= Math.min(k, n - k); i++) r = r * (n - i + 1) / i; return Math.round(r); }
+  function fact(n) { n = entier(n); if (n < 0) erreur("#NOMBRE!"); var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+  function erf(x) { // série à termes positifs : erf(x) = 2/√π · e^(−x²) · Σ 2ⁿ x^(2n+1) / (1·3·…·(2n+1))
+    var s = x < 0 ? -1 : 1; x = Math.abs(x);
+    if (x > 6) return s;
+    var terme = x, somme = x;
+    for (var n = 1; n < 300 && terme > 1e-17 * somme; n++) { terme *= 2 * x * x / (2 * n + 1); somme += terme; }
+    return s * 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * somme;
+  }
+  function arrondir(x, n) { var p = Math.pow(10, n); return Math.round((x + Math.sign(x) * 1e-12 * Math.abs(x)) * p) / p; }
+
+  function appeler(nom, noeuds) {
+    if (nom === "SI") {
+      if (noeuds.length < 2) erreur("#VALEUR!");
+      var c = evaluer(noeuds[0]); if (c && c.plage) c = c.plage[0][0];
+      if (vrai(c)) return evaluer(noeuds[1]);
+      return noeuds[2] ? evaluer(noeuds[2]) : false;
+    }
+    if (nom === "SIERREUR") { try { var r = evaluer(noeuds[0]); return r && r.plage ? r.plage[0][0] : r; } catch (e) { if (e instanceof Err) return evaluer(noeuds[1]); throw e; } }
+    var a = noeuds.map(evaluer), n0 = function () { return num(a[0]); }, n1 = function () { return num(a[1]); };
+    switch (nom) {
+      case "SOMME": return nombres(a).reduce(function (s, x) { return s + x; }, 0);
+      case "MOYENNE": return moyenne(nombres(a));
+      case "MIN": { var x = nombres(a); return x.length ? Math.min.apply(null, x) : 0; }
+      case "MAX": { var y = nombres(a); return y.length ? Math.max.apply(null, y) : 0; }
+      case "NB": return nombres(a).length;
+      case "NBVAL": return aplatir(a, true).length;
+      case "PRODUIT": return nombres(a).reduce(function (s, x) { return s * x; }, 1);
+      case "MEDIANE": { var z = nombres(a).sort(function (p, q) { return p - q; }), k = z.length; if (!k) erreur("#NOMBRE!"); return k % 2 ? z[(k - 1) / 2] : (z[k / 2 - 1] + z[k / 2]) / 2; }
+      case "VAR": return variance(nombres(a), true);
+      case "VAR.P": return variance(nombres(a), false);
+      case "ECARTYPE": return Math.sqrt(variance(nombres(a), true));
+      case "ECARTYPE.P": return Math.sqrt(variance(nombres(a), false));
+      case "SOMMEPROD": {
+        var listes = a.map(cellulesPlage), L = listes[0].length;
+        if (listes.some(function (l) { return l.length !== L; })) erreur("#VALEUR!");
+        var s = 0; for (var i = 0; i < L; i++) { var p = 1; for (var j = 0; j < listes.length; j++) { var v = listes[j][i]; if (v instanceof Err) throw v; p *= typeof v === "number" ? v : 0; } s += p; }
+        return s;
+      }
+      case "NB.SI": { var f = critere(a[1]); return cellulesPlage(a[0]).filter(function (x) { if (x instanceof Err) throw x; return f(x); }).length; }
+      case "SOMME.SI": {
+        var g = critere(a[1]), cs = cellulesPlage(a[0]), ss = a[2] ? cellulesPlage(a[2]) : cs, t = 0;
+        cs.forEach(function (x, i) { if (x instanceof Err) throw x; if (g(x) && typeof ss[i] === "number") t += ss[i]; });
+        return t;
+      }
+      case "ET": return aplatir(a, true).every(vrai);
+      case "OU": return aplatir(a, true).some(vrai);
+      case "NON": return !vrai(a[0]);
+      case "ABS": return Math.abs(n0());
+      case "ENT": return Math.floor(n0());
+      case "ARRONDI": return arrondir(n0(), a.length > 1 ? entier(a[1]) : 0);
+      case "TRONQUE": { var q = Math.pow(10, a.length > 1 ? entier(a[1]) : 0), w = n0() * q; return (w < 0 ? Math.ceil(w) : Math.floor(w)) / q; }
+      case "RACINE": { var r2 = n0(); if (r2 < 0) erreur("#NOMBRE!"); return Math.sqrt(r2); }
+      case "PUISSANCE": { var pw = Math.pow(n0(), n1()); if (isNaN(pw)) erreur("#NOMBRE!"); return pw; }
+      case "EXP": return Math.exp(n0());
+      case "LN": { var l = n0(); if (l <= 0) erreur("#NOMBRE!"); return Math.log(l); }
+      case "LOG": { var lg = n0(), b = a.length > 1 ? n1() : 10; if (lg <= 0 || b <= 0 || b === 1) erreur("#NOMBRE!"); return Math.log(lg) / Math.log(b); }
+      case "LOG10": { var l10 = n0(); if (l10 <= 0) erreur("#NOMBRE!"); return Math.log10(l10); }
+      case "SIN": return Math.sin(n0());
+      case "COS": return Math.cos(n0());
+      case "TAN": return Math.tan(n0());
+      case "ASIN": return Math.asin(n0());
+      case "ACOS": return Math.acos(n0());
+      case "ATAN": return Math.atan(n0());
+      case "PI": return Math.PI;
+      case "ALEA": return Math.random();
+      case "ALEA.ENTRE.BORNES": { var lo = Math.ceil(n0()), hi = Math.floor(n1()); if (hi < lo) erreur("#NOMBRE!"); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+      case "MOD": { var dv = n1(); if (dv === 0) erreur("#DIV/0!"); var md = n0() % dv; return md !== 0 && (md < 0) !== (dv < 0) ? md + dv : md; }
+      case "QUOTIENT": { var dq = n1(); if (dq === 0) erreur("#DIV/0!"); var qq = n0() / dq; return qq < 0 ? Math.ceil(qq) : Math.floor(qq); }
+      case "PGCD": return nombres(a).map(Math.trunc).reduce(pgcd, 0);
+      case "PPCM": return nombres(a).map(Math.trunc).reduce(function (m, x) { return m && x ? Math.abs(m * x) / pgcd(m, x) : 0; }, 1);
+      case "FACT": return fact(a[0]);
+      case "COMBIN": return combin(a[0], a[1]);
+      case "PERMUTATION": { var np = entier(a[0]), kp = entier(a[1]); if (kp < 0 || kp > np) erreur("#NOMBRE!"); var rp = 1; for (var ip = 0; ip < kp; ip++) rp *= np - ip; return rp; }
+      case "LOI.BINOMIALE.N": {
+        var kb = entier(a[0]), nb = entier(a[1]), pb = num(a[2]), cumul = a.length > 3 && vrai(a[3]);
+        if (nb < 0 || pb < 0 || pb > 1 || kb < 0 || kb > nb) erreur("#NOMBRE!");
+        var pr = function (k) { return combin(nb, k) * Math.pow(pb, k) * Math.pow(1 - pb, nb - k); };
+        if (!cumul) return pr(kb);
+        var sb = 0; for (var ib = 0; ib <= kb; ib++) sb += pr(ib); return Math.min(1, sb);
+      }
+      case "LOI.NORMALE.N": {
+        var xn = n0(), mu = n1(), sg = num(a[2]), cn = a.length > 3 && vrai(a[3]);
+        if (sg <= 0) erreur("#NOMBRE!");
+        var zz = (xn - mu) / sg;
+        return cn ? 0.5 * (1 + erf(zz / Math.SQRT2)) : Math.exp(-zz * zz / 2) / (sg * Math.sqrt(2 * Math.PI));
+      }
+    }
+    erreur("#NOM?");
+  }
+
+  // ---------- Calcul formel : le moteur Giac de la calculatrice ----------
+  // Une valeur exacte ou symbolique (1/3, 2*sqrt(2), x^2*cos(x), {1,2,3}) est gardée telle que la calculatrice l'écrit.
+  function Formel(f) { this.f = f; this.n = approx(f); }
+  function approx(f) { // valeur décimale si l'expression est un nombre (pour SOMME, MOYENNE…)
+    if (/[A-Za-z_]/.test(f.replace(/%pi|%e|sqrt|sin|cos|tan|exp|log|abs|atan|asin|acos/g, ""))) return NaN;
+    try {
+      var t = versCellule(f);
+      if (t[0] !== "=") return RE_NOMBRE.test(t) ? versNombre(t) : NaN;
+      var x = evaluer(analyser(t.slice(1)));
+      return typeof x === "number" ? x : NaN;
+    } catch (e) { return NaN; }
+  }
+  function joli(f) {
+    return f.replace(/%pi\b/g, "π").replace(/%e\b/g, "e").replace(/%i\b/g, "i").replace(/\bsqrt\(/g, "√(")
+      .replace(/\binf\b/g, "∞").replace(/\bminf\b/g, "−∞").replace(/\*/g, "·");
+  }
+  var moteur = { etat: "", cache: {}, message: "" };
+  function chargerMoteur() {
+    if (moteur.etat) return;
+    moteur.etat = "charge";
+    avis("Chargement du moteur de calcul formel…");
+    window.Module = {
+      print: function () {}, printErr: function () {},
+      onRuntimeInitialized: function () {
+        try { MW.installer(window.Module.cwrap("caseval", "string", ["string"]), window.MW_MACROS_GIAC); moteur.etat = "pret"; avis("Calcul formel prêt"); }
+        catch (e) { moteur.etat = "erreur"; moteur.message = "le moteur n'a pas pu démarrer : " + e.message; }
+        moteur.cache = {}; recalculer();
+        if (traceEnAttente) tracerSelection();
+      }
+    };
+    var fichiers = ["traduction.js", "macros-giac.js", "giacwasm.js"];
+    (function suivant(i) {
+      if (i >= fichiers.length) return;
+      var sc = document.createElement("script");
+      sc.src = "../moteur/" + fichiers[i];
+      sc.onload = function () { suivant(i + 1); };
+      sc.onerror = function () { moteur.etat = "erreur"; moteur.message = "moteur introuvable : ouvrez une fois la calculatrice avec une connexion"; recalculer(); };
+      document.head.appendChild(sc);
+    })(0);
+  }
+  // noms usuels → noms du moteur
+  var ALIAS_GIAC = { deriver: "diff", derivee: "diff", deriv: "diff", primitive: "integrate", integrale: "integrate", limite: "limit",
+    pgcd: "gcd", ppcm: "lcm", decomposer: "factor", estpremier: "primep", racine: "sqrt", reste: "mod" };
+  function viaGiac(f) {
+    if (moteur.etat !== "pret") {
+      if (moteur.etat === "erreur") throw new Err("#CALC!", moteur.message);
+      chargerMoteur();
+      throw new Err("…", "chargement du moteur de calcul formel");
+    }
+    var expr = appliquerDefinitions(texteGiac(f));
+    if (!(expr in moteur.cache)) {
+      var r;
+      try { r = resultatGiac(MW.calculer(expr)); } catch (e) { r = new Err("#CALC!", e.message); }
+      moteur.cache[expr] = r;
+    }
+    var v = moteur.cache[expr];
+    if (v instanceof Err) throw v;
+    return v;
+  }
+  function resultatGiac(r) {
+    var t = String(r.maxima).trim();
+    if (/^'/.test(t)) { var p = auNiveau(t, "="); t = p[p.length - 1].trim(); } // 'limit(…)=1 : le résultat
+    if (/^-?\d+(\.\d+)?(e[-+]?\d+)?$/.test(t)) return Number(t);
+    if (t === "true") return true;
+    if (t === "false") return false;
+    return new Formel(t);
+  }
+  function auNiveau(s, sep) { // découpe aux « sep » hors parenthèses (sans couper <=, >=)
+    var r = [], p = 0, d = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if ("([{".indexOf(ch) >= 0) p++; else if (")]}".indexOf(ch) >= 0) p--;
+      else if (ch === sep && p === 0 && s[i - 1] !== "<" && s[i - 1] !== ">") { r.push(s.slice(d, i)); d = i + 1; }
+    }
+    r.push(s.slice(d)); return r;
+  }
+  // formule du tableur → expression de la calculatrice : références remplacées par leurs valeurs, « ; » → « , »,
+  // virgule décimale → point, noms usuels (deriver, primitive, pgcd…) → noms du moteur
+  function texteGiac(f) {
+    return f.replace(/("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+)(?::(\$?[A-Z]\$?\d+))?(?![A-Za-z0-9_(])|(\d),(?=\d)|;|([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*)(?=\s*'*\s*\()/g,
+      function (m, chaine, r1, r2, chiffre, nom, pos, tout) {
+        if (chaine) return chaine;
+        if (r1) {
+          var av = tout[pos - 1];
+          if (av && /[A-Za-z0-9_.%]/.test(av)) return m;
+          return r2 ? plageGiac(r1, r2) : valeurGiac(valeurCellule(refValide(r1)));
+        }
+        if (chiffre) return chiffre + ".";
+        if (m === ";") return ",";
+        if (nom) return ALIAS_GIAC[sansAccents(nom).toLowerCase()] || nom;
+        return m;
+      });
+  }
+  function valeurGiac(v) {
+    if (v instanceof Err) throw v;
+    if (v == null || v === "") return "0";
+    if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(15)));
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (v instanceof Formel) return "(" + v.f + ")";
+    return "(" + String(v).replace(/(\d),(?=\d)/g, "$1.") + ")"; // texte : une expression (x^2*sin(x))
+  }
+  function plageGiac(a, b) {
+    var t = plage(a, b).plage;
+    if (t.length === 1 || t[0].length === 1) {
+      var l = [];
+      t.forEach(function (r) { r.forEach(function (v) { if (v != null && v !== "") l.push(valeurGiac(v)); }); });
+      return "[" + l.join(",") + "]";
+    }
+    return "matrice(" + t.map(function (r) { return "[" + r.map(valeurGiac).join(",") + "]"; }).join(",") + ")";
+  }
+
+  // ---------- Fonctions définies ----------
+  // dans une cellule du tableur : « g(x):=x^3-3*x », « a:=2 » ; dans la calculatrice : ses données f(x):=… (fonctions seulement)
+  var definitions = null;
+  function lireDefinitions() {
+    if (definitions) return definitions;
+    definitions = new Map();
+    function ajouter(t, depuisCalc) {
+      var m = new RegExp("^\\s*([A-Za-z]\\w*)\\s*\\(\\s*([A-Za-z]\\w*(?:\\s*,\\s*[A-Za-z]\\w*)*)\\s*\\)\\s*(" + (depuisCalc ? ":=|≔|:" : ":=|≔") + ")\\s*([\\s\\S]+)$").exec(t);
+      if (m) {
+        if (/^\s*\[/.test(m[4]) && /:=|\b(si|pour|tantque|renvoyer)\b/.test(m[4])) return; // programme : pas pour le tableur
+        definitions.set(m[1], { nom: m[1], params: m[2].split(",").map(function (p) { return p.trim(); }), corps: m[4].trim() });
+        return;
+      }
+      if (depuisCalc) return;
+      m = /^\s*([A-Za-z]\w*)\s*(?::=|≔)\s*([\s\S]+)$/.exec(t);
+      if (m) definitions.set(m[1], { nom: m[1], corps: m[2].trim().replace(/(\d),(?=\d)/g, "$1.") });
+    }
+    try { JSON.parse(localStorage.getItem("mathword-calculatrice-donnees") || "[]").forEach(function (t) { if (typeof t === "string") ajouter(t, true); }); } catch (e) {}
+    Object.keys(cellules).forEach(function (k) { var s = cellules[k]; if (s && s[0] !== "=") ajouter(s, false); });
+    return definitions;
+  }
+  function estDefinition(s) { return /^\s*[A-Za-z]\w*\s*(\(\s*[A-Za-z]\w*(\s*,\s*[A-Za-z]\w*)*\s*\))?\s*(:=|≔)/.test(s); }
+  function appliquerDefinitions(s) {
+    var defs = lireDefinitions();
+    if (!defs.size) return s;
+    for (var tour = 0; tour < 10; tour++) {
+      var avant = s;
+      defs.forEach(function (d) { s = substituer(s, d); });
+      if (s === avant) break;
+    }
+    return s;
+  }
+  function argumentsAppel(s, par) {
+    var p = 0, d = par + 1, args = [];
+    for (var i = par; i < s.length; i++) {
+      var ch = s[i];
+      if ("([{".indexOf(ch) >= 0) p++;
+      else if (")]}".indexOf(ch) >= 0) { p--; if (p === 0) { args.push(s.slice(d, i)); return { args: args, fin: i }; } }
+      else if (ch === "," && p === 1) { args.push(s.slice(d, i)); d = i + 1; }
+    }
+    return null;
+  }
+  // un nom collé à un chiffre (2x, 3a) est un produit : « * » ajouté ; mais x2a est un nom entier
+  function produitAvant(av, chaine, pos) {
+    if (dansNom(chaine, pos + av.length)) return null;
+    return /[0-9.)]$/.test(av) ? "*" : "";
+  }
+  function dansNom(chaine, pos) { return /[A-Za-z_][A-Za-z0-9_]*$/.test(chaine.slice(0, pos)); }
+  function substituer(s, d) {
+    if (!d.params) return s.replace(new RegExp("(^|[^A-Za-z_%.'])" + d.nom + "(?![A-Za-z0-9_(])", "g"), function (m, a, pos, tout) {
+      var fois = produitAvant(a, tout, pos);
+      return fois == null ? m : a + fois + "(" + d.corps + ")";
+    });
+    var re = new RegExp("(^|[^A-Za-z0-9_%.])" + d.nom + "('*)\\s*\\(", "g");
+    for (var garde = 0; garde < 50; garde++) {
+      var m, dernier = null;
+      re.lastIndex = 0;
+      while ((m = re.exec(s))) dernier = { debut: m.index + m[1].length, par: m.index + m[0].length - 1, k: m[2].length };
+      if (!dernier) break;
+      var a = argumentsAppel(s, dernier.par);
+      if (!a || a.args.length !== d.params.length) break;
+      var arg = function (i) { var t = a.args[i].trim(); return /^([A-Za-z]\w*|\d+(\.\d+)?)$/.test(t) ? t : "(" + t + ")"; };
+      var r;
+      if (dernier.k && d.params.length === 1) { // g'(a), g''(a) : dérivée puis valeur
+        var p = d.params[0];
+        r = "subst(" + arg(0) + "," + p + ",diff(" + d.corps + "," + p + (dernier.k > 1 ? "," + dernier.k : "") + "))";
+      } else {
+        var corps = d.corps;
+        // 2x^2-3x+2 : la variable collée à un chiffre (ou suivie d'une parenthèse) est multipliée
+        d.params.forEach(function (p, i) {
+          corps = corps.replace(new RegExp("(^|[^A-Za-z_%])" + p + "(?![A-Za-z0-9_])", "g"), function (x, av, pos, tout) {
+            var fois = produitAvant(av, tout, pos);
+            if (fois == null) return x;
+            return av + fois + "\u0001" + i + "\u0002" + (tout[pos + x.length] === "(" ? "*" : "");
+          });
+        });
+        r = corps.replace(/\u0001(\d+)\u0002/g, function (x, i) { return arg(+i); });
+      }
+      s = s.slice(0, dernier.debut) + "(" + r + ")" + s.slice(a.fin + 1);
+    }
+    return s;
+  }
+
+  // ---------- Affichage des valeurs ----------
+  function formater(v) {
+    if (v == null) return "";
+    if (v instanceof Err) return v.err;
+    if (v instanceof Formel) return joli(v.f);
+    if (typeof v === "boolean") return v ? "VRAI" : "FAUX";
+    if (typeof v !== "number") return String(v);
+    if (v === 0) return "0";
+    var a = Math.abs(v), s;
+    if (a >= 1e15 || a < 1e-9) s = v.toExponential(6).replace(/\.?0+e/, "e").replace("e", "E");
+    else if (Number.isInteger(v)) s = String(v);
+    else s = String(Number(v.toPrecision(10)));
+    return s.replace(".", ",");
+  }
+
+  // dans la grille : un nombre tient dans la colonne (11 caractères), arrondi au besoin ; la barre de formule garde la saisie
+  function formaterCourt(v) {
+    var s = formater(v);
+    if (s.length <= 11) return s;
+    var a = Math.abs(v);
+    if (a >= 1e-4 && a < 1e10) for (var p = 9; p >= 3; p--) { s = formater(Number(v.toPrecision(p))); if (s.length <= 11) return s; }
+    return v.toExponential(a >= 1e100 || a < 1e-99 ? 3 : 4).replace(/\.?0+e/, "e").replace("e", "E").replace(".", ",");
+  }
+
+  // ---------- Construction de la grille ----------
+  var tds = [], thsC = [], thsL = [], cols = [], LARGEUR = 92, largeurs = [];
+  for (var ic = 0; ic < NC; ic++) largeurs.push(LARGEUR);
+  (function () {
+    var cg = document.createElement("colgroup"), c0 = document.createElement("col");
+    c0.style.width = "44px"; cg.appendChild(c0);
+    for (var cc = 0; cc < NC; cc++) { var col = document.createElement("col"); cg.appendChild(col); cols.push(col); }
+    grille.insertBefore(cg, grille.firstChild);
+    var tr = document.createElement("tr"), coin = document.createElement("th");
+    coin.className = "coin"; tr.appendChild(coin);
+    for (var c = 0; c < NC; c++) {
+      var th = document.createElement("th"), bord = document.createElement("span");
+      th.textContent = lettre(c); th.dataset.c = c;
+      bord.className = "bord"; bord.dataset.c = c; bord.title = "Tirer pour élargir la colonne ; double-clic : largeur ajustée au contenu";
+      th.appendChild(bord); tr.appendChild(th); thsC.push(th);
+    }
+    grille.tHead.appendChild(tr);
+    var corps = grille.tBodies[0], frag = document.createDocumentFragment();
+    for (var l = 0; l < NL; l++) {
+      var r = document.createElement("tr"), h = document.createElement("th");
+      h.textContent = l + 1; h.dataset.l = l; r.appendChild(h); thsL.push(h);
+      var ligne = [];
+      for (var c2 = 0; c2 < NC; c2++) { var td = document.createElement("td"); td.dataset.l = l; td.dataset.c = c2; r.appendChild(td); ligne.push(td); }
+      tds.push(ligne); frag.appendChild(r);
+    }
+    corps.appendChild(frag);
+  })();
+
+  // ---------- Largeur des colonnes ----------
+  function appliquerLargeurs() {
+    var total = 44;
+    cols.forEach(function (col, c) { col.style.width = largeurs[c] + "px"; total += largeurs[c]; });
+    grille.style.width = total + "px";
+    if (pret) placerPoignee();
+  }
+  var pret = false; // grille prête (sélection initialisée)
+  function largeursExemple(x) {
+    largeurs = [];
+    for (var c = 0; c < NC; c++) largeurs.push((x && x.largeurs && x.largeurs[lettre(c)]) || LARGEUR);
+    appliquerLargeurs();
+  }
+  function ajusterColonne(c) {
+    var mesure = document.createElement("canvas").getContext("2d"), max = 0;
+    mesure.font = "13px Consolas, 'Cascadia Mono', monospace";
+    for (var l = 0; l < NL; l++) { var t = affiche[cle(l, c)]; if (t) max = Math.max(max, mesure.measureText(t).width); }
+    largeurs[c] = Math.max(40, Math.min(700, Math.ceil(max) + 16));
+    appliquerLargeurs(); sauver();
+  }
+  appliquerLargeurs();
+
+  // ---------- Recalcul ----------
+  var affichees = {};
+  function recalculer() {
+    valeurs = {}; enCours = {}; definitions = null;
+    var nouv = {};
+    Object.keys(cellules).forEach(function (k) {
+      if (cellules[k] === "") return;
+      try { valeurCellule(k); } catch (e) { /* l'erreur est gardée dans valeurs */ }
+      nouv[k] = true;
+    });
+    Object.keys(affichees).forEach(function (k) { if (!nouv[k]) peindre(k); });
+    Object.keys(nouv).forEach(peindre);
+    affichees = nouv;
+    majEtat();
+  }
+  function peindre(k) {
+    var p = lireCle(k); if (!p) return;
+    var td = tds[p.l][p.c], v = valeurs[k], s = cellules[k] || "";
+    if (td.querySelector("input.edition")) return;
+    var t = typeof v === "number" ? formaterCourt(v) : formater(v);
+    if (affiche[k] !== t) { td.textContent = t; affiche[k] = t; }
+    td.className = td.className.replace(/\b(nombre|erreur|texte-c|formule-c|deborde|formel|definition|attente)\b/g, "").trim();
+    if (v instanceof Err) td.classList.add(v.err === "…" ? "attente" : "erreur");
+    else if (typeof v === "number" || typeof v === "boolean") td.classList.add("nombre");
+    else if (v != null) {
+      td.classList.add(v instanceof Formel ? "formel" : estDefinition(s) ? "definition" : "texte-c");
+      var voisin = p.c + 1 < NC ? cellules[cle(p.l, p.c + 1)] : "x"; // un texte déborde sur la cellule vide de droite
+      if (!voisin) td.classList.add("deborde");
+    }
+    if (s[0] === "=") td.classList.add("formule-c");
+    td.title = s[0] === "=" ? s + (v instanceof Err && v.msg ? "\n" + v.msg : v instanceof Formel ? "\n= " + joli(v.f) : "") : "";
+  }
+
+  // ---------- Sauvegarde ----------
+  var CLE = "mathword-tableur";
+  function sauver() { try { localStorage.setItem(CLE, JSON.stringify({ cellules: cellules, largeurs: largeurs })); } catch (e) {} }
+  function charger() {
+    try {
+      var d = JSON.parse(localStorage.getItem(CLE) || "null");
+      if (d && d.cellules) cellules = d.cellules;
+      if (d && Array.isArray(d.largeurs) && d.largeurs.length === NC) largeurs = d.largeurs.map(function (x) { return Number(x) || LARGEUR; });
+    } catch (e) {}
+  }
+  function memoriser() { passe.push(Object.assign({}, cellules)); if (passe.length > 100) passe.shift(); futur = []; majBoutons(); }
+  function changer(modifs) { // modifs : { cle: texte }
+    memoriser();
+    Object.keys(modifs).forEach(function (k) { if (modifs[k] === "" || modifs[k] == null) delete cellules[k]; else cellules[k] = modifs[k]; });
+    recalculer(); sauver(); majFormule();
+  }
+  function annuler() { if (!passe.length) return; futur.push(cellules); cellules = passe.pop(); recalculer(); sauver(); majFormule(); majBoutons(); }
+  function retablir() { if (!futur.length) return; passe.push(cellules); cellules = futur.pop(); recalculer(); sauver(); majFormule(); majBoutons(); }
+  function majBoutons() { el("annuler").disabled = !passe.length; el("retablir").disabled = !futur.length; }
+
+  // ---------- Sélection ----------
+  var sel = { l: 0, c: 0, l2: 0, c2: 0 };   // (l, c) : cellule active ; (l2, c2) : autre coin
+  var marquees = [];
+  function bornes() { return { l1: Math.min(sel.l, sel.l2), l2: Math.max(sel.l, sel.l2), c1: Math.min(sel.c, sel.c2), c2: Math.max(sel.c, sel.c2) }; }
+  function choisir(l, c, etendre) {
+    l = Math.max(0, Math.min(NL - 1, l)); c = Math.max(0, Math.min(NC - 1, c));
+    if (etendre) { sel.l2 = l; sel.c2 = c; } else { sel.l = sel.l2 = l; sel.c = sel.c2 = c; }
+    peindreSelection();
+    if (!etendre) majFormule();
+    voir(etendre ? sel.l2 : sel.l, etendre ? sel.c2 : sel.c);
+  }
+  function peindreSelection() {
+    marquees.forEach(function (td) { td.classList.remove("choisie", "active"); });
+    thsC.forEach(function (t) { t.classList.remove("actif"); }); thsL.forEach(function (t) { t.classList.remove("actif"); });
+    marquees = [];
+    var b = bornes();
+    for (var l = b.l1; l <= b.l2; l++) for (var c = b.c1; c <= b.c2; c++) { var td = tds[l][c]; td.classList.add("choisie"); marquees.push(td); }
+    tds[sel.l][sel.c].classList.add("active");
+    for (var c3 = b.c1; c3 <= b.c2; c3++) thsC[c3].classList.add("actif");
+    for (var l3 = b.l1; l3 <= b.l2; l3++) thsL[l3].classList.add("actif");
+    el("nom").value = b.l1 === b.l2 && b.c1 === b.c2 ? cle(sel.l, sel.c) : cle(b.l1, b.c1) + ":" + cle(b.l2, b.c2);
+    placerPoignee(); majEtat();
+  }
+  function placerPoignee() {
+    var b = bornes(), td = tds[b.l2][b.c2], p = el("poignee");
+    p.style.left = (td.offsetLeft + td.offsetWidth - 5) + "px";
+    p.style.top = (td.offsetTop + td.offsetHeight - 5) + "px";
+    p.style.display = "block";
+  }
+  // le clavier est capté par un champ invisible posé sur la cellule active (claviers virtuels, saisie sans « keydown »)
+  function focusGrille() { if (!edition) el("capteur").focus({ preventScroll: true }); }
+  function voir(l, c) {
+    var td = tds[l][c], z = zone, hautEntete = grille.tHead.offsetHeight, largeurEntete = thsL[0].offsetWidth;
+    if (td.offsetTop - hautEntete < z.scrollTop) z.scrollTop = td.offsetTop - hautEntete;
+    else if (td.offsetTop + td.offsetHeight > z.scrollTop + z.clientHeight) z.scrollTop = td.offsetTop + td.offsetHeight - z.clientHeight;
+    if (td.offsetLeft - largeurEntete < z.scrollLeft) z.scrollLeft = td.offsetLeft - largeurEntete;
+    else if (td.offsetLeft + td.offsetWidth > z.scrollLeft + z.clientWidth) z.scrollLeft = td.offsetLeft + td.offsetWidth - z.clientWidth;
+  }
+  function majFormule() { if (document.activeElement !== fx) fx.value = cellules[cle(sel.l, sel.c)] || ""; }
+  function majEtat() {
+    var b = bornes(), x = [], n = 0;
+    for (var l = b.l1; l <= b.l2; l++) for (var c = b.c1; c <= b.c2; c++) { var v = valeurs[cle(l, c)]; if (v != null && v !== "") n++; if (typeof v === "number") x.push(v); }
+    var e = el("etat");
+    if (x.length > 1) {
+      var s = x.reduce(function (a, y) { return a + y; }, 0);
+      e.innerHTML = "<span>Nombres : <b>" + x.length + "</b></span><span>Somme : <b>" + formater(s) + "</b></span><span>Moyenne : <b>" + formater(s / x.length) +
+        "</b></span><span>Min : <b>" + formater(Math.min.apply(null, x)) + "</b></span><span>Max : <b>" + formater(Math.max.apply(null, x)) + "</b></span>";
+    } else {
+      var k = cle(sel.l, sel.c), r = cellules[k];
+      e.textContent = r && r[0] === "=" ? k + " = " + formater(valeurs[k]) : n > 1 ? n + " cellules non vides" : "Sélectionnez plusieurs nombres pour voir leur somme et leur moyenne.";
+    }
+  }
+
+  // ---------- Édition ----------
+  var edition = null; // { td, input, l, c, insertion: {debut, fin} }
+  function editer(texteInitial) {
+    finirEdition(false);
+    var td = tds[sel.l][sel.c], k = cle(sel.l, sel.c), input = document.createElement("input");
+    input.className = "edition"; input.spellcheck = false; input.autocomplete = "off";
+    input.value = texteInitial != null ? texteInitial : (cellules[k] || "");
+    td.textContent = ""; affiche[k] = undefined; td.appendChild(input);
+    edition = { td: td, input: input, l: sel.l, c: sel.c, insertion: null };
+    input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+    input.addEventListener("input", function () { fx.value = input.value; if (edition) edition.insertion = null; });
+    input.addEventListener("keydown", toucheEdition);
+    fx.value = input.value;
+  }
+  function finirEdition(valider) {
+    if (!edition) return;
+    var e = edition, v = e.input.value; edition = null;
+    e.input.remove();
+    var k = cle(e.l, e.c);
+    if (valider && v !== (cellules[k] || "")) changer((function () { var o = {}; o[k] = v; return o; })());
+    else { affiche[k] = undefined; peindre(k); majFormule(); }
+    focusGrille();
+  }
+  function toucheEdition(e) {
+    if (e.key === "Enter") { e.preventDefault(); finirEdition(true); choisir(sel.l + (e.shiftKey ? -1 : 1), sel.c); }
+    else if (e.key === "Tab") { e.preventDefault(); finirEdition(true); choisir(sel.l, sel.c + (e.shiftKey ? -1 : 1)); }
+    else if (e.key === "Escape") { e.preventDefault(); finirEdition(false); }
+    e.stopPropagation();
+  }
+  // pendant l'écriture d'une formule : un clic sur une cellule écrit sa référence
+  function champFormule() { return edition ? edition.input : document.activeElement === fx ? fx : null; }
+  function peutInserer() {
+    var ch = champFormule(); if (!ch || ch.value[0] !== "=") return false;
+    if (edition && edition.insertion) return true;
+    var avant = ch.value.slice(0, ch.selectionStart);
+    return /[=+\-*\/^(;:<>&,]\s*$/.test(avant);
+  }
+  function insererRef(texte) {
+    var ch = champFormule(), ins = edition ? edition.insertion : ch._insertion;
+    var d = ins ? ins.debut : ch.selectionStart, f = ins ? ins.fin : ch.selectionEnd;
+    ch.value = ch.value.slice(0, d) + texte + ch.value.slice(f);
+    var nouv = { debut: d, fin: d + texte.length };
+    if (edition) edition.insertion = nouv; else ch._insertion = nouv;
+    ch.setSelectionRange(nouv.fin, nouv.fin);
+    if (edition) fx.value = ch.value;
+  }
+
+  fx.addEventListener("focus", function () { finirEdition(true); fx._insertion = null; fx._cle = cle(sel.l, sel.c); });
+  fx.addEventListener("input", function () { fx._insertion = null; });
+  fx.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === "Tab") {
+      e.preventDefault(); validerBarre();
+      focusGrille();
+      if (e.key === "Enter") choisir(sel.l + 1, sel.c); else choisir(sel.l, sel.c + 1);
+    } else if (e.key === "Escape") { fx.value = cellules[fx._cle] || ""; focusGrille(); }
+    e.stopPropagation();
+  });
+  fx.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== fx) validerBarre(); }, 0); });
+  function validerBarre() {
+    var k = fx._cle; if (!k) return;
+    fx._cle = null;
+    if (fx.value !== (cellules[k] || "")) { var o = {}; o[k] = fx.value; changer(o); }
+  }
+
+  // ---------- Souris ----------
+  var glisse = null;
+  function celluleSous(x, y) {
+    var t = document.elementFromPoint(x, y);
+    while (t && t.tagName !== "TD" && t.tagName !== "TH") t = t.parentElement;
+    if (!t || !t.dataset) return null;
+    if (t.tagName === "TD") return { l: Number(t.dataset.l), c: Number(t.dataset.c) };
+    return null;
+  }
+  zone.addEventListener("pointerdown", function (e) {
+    if (e.button > 0) return;
+    if (e.target.id === "poignee") return;
+    if (e.target.tagName === "INPUT") return;
+    if (e.target.classList && e.target.classList.contains("bord")) {
+      e.preventDefault(); e.stopPropagation(); finirEdition(true);
+      var cb = Number(e.target.dataset.c);
+      glisse = { mode: "largeur", c: cb, x0: e.clientX, w0: largeurs[cb] };
+      return;
+    }
+    var th = e.target.closest && e.target.closest("th");
+    if (th && th.dataset.c != null) { finirEdition(true); sel.l = 0; sel.l2 = NL - 1; sel.c = sel.c2 = Number(th.dataset.c); peindreSelection(); majFormule(); return; }
+    if (th && th.dataset.l != null) { finirEdition(true); sel.c = 0; sel.c2 = NC - 1; sel.l = sel.l2 = Number(th.dataset.l); peindreSelection(); majFormule(); return; }
+    var p = celluleSous(e.clientX, e.clientY); if (!p) return;
+    if (peutInserer()) {
+      e.preventDefault();
+      glisse = { mode: "ref", depart: p };
+      insererRef(cle(p.l, p.c));
+      return;
+    }
+    finirEdition(true);
+    if (document.activeElement === fx) { validerBarre(); }
+    if (e.pointerType !== "mouse" && sel.l === p.l && sel.c === p.c && sel.l2 === p.l && sel.c2 === p.c) { editer(); return; } // second toucher : modifier
+    choisir(p.l, p.c, e.shiftKey);
+    glisse = { mode: "sel" };
+    focusGrille();
+    e.preventDefault();
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!glisse) return;
+    if (glisse.mode === "largeur") { largeurs[glisse.c] = Math.max(30, Math.round(glisse.w0 + e.clientX - glisse.x0)); appliquerLargeurs(); return; }
+    var p = celluleSous(e.clientX, e.clientY); if (!p) return;
+    if (glisse.mode === "sel") { if (p.l !== sel.l2 || p.c !== sel.c2) choisir(p.l, p.c, true); }
+    else if (glisse.mode === "ref") {
+      var d = glisse.depart;
+      insererRef(d.l === p.l && d.c === p.c ? cle(d.l, d.c) : cle(Math.min(d.l, p.l), Math.min(d.c, p.c)) + ":" + cle(Math.max(d.l, p.l), Math.max(d.c, p.c)));
+    } else if (glisse.mode === "recopie") previsualiserRecopie(p);
+  });
+  document.addEventListener("pointerup", function () {
+    if (!glisse) return;
+    var g = glisse; glisse = null;
+    if (g.mode === "largeur") { sauver(); return; }
+    if (g.mode === "recopie") terminerRecopie();
+    if (g.mode === "ref") { var ch = champFormule(); if (ch) ch.focus(); }
+  });
+  zone.addEventListener("dblclick", function (e) {
+    if (e.target.classList && e.target.classList.contains("bord")) { ajusterColonne(Number(e.target.dataset.c)); return; }
+    var p = celluleSous(e.clientX, e.clientY); if (p && !edition) { choisir(p.l, p.c); editer(); } });
+
+  // ---------- Recopie (poignée) ----------
+  var cibleRecopie = null, marquesRecopie = [];
+  el("poignee").addEventListener("pointerdown", function (e) {
+    e.preventDefault(); e.stopPropagation(); finirEdition(true);
+    glisse = { mode: "recopie" }; cibleRecopie = null;
+  });
+  function previsualiserRecopie(p) {
+    var b = bornes();
+    marquesRecopie.forEach(function (td) { td.classList.remove("recopie"); }); marquesRecopie = [];
+    cibleRecopie = null;
+    if (p.l > b.l2 && (p.l - b.l2) >= (p.c - b.c2)) cibleRecopie = { sens: "bas", jusque: p.l };
+    else if (p.c > b.c2) cibleRecopie = { sens: "droite", jusque: p.c };
+    if (!cibleRecopie) return;
+    var l2 = cibleRecopie.sens === "bas" ? p.l : b.l2, c2 = cibleRecopie.sens === "droite" ? p.c : b.c2;
+    for (var l = b.l1; l <= l2; l++) for (var c = b.c1; c <= c2; c++) if (l > b.l2 || c > b.c2) { tds[l][c].classList.add("recopie"); marquesRecopie.push(tds[l][c]); }
+  }
+  function terminerRecopie() {
+    marquesRecopie.forEach(function (td) { td.classList.remove("recopie"); }); marquesRecopie = [];
+    if (!cibleRecopie) return;
+    var b = bornes(), modifs = {}, bas = cibleRecopie.sens === "bas";
+    var nb = bas ? b.l2 - b.l1 + 1 : b.c2 - b.c1 + 1;
+    for (var x = bas ? b.c1 : b.l1; x <= (bas ? b.c2 : b.l2); x++) {
+      var sources = [];
+      for (var y = bas ? b.l1 : b.c1; y <= (bas ? b.l2 : b.c2); y++) sources.push(cellules[bas ? cle(y, x) : cle(x, y)] || "");
+      var suite = nb >= 2 && sources.every(function (s) { return RE_NOMBRE.test(s); });
+      var pas = suite ? versNombre(sources[nb - 1]) - versNombre(sources[nb - 2]) : 0, dernier = suite ? versNombre(sources[nb - 1]) : 0;
+      for (var t = (bas ? b.l2 : b.c2) + 1, i = 0; t <= cibleRecopie.jusque; t++, i++) {
+        var k = bas ? cle(t, x) : cle(x, t), src = sources[i % nb], dec = t - ((bas ? b.l1 : b.c1) + (i % nb));
+        if (suite) modifs[k] = formater(arrondir(dernier + pas * (i + 1), 12)).replace(/\s/g, "");
+        else if (src[0] === "=") modifs[k] = decaler(src, bas ? dec : 0, bas ? 0 : dec);
+        else modifs[k] = src;
+      }
+    }
+    changer(modifs);
+    sel.l = b.l1; sel.c = b.c1;
+    sel.l2 = bas ? cibleRecopie.jusque : b.l2; sel.c2 = bas ? b.c2 : cibleRecopie.jusque;
+    peindreSelection(); majFormule();
+    cibleRecopie = null;
+  }
+  // décale les références relatives d'une formule (les textes entre guillemets sont laissés)
+  function decaler(f, dl, dc) {
+    return f.replace(/("(?:[^"]|"")*")|(\$?)([A-Za-z])(\$?)(\d+)(?![A-Za-z0-9_(])/g, function (m, chaine, d1, col, d2, lig, pos, tout) {
+      if (chaine) return chaine;
+      var avant = tout[pos - 1];
+      if (avant && /[A-Za-z0-9_.]/.test(avant)) return m;
+      var c = col.toUpperCase().charCodeAt(0) - 65 + (d1 ? 0 : dc), l = Number(lig) + (d2 ? 0 : dl);
+      if (c < 0 || c >= NC || l < 1 || l > NL) return "#REF!";
+      return d1 + lettre(c) + d2 + l;
+    });
+  }
+
+  // ---------- Clavier ----------
+  function toucheGrille(e) {
+    if (edition || e.target === fx) return;
+    var k = e.key, ctrl = e.ctrlKey || e.metaKey;
+    var lc = e.shiftKey ? sel.l2 : sel.l, cc = e.shiftKey ? sel.c2 : sel.c;
+    if (ctrl && k.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) retablir(); else annuler(); return; }
+    if (ctrl && k.toLowerCase() === "y") { e.preventDefault(); retablir(); return; }
+    if (ctrl && k.toLowerCase() === "a") { e.preventDefault(); sel.l = sel.c = 0; sel.l2 = NL - 1; sel.c2 = NC - 1; peindreSelection(); return; }
+    if (ctrl) return; // Ctrl+C / X / V : événements copy / cut / paste
+    var dep = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], PageDown: [20, 0], PageUp: [-20, 0] }[k];
+    if (dep) { e.preventDefault(); choisir(lc + dep[0], cc + dep[1], e.shiftKey); return; }
+    if (k === "Enter") { e.preventDefault(); choisir(sel.l + (e.shiftKey ? -1 : 1), sel.c); return; }
+    if (k === "Tab") { e.preventDefault(); choisir(sel.l, sel.c + (e.shiftKey ? -1 : 1)); return; }
+    if (k === "Home") { e.preventDefault(); choisir(sel.l, 0, e.shiftKey); return; }
+    if (k === "F2") { e.preventDefault(); editer(); return; }
+    if (k === "F9") { e.preventDefault(); recalculer(); return; }
+    if (k === "Delete" || k === "Backspace") { e.preventDefault(); effacerSelection(); return; }
+    if (k.length === 1 && !e.altKey) { e.preventDefault(); editer(k); }
+  }
+  zone.addEventListener("keydown", toucheGrille);
+  el("capteur").addEventListener("keydown", toucheGrille);
+  el("capteur").addEventListener("input", function () {
+    var v = this.value; this.value = "";
+    if (v && !edition) editer(v);
+  });
+  zone.addEventListener("focus", function (e) { if (e.target === zone) focusGrille(); });
+  function effacerSelection() {
+    var b = bornes(), m = {}, vide = true;
+    for (var l = b.l1; l <= b.l2; l++) for (var c = b.c1; c <= b.c2; c++) { var k = cle(l, c); if (cellules[k] != null) { m[k] = ""; vide = false; } }
+    if (!vide) changer(m);
+  }
+
+  // ---------- Copier / coller ----------
+  var pressePapier = null, marquesCopie = [];
+  function plageTexte() {
+    var b = bornes(), lignes = [];
+    for (var l = b.l1; l <= b.l2; l++) { var r = []; for (var c = b.c1; c <= b.c2; c++) r.push(formater(valeurs[cle(l, c)])); lignes.push(r); }
+    return lignes;
+  }
+  function echapper(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function versHtml(lignes) {
+    var b = bornes();
+    return '<table border="1" style="border-collapse:collapse">' + lignes.map(function (r, i) {
+      return "<tr>" + r.map(function (v, j) {
+        var x = valeurs[cle(b.l1 + i, b.c1 + j)], droite = typeof x === "number";
+        return '<td style="padding:2px 6px;' + (droite ? "text-align:right" : "") + '">' + echapper(v) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</table>";
+  }
+  document.addEventListener("copy", function (e) { if (copierVers(e)) e.preventDefault(); });
+  document.addEventListener("cut", function (e) { if (copierVers(e)) { e.preventDefault(); effacerSelection(); pressePapier = null; montrerCopie(); } });
+  function copierVers(e) {
+    if (edition || document.activeElement === fx || !e.clipboardData) return false;
+    var lignes = plageTexte(), tsv = lignes.map(function (r) { return r.join("\t"); }).join("\r\n");
+    e.clipboardData.setData("text/plain", tsv);
+    e.clipboardData.setData("text/html", versHtml(lignes));
+    var b = bornes(), src = [];
+    for (var l = b.l1; l <= b.l2; l++) { var r = []; for (var c = b.c1; c <= b.c2; c++) r.push(cellules[cle(l, c)] || ""); src.push(r); }
+    pressePapier = { tsv: tsv, l: b.l1, c: b.c1, src: src };
+    montrerCopie();
+    return true;
+  }
+  function montrerCopie() {
+    marquesCopie.forEach(function (td) { td.classList.remove("copie"); }); marquesCopie = [];
+    if (!pressePapier) return;
+    for (var i = 0; i < pressePapier.src.length; i++) for (var j = 0; j < pressePapier.src[0].length; j++) { var td = tds[pressePapier.l + i][pressePapier.c + j]; td.classList.add("copie"); marquesCopie.push(td); }
+  }
+  document.addEventListener("paste", function (e) {
+    if (edition || document.activeElement === fx || !e.clipboardData) return;
+    var t = e.clipboardData.getData("text/plain"); if (!t) return;
+    e.preventDefault();
+    var m = {}, hauteur = 1, largeur = 1;
+    if (pressePapier && t === pressePapier.tsv) {
+      hauteur = pressePapier.src.length; largeur = pressePapier.src[0].length;
+      // copie interne : les formules suivent, références décalées
+      pressePapier.src.forEach(function (r, i) { r.forEach(function (s, j) {
+        var l = sel.l + i, c = sel.c + j; if (l >= NL || c >= NC) return;
+        m[cle(l, c)] = s[0] === "=" ? decaler(s, l - (pressePapier.l + i), c - (pressePapier.c + j)) : s;
+      }); });
+    } else {
+      var lignes = depuisCalculatrice(t) || t.replace(/\r?\n$/, "").split(/\r?\n/).map(function (r) { return r.split("\t"); });
+      hauteur = lignes.length; largeur = Math.max.apply(null, lignes.map(function (r) { return r.length; }));
+      lignes.forEach(function (r, i) { r.forEach(function (s, j) { var l = sel.l + i, c = sel.c + j; if (l < NL && c < NC) m[cle(l, c)] = s.trim(); }); });
+    }
+    changer(m);
+    sel.l2 = Math.min(NL - 1, sel.l + hauteur - 1); sel.c2 = Math.min(NC - 1, sel.c + largeur - 1);
+    peindreSelection();
+  });
+
+  // [1,2,3] ou matrice([1,2],[3,4]) venus de la calculatrice : une liste en colonne, une matrice en bloc
+  function depuisCalculatrice(t) {
+    var s = t.trim().replace(/^[A-Za-z]\w*\s*:\s*/, "");
+    var lignes;
+    var mm = /^(?:matrice|matrix)\s*\(([\s\S]*)\)$/i.exec(s);
+    if (mm) lignes = morceaux(mm[1]).map(function (r) { return morceaux(r.trim().replace(/^\[|\]$/g, "")); });
+    else if (/^\[[\s\S]*\]$/.test(s)) {
+      var interieur = s.slice(1, -1).trim();
+      if (/^\[/.test(interieur)) lignes = morceaux(interieur).map(function (r) { return morceaux(r.trim().replace(/^\[|\]$/g, "")); });
+      else lignes = morceaux(interieur).map(function (x) { return [x]; });
+    } else return null;
+    return lignes.map(function (r) { return r.map(versCellule); });
+  }
+  function morceaux(s) { // découpe aux virgules de premier niveau
+    var r = [], p = 0, d = 0;
+    for (var i = 0; i < s.length; i++) { var ch = s[i]; if ("([{".indexOf(ch) >= 0) p++; else if (")]}".indexOf(ch) >= 0) p--; else if (ch === "," && p === 0) { r.push(s.slice(d, i)); d = i + 1; } }
+    r.push(s.slice(d)); return r.map(function (x) { return x.trim(); }).filter(function (x) { return x !== ""; });
+  }
+  function versCellule(x) {
+    if (RE_NOMBRE.test(x)) return x.replace(".", ",");
+    var f = x.replace(/%pi\b/g, "PI()").replace(/%e\b/g, "EXP(1)").replace(/\bsqrt\(/g, "RACINE(").replace(/\bexp\(/g, "EXP(")
+      .replace(/\bln\(/g, "LN(").replace(/\blog\(/g, "LN(").replace(/\babs\(/g, "ABS(").replace(/\bsin\(/g, "SIN(").replace(/\bcos\(/g, "COS(").replace(/\btan\(/g, "TAN(");
+    f = f.replace(/(\d)\.(\d)/g, "$1,$2").replace(/,(?!\d)/g, ";");
+    try { analyser(f); return "=" + f; } catch (e) { return x; }
+  }
+
+  // ---------- Vers la calculatrice ----------
+  function nombrePourCalc(v) {
+    if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(12)));
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (v instanceof Formel) return v.f;
+    if (v == null || v === "") return null;
+    return String(v);
+  }
+  function lignesPourCalc() {
+    var b = bornes();
+    // seulement la partie remplie de la sélection
+    var l2 = b.l1 - 1, c2 = b.c1 - 1;
+    for (var l = b.l1; l <= b.l2; l++) for (var c = b.c1; c <= b.c2; c++) if (valeurs[cle(l, c)] != null && valeurs[cle(l, c)] !== "") { if (l > l2) l2 = l; if (c > c2) c2 = c; }
+    if (l2 < b.l1) return null;
+    var tab = [];
+    for (var i = b.l1; i <= l2; i++) { var r = []; for (var j = b.c1; j <= c2; j++) r.push(valeurs[cle(i, j)]); tab.push(r); }
+    var noms = tab[0].map(function (v) { return typeof v === "string" && /^[A-Za-z][A-Za-z0-9_]*$/.test(v) ? v : null; });
+    if (tab.length > 1 && noms.every(Boolean)) {
+      return noms.map(function (n, j) { return n + ":[" + tab.slice(1).map(function (r) { return nombrePourCalc(r[j]); }).filter(function (x) { return x != null; }).join(",") + "]"; });
+    }
+    var vals = tab.map(function (r) { return r.map(function (v) { var x = nombrePourCalc(v); return x == null ? "0" : x; }); });
+    if (vals.length === 1 && vals[0].length === 1) return [vals[0][0]];
+    if (vals.length === 1) return ["[" + vals[0].join(",") + "]"];
+    if (vals[0].length === 1) return ["[" + vals.map(function (r) { return r[0]; }).join(",") + "]"];
+    return ["matrice(" + vals.map(function (r) { return "[" + r.join(",") + "]"; }).join(",") + ")"];
+  }
+  el("versCalc").addEventListener("click", function () {
+    finirEdition(true);
+    var lignes = lignesPourCalc();
+    if (!lignes) { avis("Sélectionnez d'abord des cellules remplies", true); return; }
+    var url = "../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes));
+    var w = window.open(url, "_blank");
+    if (!w) location.href = url;
+  });
+  // ---------- Tracer dans GeoGebra (même moteur que le bouton Tracer de la calculatrice) ----------
+  // colonnes de nombres → nuage([x…],[y…]) (une seule colonne : abscisses 1, 2, 3…) ; expressions → courbes
+  function saisieTrace() {
+    var b = bornes(), l1 = b.l1;
+    if (b.l2 > b.l1 && b.l1 === 0) l1 = 1; // ligne 1 : en-têtes
+    var colonnes = [];
+    for (var c = b.c1; c <= b.c2; c++) {
+      var vals = [];
+      for (var l = l1; l <= b.l2; l++) { var v = valeurs[cle(l, c)]; if (v instanceof Err) throw new Error(cle(l, c) + " contient une erreur (" + v.err + ")"); vals.push(v); }
+      while (vals.length && (vals[vals.length - 1] == null || vals[vals.length - 1] === "")) vals.pop();
+      if (vals.length) colonnes.push(vals);
+    }
+    var numeriques = colonnes.filter(function (v) { return v.every(function (x) { return x == null || x === "" || typeof x === "number"; }); });
+    var autres = colonnes.filter(function (v) { return numeriques.indexOf(v) < 0; });
+    var elements = [], nb = function (x) { return Number.isInteger(x) ? String(x) : String(Number(x.toPrecision(12))); };
+    if (numeriques.length === 1) {
+      var xs = [], ys = [];
+      numeriques[0].forEach(function (y, i) { if (typeof y === "number") { xs.push(i + 1); ys.push(nb(y)); } });
+      if (xs.length) elements.push("nuage([" + xs.join(",") + "],[" + ys.join(",") + "])");
+    } else if (numeriques.length > 1) {
+      var abs = numeriques[0];
+      numeriques.slice(1).forEach(function (col) {
+        var xs2 = [], ys2 = [];
+        col.forEach(function (y, i) { if (typeof y === "number" && typeof abs[i] === "number") { xs2.push(nb(abs[i])); ys2.push(nb(y)); } });
+        if (xs2.length) elements.push("nuage([" + xs2.join(",") + "],[" + ys2.join(",") + "])");
+      });
+    }
+    autres.forEach(function (col) {
+      col.forEach(function (v) {
+        if (v == null || v === "") return;
+        if (v instanceof Formel) { elements.push(v.f); return; }
+        if (typeof v === "number") { elements.push(nb(v)); return; } // droite horizontale
+        if (typeof v !== "string") return;
+        var s = v.trim(), m = /^\s*[A-Za-z]\w*\s*\(\s*[A-Za-z]\w*\s*\)\s*(?::=|≔)\s*([\s\S]+)$/.exec(s);
+        if (m) s = m[1];                      // g(x):=… : on trace g
+        else if (estDefinition(s)) return;   // a:=2 : rien à tracer
+        if (!/[A-Za-z]/.test(s)) return;
+        elements.push(appliquerDefinitions(s.replace(/(\d),(?=\d)/g, "$1.")));
+      });
+    });
+    if (!elements.length) throw new Error("sélectionnez des colonnes de nombres ou des cellules contenant des expressions");
+    return elements.length === 1 ? elements[0] : "[" + elements.join(",") + "]";
+  }
+  var traceEnAttente = false;
+  function tracerSelection() {
+    finirEdition(true);
+    var saisie;
+    try { saisie = saisieTrace(); } catch (e) { avis("Rien à tracer : " + e.message, true); return; }
+    if (moteur.etat !== "pret") {
+      if (moteur.etat === "erreur") { avis("Tracé impossible : " + moteur.message, true); return; }
+      traceEnAttente = true; chargerMoteur(); avis("Le moteur se charge, le tracé arrive…"); return;
+    }
+    traceEnAttente = false;
+    try {
+      var t = MW.ouvrirTrace(saisie, new URL("../", location.href).href);
+      avisHtml(t.html, t.ok ? 9000 : 6000, !t.ok);
+    } catch (e) { avis("Tracé impossible : " + e.message, true); }
+  }
+  el("tracer").addEventListener("click", tracerSelection);
+
+  el("copierWord").addEventListener("click", function () {
+    finirEdition(true); focusGrille();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    avis(ok ? "Copié : collez dans Word (Ctrl+V), il devient un tableau" : "Utilisez Ctrl+C pour copier", !ok);
+  });
+
+  // ---------- Exemples ----------
+  var EXEMPLES = {
+    suite: { titre: "Suite récurrente", cellules: function () {
+      var c = { A1: "n", B1: "u(n)", D1: "u(n+1) = 0,5 u(n) + 3", D2: "u(0) = 2", A2: "0", B2: "2", A3: "=A2+1", B3: "=0,5*B2+3" };
+      for (var l = 4; l <= 22; l++) { c["A" + l] = decaler(c.A3, l - 3, 0); c["B" + l] = decaler(c.B3, l - 3, 0); }
+      return c; } },
+    valeurs: { titre: "Tableau de valeurs", cellules: function () {
+      var c = { A1: "x", B1: "f(x)", D1: "f(x) = x² − 2x − 1", A2: "-3", B2: "=A2^2-2*A2-1", A3: "=A2+0,5" };
+      for (var l = 3; l <= 14; l++) { if (l > 3) c["A" + l] = decaler(c.A3, l - 3, 0); c["B" + l] = decaler(c.B2, l - 2, 0); }
+      return c; } },
+    stats: { titre: "Statistiques", cellules: function () {
+      var x = [8, 9, 10, 11, 12, 13, 14], n = [2, 5, 9, 12, 8, 3, 1], c = { A1: "x", B1: "n" };
+      x.forEach(function (v, i) { c["A" + (i + 2)] = String(v); c["B" + (i + 2)] = String(n[i]); });
+      Object.assign(c, { D1: "Effectif", E1: "=SOMME(B2:B8)", D2: "Moyenne", E2: "=SOMMEPROD(A2:A8;B2:B8)/E1",
+        D3: "Variance", E3: "=SOMMEPROD(A2:A8;A2:A8;B2:B8)/E1-E2^2", D4: "Écart type", E4: "=RACINE(E3)",
+        D6: "Sélectionnez A1:B8 puis « → Calculatrice »", D7: "pour obtenir les données x et n." });
+      return c; } },
+    de: { titre: "Simulation d'un dé", cellules: function () {
+      var c = { A1: "lancer", B1: "face", A2: "1", B2: "=ALEA.ENTRE.BORNES(1;6)", D1: "face", E1: "effectif", F1: "fréquence", G1: "écart à 1/6" };
+      for (var l = 3; l <= 201 - 1; l++) { c["A" + l] = "=A" + (l - 1) + "+1"; c["B" + l] = "=ALEA.ENTRE.BORNES(1;6)"; }
+      for (var f = 1; f <= 6; f++) { var r = f + 1; c["D" + r] = String(f); c["E" + r] = "=NB.SI(B$2:B$200;D" + r + ")"; c["F" + r] = "=E" + r + "/NB(B$2:B$200)"; c["G" + r] = "=F" + r + "-1/6"; }
+      c.D9 = "⟳ ou F9 : 199 nouveaux lancers."; c.E8 = "=SOMME(E2:E7)";
+      return c; } },
+    euler: { titre: "Méthode d'Euler", cellules: function () {
+      var c = { A1: "x", B1: "y (Euler)", C1: "exp(x)", D1: "écart", F1: "pas h", G1: "0,1", F2: "y' = y, y(0) = 1",
+        A2: "0", B2: "1", C2: "=EXP(A2)", D2: "=C2-B2", A3: "=A2+$G$1", B3: "=B2+$G$1*B2" };
+      for (var l = 3; l <= 12; l++) { if (l > 3) { c["A" + l] = decaler(c.A3, l - 3, 0); c["B" + l] = decaler(c.B3, l - 3, 0); } c["C" + l] = decaler(c.C2, l - 2, 0); c["D" + l] = decaler(c.D2, l - 2, 0); }
+      return c; } },
+    formel: { titre: "Calcul formel : dérivées et primitives", largeurs: { A: 150, B: 230, C: 270, D: 220, F: 110, G: 200 }, cellules: function () {
+      var c = { A1: "f(x)", B1: "f'(x)", C1: "f''(x)", D1: "une primitive", F1: "Une fonction définie ici :" };
+      ["x^2*sin(x)", "x*exp(-x)", "ln(x)/x", "(x^2-1)/(x+2)", "sqrt(x^2+1)", "x^3-3*x^2+2"].forEach(function (f, i) {
+        var l = i + 2; c["A" + l] = f; c["B" + l] = "=deriver(A" + l + ";x)"; c["C" + l] = "=deriver(B" + l + ";x)"; c["D" + l] = "=primitive(A" + l + ";x)";
+      });
+      Object.assign(c, { F2: "g(x):=x^3-3*x", F3: "g(2) =", G3: "=g(2)", F4: "g'(x) =", G4: "=g'(x)", F5: "factorisée :", G5: "=factoriser(g(x))",
+        F6: "g(x) = 0 :", G6: "=resoudre(g(x)=0;x)", F7: "g'(√3) =", G7: "=g'(RACINE(3))" });
+      return c; } },
+    arith: { titre: "Arithmétique : diviseurs, décomposition", largeurs: { B: 300, C: 130, D: 90 }, cellules: function () {
+      var c = { A1: "n", B1: "diviseurs", C1: "décomposition", D1: "premier ?", E1: "PGCD avec 360", A2: "2" };
+      for (var l = 2; l <= 31; l++) {
+        if (l > 2) c["A" + l] = "=A" + (l - 1) + "+1";
+        c["B" + l] = "=diviseurs(A" + l + ")"; c["C" + l] = "=decomposer(A" + l + ")"; c["D" + l] = "=estpremier(A" + l + ")"; c["E" + l] = "=PGCD(A" + l + ";360)";
+      }
+      return c; } },
+    euclide: { titre: "Algorithme d'Euclide", cellules: function () {
+      var c = { A1: "a", B1: "b", C1: "reste", E1: "PGCD", F1: "=PGCD(A2;B2)", A2: "1071", B2: "462", C2: "=SI(B2=0;0;MOD(A2;B2))", A3: "=SI(B2=0;A2;B2)", B3: "=C2" };
+      for (var l = 3; l <= 10; l++) { if (l > 3) { c["A" + l] = decaler(c.A3, l - 3, 0); c["B" + l] = decaler(c.B3, l - 3, 0); } c["C" + l] = decaler(c.C2, l - 2, 0); }
+      c.E3 = "Le dernier reste non nul est le PGCD.";
+      return c; } }
+  };
+  el("exemples").addEventListener("change", function () {
+    var x = EXEMPLES[this.value]; this.value = "";
+    if (!x) return;
+    finirEdition(false);
+    memoriser(); cellules = x.cellules(); largeursExemple(x); recalculer(); sauver(); choisir(0, 0); majBoutons();
+    avis("Exemple « " + x.titre + " » chargé — ↶ pour retrouver votre feuille");
+  });
+
+  // ---------- Fichiers CSV ----------
+  el("enregistrer").addEventListener("click", function () {
+    var L = -1, C = -1;
+    Object.keys(cellules).forEach(function (k) { var p = lireCle(k); if (p) { L = Math.max(L, p.l); C = Math.max(C, p.c); } });
+    if (L < 0) { avis("La feuille est vide", true); return; }
+    var lignes = [];
+    for (var l = 0; l <= L; l++) { var r = []; for (var c = 0; c <= C; c++) { var s = formater(valeurs[cle(l, c)]); r.push(/[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s); } lignes.push(r.join(";")); }
+    var blob = new Blob(["﻿" + lignes.join("\r\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "tableur.csv"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  el("fichier").addEventListener("change", function () {
+    var f = this.files[0]; this.value = ""; if (!f) return;
+    var lecteur = new FileReader();
+    lecteur.onload = function () {
+      var t = String(lecteur.result).replace(/^﻿/, ""), premiere = t.split(/\r?\n/)[0];
+      var sep = (premiere.match(/;/g) || []).length ? ";" : (premiere.match(/\t/g) || []).length ? "\t" : ",";
+      var m = {};
+      lireCsv(t, sep).forEach(function (r, l) { r.forEach(function (s, c) { if (l < NL && c < NC && s !== "") m[cle(l, c)] = s; }); });
+      memoriser(); cellules = m; recalculer(); sauver(); choisir(0, 0); majBoutons();
+      avis("Fichier « " + f.name + " » ouvert");
+    };
+    lecteur.readAsText(f, "utf-8");
+  });
+  function lireCsv(t, sep) {
+    var lignes = [], r = [], s = "", q = false;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { s += '"'; i++; } else q = false; } else s += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === sep) { r.push(s); s = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; r.push(s); lignes.push(r); r = []; s = ""; }
+      else s += ch;
+    }
+    if (s !== "" || r.length) { r.push(s); lignes.push(r); }
+    return lignes;
+  }
+
+  // ---------- Barre ----------
+  el("annuler").addEventListener("click", annuler);
+  el("retablir").addEventListener("click", retablir);
+  el("recalculer").addEventListener("click", function () { recalculer(); });
+  el("toutEffacer").addEventListener("click", function () {
+    if (!Object.keys(cellules).length) return;
+    finirEdition(false); memoriser(); cellules = {}; recalculer(); sauver(); majFormule(); majBoutons();
+    avis("Feuille effacée — ↶ pour revenir en arrière");
+  });
+  el("boutonAide").addEventListener("click", function () { var a = el("aide"); a.style.display = a.style.display === "block" ? "none" : "block"; });
+  el("fermerAide").addEventListener("click", function () { el("aide").style.display = "none"; });
+  var minuterie = null;
+  function avis(t, err) {
+    var a = el("avis"); a.textContent = t; a.style.background = err ? "var(--rouge)" : "var(--vert)"; a.style.display = "block";
+    clearTimeout(minuterie); minuterie = setTimeout(function () { a.style.display = "none"; }, 3200);
+  }
+  function avisHtml(h, duree, err) {
+    var a = el("avis"); a.innerHTML = h; a.style.background = err ? "var(--rouge)" : "var(--vert)"; a.style.display = "block";
+    clearTimeout(minuterie); minuterie = setTimeout(function () { a.style.display = "none"; }, duree || 6000);
+  }
+  window.addEventListener("resize", placerPoignee);
+
+  // ---------- Démarrage ----------
+  // ?exemple=suite charge un exemple ; ?neuve=1 part d'une feuille vide
+  charger();
+  var q = new URLSearchParams(location.search);
+  if (q.get("neuve")) { cellules = {}; largeursExemple(null); }
+  if (q.get("exemple") && EXEMPLES[q.get("exemple")]) { cellules = EXEMPLES[q.get("exemple")].cellules(); largeursExemple(EXEMPLES[q.get("exemple")]); }
+  appliquerLargeurs(); pret = true;
+  recalculer(); majBoutons(); choisir(0, 0);
+  focusGrille();
+
+  // accès pour les tests
+  window.__tableur = { analyser: analyser, decaler: decaler, formater: formater, valeurs: function () { return valeurs; }, cellules: function () { return cellules; },
+    changer: changer, choisir: choisir, lignesPourCalc: lignesPourCalc, saisieTrace: saisieTrace, depuisCalculatrice: depuisCalculatrice, sel: sel, peindreSelection: peindreSelection, terminerRecopie: function (c) { cibleRecopie = c; terminerRecopie(); } };
+})();
+</script>
+</body>
+</html>

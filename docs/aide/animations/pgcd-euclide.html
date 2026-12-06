@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — le PGCD par l'algorithme d'Euclide</title>
+<meta name="description" content="Animation interactive : divisions euclidiennes successives, pourquoi PGCD(a, b) = PGCD(b, r), découpage d'un rectangle en carrés et remontée jusqu'à l'égalité de Bézout.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; align-items: end; margin-bottom: 8px; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: 1rem Consolas, ui-monospace, monospace; padding: .4rem .55rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+select { font-family: system-ui, sans-serif; font-size: .92rem; }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.boutons button { flex: 1 1 120px; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); }
+.boutons button.principal { background: var(--bleu); color: #fff; }
+.boutons button:disabled { opacity: .4; cursor: default; }
+.cahier { position: relative; border: 1px solid var(--bord); border-radius: 8px; background: #fff; padding: 14px 12px 18px;
+  background-image: repeating-linear-gradient(#fff 0 45px, #e8eef8 45px 46px); min-height: 200px; overflow: hidden; }
+.ligne { display: flex; align-items: center; gap: 16px; min-height: 46px; flex-wrap: wrap; }
+.ligne .eq { font: 1.5rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; white-space: nowrap; min-width: 330px; }
+.ligne .com { font-size: .9rem; color: #555; border-left: 2px solid #e3e7ee; padding-left: 12px; flex: 1 1 260px; }
+.ligne.nouvelle { animation: apparait .45s ease-out; }
+@keyframes apparait { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.n { display: inline-block; padding: 0 .1em; border-radius: 4px; }
+.n.a { color: var(--texte); } .n.b { color: var(--bleu); font-weight: 600; } .n.q { color: #777; } .n.r { color: var(--orange); font-weight: 600; }
+.n.zero { color: var(--rouge); } .n.pgcd { background: var(--vert); color: #fff; padding: 0 .3em; }
+.n.cache { visibility: hidden; }
+.n.sub { background: #fff3c4; }
+.vole { position: absolute; z-index: 5; font: 1.5rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-weight: 600; white-space: nowrap; pointer-events: none;
+  transition: left .85s cubic-bezier(.45,.05,.35,1), top .85s cubic-bezier(.45,.05,.35,1); text-shadow: 0 0 6px #fff; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.conclusion { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: #eaf5f2; border-left: 3px solid var(--vert); display: none; }
+.conclusion.visible { display: block; animation: apparait .5s ease-out; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 640px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } .ligne .eq { font-size: 1.2rem; min-width: 0; } .vole { font-size: 1.2rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Le PGCD par l'algorithme d'Euclide</h1>
+  <p class="sous-titre">On divise, puis on remplace (a ; b) par (b ; r), jusqu'à obtenir un reste nul : le PGCD est le dernier reste non nul.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Divisions successives<span>a = b × q + r</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Pourquoi ça marche<span>PGCD(a ; b) = PGCD(b ; r)</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Avec des carrés<span>découper un rectangle</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Égalité de Bézout<span>on remonte les calculs</span></button>
+  </div>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Exemple</label>
+      <select id="exemple">
+        <option value="1071|462">1071 et 462</option>
+        <option value="84|36">84 et 36</option>
+        <option value="252|198">252 et 198</option>
+        <option value="17|5">17 et 5 (premiers entre eux)</option>
+        <option value="89|55">89 et 55 (nombres de Fibonacci)</option>
+        <option value="1000|7">1000 et 7</option>
+        <option value="48|180">48 et 180 (a &lt; b)</option>
+        <option value="">Autres nombres…</option>
+      </select>
+    </div>
+    <div>
+      <label for="nombreA">a =</label>
+      <input type="text" id="nombreA" value="1071" inputmode="numeric" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="nombreB">b =</label>
+      <input type="text" id="nombreB" value="462" inputmode="numeric" spellcheck="false" autocomplete="off">
+    </div>
+  </div>
+  <div class="message" id="message"></div>
+
+  <div class="boutons">
+    <button type="button" id="precedent">◀ Étape précédente</button>
+    <button type="button" id="suivant" class="principal">Étape suivante ▶</button>
+    <button type="button" id="lecture">▶ Lecture</button>
+    <button type="button" id="recommencer">↺ Recommencer</button>
+  </div>
+
+  <div class="cahier" id="cahier" aria-live="polite"></div>
+  <div class="scene" id="scene" hidden><canvas id="toile" width="940" height="470" aria-label="Rectangle découpé en carrés"></canvas></div>
+  <div class="conclusion" id="conclusion"></div>
+  <div class="explication" id="explication"></div>
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var etat = { etape: 1, a: 1071, b: 462, pas: 0, lecture: null };
+  var R = [], Q = [], echange = false;
+
+  // ---------- Calculs ----------
+  function calculer() {
+    var a = etat.a, b = etat.b;
+    echange = a < b; if (echange) { var t = a; a = b; b = t; }
+    R = [a, b]; Q = [];
+    while (R[R.length - 1] !== 0) { var x = R[R.length - 2], y = R[R.length - 1]; Q.push(Math.floor(x / y)); R.push(x % y); }
+  }
+  function g() { return R[R.length - 2]; }
+  var esp = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }; // 1 071 → espace fine
+
+  // ---------- Les « pas » de chaque étape ----------
+  // étape 1 : une ligne par division ; étape 2 : la chaîne des PGCD ; étape 4 : la remontée
+  function lignes1() {
+    var L = [];
+    if (echange) L.push({ html: '<span class="n">' + esp(etat.a) + '</span> &lt; <span class="n">' + esp(etat.b) + '</span>', com: "Comme a &lt; b, on commence par les échanger : PGCD(a ; b) = PGCD(b ; a)." });
+    for (var i = 0; i < Q.length; i++) {
+      var r = R[i + 2], dernier = r === 0;
+      L.push({ html: '<span class="n a" data-r="a">' + esp(R[i]) + '</span> = <span class="n b" data-r="b">' + esp(R[i + 1]) + '</span> × <span class="n q">' + esp(Q[i]) + '</span> + <span class="n r' + (dernier ? " zero" : "") + '" data-r="r">' + esp(r) + '</span>',
+        vol: i > 0, com: dernier ? "Le reste est <b>nul</b> : on s'arrête. Le PGCD est le <b>dernier reste non nul</b>, " + esp(R[i + 1]) + "." : "On divise " + esp(R[i]) + " par " + esp(R[i + 1]) + " : quotient " + esp(Q[i]) + ", reste <b>" + esp(r) + "</b> (" + esp(r) + " &lt; " + esp(R[i + 1]) + ")." + (i === 0 ? "" : " Le diviseur et le reste de la ligne précédente sont devenus le dividende et le diviseur."), fin: dernier });
+    }
+    return L;
+  }
+  function lignes2() {
+    var L = [], chaine = "";
+    for (var i = 0; i < R.length - 1; i++) {
+      chaine += (i ? " = " : "") + 'PGCD(<span class="n' + (i ? " a" : "") + '">' + esp(R[i]) + '</span> ; <span class="n b">' + esp(R[i + 1]) + '</span>)';
+      L.push({ html: chaine + (R[i + 1] === 0 ? ' = <span class="n pgcd">' + esp(R[i]) + '</span>' : ""),
+        com: i === 0 ? "Le point de départ." : R[i + 1] === 0 ? "PGCD(n ; 0) = n : tout entier divise 0. D'où <b>PGCD = " + esp(R[i]) + "</b>." : "Car " + esp(R[i - 1]) + " = " + esp(R[i]) + " × " + esp(Q[i - 1]) + " + " + esp(R[i + 1]) + " : on remplace le couple par (diviseur ; reste)." , fin: R[i + 1] === 0 });
+    }
+    return L;
+  }
+  // remontée : g = u·R[k−1] + v·R[k], on remplace R[k] = R[k−2] − Q[k−2]·R[k−1]
+  function terme(c, n, premier) {
+    var s = c < 0 ? (premier ? "−" : " − ") : (premier ? "" : " + ");
+    return s + (Math.abs(c) === 1 ? "" : esp(Math.abs(c)) + " × ") + '<span class="n">' + esp(n) + '</span>';
+  }
+  function lignes4() {
+    var L = [], m = R.length - 2, G = g();
+    if (m === 1) { L.push({ html: '<span class="n pgcd">' + esp(G) + '</span> = 0 × ' + esp(R[0]) + ' + 1 × ' + esp(R[1]), com: esp(R[1]) + " divise " + esp(R[0]) + " : l'égalité est immédiate.", fin: true }); return { L: L, u: 0, v: 1 }; }
+    // première ligne : g = R[m−2] − Q[m−2]·R[m−1]
+    var u = 1, v = -Q[m - 2], k = m - 1;
+    L.push({ html: '<span class="n pgcd">' + esp(G) + '</span> = ' + terme(1, R[m - 2], true) + terme(-Q[m - 2], R[m - 1]), com: "On part de l'avant-dernière division : " + esp(R[m - 2]) + " = " + esp(R[m - 1]) + " × " + esp(Q[m - 2]) + " + " + esp(G) + "." });
+    while (k > 1) {
+      var ancien = R[k], rq = Q[k - 2];
+      // substitution, puis réduction
+      L.push({ html: '<span class="n pgcd">' + esp(G) + '</span> = ' + terme(u, R[k - 1], true) + (v < 0 ? " − " : " + ") + (Math.abs(v) === 1 ? "" : esp(Math.abs(v)) + " × ") + '<span class="n sub">(' + esp(R[k - 2]) + " − " + (rq === 1 ? "" : esp(rq) + " × ") + esp(R[k - 1]) + ')</span>',
+        com: "On remplace " + esp(ancien) + " par " + esp(R[k - 2]) + " − " + (rq === 1 ? "" : esp(rq) + " × ") + esp(R[k - 1]) + " (division précédente)." });
+      var nu = v, nv = u - v * rq; u = nu; v = nv; k--;
+      L.push({ html: '<span class="n pgcd">' + esp(G) + '</span> = ' + terme(u, R[k - 1], true) + terme(v, R[k]), com: "On regroupe les termes en " + esp(R[k - 1]) + " et en " + esp(R[k]) + ".", fin: k === 1 });
+    }
+    return { L: L, u: u, v: v };
+  }
+  function pasCourants() { return etat.etape === 1 ? lignes1() : etat.etape === 2 ? lignes2() : etat.etape === 4 ? lignes4().L : null; }
+
+  // ---------- Affichage du cahier ----------
+  function afficher(anime) {
+    var L = pasCourants(), c = el("cahier");
+    if (!L) return;
+    etat.pas = Math.min(etat.pas, L.length - 1);
+    c.innerHTML = L.slice(0, etat.pas + 1).map(function (l, i) { return '<div class="ligne' + (i === etat.pas ? " nouvelle" : "") + '" data-i="' + i + '"><div class="eq">' + l.html + '</div><div class="com">' + l.com + '</div></div>'; }).join("");
+    var fini = etat.pas >= L.length - 1;
+    // le PGCD en vert dans la dernière division
+    if (etat.etape === 1 && fini) { var b = c.lastElementChild.querySelector(".n.b"); if (b) b.classList.add("pgcd"); }
+    if (anime && etat.etape === 1 && L[etat.pas].vol) envol(c);
+    el("precedent").disabled = etat.pas === 0;
+    el("suivant").disabled = fini;
+    el("conclusion").className = "conclusion" + (fini ? " visible" : "");
+    el("conclusion").innerHTML = fini ? conclusion() : "";
+  }
+  // le diviseur et le reste de la ligne précédente glissent à leur nouvelle place
+  function envol(c) {
+    var lignes = c.querySelectorAll(".ligne"), A = lignes[lignes.length - 2], B = lignes[lignes.length - 1];
+    if (!A || !B) return;
+    var bc = c.getBoundingClientRect();
+    [["b", "a", "#2a5db0"], ["r", "b", "#d9822b"]].forEach(function (p) {
+      var src = A.querySelector('[data-r="' + p[0] + '"]'), dst = B.querySelector('[data-r="' + p[1] + '"]');
+      if (!src || !dst) return;
+      var rs = src.getBoundingClientRect(), rd = dst.getBoundingClientRect(), v = document.createElement("span");
+      v.className = "vole"; v.style.color = p[2]; v.innerHTML = src.innerHTML;
+      v.style.left = (rs.left - bc.left) + "px"; v.style.top = (rs.top - bc.top) + "px";
+      c.appendChild(v); dst.classList.add("cache"); void v.offsetWidth;
+      v.style.left = (rd.left - bc.left) + "px"; v.style.top = (rd.top - bc.top) + "px";
+      setTimeout(function () { v.remove(); dst.classList.remove("cache"); }, 900);
+    });
+  }
+  function conclusion() {
+    var G = g(), a = etat.a, b = etat.b;
+    if (etat.etape === 4) {
+      var r = lignes4(), u = echange ? r.v : r.u, v = echange ? r.u : r.v;
+      return "<b>Égalité de Bézout</b> : " + esp(a) + " × " + (u < 0 ? "(" + "−" + esp(-u) + ")" : esp(u)) + " + " + esp(b) + " × " + (v < 0 ? "(" + "−" + esp(-v) + ")" : esp(v)) + " = " + esp(G) + " ✓" +
+        (G === 1 ? "<br>Le PGCD vaut 1 : <b>" + esp(a) + " et " + esp(b) + " sont premiers entre eux</b>, et ces coefficients le prouvent (théorème de Bézout)." : "");
+    }
+    return "<b>PGCD(" + esp(a) + " ; " + esp(b) + ") = " + esp(G) + "</b>" + (G === 1 ? " : les deux nombres sont <b>premiers entre eux</b>." : ".") +
+      " Il a fallu " + Q.length + " division" + (Q.length > 1 ? "s" : "") + ". Au passage : PPCM = a × b / PGCD = " + esp(a / G * b) + ".";
+  }
+
+  // ---------- Étape 3 : le rectangle découpé en carrés ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var COUL = ["#2a5db0", "#d9822b", "#2a7f6f", "#7a4bb0", "#c0392b", "#5a6fa8", "#b8860b", "#4a8"];
+  var carres = [];
+  function preparerCarres() {
+    carres = [];
+    var x = 0, y = 0, w = R[0], h = R[1], niveau = 0;
+    while (w > 0 && h > 0) {
+      var cote = Math.min(w, h), horiz = w >= h, n = Math.floor((horiz ? w : h) / cote);
+      for (var i = 0; i < n; i++) carres.push({ x: horiz ? x + i * cote : x, y: horiz ? y : y + i * cote, c: cote, niveau: niveau });
+      if (horiz) { x += n * cote; w -= n * cote; } else { y += n * cote; h -= n * cote; }
+      niveau++;
+    }
+  }
+  function dessinerCarres(nb) {
+    var s = Math.min((W - 40) / R[0], (H - 40) / R[1]), ox = (W - R[0] * s) / 2, oy = (H - R[1] * s) / 2;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#222"; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, R[0] * s, R[1] * s);
+    ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = "#222";
+    ctx.fillText(esp(R[0]), ox + R[0] * s / 2 - 14, oy - 6); ctx.save(); ctx.translate(ox - 8, oy + R[1] * s / 2 + 14); ctx.rotate(-Math.PI / 2); ctx.fillText(esp(R[1]), 0, 0); ctx.restore();
+    for (var i = 0; i < Math.min(nb, carres.length); i++) {
+      var q = carres[i], col = COUL[q.niveau % COUL.length], dernier = q.c === g();
+      ctx.fillStyle = col; ctx.globalAlpha = dernier ? 0.55 : 0.28; ctx.fillRect(ox + q.x * s, oy + q.y * s, q.c * s, q.c * s);
+      ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.strokeRect(ox + q.x * s + .5, oy + q.y * s + .5, q.c * s - 1, q.c * s - 1);
+      if (q.c * s > 34) { ctx.fillStyle = col; ctx.font = "600 " + Math.min(18, q.c * s / 3) + "px system-ui, sans-serif"; ctx.fillText(esp(q.c), ox + (q.x + q.c / 2) * s - 10, oy + (q.y + q.c / 2) * s + 6); }
+    }
+    var niv = nb > 0 ? carres[Math.min(nb, carres.length) - 1].niveau : -1;
+    el("conclusion").className = "conclusion" + (nb >= carres.length ? " visible" : "");
+    el("conclusion").innerHTML = nb >= carres.length ? "Le dernier carré a pour côté <b>" + esp(g()) + "</b> = PGCD(" + esp(etat.a) + " ; " + esp(etat.b) + ") : c'est le plus grand carré qui pave exactement tout le rectangle." : "";
+    el("precedent").disabled = nb <= 0; el("suivant").disabled = nb >= carres.length;
+    return niv;
+  }
+  var nbCarres = 0;
+  function niveauSuivant(sens) { // avance d'une division (tous les carrés d'une même taille)
+    if (sens > 0) { var niv = nbCarres < carres.length ? carres[nbCarres].niveau : -1; while (nbCarres < carres.length && carres[nbCarres].niveau === niv) nbCarres++; }
+    else { var nv = nbCarres > 0 ? carres[nbCarres - 1].niveau : -1; while (nbCarres > 0 && carres[nbCarres - 1].niveau === nv) nbCarres--; }
+    dessinerCarres(nbCarres);
+  }
+
+  // ---------- Textes et lien vers la calculatrice ----------
+  var EXPLI = {
+    1: "Division euclidienne : a = b × q + r avec 0 ≤ r &lt; b. On recommence avec (b ; r) à la place de (a ; b). Les restes diminuent strictement, donc on finit par obtenir un <b>reste nul</b> : l'algorithme s'arrête toujours, et le <b>PGCD est le dernier reste non nul</b>.",
+    2: "Si a = b × q + r, alors <b>r = a − b × q</b>. Un diviseur commun à a et b divise donc r ; inversement, un diviseur commun à b et r divise a = bq + r. Les couples (a ; b) et (b ; r) ont <b>exactement les mêmes diviseurs communs</b>, donc le même PGCD. On enchaîne jusqu'à PGCD(d ; 0) = d.",
+    3: "Dans un rectangle a × b, on place le plus de carrés de côté b possible (q carrés) : il reste un rectangle b × r. On recommence dans ce rectangle. Le côté du dernier carré, qui remplit exactement le dernier rectangle, est le PGCD : c'est <b>la même suite de divisions</b> vue avec des carrés.",
+    4: "En remontant les divisions (on remplace chaque reste par « dividende − diviseur × quotient »), on écrit le PGCD sous la forme <b>a × u + b × v</b>, avec u et v entiers : c'est l'<b>égalité de Bézout</b>. Cela permet de résoudre les équations ax + by = c et de calculer des inverses modulo n."
+  };
+  function majCalcul() {
+    var a = etat.a, b = etat.b, lignes = ["PGCD(" + a + "," + b + ",euclide)", "bezout(" + a + "," + b + ")", "PPCM(" + a + "," + b + ")"];
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Commandes ----------
+  function montrer() {
+    var trois = etat.etape === 3;
+    el("cahier").hidden = trois; el("scene").hidden = !trois;
+    el("explication").innerHTML = EXPLI[etat.etape];
+    if (trois) { preparerCarres(); nbCarres = 0; dessinerCarres(0); } else { etat.pas = 0; afficher(false); }
+  }
+  function avancer() {
+    if (etat.etape === 3) { if (nbCarres >= carres.length) return false; niveauSuivant(1); return true; }
+    var L = pasCourants(); if (etat.pas >= L.length - 1) return false; etat.pas++; afficher(true); return true;
+  }
+  function lire(oui) {
+    if (etat.lecture) { clearInterval(etat.lecture); etat.lecture = null; }
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) {
+      var fini = etat.etape === 3 ? nbCarres >= carres.length : etat.pas >= pasCourants().length - 1;
+      if (fini) montrer();
+      etat.lecture = setInterval(function () { if (!avancer()) lire(false); }, etat.etape === 3 ? 1400 : 2100);
+    }
+  }
+  function changerNombres() {
+    var a = el("nombreA").value.replace(/[\s .]/g, ""), b = el("nombreB").value.replace(/[\s .]/g, "");
+    var ok = /^\d{1,12}$/.test(a) && /^\d{1,12}$/.test(b) && +a > 0 && +b > 0;
+    el("nombreA").classList.toggle("erreur", !ok); el("nombreB").classList.toggle("erreur", !ok);
+    el("message").textContent = ok ? "" : "Entrez deux entiers strictement positifs (au plus 12 chiffres).";
+    if (!ok) return;
+    lire(false); etat.a = +a; etat.b = +b; calculer(); majCalcul(); montrer();
+  }
+  el("suivant").addEventListener("click", function () { lire(false); avancer(); });
+  el("precedent").addEventListener("click", function () {
+    lire(false);
+    if (etat.etape === 3) { niveauSuivant(-1); return; }
+    if (etat.pas > 0) { etat.pas--; afficher(false); }
+  });
+  el("recommencer").addEventListener("click", function () { lire(false); montrer(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("exemple").addEventListener("change", function () { if (!this.value) { el("nombreA").focus(); return; } var p = this.value.split("|"); el("nombreA").value = p[0]; el("nombreB").value = p[1]; changerNombres(); });
+  ["nombreA", "nombreB"].forEach(function (id) {
+    el(id).addEventListener("change", function () { el("exemple").value = ""; changerNombres(); });
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { el("exemple").value = ""; changerNombres(); } });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      lire(false); etat.etape = +b.dataset.etape; montrer();
+    });
+  });
+
+  // Paramètres d'adresse : pgcd-euclide.html?a=1071&b=462&etape=1 (lecture=1 : lecture automatique)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  if (/^\d+$/.test(params.a || "") && /^\d+$/.test(params.b || "")) { el("nombreA").value = params.a; el("nombreB").value = params.b; el("exemple").value = ""; }
+  var e0 = +(params.etape || 1); etat.etape = e0 >= 1 && e0 <= 4 ? e0 : 1;
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === etat.etape); });
+  changerNombres();
+  if (params.lecture === "1") lire(true);
+})();
+</script>
+</body>
+</html>

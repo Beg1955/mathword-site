@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mw-theme" content="Nombres">
+<title>Combien de soldats ? — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Combien de soldats ? » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p class="ex-tete">Exercice · Nombres · Terminale (maths expertes), supérieur</p>
+<h1>Combien de soldats ?</h1>
+<p class="notions"><b>Notions :</b> division euclidienne, congruences, théorème des restes chinois. <b>Macros :</b> <code>trc</code>, <code>creerliste</code>, <code>resteeuclidien</code>.</p>
+<p class="donnees"><span>Données <b id="num-variante">1</b> sur 20 : chaque jeu de données a sa propre correction, calculée par les macros.</span><button type="button" id="autres-donnees">Autres données</button></p>
+<div id="variantes">
+<div class="variante " data-n="1">
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 5, il en reste 4 ; par 6, il en reste 2 ; par 7, il en reste 5. Il sait qu'il en a entre 350 et 450.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([4,2,5],[5,6,7])"><code>trc([4,2,5],[5,6,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([4,2,5],[5,6,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 5 × 6 × 7 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(194+210*k,k,0,2)"><code>creerliste(194+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(194+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(404,5),resteeuclidien(404,6),resteeuclidien(404,7)]"><code>[resteeuclidien(404,5),resteeuclidien(404,6),resteeuclidien(404,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(404,5),resteeuclidien(404,6),resteeuclidien(404,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B4%2C2%2C5%5D%2C%5B5%2C6%2C7%5D)%22%2C%22creerliste(194%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(404%2C5)%2Cresteeuclidien(404%2C6)%2Cresteeuclidien(404%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 4 (mod 5), n ≡ 2 (mod 6), n ≡ 5 (mod 7).</li>
+<li>5, 6 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 194, donc les solutions sont les n = 194 + 210k, k ∈ ℤ.</li>
+<li>Entre 350 et 450, seul 404 convient : 404 = 5 × 80 + 4, 404 = 6 × 67 + 2, 404 = 7 × 57 + 5.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="2" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 4, il en reste 3 ; par 5, il en reste 3. Il sait qu'il en a entre 380 et 430.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,3,3],[3,4,5])"><code>trc([1,3,3],[3,4,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,3,3],[3,4,5])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 4 × 5 = 60.</span></li>
+<li><span class="exemple" data-saisie="creerliste(43+60*k,k,0,7)"><code>creerliste(43+60*k,k,0,7)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(43+60*k,k,0,7)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(403,3),resteeuclidien(403,4),resteeuclidien(403,5)]"><code>[resteeuclidien(403,3),resteeuclidien(403,4),resteeuclidien(403,5)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(403,3),resteeuclidien(403,4),resteeuclidien(403,5)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C3%2C3%5D%2C%5B3%2C4%2C5%5D)%22%2C%22creerliste(43%2B60*k%2Ck%2C0%2C7)%22%2C%22%5Bresteeuclidien(403%2C3)%2Cresteeuclidien(403%2C4)%2Cresteeuclidien(403%2C5)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 3 (mod 4), n ≡ 3 (mod 5).</li>
+<li>3, 4 et 5 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 60. C'est 43, donc les solutions sont les n = 43 + 60k, k ∈ ℤ.</li>
+<li>Entre 380 et 430, seul 403 convient : 403 = 3 × 134 + 1, 403 = 4 × 100 + 3, 403 = 5 × 80 + 3.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="3" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 2 ; par 5, il en reste 2 ; par 8, il en reste 1. Il sait qu'il en a entre 230 et 330.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([2,2,1],[3,5,8])"><code>trc([2,2,1],[3,5,8])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([2,2,1],[3,5,8])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 5 × 8 = 120.</span></li>
+<li><span class="exemple" data-saisie="creerliste(17+120*k,k,0,3)"><code>creerliste(17+120*k,k,0,3)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(17+120*k,k,0,3)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(257,3),resteeuclidien(257,5),resteeuclidien(257,8)]"><code>[resteeuclidien(257,3),resteeuclidien(257,5),resteeuclidien(257,8)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(257,3),resteeuclidien(257,5),resteeuclidien(257,8)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B2%2C2%2C1%5D%2C%5B3%2C5%2C8%5D)%22%2C%22creerliste(17%2B120*k%2Ck%2C0%2C3)%22%2C%22%5Bresteeuclidien(257%2C3)%2Cresteeuclidien(257%2C5)%2Cresteeuclidien(257%2C8)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 2 (mod 3), n ≡ 2 (mod 5), n ≡ 1 (mod 8).</li>
+<li>3, 5 et 8 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 120. C'est 17, donc les solutions sont les n = 17 + 120k, k ∈ ℤ.</li>
+<li>Entre 230 et 330, seul 257 convient : 257 = 3 × 85 + 2, 257 = 5 × 51 + 2, 257 = 8 × 32 + 1.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="4" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 4, il en reste 2 ; par 5, il en reste 4. Il sait qu'il en a entre 330 et 380.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,2,4],[3,4,5])"><code>trc([1,2,4],[3,4,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,2,4],[3,4,5])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 4 × 5 = 60.</span></li>
+<li><span class="exemple" data-saisie="creerliste(34+60*k,k,0,6)"><code>creerliste(34+60*k,k,0,6)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(34+60*k,k,0,6)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(334,3),resteeuclidien(334,4),resteeuclidien(334,5)]"><code>[resteeuclidien(334,3),resteeuclidien(334,4),resteeuclidien(334,5)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(334,3),resteeuclidien(334,4),resteeuclidien(334,5)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C2%2C4%5D%2C%5B3%2C4%2C5%5D)%22%2C%22creerliste(34%2B60*k%2Ck%2C0%2C6)%22%2C%22%5Bresteeuclidien(334%2C3)%2Cresteeuclidien(334%2C4)%2Cresteeuclidien(334%2C5)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 2 (mod 4), n ≡ 4 (mod 5).</li>
+<li>3, 4 et 5 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 60. C'est 34, donc les solutions sont les n = 34 + 60k, k ∈ ℤ.</li>
+<li>Entre 330 et 380, seul 334 convient : 334 = 3 × 111 + 1, 334 = 4 × 83 + 2, 334 = 5 × 66 + 4.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="5" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 5, il en reste 1 ; par 7, il en reste 4. Il sait qu'il en a entre 290 et 390.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,1,4],[3,5,7])"><code>trc([1,1,4],[3,5,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,1,4],[3,5,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 5 × 7 = 105.</span></li>
+<li><span class="exemple" data-saisie="creerliste(46+105*k,k,0,4)"><code>creerliste(46+105*k,k,0,4)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(46+105*k,k,0,4)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(361,3),resteeuclidien(361,5),resteeuclidien(361,7)]"><code>[resteeuclidien(361,3),resteeuclidien(361,5),resteeuclidien(361,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(361,3),resteeuclidien(361,5),resteeuclidien(361,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C1%2C4%5D%2C%5B3%2C5%2C7%5D)%22%2C%22creerliste(46%2B105*k%2Ck%2C0%2C4)%22%2C%22%5Bresteeuclidien(361%2C3)%2Cresteeuclidien(361%2C5)%2Cresteeuclidien(361%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 1 (mod 5), n ≡ 4 (mod 7).</li>
+<li>3, 5 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 105. C'est 46, donc les solutions sont les n = 46 + 105k, k ∈ ℤ.</li>
+<li>Entre 290 et 390, seul 361 convient : 361 = 3 × 120 + 1, 361 = 5 × 72 + 1, 361 = 7 × 51 + 4.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="6" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 5, il en reste 3 ; par 6, il en reste 1 ; par 7, il en reste 6. Il sait qu'il en a entre 140 et 240.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([3,1,6],[5,6,7])"><code>trc([3,1,6],[5,6,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([3,1,6],[5,6,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 5 × 6 × 7 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(13+210*k,k,0,2)"><code>creerliste(13+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(13+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(223,5),resteeuclidien(223,6),resteeuclidien(223,7)]"><code>[resteeuclidien(223,5),resteeuclidien(223,6),resteeuclidien(223,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(223,5),resteeuclidien(223,6),resteeuclidien(223,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B3%2C1%2C6%5D%2C%5B5%2C6%2C7%5D)%22%2C%22creerliste(13%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(223%2C5)%2Cresteeuclidien(223%2C6)%2Cresteeuclidien(223%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 3 (mod 5), n ≡ 1 (mod 6), n ≡ 6 (mod 7).</li>
+<li>5, 6 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 13, donc les solutions sont les n = 13 + 210k, k ∈ ℤ.</li>
+<li>Entre 140 et 240, seul 223 convient : 223 = 5 × 44 + 3, 223 = 6 × 37 + 1, 223 = 7 × 31 + 6.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="7" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 5, il en reste 1 ; par 8, il en reste 2. Il sait qu'il en a entre 130 et 230.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,1,2],[3,5,8])"><code>trc([1,1,2],[3,5,8])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,1,2],[3,5,8])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 5 × 8 = 120.</span></li>
+<li><span class="exemple" data-saisie="creerliste(106+120*k,k,0,2)"><code>creerliste(106+120*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(106+120*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(226,3),resteeuclidien(226,5),resteeuclidien(226,8)]"><code>[resteeuclidien(226,3),resteeuclidien(226,5),resteeuclidien(226,8)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(226,3),resteeuclidien(226,5),resteeuclidien(226,8)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C1%2C2%5D%2C%5B3%2C5%2C8%5D)%22%2C%22creerliste(106%2B120*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(226%2C3)%2Cresteeuclidien(226%2C5)%2Cresteeuclidien(226%2C8)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 1 (mod 5), n ≡ 2 (mod 8).</li>
+<li>3, 5 et 8 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 120. C'est 106, donc les solutions sont les n = 106 + 120k, k ∈ ℤ.</li>
+<li>Entre 130 et 230, seul 226 convient : 226 = 3 × 75 + 1, 226 = 5 × 45 + 1, 226 = 8 × 28 + 2.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="8" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 2 ; par 5, il en reste 3 ; par 8, il en reste 1. Il sait qu'il en a entre 160 et 260.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([2,3,1],[3,5,8])"><code>trc([2,3,1],[3,5,8])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([2,3,1],[3,5,8])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 5 × 8 = 120.</span></li>
+<li><span class="exemple" data-saisie="creerliste(113+120*k,k,0,2)"><code>creerliste(113+120*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(113+120*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(233,3),resteeuclidien(233,5),resteeuclidien(233,8)]"><code>[resteeuclidien(233,3),resteeuclidien(233,5),resteeuclidien(233,8)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(233,3),resteeuclidien(233,5),resteeuclidien(233,8)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B2%2C3%2C1%5D%2C%5B3%2C5%2C8%5D)%22%2C%22creerliste(113%2B120*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(233%2C3)%2Cresteeuclidien(233%2C5)%2Cresteeuclidien(233%2C8)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 2 (mod 3), n ≡ 3 (mod 5), n ≡ 1 (mod 8).</li>
+<li>3, 5 et 8 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 120. C'est 113, donc les solutions sont les n = 113 + 120k, k ∈ ℤ.</li>
+<li>Entre 160 et 260, seul 233 convient : 233 = 3 × 77 + 2, 233 = 5 × 46 + 3, 233 = 8 × 29 + 1.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="9" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 2 ; par 7, il en reste 5 ; par 10, il en reste 1. Il sait qu'il en a entre 290 et 390.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([2,5,1],[3,7,10])"><code>trc([2,5,1],[3,7,10])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([2,5,1],[3,7,10])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 7 × 10 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(131+210*k,k,0,2)"><code>creerliste(131+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(131+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(341,3),resteeuclidien(341,7),resteeuclidien(341,10)]"><code>[resteeuclidien(341,3),resteeuclidien(341,7),resteeuclidien(341,10)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(341,3),resteeuclidien(341,7),resteeuclidien(341,10)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B2%2C5%2C1%5D%2C%5B3%2C7%2C10%5D)%22%2C%22creerliste(131%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(341%2C3)%2Cresteeuclidien(341%2C7)%2Cresteeuclidien(341%2C10)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 2 (mod 3), n ≡ 5 (mod 7), n ≡ 1 (mod 10).</li>
+<li>3, 7 et 10 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 131, donc les solutions sont les n = 131 + 210k, k ∈ ℤ.</li>
+<li>Entre 290 et 390, seul 341 convient : 341 = 3 × 113 + 2, 341 = 7 × 48 + 5, 341 = 10 × 34 + 1.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="10" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 7, il en reste 4 ; par 10, il en reste 6. Il sait qu'il en a entre 160 et 260.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,4,6],[3,7,10])"><code>trc([1,4,6],[3,7,10])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,4,6],[3,7,10])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 7 × 10 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(46+210*k,k,0,2)"><code>creerliste(46+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(46+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(256,3),resteeuclidien(256,7),resteeuclidien(256,10)]"><code>[resteeuclidien(256,3),resteeuclidien(256,7),resteeuclidien(256,10)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(256,3),resteeuclidien(256,7),resteeuclidien(256,10)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C4%2C6%5D%2C%5B3%2C7%2C10%5D)%22%2C%22creerliste(46%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(256%2C3)%2Cresteeuclidien(256%2C7)%2Cresteeuclidien(256%2C10)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 4 (mod 7), n ≡ 6 (mod 10).</li>
+<li>3, 7 et 10 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 46, donc les solutions sont les n = 46 + 210k, k ∈ ℤ.</li>
+<li>Entre 160 et 260, seul 256 convient : 256 = 3 × 85 + 1, 256 = 7 × 36 + 4, 256 = 10 × 25 + 6.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="11" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 5, il en reste 4 ; par 6, il en reste 3 ; par 7, il en reste 6. Il sait qu'il en a entre 210 et 310.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([4,3,6],[5,6,7])"><code>trc([4,3,6],[5,6,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([4,3,6],[5,6,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 5 × 6 × 7 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(69+210*k,k,0,2)"><code>creerliste(69+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(69+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(279,5),resteeuclidien(279,6),resteeuclidien(279,7)]"><code>[resteeuclidien(279,5),resteeuclidien(279,6),resteeuclidien(279,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(279,5),resteeuclidien(279,6),resteeuclidien(279,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B4%2C3%2C6%5D%2C%5B5%2C6%2C7%5D)%22%2C%22creerliste(69%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(279%2C5)%2Cresteeuclidien(279%2C6)%2Cresteeuclidien(279%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 4 (mod 5), n ≡ 3 (mod 6), n ≡ 6 (mod 7).</li>
+<li>5, 6 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 69, donc les solutions sont les n = 69 + 210k, k ∈ ℤ.</li>
+<li>Entre 210 et 310, seul 279 convient : 279 = 5 × 55 + 4, 279 = 6 × 46 + 3, 279 = 7 × 39 + 6.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="12" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 7, il en reste 1 ; par 11, il en reste 9. Il sait qu'il en a entre 220 et 320.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,1,9],[3,7,11])"><code>trc([1,1,9],[3,7,11])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,1,9],[3,7,11])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 7 × 11 = 231.</span></li>
+<li><span class="exemple" data-saisie="creerliste(64+231*k,k,0,2)"><code>creerliste(64+231*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(64+231*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(295,3),resteeuclidien(295,7),resteeuclidien(295,11)]"><code>[resteeuclidien(295,3),resteeuclidien(295,7),resteeuclidien(295,11)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(295,3),resteeuclidien(295,7),resteeuclidien(295,11)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C1%2C9%5D%2C%5B3%2C7%2C11%5D)%22%2C%22creerliste(64%2B231*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(295%2C3)%2Cresteeuclidien(295%2C7)%2Cresteeuclidien(295%2C11)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 1 (mod 7), n ≡ 9 (mod 11).</li>
+<li>3, 7 et 11 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 231. C'est 64, donc les solutions sont les n = 64 + 231k, k ∈ ℤ.</li>
+<li>Entre 220 et 320, seul 295 convient : 295 = 3 × 98 + 1, 295 = 7 × 42 + 1, 295 = 11 × 26 + 9.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="13" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 2 ; par 4, il en reste 3 ; par 5, il en reste 2. Il sait qu'il en a entre 70 et 120.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([2,3,2],[3,4,5])"><code>trc([2,3,2],[3,4,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([2,3,2],[3,4,5])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 4 × 5 = 60.</span></li>
+<li><span class="exemple" data-saisie="creerliste(47+60*k,k,0,2)"><code>creerliste(47+60*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(47+60*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(107,3),resteeuclidien(107,4),resteeuclidien(107,5)]"><code>[resteeuclidien(107,3),resteeuclidien(107,4),resteeuclidien(107,5)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(107,3),resteeuclidien(107,4),resteeuclidien(107,5)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B2%2C3%2C2%5D%2C%5B3%2C4%2C5%5D)%22%2C%22creerliste(47%2B60*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(107%2C3)%2Cresteeuclidien(107%2C4)%2Cresteeuclidien(107%2C5)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 2 (mod 3), n ≡ 3 (mod 4), n ≡ 2 (mod 5).</li>
+<li>3, 4 et 5 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 60. C'est 47, donc les solutions sont les n = 47 + 60k, k ∈ ℤ.</li>
+<li>Entre 70 et 120, seul 107 convient : 107 = 3 × 35 + 2, 107 = 4 × 26 + 3, 107 = 5 × 21 + 2.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="14" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 5, il en reste 1 ; par 6, il en reste 5 ; par 7, il en reste 2. Il sait qu'il en a entre 370 et 470.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,5,2],[5,6,7])"><code>trc([1,5,2],[5,6,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,5,2],[5,6,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 5 × 6 × 7 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(191+210*k,k,0,2)"><code>creerliste(191+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(191+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(401,5),resteeuclidien(401,6),resteeuclidien(401,7)]"><code>[resteeuclidien(401,5),resteeuclidien(401,6),resteeuclidien(401,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(401,5),resteeuclidien(401,6),resteeuclidien(401,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C5%2C2%5D%2C%5B5%2C6%2C7%5D)%22%2C%22creerliste(191%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(401%2C5)%2Cresteeuclidien(401%2C6)%2Cresteeuclidien(401%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 5), n ≡ 5 (mod 6), n ≡ 2 (mod 7).</li>
+<li>5, 6 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 191, donc les solutions sont les n = 191 + 210k, k ∈ ℤ.</li>
+<li>Entre 370 et 470, seul 401 convient : 401 = 5 × 80 + 1, 401 = 6 × 66 + 5, 401 = 7 × 57 + 2.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="15" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 4, il en reste 2 ; par 5, il en reste 2 ; par 7, il en reste 5. Il sait qu'il en a entre 130 et 230.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([2,2,5],[4,5,7])"><code>trc([2,2,5],[4,5,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([2,2,5],[4,5,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 4 × 5 × 7 = 140.</span></li>
+<li><span class="exemple" data-saisie="creerliste(82+140*k,k,0,2)"><code>creerliste(82+140*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(82+140*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(222,4),resteeuclidien(222,5),resteeuclidien(222,7)]"><code>[resteeuclidien(222,4),resteeuclidien(222,5),resteeuclidien(222,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(222,4),resteeuclidien(222,5),resteeuclidien(222,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B2%2C2%2C5%5D%2C%5B4%2C5%2C7%5D)%22%2C%22creerliste(82%2B140*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(222%2C4)%2Cresteeuclidien(222%2C5)%2Cresteeuclidien(222%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 2 (mod 4), n ≡ 2 (mod 5), n ≡ 5 (mod 7).</li>
+<li>4, 5 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 140. C'est 82, donc les solutions sont les n = 82 + 140k, k ∈ ℤ.</li>
+<li>Entre 130 et 230, seul 222 convient : 222 = 4 × 55 + 2, 222 = 5 × 44 + 2, 222 = 7 × 31 + 5.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="16" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 4, il en reste 3 ; par 5, il en reste 4 ; par 7, il en reste 1. Il sait qu'il en a entre 340 et 440.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([3,4,1],[4,5,7])"><code>trc([3,4,1],[4,5,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([3,4,1],[4,5,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 4 × 5 × 7 = 140.</span></li>
+<li><span class="exemple" data-saisie="creerliste(99+140*k,k,0,3)"><code>creerliste(99+140*k,k,0,3)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(99+140*k,k,0,3)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(379,4),resteeuclidien(379,5),resteeuclidien(379,7)]"><code>[resteeuclidien(379,4),resteeuclidien(379,5),resteeuclidien(379,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(379,4),resteeuclidien(379,5),resteeuclidien(379,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B3%2C4%2C1%5D%2C%5B4%2C5%2C7%5D)%22%2C%22creerliste(99%2B140*k%2Ck%2C0%2C3)%22%2C%22%5Bresteeuclidien(379%2C4)%2Cresteeuclidien(379%2C5)%2Cresteeuclidien(379%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 3 (mod 4), n ≡ 4 (mod 5), n ≡ 1 (mod 7).</li>
+<li>4, 5 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 140. C'est 99, donc les solutions sont les n = 99 + 140k, k ∈ ℤ.</li>
+<li>Entre 340 et 440, seul 379 convient : 379 = 4 × 94 + 3, 379 = 5 × 75 + 4, 379 = 7 × 54 + 1.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="17" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 5, il en reste 1 ; par 7, il en reste 2. Il sait qu'il en a entre 200 et 300.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,1,2],[3,5,7])"><code>trc([1,1,2],[3,5,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,1,2],[3,5,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 5 × 7 = 105.</span></li>
+<li><span class="exemple" data-saisie="creerliste(16+105*k,k,0,3)"><code>creerliste(16+105*k,k,0,3)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(16+105*k,k,0,3)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(226,3),resteeuclidien(226,5),resteeuclidien(226,7)]"><code>[resteeuclidien(226,3),resteeuclidien(226,5),resteeuclidien(226,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(226,3),resteeuclidien(226,5),resteeuclidien(226,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C1%2C2%5D%2C%5B3%2C5%2C7%5D)%22%2C%22creerliste(16%2B105*k%2Ck%2C0%2C3)%22%2C%22%5Bresteeuclidien(226%2C3)%2Cresteeuclidien(226%2C5)%2Cresteeuclidien(226%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 1 (mod 5), n ≡ 2 (mod 7).</li>
+<li>3, 5 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 105. C'est 16, donc les solutions sont les n = 16 + 105k, k ∈ ℤ.</li>
+<li>Entre 200 et 300, seul 226 convient : 226 = 3 × 75 + 1, 226 = 5 × 45 + 1, 226 = 7 × 32 + 2.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="18" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 5, il en reste 2 ; par 6, il en reste 5 ; par 7, il en reste 2. Il sait qu'il en a entre 270 et 370.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([2,5,2],[5,6,7])"><code>trc([2,5,2],[5,6,7])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([2,5,2],[5,6,7])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 5 × 6 × 7 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(107+210*k,k,0,2)"><code>creerliste(107+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(107+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(317,5),resteeuclidien(317,6),resteeuclidien(317,7)]"><code>[resteeuclidien(317,5),resteeuclidien(317,6),resteeuclidien(317,7)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(317,5),resteeuclidien(317,6),resteeuclidien(317,7)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B2%2C5%2C2%5D%2C%5B5%2C6%2C7%5D)%22%2C%22creerliste(107%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(317%2C5)%2Cresteeuclidien(317%2C6)%2Cresteeuclidien(317%2C7)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 2 (mod 5), n ≡ 5 (mod 6), n ≡ 2 (mod 7).</li>
+<li>5, 6 et 7 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 107, donc les solutions sont les n = 107 + 210k, k ∈ ℤ.</li>
+<li>Entre 270 et 370, seul 317 convient : 317 = 5 × 63 + 2, 317 = 6 × 52 + 5, 317 = 7 × 45 + 2.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="19" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 7, il en reste 3 ; par 11, il en reste 8. Il sait qu'il en a entre 230 et 330.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,3,8],[3,7,11])"><code>trc([1,3,8],[3,7,11])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,3,8],[3,7,11])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 7 × 11 = 231.</span></li>
+<li><span class="exemple" data-saisie="creerliste(52+231*k,k,0,2)"><code>creerliste(52+231*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(52+231*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(283,3),resteeuclidien(283,7),resteeuclidien(283,11)]"><code>[resteeuclidien(283,3),resteeuclidien(283,7),resteeuclidien(283,11)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(283,3),resteeuclidien(283,7),resteeuclidien(283,11)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C3%2C8%5D%2C%5B3%2C7%2C11%5D)%22%2C%22creerliste(52%2B231*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(283%2C3)%2Cresteeuclidien(283%2C7)%2Cresteeuclidien(283%2C11)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 3 (mod 7), n ≡ 8 (mod 11).</li>
+<li>3, 7 et 11 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 231. C'est 52, donc les solutions sont les n = 52 + 231k, k ∈ ℤ.</li>
+<li>Entre 230 et 330, seul 283 convient : 283 = 3 × 94 + 1, 283 = 7 × 40 + 3, 283 = 11 × 25 + 8.</li>
+</ol>
+</details>
+</div>
+<div class="variante " data-n="20" hidden>
+<div class="enonce">
+<p>Un général compte ses soldats : rangés par 3, il en reste 1 ; par 7, il en reste 3 ; par 10, il en reste 9. Il sait qu'il en a entre 400 et 500.</p>
+<ol>
+<li>Traduire l'énoncé par un système de congruences.</li>
+<li>Pourquoi le système a-t-il des solutions ? Les déterminer toutes.</li>
+<li>Combien le général a-t-il de soldats ? Vérifier.</li>
+</ol>
+</div>
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="trc([1,3,9],[3,7,10])"><code>trc([1,3,9],[3,7,10])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer trc([1,3,9],[3,7,10])">▶</button></span><span class="dit">Plus petite solution positive ; les autres en diffèrent d'un multiple de 3 × 7 × 10 = 210.</span></li>
+<li><span class="exemple" data-saisie="creerliste(199+210*k,k,0,2)"><code>creerliste(199+210*k,k,0,2)</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer creerliste(199+210*k,k,0,2)">▶</button></span><span class="dit">Les premières solutions.</span></li>
+<li><span class="exemple" data-saisie="[resteeuclidien(409,3),resteeuclidien(409,7),resteeuclidien(409,10)]"><code>[resteeuclidien(409,3),resteeuclidien(409,7),resteeuclidien(409,10)]</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer [resteeuclidien(409,3),resteeuclidien(409,7),resteeuclidien(409,10)]">▶</button></span><span class="dit">Vérification des trois restes.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22trc(%5B1%2C3%2C9%5D%2C%5B3%2C7%2C10%5D)%22%2C%22creerliste(199%2B210*k%2Ck%2C0%2C2)%22%2C%22%5Bresteeuclidien(409%2C3)%2Cresteeuclidien(409%2C7)%2Cresteeuclidien(409%2C10)%5D%22%5D">Ouvrir dans la calculatrice (3 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>n ≡ 1 (mod 3), n ≡ 3 (mod 7), n ≡ 9 (mod 10).</li>
+<li>3, 7 et 10 sont premiers entre eux deux à deux : d'après le théorème des restes chinois, le système a une solution unique modulo 210. C'est 199, donc les solutions sont les n = 199 + 210k, k ∈ ℤ.</li>
+<li>Entre 400 et 500, seul 409 convient : 409 = 3 × 136 + 1, 409 = 7 × 58 + 3, 409 = 10 × 40 + 9.</li>
+</ol>
+</details>
+</div>
+</div>
+<p class="aretenir"><b>À retenir.</b> Quand les modules sont premiers entre eux deux à deux, un système de congruences équivaut à une seule congruence modulo leur produit. <code>trc</code> donne le représentant ; <code>creerliste</code> fait apparaître la périodicité.</p>
+<p class="voir aretenir"><b>Fiches d'aide :</b> <a href="../nombres/equations/theoreme-des-restes-chinois.html">Théorème des restes chinois</a> · <a href="../nombres/arithmetique/reste-euclidien.html">Reste euclidien</a> · <a href="../listes/outils/creer-une-liste.html">Créer une liste</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur une étape, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script>
+// une variante au hasard (ou celle de l'adresse : …#donnees=7) ; « Autres données » passe à la suivante
+(function () {
+  const boite = document.getElementById('variantes');
+  const toutes = [...boite.querySelectorAll('.variante')];
+  const nb = Math.max(...toutes.map(v => +v.dataset.n));
+  const montrer = n => {
+    toutes.forEach(v => { v.hidden = +v.dataset.n !== n; });
+    document.getElementById('num-variante').textContent = n;
+    history.replaceState(null, '', '#donnees=' + n);
+    const visibles = toutes.filter(v => !v.hidden);
+    const champ = document.getElementById('saisie'), premier = visibles.map(v => v.querySelector('.exemple')).find(x => x);
+    if (champ && premier) { champ.value = ''; champ.placeholder = premier.dataset.saisie; }
+    const f = visibles.find(v => v.dataset.figure);
+    if (f && window.mwFigure) window.mwFigure(JSON.parse(f.dataset.figure));
+  };
+  const m = /donnees=(\d+)/.exec(location.hash);
+  let n = m && +m[1] >= 1 && +m[1] <= nb ? +m[1] : 1 + Math.floor(Math.random() * nb);
+  montrer(n);
+  document.getElementById('autres-donnees').addEventListener('click', () => { n = n % nb + 1; montrer(n); });
+})();
+</script>
+<script src="../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+/* Fiches d'aide : reproduction de la page Word + barre de calcul */
+:root { color-scheme: light; --bleu: #305496; --bord: #d0d7e2; --barre: #eef2f8; --rouge: #a03535; --doux: #555; }
+* { box-sizing: border-box; }
+html { background: #e9ebee; }
+body { margin: 0; padding: 24px 16px 11rem; font: 11pt/1.3 Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #000; }
+.feuille {
+  max-width: 21cm; margin: 0 auto; background: #fff; padding: 2cm 2.2cm;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .15), 0 4px 16px rgba(0, 0, 0, .06);
+}
+@media (max-width: 700px) {
+  body { padding: 0 0 12rem; }
+  .feuille { padding: 16px; box-shadow: none; }
+}
+.feuille p, .feuille h2, .feuille h3, .feuille h4 { overflow-wrap: anywhere; }
+.feuille h2, .feuille h3, .feuille h4 { font-size: 13pt; color: var(--bleu); }
+.feuille img { max-width: 100%; height: auto; }
+.feuille a { color: #0563c1; text-decoration: underline; }
+.feuille a span { color: inherit !important; }
+.feuille a:hover { color: #033d7f; }
+.feuille .liste { position: relative; }
+.feuille .puce { display: inline-block; width: 18pt; margin-left: -18pt; }
+.feuille .tab { display: inline-block; width: 36pt; }
+.feuille table.tableau { border-collapse: collapse; }
+.feuille table.tableau td { border: 1px solid #999; padding: 2pt 5pt; vertical-align: top; }
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.1em; }
+
+/* version site : lien vers la liste et pied de page */
+.feuille nav.haut { font: .9rem system-ui, sans-serif; margin: -1.2cm 0 1cm; }
+.feuille nav.haut a { color: var(--bleu); text-decoration: none; }
+.feuille nav.haut a:hover { text-decoration: underline; }
+.feuille nav.haut .sep { color: #999; margin: 0 .6em; }
+.feuille footer.pied { margin-top: 1.2cm; padding-top: 6pt; border-top: 1px solid #e3e7ee; font: .8rem/1.5 system-ui, sans-serif; color: #666; }
+.feuille footer.pied a { color: #555; }
+.feuille .intro { font-size: 11pt; color: #333; margin: 6pt 0 0; }
+@media (max-width: 700px) { .feuille nav.haut { margin: 0 0 12px; } }
+
+/* exemples calculables */
+.exemple { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; border-radius: 4px; padding: 1px 2px; }
+.exemple .calculer {
+  margin-left: .5em; font: 600 .75rem system-ui, sans-serif; color: #fff; background: #2a7f6f;
+  border: 0; border-radius: 50%; width: 1.7rem; height: 1.7rem; cursor: pointer; vertical-align: middle;
+}
+.exemple .calculer:hover { background: #1f6356; }
+.exemple .calculer:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.exemple.actif { background: #e3f1ee; }
+.exemple .tracer {
+  margin-left: .5em; font: 600 .75rem system-ui, sans-serif; color: #fff; background: #305496;
+  border: 0; border-radius: 1rem; padding: .3rem .7rem; cursor: pointer; vertical-align: middle;
+}
+.exemple .tracer:hover { background: #223d6e; }
+.exemple .tracer:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+
+/* barre de calcul */
+.calcul { position: fixed; left: 0; right: 0; bottom: 0; background: var(--barre); border-top: 1px solid var(--bord); padding: .6rem 1rem .7rem; }
+.calcul .ligne { max-width: 21cm; margin: 0 auto; display: flex; gap: .5rem; }
+.calcul input {
+  flex: 1; min-width: 0; font: 500 1rem Consolas, "Cascadia Mono", ui-monospace, monospace; padding: .5rem .65rem;
+  border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: #000;
+}
+.calcul button#calculer { font: 600 1rem system-ui, sans-serif; background: #2a7f6f; color: #fff; border: 0; border-radius: 6px; padding: 0 1.1rem; cursor: pointer; }
+.calcul button#tracer { font: 600 1rem system-ui, sans-serif; background: #305496; color: #fff; border: 0; border-radius: 6px; padding: 0 1.1rem; cursor: pointer; }
+#resultat .trace { font: .9rem system-ui, sans-serif; color: var(--doux); }
+#resultat .trace a { color: #305496; font-weight: 600; }
+#resultat .trace .non { color: var(--rouge); }
+#resultat { max-width: 21cm; margin: .45rem auto 0; min-height: 1.6rem; max-height: 30vh; overflow: auto; }
+#resultat.message { font: .9rem system-ui, sans-serif; color: var(--doux); }
+#resultat.erreur { font: .9rem system-ui, sans-serif; color: var(--rouge); }
+#resultat.resultat math { text-align: left; margin: 0; }
+
+/* vidéo de la fiche (bloc ajouté par fiche.js quand videos/liste.js annonce une vidéo) */
+.video-fiche { margin: 0 0 12pt; }
+.video-fiche .video-ouvrir {
+  display: inline-flex; align-items: center; gap: .5em; font: 600 .95rem system-ui, sans-serif; color: #fff;
+  background: #2a7f6f; border: 0; border-radius: 6px; padding: .45rem .9rem; cursor: pointer;
+}
+.video-fiche .video-ouvrir:hover { background: #1f6356; }
+.video-fiche .video-ouvrir:focus-visible { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.video-fiche .video-duree { font-weight: 400; opacity: .9; }
+.video-fiche video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+.video-fiche .video-erreur { font: .9rem system-ui, sans-serif; color: var(--rouge); }
+
+/* tableaux de variations (tableaudevariationsa / b) */
+.tdv-fiche { margin: .4rem 0 .8rem; overflow-x: auto; }
+.tdv-fiche table.tdv, #resultat table.tdv { margin: 0 auto; }
+#resultat table.tdv { margin: .2rem 0; }
+/* arbres de probabilité (arbredeprobabilite) */
+.arbre { overflow-x: auto; }
+.arbre svg { display: block; max-width: none; }

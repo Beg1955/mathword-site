@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mw-theme" content="Géométrie">
+<title>Une similitude de l'espace — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Une similitude de l'espace » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p class="ex-tete">Exercice · Géométrie · Première année du supérieur</p>
+<h1>Une similitude de l'espace</h1>
+<p class="notions"><b>Notions :</b> similitude, homothétie, rotation autour d'un axe, image d'un point et d'un plan, conservation des rapports de longueurs, point invariant. <b>Macros :</b> <code>similitude</code>, <code>vecteur</code>, <code>distance</code>, <code>resoudre</code>.</p>
+<p class="donnees"><span>Données <b id="num-variante">1</b> sur 20 : chaque jeu de données a sa propre correction, calculée par les macros.</span><button type="button" id="autres-donnees">Autres données</button></p>
+<div id="variantes">
+<div class="variante haut" data-n="1" data-figure="{&quot;C&quot;:&quot;-1,3,2&quot;,&quot;A&quot;:&quot;0,0,1&quot;,&quot;B&quot;:&quot;2,-2,-3&quot;,&quot;D&quot;:&quot;1,3,2&quot;,&quot;Ap&quot;:&quot;-4,-6,5&quot;,&quot;Bp&quot;:&quot;-10,-12,17&quot;,&quot;Dp&quot;:&quot;-7,3,2&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:3,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;y+2*z=5&quot;,&quot;Pp&quot;:&quot;(0)*x+(1)*y+(-2)*z+(7)=0&quot;,&quot;boite&quot;:[-11,3,-13,4,-4,18]}">
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−1 ; 3 ; 2), de rapport k = 3, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 1 ; 0).</p>
+<p>On considère les points A(0 ; 0 ; 1), B(2 ; −2 ; −3), D(1 ; 3 ; 2) et le plan 𝒫 d'équation y + 2z = 5.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="2" data-figure="{&quot;C&quot;:&quot;1,1,1&quot;,&quot;A&quot;:&quot;0,-1,2&quot;,&quot;B&quot;:&quot;-2,-2,2&quot;,&quot;D&quot;:&quot;-1,-1,3&quot;,&quot;Ap&quot;:&quot;0.5,1.5,2&quot;,&quot;Bp&quot;:&quot;0.5,2.5,2.5&quot;,&quot;Dp&quot;:&quot;0,2,2&quot;,&quot;u&quot;:&quot;1,1,1&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:2.0943951023931953,&quot;P&quot;:&quot;2*x+2*y-2*z=1&quot;,&quot;Pp&quot;:&quot;(4)*x+(-4)*y+(-4)*z+(5)=0&quot;,&quot;boite&quot;:[-3,2,-3,3.5,0,4]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(1 ; 1 ; 1), de rapport k = −1/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle 2π/3 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 1 ; 1).</p>
+<p>On considère les points A(0 ; −1 ; 2), B(−2 ; −2 ; 2), D(−1 ; −1 ; 3) et le plan 𝒫 d'équation 2x + 2y − 2z = 1.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="3" data-figure="{&quot;C&quot;:&quot;-2,3,1&quot;,&quot;A&quot;:&quot;2,-2,3&quot;,&quot;B&quot;:&quot;-1,-2,-1&quot;,&quot;D&quot;:&quot;-2,-3,-2&quot;,&quot;Ap&quot;:&quot;1,-4.5,-5&quot;,&quot;Bp&quot;:&quot;-5,-4.5,-0.5&quot;,&quot;Dp&quot;:&quot;-6.5,-6,1&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:1.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-x-2*y=-4&quot;,&quot;Pp&quot;:&quot;(0)*x+(-2)*y+(1)*z+(5)=0&quot;,&quot;boite&quot;:[-7.5,3,-7,4,-6,4]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−2 ; 3 ; 1), de rapport k = 3/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 1 ; 0).</p>
+<p>On considère les points A(2 ; −2 ; 3), B(−1 ; −2 ; −1), D(−2 ; −3 ; −2) et le plan 𝒫 d'équation −x − 2y =  − 4.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="4" data-figure="{&quot;C&quot;:&quot;3,2,3&quot;,&quot;A&quot;:&quot;2,2,-2&quot;,&quot;B&quot;:&quot;2,-3,-1&quot;,&quot;D&quot;:&quot;3,0,-3&quot;,&quot;Ap&quot;:&quot;-12,2,6&quot;,&quot;Bp&quot;:&quot;-9,-13,6&quot;,&quot;Dp&quot;:&quot;-15,-4,3&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x+z=-1&quot;,&quot;Pp&quot;:&quot;(1)*x+(0)*y+(-1)*z+(21)=0&quot;,&quot;boite&quot;:[-16,4,-14,3,-4,7]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(3 ; 2 ; 3), de rapport k = 3, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 1 ; 0).</p>
+<p>On considère les points A(2 ; 2 ; −2), B(2 ; −3 ; −1), D(3 ; 0 ; −3) et le plan 𝒫 d'équation x + z =  − 1.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="5" data-figure="{&quot;C&quot;:&quot;-3,-2,0&quot;,&quot;A&quot;:&quot;1,2,3&quot;,&quot;B&quot;:&quot;-1,0,0&quot;,&quot;D&quot;:&quot;-2,3,3&quot;,&quot;Ap&quot;:&quot;-5,-0.5,-2&quot;,&quot;Bp&quot;:&quot;-4,-2,-1&quot;,&quot;Dp&quot;:&quot;-3.5,-0.5,-2.5&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-x+y-2*z=-2&quot;,&quot;Pp&quot;:&quot;(2)*x+(-4)*y+(-2)*z+(1)=0&quot;,&quot;boite&quot;:[-6,2,-3,4,-3.5,4]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−3 ; −2 ; 0), de rapport k = −1/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 0 ; 0).</p>
+<p>On considère les points A(1 ; 2 ; 3), B(−1 ; 0 ; 0), D(−2 ; 3 ; 3) et le plan 𝒫 d'équation −x + y − 2z =  − 2.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="6" data-figure="{&quot;C&quot;:&quot;-2,1,0&quot;,&quot;A&quot;:&quot;2,-2,0&quot;,&quot;B&quot;:&quot;-2,-3,1&quot;,&quot;D&quot;:&quot;2,3,2&quot;,&quot;Ap&quot;:&quot;4,1,-4.5&quot;,&quot;Bp&quot;:&quot;-2,-0.5,-6&quot;,&quot;Dp&quot;:&quot;4,-2,3&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:1.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;2*x+2*y+z=4&quot;,&quot;Pp&quot;:&quot;(2)*x+(-1)*y+(2)*z+(-4)=0&quot;,&quot;boite&quot;:[-3,5,-4,4,-7,4]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−2 ; 1 ; 0), de rapport k = 3/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 0 ; 0).</p>
+<p>On considère les points A(2 ; −2 ; 0), B(−2 ; −3 ; 1), D(2 ; 3 ; 2) et le plan 𝒫 d'équation 2x + 2y + z = 4.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="7" data-figure="{&quot;C&quot;:&quot;0,2,0&quot;,&quot;A&quot;:&quot;-2,0,0&quot;,&quot;B&quot;:&quot;3,-3,-1&quot;,&quot;D&quot;:&quot;0,3,0&quot;,&quot;Ap&quot;:&quot;-4,2,-4&quot;,&quot;Bp&quot;:&quot;6,4,-10&quot;,&quot;Dp&quot;:&quot;0,2,2&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:2,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;2*x+2*y-2*z=-3&quot;,&quot;Pp&quot;:&quot;(1)*x+(1)*y+(1)*z+(5)=0&quot;,&quot;boite&quot;:[-5,7,-4,5,-11,3]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(0 ; 2 ; 0), de rapport k = 2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 0 ; 0).</p>
+<p>On considère les points A(−2 ; 0 ; 0), B(3 ; −3 ; −1), D(0 ; 3 ; 0) et le plan 𝒫 d'équation 2x + 2y − 2z =  − 3.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="8" data-figure="{&quot;C&quot;:&quot;3,-3,-1&quot;,&quot;A&quot;:&quot;0,-2,-3&quot;,&quot;B&quot;:&quot;2,-1,3&quot;,&quot;D&quot;:&quot;-3,-2,1&quot;,&quot;Ap&quot;:&quot;0,-12,-7&quot;,&quot;Bp&quot;:&quot;-3,-6,11&quot;,&quot;Dp&quot;:&quot;0,-21,5&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-2*x+2*z=-4&quot;,&quot;Pp&quot;:&quot;(0)*x+(-1)*y+(1)*z+(-8)=0&quot;,&quot;boite&quot;:[-4,4,-22,0,-8,12]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(3 ; −3 ; −1), de rapport k = 3, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 0 ; 1).</p>
+<p>On considère les points A(0 ; −2 ; −3), B(2 ; −1 ; 3), D(−3 ; −2 ; 1) et le plan 𝒫 d'équation −2x + 2z =  − 4.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="9" data-figure="{&quot;C&quot;:&quot;-2,2,1&quot;,&quot;A&quot;:&quot;3,1,-2&quot;,&quot;B&quot;:&quot;3,-3,0&quot;,&quot;D&quot;:&quot;-2,0,3&quot;,&quot;Ap&quot;:&quot;-11,-1,-14&quot;,&quot;Bp&quot;:&quot;-5,-13,-14&quot;,&quot;Dp&quot;:&quot;4,-4,1&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-x-y=-4&quot;,&quot;Pp&quot;:&quot;(0)*x+(-1)*y+(1)*z+(13)=0&quot;,&quot;boite&quot;:[-12,5,-14,3,-15,4]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−2 ; 2 ; 1), de rapport k = 3, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 1 ; 0).</p>
+<p>On considère les points A(3 ; 1 ; −2), B(3 ; −3 ; 0), D(−2 ; 0 ; 3) et le plan 𝒫 d'équation −x − y =  − 4.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="10" data-figure="{&quot;C&quot;:&quot;-3,-3,0&quot;,&quot;A&quot;:&quot;-2,1,-1&quot;,&quot;B&quot;:&quot;-3,0,3&quot;,&quot;D&quot;:&quot;0,3,0&quot;,&quot;Ap&quot;:&quot;-3.5,-1,0.5&quot;,&quot;Bp&quot;:&quot;-3,-1.5,-1.5&quot;,&quot;Dp&quot;:&quot;-4.5,0,0&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:0.5,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;2*x+2*z=1&quot;,&quot;Pp&quot;:&quot;(-4)*x+(0)*y+(-4)*z+(-19)=0&quot;,&quot;boite&quot;:[-5.5,1,-4,4,-2.5,4]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−3 ; −3 ; 0), de rapport k = 1/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 1 ; 0).</p>
+<p>On considère les points A(−2 ; 1 ; −1), B(−3 ; 0 ; 3), D(0 ; 3 ; 0) et le plan 𝒫 d'équation 2x + 2z = 1.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="11" data-figure="{&quot;C&quot;:&quot;1,-2,3&quot;,&quot;A&quot;:&quot;-3,1,3&quot;,&quot;B&quot;:&quot;1,-1,0&quot;,&quot;D&quot;:&quot;-3,-3,-3&quot;,&quot;Ap&quot;:&quot;3,-2,1.5&quot;,&quot;Bp&quot;:&quot;1,-3.5,2.5&quot;,&quot;Dp&quot;:&quot;3,-5,3.5&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-y+2*z=3&quot;,&quot;Pp&quot;:&quot;(0)*x+(4)*y+(2)*z+(7)=0&quot;,&quot;boite&quot;:[-4,4,-6,2,-4,4.5]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(1 ; −2 ; 3), de rapport k = −1/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 0 ; 0).</p>
+<p>On considère les points A(−3 ; 1 ; 3), B(1 ; −1 ; 0), D(−3 ; −3 ; −3) et le plan 𝒫 d'équation −y + 2z = 3.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="12" data-figure="{&quot;C&quot;:&quot;2,-2,-3&quot;,&quot;A&quot;:&quot;3,3,3&quot;,&quot;B&quot;:&quot;-3,-2,0&quot;,&quot;D&quot;:&quot;2,2,-2&quot;,&quot;Ap&quot;:&quot;17,-5,15&quot;,&quot;Bp&quot;:&quot;2,13,6&quot;,&quot;Dp&quot;:&quot;14,-2,0&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:3,&quot;th&quot;:-1.5707963267948966,&quot;P&quot;:&quot;-2*y-z=-5&quot;,&quot;Pp&quot;:&quot;(-2)*x+(0)*y+(-1)*z+(37)=0&quot;,&quot;boite&quot;:[-4,18,-6,14,-4,16]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(2 ; −2 ; −3), de rapport k = 3, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle −π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 0 ; 1).</p>
+<p>On considère les points A(3 ; 3 ; 3), B(−3 ; −2 ; 0), D(2 ; 2 ; −2) et le plan 𝒫 d'équation −2y − z =  − 5.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="13" data-figure="{&quot;C&quot;:&quot;-3,0,-3&quot;,&quot;A&quot;:&quot;1,1,3&quot;,&quot;B&quot;:&quot;-2,3,0&quot;,&quot;D&quot;:&quot;2,1,-2&quot;,&quot;Ap&quot;:&quot;9,-18,0&quot;,&quot;Bp&quot;:&quot;0,-9,6&quot;,&quot;Dp&quot;:&quot;12,-3,0&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;2*x+y-2*z=1&quot;,&quot;Pp&quot;:&quot;(2)*x+(2)*y+(1)*z+(6)=0&quot;,&quot;boite&quot;:[-4,13,-19,4,-4,7]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−3 ; 0 ; −3), de rapport k = 3, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 0 ; 0).</p>
+<p>On considère les points A(1 ; 1 ; 3), B(−2 ; 3 ; 0), D(2 ; 1 ; −2) et le plan 𝒫 d'équation 2x + y − 2z = 1.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="14" data-figure="{&quot;C&quot;:&quot;2,-1,2&quot;,&quot;A&quot;:&quot;-3,1,-3&quot;,&quot;B&quot;:&quot;1,3,-2&quot;,&quot;D&quot;:&quot;1,-3,1&quot;,&quot;Ap&quot;:&quot;4.5,0,4.5&quot;,&quot;Bp&quot;:&quot;2.5,1,4&quot;,&quot;Dp&quot;:&quot;2.5,-2,2.5&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:0.5,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;x-2*y+2*z=4&quot;,&quot;Pp&quot;:&quot;(-1)*x+(-2)*y+(-2)*z+(6)=0&quot;,&quot;boite&quot;:[-4,5.5,-4,4,-4,5.5]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(2 ; −1 ; 2), de rapport k = 1/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 1 ; 0).</p>
+<p>On considère les points A(−3 ; 1 ; −3), B(1 ; 3 ; −2), D(1 ; −3 ; 1) et le plan 𝒫 d'équation x − 2y + 2z = 4.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="15" data-figure="{&quot;C&quot;:&quot;0,-3,3&quot;,&quot;A&quot;:&quot;-1,-1,1&quot;,&quot;B&quot;:&quot;0,1,2&quot;,&quot;D&quot;:&quot;0,1,0&quot;,&quot;Ap&quot;:&quot;-3,-4.5,6&quot;,&quot;Bp&quot;:&quot;-1.5,-3,9&quot;,&quot;Dp&quot;:&quot;-4.5,-3,9&quot;,&quot;u&quot;:&quot;1,1,1&quot;,&quot;k&quot;:1.5,&quot;th&quot;:2.0943951023931953,&quot;P&quot;:&quot;x-y+z=5&quot;,&quot;Pp&quot;:&quot;(2)*x+(2)*y+(-2)*z+(15)=0&quot;,&quot;boite&quot;:[-5.5,1,-5.5,2,-1,10]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(0 ; −3 ; 3), de rapport k = 3/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle 2π/3 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 1 ; 1).</p>
+<p>On considère les points A(−1 ; −1 ; 1), B(0 ; 1 ; 2), D(0 ; 1 ; 0) et le plan 𝒫 d'équation x − y + z = 5.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="16" data-figure="{&quot;C&quot;:&quot;-1,3,3&quot;,&quot;A&quot;:&quot;-3,2,-2&quot;,&quot;B&quot;:&quot;3,2,3&quot;,&quot;D&quot;:&quot;-2,-1,-1&quot;,&quot;Ap&quot;:&quot;-1.5,4,5.5&quot;,&quot;Bp&quot;:&quot;-1.5,1,3&quot;,&quot;Dp&quot;:&quot;-3,3.5,5&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x-y+z=2&quot;,&quot;Pp&quot;:&quot;(-2)*x+(-2)*y+(-2)*z+(7)=0&quot;,&quot;boite&quot;:[-4,4,-2,5,-3,6.5]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−1 ; 3 ; 3), de rapport k = −1/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 0 ; 1).</p>
+<p>On considère les points A(−3 ; 2 ; −2), B(3 ; 2 ; 3), D(−2 ; −1 ; −1) et le plan 𝒫 d'équation x − y + z = 2.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="17" data-figure="{&quot;C&quot;:&quot;-2,-2,0&quot;,&quot;A&quot;:&quot;3,-3,3&quot;,&quot;B&quot;:&quot;0,-2,2&quot;,&quot;D&quot;:&quot;0,0,-2&quot;,&quot;Ap&quot;:&quot;-9.5,-0.5,4.5&quot;,&quot;Bp&quot;:&quot;-5,-2,3&quot;,&quot;Dp&quot;:&quot;-5,-5,-3&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:1.5,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;-y-2*z=-1&quot;,&quot;Pp&quot;:&quot;(0)*x+(2)*y+(-4)*z+(13)=0&quot;,&quot;boite&quot;:[-10.5,4,-6,1,-4,5.5]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−2 ; −2 ; 0), de rapport k = 3/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 0 ; 1).</p>
+<p>On considère les points A(3 ; −3 ; 3), B(0 ; −2 ; 2), D(0 ; 0 ; −2) et le plan 𝒫 d'équation −y − 2z =  − 1.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="18" data-figure="{&quot;C&quot;:&quot;-1,-1,3&quot;,&quot;A&quot;:&quot;2,0,-1&quot;,&quot;B&quot;:&quot;2,-1,-2&quot;,&quot;D&quot;:&quot;-1,2,3&quot;,&quot;Ap&quot;:&quot;-0.5,-2.5,5&quot;,&quot;Bp&quot;:&quot;-1,-2.5,5.5&quot;,&quot;Dp&quot;:&quot;0.5,-1,3&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x+y=-5&quot;,&quot;Pp&quot;:&quot;(2)*x+(-2)*y+(0)*z+(3)=0&quot;,&quot;boite&quot;:[-2,3,-3.5,3,-3,6.5]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−1 ; −1 ; 3), de rapport k = −1/2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 0 ; 1).</p>
+<p>On considère les points A(2 ; 0 ; −1), B(2 ; −1 ; −2), D(−1 ; 2 ; 3) et le plan 𝒫 d'équation x + y =  − 5.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="19" data-figure="{&quot;C&quot;:&quot;-2,-1,3&quot;,&quot;A&quot;:&quot;3,1,2&quot;,&quot;B&quot;:&quot;0,-2,1&quot;,&quot;D&quot;:&quot;-1,2,0&quot;,&quot;Ap&quot;:&quot;-6,9,1&quot;,&quot;Bp&quot;:&quot;0,3,-1&quot;,&quot;Dp&quot;:&quot;-8,1,-3&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:2,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;y+2*z=-4&quot;,&quot;Pp&quot;:&quot;(-1)*x+(0)*y+(2)*z+(10)=0&quot;,&quot;boite&quot;:[-9,4,-3,10,-4,4]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(−2 ; −1 ; 3), de rapport k = 2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (0 ; 0 ; 1).</p>
+<p>On considère les points A(3 ; 1 ; 2), B(0 ; −2 ; 1), D(−1 ; 2 ; 0) et le plan 𝒫 d'équation y + 2z =  − 4.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<div class="variante haut" data-n="20" data-figure="{&quot;C&quot;:&quot;0,0,-1&quot;,&quot;A&quot;:&quot;3,3,3&quot;,&quot;B&quot;:&quot;-1,-3,-2&quot;,&quot;D&quot;:&quot;2,-1,-1&quot;,&quot;Ap&quot;:&quot;6,-8,5&quot;,&quot;Bp&quot;:&quot;-2,2,-7&quot;,&quot;Dp&quot;:&quot;4,0,-3&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:2,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x-2*y=-5&quot;,&quot;Pp&quot;:&quot;(1)*x+(0)*y+(-2)*z+(8)=0&quot;,&quot;boite&quot;:[-3,7,-9,4,-8,6]}" hidden>
+<div class="enonce">
+<p>Dans un repère orthonormé de l'espace, on note s la similitude de centre Ω(0 ; 0 ; −1), de rapport k = 2, composée de l'homothétie de centre Ω et de rapport k et de la rotation d'angle π/2 autour de l'axe passant par Ω et dirigé par u⃗ = (1 ; 0 ; 0).</p>
+<p>On considère les points A(3 ; 3 ; 3), B(−1 ; −3 ; −2), D(2 ; −1 ; −1) et le plan 𝒫 d'équation x − 2y =  − 5.</p>
+<ol>
+<li>Déterminer l'image A′ de A par s.</li>
+<li>Déterminer les images B′ et D′ de B et D, puis vérifier que B′D′ = |k| × BD.</li>
+<li>Déterminer une équation du plan 𝒫′, image de 𝒫 par s.</li>
+<li>Déterminer les points invariants de s.</li>
+</ol>
+</div>
+
+</div>
+<section class="figure">
+<h2>Figure</h2>
+<div id="ggb-figure" class="ggb"></div>
+<p class="anim" id="ggb-anim" hidden><button type="button" id="ggb-jouer">▶ Animer</button> <input type="range" id="ggb-curseur" min="0" max="1" step="0.01" value="0" aria-label="Paramètre t"> <span id="ggb-valeur"></span></p>
+<p class="legende" id="ggb-legende">Animation : pour t allant de 0 à 1, chaque point M est tourné de t·θ autour de l'axe (en rouge) et le rapport passe de 1 à k. À t = 1, le triangle ABD (gris) arrive sur A′B′D′, calculés par la macro (en vert). La spirale pointillée est le chemin de A. Faites tourner la vue à la souris.</p>
+</section>
+<div class="variante bas" data-n="1" data-figure="{&quot;C&quot;:&quot;-1,3,2&quot;,&quot;A&quot;:&quot;0,0,1&quot;,&quot;B&quot;:&quot;2,-2,-3&quot;,&quot;D&quot;:&quot;1,3,2&quot;,&quot;Ap&quot;:&quot;-4,-6,5&quot;,&quot;Bp&quot;:&quot;-10,-12,17&quot;,&quot;Dp&quot;:&quot;-7,3,2&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:3,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;y+2*z=5&quot;,&quot;Pp&quot;:&quot;(0)*x+(1)*y+(-2)*z+(7)=0&quot;,&quot;boite&quot;:[-11,3,-13,4,-4,18]}">
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([0,0,1],[-1,3,2],3,%pi,vecteur(0,1,0))"><code>similitude([0,0,1],[-1,3,2],3,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([0,0,1],[-1,3,2],3,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[2,-2,-3],[1,3,2]],[-1,3,2],3,%pi,vecteur(0,1,0))"><code>similitude([[2,-2,-3],[1,3,2]],[-1,3,2],3,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[2,-2,-3],[1,3,2]],[-1,3,2],3,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([2,-2,-3],[1,3,2])"><code>distance([2,-2,-3],[1,3,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([2,-2,-3],[1,3,2])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-10,-12,17],[-7,3,2])"><code>distance([-10,-12,17],[-7,3,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-10,-12,17],[-7,3,2])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(y+2*z=5,[-1,3,2],3,%pi,vecteur(0,1,0))"><code>similitude(y+2*z=5,[-1,3,2],3,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(y+2*z=5,[-1,3,2],3,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-1,3,2],3,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-1,3,2],3,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-1,3,2],3,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B0%2C0%2C1%5D%2C%5B-1%2C3%2C2%5D%2C3%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B2%2C-2%2C-3%5D%2C%5B1%2C3%2C2%5D%5D%2C%5B-1%2C3%2C2%5D%2C3%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22distance(%5B2%2C-2%2C-3%5D%2C%5B1%2C3%2C2%5D)%22%2C%22similitude(y%2B2*z%3D5%2C%5B-1%2C3%2C2%5D%2C3%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-1%2C3%2C2%5D%2C3%2C%25pi%2Cvecteur(0%2C1%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−4 ; −6 ; 5).</li>
+<li>B′(−10 ; −12 ; 17) et D′(−7 ; 3 ; 2). BD = √51 et B′D′ = 3 × √51 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation y − 2z + 7 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−1 ; 3 ; 2).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="2" data-figure="{&quot;C&quot;:&quot;1,1,1&quot;,&quot;A&quot;:&quot;0,-1,2&quot;,&quot;B&quot;:&quot;-2,-2,2&quot;,&quot;D&quot;:&quot;-1,-1,3&quot;,&quot;Ap&quot;:&quot;0.5,1.5,2&quot;,&quot;Bp&quot;:&quot;0.5,2.5,2.5&quot;,&quot;Dp&quot;:&quot;0,2,2&quot;,&quot;u&quot;:&quot;1,1,1&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:2.0943951023931953,&quot;P&quot;:&quot;2*x+2*y-2*z=1&quot;,&quot;Pp&quot;:&quot;(4)*x+(-4)*y+(-4)*z+(5)=0&quot;,&quot;boite&quot;:[-3,2,-3,3.5,0,4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([0,-1,2],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))"><code>similitude([0,-1,2],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([0,-1,2],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-2,-2,2],[-1,-1,3]],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))"><code>similitude([[-2,-2,2],[-1,-1,3]],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-2,-2,2],[-1,-1,3]],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-2,-2,2],[-1,-1,3])"><code>distance([-2,-2,2],[-1,-1,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-2,-2,2],[-1,-1,3])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([1/2,5/2,5/2],[0,2,2])"><code>distance([1/2,5/2,5/2],[0,2,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([1/2,5/2,5/2],[0,2,2])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(2*x+2*y-2*z=1,[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))"><code>similitude(2*x+2*y-2*z=1,[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(2*x+2*y-2*z=1,[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[1,1,1],-1/2,2*%pi/3,vecteur(1,1,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B0%2C-1%2C2%5D%2C%5B1%2C1%2C1%5D%2C-1%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B-2%2C-2%2C2%5D%2C%5B-1%2C-1%2C3%5D%5D%2C%5B1%2C1%2C1%5D%2C-1%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))%22%2C%22distance(%5B-2%2C-2%2C2%5D%2C%5B-1%2C-1%2C3%5D)%22%2C%22similitude(2*x%2B2*y-2*z%3D1%2C%5B1%2C1%2C1%5D%2C-1%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B1%2C1%2C1%5D%2C-1%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(1/2 ; 3/2 ; 2).</li>
+<li>B′(1/2 ; 5/2 ; 5/2) et D′(0 ; 2 ; 2). BD = √3 et B′D′ = 1/2 × √3 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 4x − 4y − 4z + 5 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(1 ; 1 ; 1).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="3" data-figure="{&quot;C&quot;:&quot;-2,3,1&quot;,&quot;A&quot;:&quot;2,-2,3&quot;,&quot;B&quot;:&quot;-1,-2,-1&quot;,&quot;D&quot;:&quot;-2,-3,-2&quot;,&quot;Ap&quot;:&quot;1,-4.5,-5&quot;,&quot;Bp&quot;:&quot;-5,-4.5,-0.5&quot;,&quot;Dp&quot;:&quot;-6.5,-6,1&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:1.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-x-2*y=-4&quot;,&quot;Pp&quot;:&quot;(0)*x+(-2)*y+(1)*z+(5)=0&quot;,&quot;boite&quot;:[-7.5,3,-7,4,-6,4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([2,-2,3],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))"><code>similitude([2,-2,3],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([2,-2,3],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-1,-2,-1],[-2,-3,-2]],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))"><code>similitude([[-1,-2,-1],[-2,-3,-2]],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-1,-2,-1],[-2,-3,-2]],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-1,-2,-1],[-2,-3,-2])"><code>distance([-1,-2,-1],[-2,-3,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-1,-2,-1],[-2,-3,-2])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-5,-(9/2),-(1/2)],[-(13/2),-6,1])"><code>distance([-5,-(9/2),-(1/2)],[-(13/2),-6,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-5,-(9/2),-(1/2)],[-(13/2),-6,1])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(-x-2*y=-4,[-2,3,1],3/2,%pi/2,vecteur(0,1,0))"><code>similitude(-x-2*y=-4,[-2,3,1],3/2,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(-x-2*y=-4,[-2,3,1],3/2,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-2,3,1],3/2,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B2%2C-2%2C3%5D%2C%5B-2%2C3%2C1%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B-1%2C-2%2C-1%5D%2C%5B-2%2C-3%2C-2%5D%5D%2C%5B-2%2C3%2C1%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22distance(%5B-1%2C-2%2C-1%5D%2C%5B-2%2C-3%2C-2%5D)%22%2C%22similitude(-x-2*y%3D-4%2C%5B-2%2C3%2C1%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-2%2C3%2C1%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(1 ; −(9/2) ; −5).</li>
+<li>B′(−5 ; −(9/2) ; −(1/2)) et D′(−(13/2) ; −6 ; 1). BD = √3 et B′D′ = 3/2 × √3 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2y − z − 5 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−2 ; 3 ; 1).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="4" data-figure="{&quot;C&quot;:&quot;3,2,3&quot;,&quot;A&quot;:&quot;2,2,-2&quot;,&quot;B&quot;:&quot;2,-3,-1&quot;,&quot;D&quot;:&quot;3,0,-3&quot;,&quot;Ap&quot;:&quot;-12,2,6&quot;,&quot;Bp&quot;:&quot;-9,-13,6&quot;,&quot;Dp&quot;:&quot;-15,-4,3&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x+z=-1&quot;,&quot;Pp&quot;:&quot;(1)*x+(0)*y+(-1)*z+(21)=0&quot;,&quot;boite&quot;:[-16,4,-14,3,-4,7]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([2,2,-2],[3,2,3],3,%pi/2,vecteur(0,1,0))"><code>similitude([2,2,-2],[3,2,3],3,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([2,2,-2],[3,2,3],3,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[2,-3,-1],[3,0,-3]],[3,2,3],3,%pi/2,vecteur(0,1,0))"><code>similitude([[2,-3,-1],[3,0,-3]],[3,2,3],3,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[2,-3,-1],[3,0,-3]],[3,2,3],3,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([2,-3,-1],[3,0,-3])"><code>distance([2,-3,-1],[3,0,-3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([2,-3,-1],[3,0,-3])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-9,-13,6],[-15,-4,3])"><code>distance([-9,-13,6],[-15,-4,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-9,-13,6],[-15,-4,3])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(x+z=-1,[3,2,3],3,%pi/2,vecteur(0,1,0))"><code>similitude(x+z=-1,[3,2,3],3,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(x+z=-1,[3,2,3],3,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[3,2,3],3,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[3,2,3],3,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[3,2,3],3,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B2%2C2%2C-2%5D%2C%5B3%2C2%2C3%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B2%2C-3%2C-1%5D%2C%5B3%2C0%2C-3%5D%5D%2C%5B3%2C2%2C3%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22distance(%5B2%2C-3%2C-1%5D%2C%5B3%2C0%2C-3%5D)%22%2C%22similitude(x%2Bz%3D-1%2C%5B3%2C2%2C3%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B3%2C2%2C3%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−12 ; 2 ; 6).</li>
+<li>B′(−9 ; −13 ; 6) et D′(−15 ; −4 ; 3). BD = √14 et B′D′ = 3 × √14 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation x − z + 21 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(3 ; 2 ; 3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="5" data-figure="{&quot;C&quot;:&quot;-3,-2,0&quot;,&quot;A&quot;:&quot;1,2,3&quot;,&quot;B&quot;:&quot;-1,0,0&quot;,&quot;D&quot;:&quot;-2,3,3&quot;,&quot;Ap&quot;:&quot;-5,-0.5,-2&quot;,&quot;Bp&quot;:&quot;-4,-2,-1&quot;,&quot;Dp&quot;:&quot;-3.5,-0.5,-2.5&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-x+y-2*z=-2&quot;,&quot;Pp&quot;:&quot;(2)*x+(-4)*y+(-2)*z+(1)=0&quot;,&quot;boite&quot;:[-6,2,-3,4,-3.5,4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([1,2,3],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))"><code>similitude([1,2,3],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([1,2,3],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-1,0,0],[-2,3,3]],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))"><code>similitude([[-1,0,0],[-2,3,3]],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-1,0,0],[-2,3,3]],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-1,0,0],[-2,3,3])"><code>distance([-1,0,0],[-2,3,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-1,0,0],[-2,3,3])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-4,-2,-1],[-(7/2),-(1/2),-(5/2)])"><code>distance([-4,-2,-1],[-(7/2),-(1/2),-(5/2)])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-4,-2,-1],[-(7/2),-(1/2),-(5/2)])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(-x+y-2*z=-2,[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))"><code>similitude(-x+y-2*z=-2,[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(-x+y-2*z=-2,[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-3,-2,0],-1/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B1%2C2%2C3%5D%2C%5B-3%2C-2%2C0%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B-1%2C0%2C0%5D%2C%5B-2%2C3%2C3%5D%5D%2C%5B-3%2C-2%2C0%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22distance(%5B-1%2C0%2C0%5D%2C%5B-2%2C3%2C3%5D)%22%2C%22similitude(-x%2By-2*z%3D-2%2C%5B-3%2C-2%2C0%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-3%2C-2%2C0%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−5 ; −(1/2) ; −2).</li>
+<li>B′(−4 ; −2 ; −1) et D′(−(7/2) ; −(1/2) ; −(5/2)). BD = √19 et B′D′ = 1/2 × √19 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2x − 4y − 2z + 1 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−3 ; −2 ; 0).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="6" data-figure="{&quot;C&quot;:&quot;-2,1,0&quot;,&quot;A&quot;:&quot;2,-2,0&quot;,&quot;B&quot;:&quot;-2,-3,1&quot;,&quot;D&quot;:&quot;2,3,2&quot;,&quot;Ap&quot;:&quot;4,1,-4.5&quot;,&quot;Bp&quot;:&quot;-2,-0.5,-6&quot;,&quot;Dp&quot;:&quot;4,-2,3&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:1.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;2*x+2*y+z=4&quot;,&quot;Pp&quot;:&quot;(2)*x+(-1)*y+(2)*z+(-4)=0&quot;,&quot;boite&quot;:[-3,5,-4,4,-7,4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([2,-2,0],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))"><code>similitude([2,-2,0],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([2,-2,0],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-2,-3,1],[2,3,2]],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))"><code>similitude([[-2,-3,1],[2,3,2]],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-2,-3,1],[2,3,2]],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-2,-3,1],[2,3,2])"><code>distance([-2,-3,1],[2,3,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-2,-3,1],[2,3,2])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-2,-(1/2),-6],[4,-2,3])"><code>distance([-2,-(1/2),-6],[4,-2,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-2,-(1/2),-6],[4,-2,3])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(2*x+2*y+z=4,[-2,1,0],3/2,%pi/2,vecteur(1,0,0))"><code>similitude(2*x+2*y+z=4,[-2,1,0],3/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(2*x+2*y+z=4,[-2,1,0],3/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-2,1,0],3/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B2%2C-2%2C0%5D%2C%5B-2%2C1%2C0%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B-2%2C-3%2C1%5D%2C%5B2%2C3%2C2%5D%5D%2C%5B-2%2C1%2C0%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22distance(%5B-2%2C-3%2C1%5D%2C%5B2%2C3%2C2%5D)%22%2C%22similitude(2*x%2B2*y%2Bz%3D4%2C%5B-2%2C1%2C0%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-2%2C1%2C0%5D%2C3%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(4 ; 1 ; −(9/2)).</li>
+<li>B′(−2 ; −(1/2) ; −6) et D′(4 ; −2 ; 3). BD = √53 et B′D′ = 3/2 × √53 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2x − y + 2z − 4 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−2 ; 1 ; 0).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="7" data-figure="{&quot;C&quot;:&quot;0,2,0&quot;,&quot;A&quot;:&quot;-2,0,0&quot;,&quot;B&quot;:&quot;3,-3,-1&quot;,&quot;D&quot;:&quot;0,3,0&quot;,&quot;Ap&quot;:&quot;-4,2,-4&quot;,&quot;Bp&quot;:&quot;6,4,-10&quot;,&quot;Dp&quot;:&quot;0,2,2&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:2,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;2*x+2*y-2*z=-3&quot;,&quot;Pp&quot;:&quot;(1)*x+(1)*y+(1)*z+(5)=0&quot;,&quot;boite&quot;:[-5,7,-4,5,-11,3]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([-2,0,0],[0,2,0],2,%pi/2,vecteur(1,0,0))"><code>similitude([-2,0,0],[0,2,0],2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([-2,0,0],[0,2,0],2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[3,-3,-1],[0,3,0]],[0,2,0],2,%pi/2,vecteur(1,0,0))"><code>similitude([[3,-3,-1],[0,3,0]],[0,2,0],2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[3,-3,-1],[0,3,0]],[0,2,0],2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([3,-3,-1],[0,3,0])"><code>distance([3,-3,-1],[0,3,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([3,-3,-1],[0,3,0])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([6,4,-10],[0,2,2])"><code>distance([6,4,-10],[0,2,2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([6,4,-10],[0,2,2])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(2*x+2*y-2*z=-3,[0,2,0],2,%pi/2,vecteur(1,0,0))"><code>similitude(2*x+2*y-2*z=-3,[0,2,0],2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(2*x+2*y-2*z=-3,[0,2,0],2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[0,2,0],2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[0,2,0],2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[0,2,0],2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B-2%2C0%2C0%5D%2C%5B0%2C2%2C0%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B3%2C-3%2C-1%5D%2C%5B0%2C3%2C0%5D%5D%2C%5B0%2C2%2C0%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22distance(%5B3%2C-3%2C-1%5D%2C%5B0%2C3%2C0%5D)%22%2C%22similitude(2*x%2B2*y-2*z%3D-3%2C%5B0%2C2%2C0%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B0%2C2%2C0%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−4 ; 2 ; −4).</li>
+<li>B′(6 ; 4 ; −10) et D′(0 ; 2 ; 2). BD = √46 et B′D′ = 2 × √46 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation x + y + z + 5 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(0 ; 2 ; 0).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="8" data-figure="{&quot;C&quot;:&quot;3,-3,-1&quot;,&quot;A&quot;:&quot;0,-2,-3&quot;,&quot;B&quot;:&quot;2,-1,3&quot;,&quot;D&quot;:&quot;-3,-2,1&quot;,&quot;Ap&quot;:&quot;0,-12,-7&quot;,&quot;Bp&quot;:&quot;-3,-6,11&quot;,&quot;Dp&quot;:&quot;0,-21,5&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-2*x+2*z=-4&quot;,&quot;Pp&quot;:&quot;(0)*x+(-1)*y+(1)*z+(-8)=0&quot;,&quot;boite&quot;:[-4,4,-22,0,-8,12]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([0,-2,-3],[3,-3,-1],3,%pi/2,vecteur(0,0,1))"><code>similitude([0,-2,-3],[3,-3,-1],3,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([0,-2,-3],[3,-3,-1],3,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[2,-1,3],[-3,-2,1]],[3,-3,-1],3,%pi/2,vecteur(0,0,1))"><code>similitude([[2,-1,3],[-3,-2,1]],[3,-3,-1],3,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[2,-1,3],[-3,-2,1]],[3,-3,-1],3,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([2,-1,3],[-3,-2,1])"><code>distance([2,-1,3],[-3,-2,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([2,-1,3],[-3,-2,1])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-3,-6,11],[0,-21,5])"><code>distance([-3,-6,11],[0,-21,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-3,-6,11],[0,-21,5])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(-2*x+2*z=-4,[3,-3,-1],3,%pi/2,vecteur(0,0,1))"><code>similitude(-2*x+2*z=-4,[3,-3,-1],3,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(-2*x+2*z=-4,[3,-3,-1],3,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[3,-3,-1],3,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[3,-3,-1],3,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[3,-3,-1],3,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B0%2C-2%2C-3%5D%2C%5B3%2C-3%2C-1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B2%2C-1%2C3%5D%2C%5B-3%2C-2%2C1%5D%5D%2C%5B3%2C-3%2C-1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22distance(%5B2%2C-1%2C3%5D%2C%5B-3%2C-2%2C1%5D)%22%2C%22similitude(-2*x%2B2*z%3D-4%2C%5B3%2C-3%2C-1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B3%2C-3%2C-1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(0 ; −12 ; −7).</li>
+<li>B′(−3 ; −6 ; 11) et D′(0 ; −21 ; 5). BD = √30 et B′D′ = 3 × √30 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation y − z + 8 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(3 ; −3 ; −1).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="9" data-figure="{&quot;C&quot;:&quot;-2,2,1&quot;,&quot;A&quot;:&quot;3,1,-2&quot;,&quot;B&quot;:&quot;3,-3,0&quot;,&quot;D&quot;:&quot;-2,0,3&quot;,&quot;Ap&quot;:&quot;-11,-1,-14&quot;,&quot;Bp&quot;:&quot;-5,-13,-14&quot;,&quot;Dp&quot;:&quot;4,-4,1&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-x-y=-4&quot;,&quot;Pp&quot;:&quot;(0)*x+(-1)*y+(1)*z+(13)=0&quot;,&quot;boite&quot;:[-12,5,-14,3,-15,4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([3,1,-2],[-2,2,1],3,%pi/2,vecteur(0,1,0))"><code>similitude([3,1,-2],[-2,2,1],3,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([3,1,-2],[-2,2,1],3,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[3,-3,0],[-2,0,3]],[-2,2,1],3,%pi/2,vecteur(0,1,0))"><code>similitude([[3,-3,0],[-2,0,3]],[-2,2,1],3,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[3,-3,0],[-2,0,3]],[-2,2,1],3,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([3,-3,0],[-2,0,3])"><code>distance([3,-3,0],[-2,0,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([3,-3,0],[-2,0,3])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-5,-13,-14],[4,-4,1])"><code>distance([-5,-13,-14],[4,-4,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-5,-13,-14],[4,-4,1])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(-x-y=-4,[-2,2,1],3,%pi/2,vecteur(0,1,0))"><code>similitude(-x-y=-4,[-2,2,1],3,%pi/2,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(-x-y=-4,[-2,2,1],3,%pi/2,vecteur(0,1,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-2,2,1],3,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-2,2,1],3,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-2,2,1],3,%pi/2,vecteur(0,1,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B3%2C1%2C-2%5D%2C%5B-2%2C2%2C1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B3%2C-3%2C0%5D%2C%5B-2%2C0%2C3%5D%5D%2C%5B-2%2C2%2C1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22distance(%5B3%2C-3%2C0%5D%2C%5B-2%2C0%2C3%5D)%22%2C%22similitude(-x-y%3D-4%2C%5B-2%2C2%2C1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-2%2C2%2C1%5D%2C3%2C%25pi%2F2%2Cvecteur(0%2C1%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−11 ; −1 ; −14).</li>
+<li>B′(−5 ; −13 ; −14) et D′(4 ; −4 ; 1). BD = √43 et B′D′ = 3 × √43 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation y − z − 13 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−2 ; 2 ; 1).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="10" data-figure="{&quot;C&quot;:&quot;-3,-3,0&quot;,&quot;A&quot;:&quot;-2,1,-1&quot;,&quot;B&quot;:&quot;-3,0,3&quot;,&quot;D&quot;:&quot;0,3,0&quot;,&quot;Ap&quot;:&quot;-3.5,-1,0.5&quot;,&quot;Bp&quot;:&quot;-3,-1.5,-1.5&quot;,&quot;Dp&quot;:&quot;-4.5,0,0&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:0.5,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;2*x+2*z=1&quot;,&quot;Pp&quot;:&quot;(-4)*x+(0)*y+(-4)*z+(-19)=0&quot;,&quot;boite&quot;:[-5.5,1,-4,4,-2.5,4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([-2,1,-1],[-3,-3,0],1/2,%pi,vecteur(0,1,0))"><code>similitude([-2,1,-1],[-3,-3,0],1/2,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([-2,1,-1],[-3,-3,0],1/2,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-3,0,3],[0,3,0]],[-3,-3,0],1/2,%pi,vecteur(0,1,0))"><code>similitude([[-3,0,3],[0,3,0]],[-3,-3,0],1/2,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-3,0,3],[0,3,0]],[-3,-3,0],1/2,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-3,0,3],[0,3,0])"><code>distance([-3,0,3],[0,3,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-3,0,3],[0,3,0])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-3,-(3/2),-(3/2)],[-(9/2),0,0])"><code>distance([-3,-(3/2),-(3/2)],[-(9/2),0,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-3,-(3/2),-(3/2)],[-(9/2),0,0])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(2*x+2*z=1,[-3,-3,0],1/2,%pi,vecteur(0,1,0))"><code>similitude(2*x+2*z=1,[-3,-3,0],1/2,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(2*x+2*z=1,[-3,-3,0],1/2,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-3,-3,0],1/2,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-3,-3,0],1/2,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-3,-3,0],1/2,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B-2%2C1%2C-1%5D%2C%5B-3%2C-3%2C0%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B-3%2C0%2C3%5D%2C%5B0%2C3%2C0%5D%5D%2C%5B-3%2C-3%2C0%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22distance(%5B-3%2C0%2C3%5D%2C%5B0%2C3%2C0%5D)%22%2C%22similitude(2*x%2B2*z%3D1%2C%5B-3%2C-3%2C0%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-3%2C-3%2C0%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−(7/2) ; −1 ; 1/2).</li>
+<li>B′(−3 ; −(3/2) ; −(3/2)) et D′(−(9/2) ; 0 ; 0). BD = 3<sup>3/2</sup> et B′D′ = 1/2 × 3<sup>3/2</sup> = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 4x + 4z + 19 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−3 ; −3 ; 0).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="11" data-figure="{&quot;C&quot;:&quot;1,-2,3&quot;,&quot;A&quot;:&quot;-3,1,3&quot;,&quot;B&quot;:&quot;1,-1,0&quot;,&quot;D&quot;:&quot;-3,-3,-3&quot;,&quot;Ap&quot;:&quot;3,-2,1.5&quot;,&quot;Bp&quot;:&quot;1,-3.5,2.5&quot;,&quot;Dp&quot;:&quot;3,-5,3.5&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;-y+2*z=3&quot;,&quot;Pp&quot;:&quot;(0)*x+(4)*y+(2)*z+(7)=0&quot;,&quot;boite&quot;:[-4,4,-6,2,-4,4.5]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([-3,1,3],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))"><code>similitude([-3,1,3],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([-3,1,3],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[1,-1,0],[-3,-3,-3]],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))"><code>similitude([[1,-1,0],[-3,-3,-3]],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[1,-1,0],[-3,-3,-3]],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([1,-1,0],[-3,-3,-3])"><code>distance([1,-1,0],[-3,-3,-3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([1,-1,0],[-3,-3,-3])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([1,-(7/2),5/2],[3,-5,7/2])"><code>distance([1,-(7/2),5/2],[3,-5,7/2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([1,-(7/2),5/2],[3,-5,7/2])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(-y+2*z=3,[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))"><code>similitude(-y+2*z=3,[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(-y+2*z=3,[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[1,-2,3],-1/2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B-3%2C1%2C3%5D%2C%5B1%2C-2%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B1%2C-1%2C0%5D%2C%5B-3%2C-3%2C-3%5D%5D%2C%5B1%2C-2%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22distance(%5B1%2C-1%2C0%5D%2C%5B-3%2C-3%2C-3%5D)%22%2C%22similitude(-y%2B2*z%3D3%2C%5B1%2C-2%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B1%2C-2%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(3 ; −2 ; 3/2).</li>
+<li>B′(1 ; −(7/2) ; 5/2) et D′(3 ; −5 ; 7/2). BD = √29 et B′D′ = 1/2 × √29 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 4y + 2z + 7 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(1 ; −2 ; 3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="12" data-figure="{&quot;C&quot;:&quot;2,-2,-3&quot;,&quot;A&quot;:&quot;3,3,3&quot;,&quot;B&quot;:&quot;-3,-2,0&quot;,&quot;D&quot;:&quot;2,2,-2&quot;,&quot;Ap&quot;:&quot;17,-5,15&quot;,&quot;Bp&quot;:&quot;2,13,6&quot;,&quot;Dp&quot;:&quot;14,-2,0&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:3,&quot;th&quot;:-1.5707963267948966,&quot;P&quot;:&quot;-2*y-z=-5&quot;,&quot;Pp&quot;:&quot;(-2)*x+(0)*y+(-1)*z+(37)=0&quot;,&quot;boite&quot;:[-4,18,-6,14,-4,16]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([3,3,3],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))"><code>similitude([3,3,3],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([3,3,3],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-3,-2,0],[2,2,-2]],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))"><code>similitude([[-3,-2,0],[2,2,-2]],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-3,-2,0],[2,2,-2]],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-3,-2,0],[2,2,-2])"><code>distance([-3,-2,0],[2,2,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-3,-2,0],[2,2,-2])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([2,13,6],[14,-2,0])"><code>distance([2,13,6],[14,-2,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([2,13,6],[14,-2,0])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(-2*y-z=-5,[2,-2,-3],3,-%pi/2,vecteur(0,0,1))"><code>similitude(-2*y-z=-5,[2,-2,-3],3,-%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(-2*y-z=-5,[2,-2,-3],3,-%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[2,-2,-3],3,-%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B3%2C3%2C3%5D%2C%5B2%2C-2%2C-3%5D%2C3%2C-%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B-3%2C-2%2C0%5D%2C%5B2%2C2%2C-2%5D%5D%2C%5B2%2C-2%2C-3%5D%2C3%2C-%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22distance(%5B-3%2C-2%2C0%5D%2C%5B2%2C2%2C-2%5D)%22%2C%22similitude(-2*y-z%3D-5%2C%5B2%2C-2%2C-3%5D%2C3%2C-%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B2%2C-2%2C-3%5D%2C3%2C-%25pi%2F2%2Cvecteur(0%2C0%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(17 ; −5 ; 15).</li>
+<li>B′(2 ; 13 ; 6) et D′(14 ; −2 ; 0). BD = 3·√5 et B′D′ = 3 × 3·√5 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2x + z − 37 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(2 ; −2 ; −3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="13" data-figure="{&quot;C&quot;:&quot;-3,0,-3&quot;,&quot;A&quot;:&quot;1,1,3&quot;,&quot;B&quot;:&quot;-2,3,0&quot;,&quot;D&quot;:&quot;2,1,-2&quot;,&quot;Ap&quot;:&quot;9,-18,0&quot;,&quot;Bp&quot;:&quot;0,-9,6&quot;,&quot;Dp&quot;:&quot;12,-3,0&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:3,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;2*x+y-2*z=1&quot;,&quot;Pp&quot;:&quot;(2)*x+(2)*y+(1)*z+(6)=0&quot;,&quot;boite&quot;:[-4,13,-19,4,-4,7]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([1,1,3],[-3,0,-3],3,%pi/2,vecteur(1,0,0))"><code>similitude([1,1,3],[-3,0,-3],3,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([1,1,3],[-3,0,-3],3,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-2,3,0],[2,1,-2]],[-3,0,-3],3,%pi/2,vecteur(1,0,0))"><code>similitude([[-2,3,0],[2,1,-2]],[-3,0,-3],3,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-2,3,0],[2,1,-2]],[-3,0,-3],3,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-2,3,0],[2,1,-2])"><code>distance([-2,3,0],[2,1,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-2,3,0],[2,1,-2])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([0,-9,6],[12,-3,0])"><code>distance([0,-9,6],[12,-3,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([0,-9,6],[12,-3,0])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(2*x+y-2*z=1,[-3,0,-3],3,%pi/2,vecteur(1,0,0))"><code>similitude(2*x+y-2*z=1,[-3,0,-3],3,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(2*x+y-2*z=1,[-3,0,-3],3,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-3,0,-3],3,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-3,0,-3],3,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-3,0,-3],3,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B1%2C1%2C3%5D%2C%5B-3%2C0%2C-3%5D%2C3%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B-2%2C3%2C0%5D%2C%5B2%2C1%2C-2%5D%5D%2C%5B-3%2C0%2C-3%5D%2C3%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22distance(%5B-2%2C3%2C0%5D%2C%5B2%2C1%2C-2%5D)%22%2C%22similitude(2*x%2By-2*z%3D1%2C%5B-3%2C0%2C-3%5D%2C3%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-3%2C0%2C-3%5D%2C3%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(9 ; −18 ; 0).</li>
+<li>B′(0 ; −9 ; 6) et D′(12 ; −3 ; 0). BD = 2·√6 et B′D′ = 3 × 2·√6 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2x + 2y + z + 6 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−3 ; 0 ; −3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="14" data-figure="{&quot;C&quot;:&quot;2,-1,2&quot;,&quot;A&quot;:&quot;-3,1,-3&quot;,&quot;B&quot;:&quot;1,3,-2&quot;,&quot;D&quot;:&quot;1,-3,1&quot;,&quot;Ap&quot;:&quot;4.5,0,4.5&quot;,&quot;Bp&quot;:&quot;2.5,1,4&quot;,&quot;Dp&quot;:&quot;2.5,-2,2.5&quot;,&quot;u&quot;:&quot;0,1,0&quot;,&quot;k&quot;:0.5,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;x-2*y+2*z=4&quot;,&quot;Pp&quot;:&quot;(-1)*x+(-2)*y+(-2)*z+(6)=0&quot;,&quot;boite&quot;:[-4,5.5,-4,4,-4,5.5]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([-3,1,-3],[2,-1,2],1/2,%pi,vecteur(0,1,0))"><code>similitude([-3,1,-3],[2,-1,2],1/2,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([-3,1,-3],[2,-1,2],1/2,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[1,3,-2],[1,-3,1]],[2,-1,2],1/2,%pi,vecteur(0,1,0))"><code>similitude([[1,3,-2],[1,-3,1]],[2,-1,2],1/2,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[1,3,-2],[1,-3,1]],[2,-1,2],1/2,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([1,3,-2],[1,-3,1])"><code>distance([1,3,-2],[1,-3,1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([1,3,-2],[1,-3,1])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([5/2,1,4],[5/2,-2,5/2])"><code>distance([5/2,1,4],[5/2,-2,5/2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([5/2,1,4],[5/2,-2,5/2])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(x-2*y+2*z=4,[2,-1,2],1/2,%pi,vecteur(0,1,0))"><code>similitude(x-2*y+2*z=4,[2,-1,2],1/2,%pi,vecteur(0,1,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(x-2*y+2*z=4,[2,-1,2],1/2,%pi,vecteur(0,1,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[2,-1,2],1/2,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[2,-1,2],1/2,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[2,-1,2],1/2,%pi,vecteur(0,1,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B-3%2C1%2C-3%5D%2C%5B2%2C-1%2C2%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B1%2C3%2C-2%5D%2C%5B1%2C-3%2C1%5D%5D%2C%5B2%2C-1%2C2%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22distance(%5B1%2C3%2C-2%5D%2C%5B1%2C-3%2C1%5D)%22%2C%22similitude(x-2*y%2B2*z%3D4%2C%5B2%2C-1%2C2%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B2%2C-1%2C2%5D%2C1%2F2%2C%25pi%2Cvecteur(0%2C1%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(9/2 ; 0 ; 9/2).</li>
+<li>B′(5/2 ; 1 ; 4) et D′(5/2 ; −2 ; 5/2). BD = 3·√5 et B′D′ = 1/2 × 3·√5 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation x + 2y + 2z − 6 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(2 ; −1 ; 2).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="15" data-figure="{&quot;C&quot;:&quot;0,-3,3&quot;,&quot;A&quot;:&quot;-1,-1,1&quot;,&quot;B&quot;:&quot;0,1,2&quot;,&quot;D&quot;:&quot;0,1,0&quot;,&quot;Ap&quot;:&quot;-3,-4.5,6&quot;,&quot;Bp&quot;:&quot;-1.5,-3,9&quot;,&quot;Dp&quot;:&quot;-4.5,-3,9&quot;,&quot;u&quot;:&quot;1,1,1&quot;,&quot;k&quot;:1.5,&quot;th&quot;:2.0943951023931953,&quot;P&quot;:&quot;x-y+z=5&quot;,&quot;Pp&quot;:&quot;(2)*x+(2)*y+(-2)*z+(15)=0&quot;,&quot;boite&quot;:[-5.5,1,-5.5,2,-1,10]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([-1,-1,1],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))"><code>similitude([-1,-1,1],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([-1,-1,1],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[0,1,2],[0,1,0]],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))"><code>similitude([[0,1,2],[0,1,0]],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[0,1,2],[0,1,0]],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([0,1,2],[0,1,0])"><code>distance([0,1,2],[0,1,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([0,1,2],[0,1,0])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-(3/2),-3,9],[-(9/2),-3,9])"><code>distance([-(3/2),-3,9],[-(9/2),-3,9])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-(3/2),-3,9],[-(9/2),-3,9])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(x-y+z=5,[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))"><code>similitude(x-y+z=5,[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(x-y+z=5,[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[0,-3,3],3/2,2*%pi/3,vecteur(1,1,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B-1%2C-1%2C1%5D%2C%5B0%2C-3%2C3%5D%2C3%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B0%2C1%2C2%5D%2C%5B0%2C1%2C0%5D%5D%2C%5B0%2C-3%2C3%5D%2C3%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))%22%2C%22distance(%5B0%2C1%2C2%5D%2C%5B0%2C1%2C0%5D)%22%2C%22similitude(x-y%2Bz%3D5%2C%5B0%2C-3%2C3%5D%2C3%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B0%2C-3%2C3%5D%2C3%2F2%2C2*%25pi%2F3%2Cvecteur(1%2C1%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−3 ; −(9/2) ; 6).</li>
+<li>B′(−(3/2) ; −3 ; 9) et D′(−(9/2) ; −3 ; 9). BD = 2 et B′D′ = 3/2 × 2 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2x + 2y − 2z + 15 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(0 ; −3 ; 3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="16" data-figure="{&quot;C&quot;:&quot;-1,3,3&quot;,&quot;A&quot;:&quot;-3,2,-2&quot;,&quot;B&quot;:&quot;3,2,3&quot;,&quot;D&quot;:&quot;-2,-1,-1&quot;,&quot;Ap&quot;:&quot;-1.5,4,5.5&quot;,&quot;Bp&quot;:&quot;-1.5,1,3&quot;,&quot;Dp&quot;:&quot;-3,3.5,5&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x-y+z=2&quot;,&quot;Pp&quot;:&quot;(-2)*x+(-2)*y+(-2)*z+(7)=0&quot;,&quot;boite&quot;:[-4,4,-2,5,-3,6.5]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([-3,2,-2],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))"><code>similitude([-3,2,-2],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([-3,2,-2],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[3,2,3],[-2,-1,-1]],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))"><code>similitude([[3,2,3],[-2,-1,-1]],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[3,2,3],[-2,-1,-1]],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([3,2,3],[-2,-1,-1])"><code>distance([3,2,3],[-2,-1,-1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([3,2,3],[-2,-1,-1])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-(3/2),1,3],[-3,7/2,5])"><code>distance([-(3/2),1,3],[-3,7/2,5])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-(3/2),1,3],[-3,7/2,5])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(x-y+z=2,[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))"><code>similitude(x-y+z=2,[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(x-y+z=2,[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-1,3,3],-1/2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B-3%2C2%2C-2%5D%2C%5B-1%2C3%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B3%2C2%2C3%5D%2C%5B-2%2C-1%2C-1%5D%5D%2C%5B-1%2C3%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22distance(%5B3%2C2%2C3%5D%2C%5B-2%2C-1%2C-1%5D)%22%2C%22similitude(x-y%2Bz%3D2%2C%5B-1%2C3%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-1%2C3%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−(3/2) ; 4 ; 11/2).</li>
+<li>B′(−(3/2) ; 1 ; 3) et D′(−3 ; 7/2 ; 5). BD = 5·√2 et B′D′ = 1/2 × 5·√2 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2x + 2y + 2z − 7 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−1 ; 3 ; 3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="17" data-figure="{&quot;C&quot;:&quot;-2,-2,0&quot;,&quot;A&quot;:&quot;3,-3,3&quot;,&quot;B&quot;:&quot;0,-2,2&quot;,&quot;D&quot;:&quot;0,0,-2&quot;,&quot;Ap&quot;:&quot;-9.5,-0.5,4.5&quot;,&quot;Bp&quot;:&quot;-5,-2,3&quot;,&quot;Dp&quot;:&quot;-5,-5,-3&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:1.5,&quot;th&quot;:3.141592653589793,&quot;P&quot;:&quot;-y-2*z=-1&quot;,&quot;Pp&quot;:&quot;(0)*x+(2)*y+(-4)*z+(13)=0&quot;,&quot;boite&quot;:[-10.5,4,-6,1,-4,5.5]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([3,-3,3],[-2,-2,0],3/2,%pi,vecteur(0,0,1))"><code>similitude([3,-3,3],[-2,-2,0],3/2,%pi,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([3,-3,3],[-2,-2,0],3/2,%pi,vecteur(0,0,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[0,-2,2],[0,0,-2]],[-2,-2,0],3/2,%pi,vecteur(0,0,1))"><code>similitude([[0,-2,2],[0,0,-2]],[-2,-2,0],3/2,%pi,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[0,-2,2],[0,0,-2]],[-2,-2,0],3/2,%pi,vecteur(0,0,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([0,-2,2],[0,0,-2])"><code>distance([0,-2,2],[0,0,-2])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([0,-2,2],[0,0,-2])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-5,-2,3],[-5,-5,-3])"><code>distance([-5,-2,3],[-5,-5,-3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-5,-2,3],[-5,-5,-3])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(-y-2*z=-1,[-2,-2,0],3/2,%pi,vecteur(0,0,1))"><code>similitude(-y-2*z=-1,[-2,-2,0],3/2,%pi,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(-y-2*z=-1,[-2,-2,0],3/2,%pi,vecteur(0,0,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-2,-2,0],3/2,%pi,vecteur(0,0,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-2,-2,0],3/2,%pi,vecteur(0,0,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-2,-2,0],3/2,%pi,vecteur(0,0,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B3%2C-3%2C3%5D%2C%5B-2%2C-2%2C0%5D%2C3%2F2%2C%25pi%2Cvecteur(0%2C0%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B0%2C-2%2C2%5D%2C%5B0%2C0%2C-2%5D%5D%2C%5B-2%2C-2%2C0%5D%2C3%2F2%2C%25pi%2Cvecteur(0%2C0%2C1))%22%2C%22distance(%5B0%2C-2%2C2%5D%2C%5B0%2C0%2C-2%5D)%22%2C%22similitude(-y-2*z%3D-1%2C%5B-2%2C-2%2C0%5D%2C3%2F2%2C%25pi%2Cvecteur(0%2C0%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-2%2C-2%2C0%5D%2C3%2F2%2C%25pi%2Cvecteur(0%2C0%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−(19/2) ; −(1/2) ; 9/2).</li>
+<li>B′(−5 ; −2 ; 3) et D′(−5 ; −5 ; −3). BD = 2·√5 et B′D′ = 3/2 × 2·√5 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2y − 4z + 13 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−2 ; −2 ; 0).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="18" data-figure="{&quot;C&quot;:&quot;-1,-1,3&quot;,&quot;A&quot;:&quot;2,0,-1&quot;,&quot;B&quot;:&quot;2,-1,-2&quot;,&quot;D&quot;:&quot;-1,2,3&quot;,&quot;Ap&quot;:&quot;-0.5,-2.5,5&quot;,&quot;Bp&quot;:&quot;-1,-2.5,5.5&quot;,&quot;Dp&quot;:&quot;0.5,-1,3&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:-0.5,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x+y=-5&quot;,&quot;Pp&quot;:&quot;(2)*x+(-2)*y+(0)*z+(3)=0&quot;,&quot;boite&quot;:[-2,3,-3.5,3,-3,6.5]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([2,0,-1],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))"><code>similitude([2,0,-1],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([2,0,-1],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[2,-1,-2],[-1,2,3]],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))"><code>similitude([[2,-1,-2],[-1,2,3]],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[2,-1,-2],[-1,2,3]],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([2,-1,-2],[-1,2,3])"><code>distance([2,-1,-2],[-1,2,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([2,-1,-2],[-1,2,3])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-1,-(5/2),11/2],[1/2,-1,3])"><code>distance([-1,-(5/2),11/2],[1/2,-1,3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-1,-(5/2),11/2],[1/2,-1,3])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(x+y=-5,[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))"><code>similitude(x+y=-5,[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(x+y=-5,[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-1,-1,3],-1/2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B2%2C0%2C-1%5D%2C%5B-1%2C-1%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B2%2C-1%2C-2%5D%2C%5B-1%2C2%2C3%5D%5D%2C%5B-1%2C-1%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22distance(%5B2%2C-1%2C-2%5D%2C%5B-1%2C2%2C3%5D)%22%2C%22similitude(x%2By%3D-5%2C%5B-1%2C-1%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-1%2C-1%2C3%5D%2C-1%2F2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−(1/2) ; −(5/2) ; 5).</li>
+<li>B′(−1 ; −(5/2) ; 11/2) et D′(1/2 ; −1 ; 3). BD = √43 et B′D′ = 1/2 × √43 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation 2x − 2y + 3 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−1 ; −1 ; 3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="19" data-figure="{&quot;C&quot;:&quot;-2,-1,3&quot;,&quot;A&quot;:&quot;3,1,2&quot;,&quot;B&quot;:&quot;0,-2,1&quot;,&quot;D&quot;:&quot;-1,2,0&quot;,&quot;Ap&quot;:&quot;-6,9,1&quot;,&quot;Bp&quot;:&quot;0,3,-1&quot;,&quot;Dp&quot;:&quot;-8,1,-3&quot;,&quot;u&quot;:&quot;0,0,1&quot;,&quot;k&quot;:2,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;y+2*z=-4&quot;,&quot;Pp&quot;:&quot;(-1)*x+(0)*y+(2)*z+(10)=0&quot;,&quot;boite&quot;:[-9,4,-3,10,-4,4]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([3,1,2],[-2,-1,3],2,%pi/2,vecteur(0,0,1))"><code>similitude([3,1,2],[-2,-1,3],2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([3,1,2],[-2,-1,3],2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[0,-2,1],[-1,2,0]],[-2,-1,3],2,%pi/2,vecteur(0,0,1))"><code>similitude([[0,-2,1],[-1,2,0]],[-2,-1,3],2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[0,-2,1],[-1,2,0]],[-2,-1,3],2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([0,-2,1],[-1,2,0])"><code>distance([0,-2,1],[-1,2,0])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([0,-2,1],[-1,2,0])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([0,3,-1],[-8,1,-3])"><code>distance([0,3,-1],[-8,1,-3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([0,3,-1],[-8,1,-3])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(y+2*z=-4,[-2,-1,3],2,%pi/2,vecteur(0,0,1))"><code>similitude(y+2*z=-4,[-2,-1,3],2,%pi/2,vecteur(0,0,1))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(y+2*z=-4,[-2,-1,3],2,%pi/2,vecteur(0,0,1))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[-2,-1,3],2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[-2,-1,3],2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[-2,-1,3],2,%pi/2,vecteur(0,0,1))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B3%2C1%2C2%5D%2C%5B-2%2C-1%2C3%5D%2C2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22L%20%3A%20similitude(%5B%5B0%2C-2%2C1%5D%2C%5B-1%2C2%2C0%5D%5D%2C%5B-2%2C-1%2C3%5D%2C2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22distance(%5B0%2C-2%2C1%5D%2C%5B-1%2C2%2C0%5D)%22%2C%22similitude(y%2B2*z%3D-4%2C%5B-2%2C-1%2C3%5D%2C2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B-2%2C-1%2C3%5D%2C2%2C%25pi%2F2%2Cvecteur(0%2C0%2C1))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(−6 ; 9 ; 1).</li>
+<li>B′(0 ; 3 ; −1) et D′(−8 ; 1 ; −3). BD = 3·√2 et B′D′ = 2 × 3·√2 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation x − 2z − 10 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(−2 ; −1 ; 3).</li>
+</ol>
+</details>
+</div>
+<div class="variante bas" data-n="20" data-figure="{&quot;C&quot;:&quot;0,0,-1&quot;,&quot;A&quot;:&quot;3,3,3&quot;,&quot;B&quot;:&quot;-1,-3,-2&quot;,&quot;D&quot;:&quot;2,-1,-1&quot;,&quot;Ap&quot;:&quot;6,-8,5&quot;,&quot;Bp&quot;:&quot;-2,2,-7&quot;,&quot;Dp&quot;:&quot;4,0,-3&quot;,&quot;u&quot;:&quot;1,0,0&quot;,&quot;k&quot;:2,&quot;th&quot;:1.5707963267948966,&quot;P&quot;:&quot;x-2*y=-5&quot;,&quot;Pp&quot;:&quot;(1)*x+(0)*y+(-2)*z+(8)=0&quot;,&quot;boite&quot;:[-3,7,-9,4,-8,6]}" hidden>
+
+<h2>Avec les macros</h2>
+<ul class="etapes">
+<li><span class="exemple" data-saisie="similitude([3,3,3],[0,0,-1],2,%pi/2,vecteur(1,0,0))"><code>similitude([3,3,3],[0,0,-1],2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([3,3,3],[0,0,-1],2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">A′, image de A.</span></li>
+<li><span class="exemple" data-saisie="similitude([[-1,-3,-2],[2,-1,-1]],[0,0,-1],2,%pi/2,vecteur(1,0,0))"><code>similitude([[-1,-3,-2],[2,-1,-1]],[0,0,-1],2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude([[-1,-3,-2],[2,-1,-1]],[0,0,-1],2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro accepte une liste de points : B′ et D′.</span></li>
+<li><span class="exemple" data-saisie="distance([-1,-3,-2],[2,-1,-1])"><code>distance([-1,-3,-2],[2,-1,-1])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-1,-3,-2],[2,-1,-1])">▶</button></span><span class="dit">BD.</span></li>
+<li><span class="exemple" data-saisie="distance([-2,2,-7],[4,0,-3])"><code>distance([-2,2,-7],[4,0,-3])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer distance([-2,2,-7],[4,0,-3])">▶</button></span><span class="dit">B′D′ : on retrouve |k| × BD.</span></li>
+<li><span class="exemple" data-saisie="similitude(x-2*y=-5,[0,0,-1],2,%pi/2,vecteur(1,0,0))"><code>similitude(x-2*y=-5,[0,0,-1],2,%pi/2,vecteur(1,0,0))</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer similitude(x-2*y=-5,[0,0,-1],2,%pi/2,vecteur(1,0,0))">▶</button></span><span class="dit">La macro transforme aussi une équation : celle de 𝒫′.</span></li>
+<li><span class="exemple" data-saisie="resoudre(similitude([x,y,z],[0,0,-1],2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])"><code>resoudre(similitude([x,y,z],[0,0,-1],2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])</code><button type="button" class="calculer" title="Calculer" aria-label="Calculer resoudre(similitude([x,y,z],[0,0,-1],2,%pi/2,vecteur(1,0,0))-[x,y,z],[x,y,z])">▶</button></span><span class="dit">s(M) = M : une seule solution, le centre Ω.</span></li>
+</ul>
+<a class="ouvrir" href="../calculatrice.html#feuille=%5B%22A%20%3A%20similitude(%5B3%2C3%2C3%5D%2C%5B0%2C0%2C-1%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22L%20%3A%20similitude(%5B%5B-1%2C-3%2C-2%5D%2C%5B2%2C-1%2C-1%5D%5D%2C%5B0%2C0%2C-1%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22distance(%5B-1%2C-3%2C-2%5D%2C%5B2%2C-1%2C-1%5D)%22%2C%22similitude(x-2*y%3D-5%2C%5B0%2C0%2C-1%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))%22%2C%22resoudre(similitude(%5Bx%2Cy%2Cz%5D%2C%5B0%2C0%2C-1%5D%2C2%2C%25pi%2F2%2Cvecteur(1%2C0%2C0))-%5Bx%2Cy%2Cz%5D%2C%5Bx%2Cy%2Cz%5D)%22%5D">Ouvrir dans la calculatrice (5 lignes) →</a>
+<details class="corrige"><summary>Corrigé</summary>
+<ol>
+<li>A′(6 ; −8 ; 5).</li>
+<li>B′(−2 ; 2 ; −7) et D′(4 ; 0 ; −3). BD = √14 et B′D′ = 2 × √14 = |k| × BD : une similitude de rapport k multiplie les longueurs par |k|.</li>
+<li>𝒫′ a pour équation x − 2z + 8 = 0.</li>
+<li>s(M) = Ω + kR(M − Ω), où R est la rotation. M est invariant si et seulement si (kR − I)(M − Ω) = 0⃗. Les valeurs propres de kR sont k et k·e<sup>±iθ</sup>, qui valent 1 seulement si |k| = 1 ; ici |k| ≠ 1, donc kR − I est inversible et M = Ω : le seul point invariant est le centre Ω(0 ; 0 ; −1).</li>
+</ol>
+</details>
+</div>
+</div>
+<p class="aretenir"><b>À retenir.</b> Une similitude de l'espace s'écrit s(M) = Ω + k·R(M − Ω), où R est une rotation : elle multiplie les longueurs par |k|, transforme un plan en plan, et, si |k| ≠ 1, son seul point invariant est le centre Ω. La macro fait le calcul matriciel ; l'interprétation géométrique reste à l'élève.</p>
+<p class="voir aretenir"><b>Fiches d'aide :</b> <a href="../geometrie/transformations/similitude.html">Similitude</a> · <a href="../geometrie/mesures/distance.html">Distance</a> · <a href="../geometrie/vecteur/vecteur.html">Vecteur</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur une étape, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="https://www.geogebra.org/apps/deployggb.js"></script>
+<script>
+(function () {
+  var donnees = null, api = null, anim = {"nom":"t","min":0,"max":1,"pas":0.01,"delai":40,"texte":"Paramètre t"}, minuterie = null;
+  var cmd = function (c) { return api.evalCommandGetLabels(c) || ''; };
+  var el = document.getElementById('ggb-figure');
+  var outils = {
+    // cadre du plan, agrandi pour garder un repère orthonormé
+    cadre: function (b) {
+      var lx = b[1] - b[0], ly = b[3] - b[2], r = el.clientWidth / el.clientHeight;
+      if (lx / ly < r) { var dx = (ly * r - lx) / 2; b = [b[0] - dx, b[1] + dx, b[2], b[3]]; } else { var dy = (lx / r - ly) / 2; b = [b[0], b[1], b[2] - dy, b[3] + dy]; }
+      api.setCoordSystem(b[0], b[1], b[2], b[3]);
+    },
+    cadre3D: function (b) { api.setCoordSystem(b[0], b[1], b[2], b[3], b[4], b[5]); },
+    style: function (nom, couleur, taille, etiquette) {
+      if (couleur) api.setColor(nom, couleur[0], couleur[1], couleur[2]);
+      if (taille) { if (api.getObjectType(nom) === 'point') api.setPointSize(nom, taille); else api.setLineThickness(nom, taille); }
+      api.setLabelVisible(nom, !!etiquette);
+    }
+  };
+  var dessinerFigure = function (d, api, cmd, outils) {
+      cmd('Ω=(' + d.C + ')'); cmd('A=(' + d.A + ')'); cmd('B=(' + d.B + ')'); cmd('D=(' + d.D + ')');
+      cmd("A'=(" + d.Ap + ')'); cmd("B'=(" + d.Bp + ')'); cmd("D'=(" + d.Dp + ')');
+      cmd('u=UnitVector(Vector((' + d.u + ')))'); cmd('axe=Line(Ω,u)');
+      cmd('k=' + d.k); cmd('θ=' + d.th); cmd('t=0');
+      cmd('r=1+t*(k-1)'); cmd('φ=t*θ');
+      // image de M à l'instant t : Ω + r·Rot(t·θ)(M − Ω) (formule de Rodrigues)
+      ['A', 'B', 'D'].forEach(function (m) {
+        cmd('w' + m + '=Vector(Ω,' + m + ')');
+        cmd(m + 't=Ω+r*(cos(φ)*w' + m + '+sin(φ)*Cross(u,w' + m + ')+(1-cos(φ))*(u*w' + m + ')*u)');
+      });
+      cmd('cheminA=Sequence(Ω+(1+s*(k-1))*(cos(s*θ)*wA+sin(s*θ)*Cross(u,wA)+(1-cos(s*θ))*(u*wA)*u),s,0,1,0.04)');
+      cmd('tri=Polygon(A,B,D)'); cmd("triImage=Polygon(A',B',D')"); cmd('triT=Polygon(At,Bt,Dt)');
+      cmd('P:' + d.P); cmd("P':" + d.Pp);
+      outils.style('axe', [200, 30, 30], 4);
+      ['wA', 'wB', 'wD'].forEach(function (n) { api.setVisible(n, false); });
+      api.setVisible('u', false);
+      outils.style('cheminA', [120, 120, 120], 2); api.setPointSize('cheminA', 2);
+      outils.style('tri', [90, 90, 90]); api.setFilling('tri', 0.15);
+      outils.style('triImage', [0, 140, 60]); api.setFilling('triImage', 0.2);
+      outils.style('triT', [48, 84, 200]); api.setFilling('triT', 0.35);
+      api.getAllObjectNames('segment').forEach(function (s) { api.setLabelVisible(s, false); });
+      outils.style('P', [120, 160, 220]); api.setFilling('P', 0.12);
+      outils.style("P'", [230, 150, 60]); api.setFilling("P'", 0.12);
+      outils.style('Ω', [160, 90, 0], 5, true);
+      ['A', 'B', 'D'].forEach(function (m) { outils.style(m, [60, 60, 60], 4, true); outils.style(m + "'", [0, 140, 60], 4, true); outils.style(m + 't', [48, 84, 200], 5, false); });
+      outils.cadre3D(d.boite);
+    };
+  function valeur(v) {
+    if (!anim || !api) return;
+    v = Math.max(anim.min, Math.min(anim.max, v));
+    api.setValue(anim.nom, v);
+    document.getElementById('ggb-curseur').value = v;
+    document.getElementById('ggb-valeur').textContent = anim.nom + ' = ' + (anim.pas < 1 ? v.toFixed(2) : v);
+  }
+  function arreter() { if (minuterie) { clearInterval(minuterie); minuterie = null; } var b = document.getElementById('ggb-jouer'); if (b) b.textContent = '▶ Animer'; }
+  function dessiner() {
+    arreter();
+    api.newConstruction();
+    dessinerFigure(donnees, api, cmd, outils);
+    if (anim) valeur(anim.min);
+  }
+  window.mwFigure = function (d) { donnees = d; if (api) dessiner(); };
+  if (typeof GGBApplet === 'undefined') { document.getElementById('ggb-legende').textContent = 'La figure GeoGebra demande une connexion internet.'; el.style.display = 'none'; return; }
+  if (anim) {
+    var curseur = document.getElementById('ggb-curseur'), jouer = document.getElementById('ggb-jouer');
+    curseur.addEventListener('input', function () { arreter(); valeur(+curseur.value); });
+    jouer.addEventListener('click', function () {
+      if (minuterie) { arreter(); return; }
+      var v = +curseur.value; if (v >= anim.max) v = anim.min - anim.pas;
+      jouer.textContent = '❚❚ Pause';
+      minuterie = setInterval(function () { v = Math.round((v + anim.pas) * 1000) / 1000; valeur(v); if (v >= anim.max) arreter(); }, anim.delai);
+    });
+  }
+  new GGBApplet({ appName: '3d', width: el.clientWidth, height: el.clientHeight, perspective: 'T', language: 'fr',
+    showToolBar: false, showAlgebraInput: false, showMenuBar: false, showResetIcon: false, enableRightClick: false,
+    enableShiftDragZoom: true, showZoomButtons: true,
+    appletOnLoad: function (a) { api = a; if (anim) document.getElementById('ggb-anim').hidden = false; if (donnees) dessiner(); } }, true).inject('ggb-figure');
+})();
+</script>
+<script>
+// une variante au hasard (ou celle de l'adresse : …#donnees=7) ; « Autres données » passe à la suivante
+(function () {
+  const boite = document.getElementById('variantes');
+  const toutes = [...boite.querySelectorAll('.variante')];
+  const nb = Math.max(...toutes.map(v => +v.dataset.n));
+  const montrer = n => {
+    toutes.forEach(v => { v.hidden = +v.dataset.n !== n; });
+    document.getElementById('num-variante').textContent = n;
+    history.replaceState(null, '', '#donnees=' + n);
+    const visibles = toutes.filter(v => !v.hidden);
+    const champ = document.getElementById('saisie'), premier = visibles.map(v => v.querySelector('.exemple')).find(x => x);
+    if (champ && premier) { champ.value = ''; champ.placeholder = premier.dataset.saisie; }
+    const f = visibles.find(v => v.dataset.figure);
+    if (f && window.mwFigure) window.mwFigure(JSON.parse(f.dataset.figure));
+  };
+  const m = /donnees=(\d+)/.exec(location.hash);
+  let n = m && +m[1] >= 1 && +m[1] <= nb ? +m[1] : 1 + Math.floor(Math.random() * nb);
+  montrer(n);
+  document.getElementById('autres-donnees').addEventListener('click', () => { n = n % nb + 1; montrer(n); });
+})();
+</script>
+<script src="../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

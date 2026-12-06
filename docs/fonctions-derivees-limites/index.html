@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonctions, dérivées, limites – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/fonctions-derivees-limites/">
+<meta property="og:title" content="Fonctions, dérivées, limites">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/fonctions-derivees-limites/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Analyse</p>
+<h1>Fonctions, dérivées, limites</h1>
+<p class="date">Publié le 3 avril 2025</p>
+<figure><img src="../medias/2025/04/Illustration-non-mathematique-des-notions-de-derivees-et-de-limites-avec-le-symbole-de-linfini.webp" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous parle de dérivées, d’intégrales, de limites et de fonctions dans Wordmat avec Maxima.</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=hgXap8KMnm8" data-youtube="hgXap8KMnm8" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/hgXap8KMnm8/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>Comme dans d’autres pages du site, nous allons examiner les mêmes notions avec GeoGebra.</p>
+<p>La fonction « integral » joue le rôle de « integrate » de Maxima. On peut aussi utiliser les diverses méthodes offertes par Word.</p>
+<div class="formules">\[\mathit{integral}\left(\frac{\ln(x)}{x^2}\right)=c_1-\frac{1}{x}-\frac{\ln(x)}{x}\]\[\mathit{integral}\left(\frac{\ln(x)}{x^2},x\right)=c_1-\frac{1}{x}-\frac{\ln(x)}{x}\]\[\mathit{integral}\left(\frac{\ln(x)}{x^2},x,a,b\right)=\frac{-(-\ln(a)-1)}{a}+\frac{-\ln(b)-1}{b}\]\[\int_a^b \frac{\ln(x)}{x^2}dx=\frac{-(-\ln(a)-1)}{a}+\frac{-\ln(b)-1}{b}\]</div>
+<p>On peut remarquer ci-dessus que GeoGebra retourne le primitive générique plus une constante, ce qui n’est pas le cas de Maxima.</p>
+<div class="formules">\[\int \frac{\ln(x)}{x^2}dx=c_1-\frac{1}{x}-\frac{\ln(x)}{x}\quad\text{Geogebra}\]\[\int \frac{\ln(x)}{x^2}dx=-\left(\frac{\ln(x)}{x}\right)-\frac{1}{x}\quad\text{Maxima}\]</div>
+<p>La vidéo précédente montre que l’on peut définir par := et passage à la ligne. Cette démarche restevalide pour GeoGebra. </p>
+<p>Si l’on définit la fonction par (avec passage à la ligne pour valider cette définition):</p>
+<div class="formules">\[f(x):=\frac{x+1}{x^2-4}\]</div>
+<p>On peut calculer la dérivée et la mettre en forme comme quand on utilise Maxima</p>
+<div class="formules">\[f'(x)=\frac{-x^2-2x-4}{x^4-8x^2+16}\]\[\mathit{factor}\big(f'(x)\big)=\frac{-x^2-2x-4}{(x+2)^2(x-2)^2}\]</div>
+<p>La commande diff qui est inconnue de GeoGebra fonctionne avec Wordmat. Elle est équivalente à la commande derivative qui rend un  résultat un peu différent du « prime » :</p>
+<div class="formules">\[\mathit{derivative}(f(x),x)=\frac{x^2-2x\cdot(x+1)-4}{(x^2-4)^2}\]\[\mathit{diff}(f(x),x)=\frac{x^2-2x\cdot(x+1)-4}{(x^2-4)^2}\]</div>
+<p>Evidemment, derivative (comme diff) permet de calculer la dérivée d’ordre supérieur à 1 :</p>
+<div class="formules">\[\mathit{derivative}(f(x),x,3)=\frac{-6\ x^4-24x^3-144x^2-96x-96}{x^8-16x^6+96x^4-256x^2+256}\]</div>
+<p>Pour les limites nous allons également voir quelques différences. Toutefois, le calcul classique des limites en utilisant les notations de l’éditeur mathématique fonctionne parfaitement avec GeoGebra.</p><p>Malgré tout, Geogebra est ici plus cohérent que Maxima comme on peut le voir ci-dessous pour la forme indéterminée en 2 :</p>
+<div class="formules">\[\lim_{x\to 2}f(x)=?\]</div>
+<p>Pour avoir les limites par valeur supérieure et par valeur inférieure, GeoGebra possède deux fonctions bien spécifiques : limitabove (valeur supérieure) et limitbelow(valeur inférieure) :</p>
+<div class="formules">\[\mathit{limitabove}(f(x),x,2)=\infty\]\[\mathit{limitbelow}(f(x),x,2)=-\infty\]</div>
+<p class="bouton-lien"><a class="bouton plein" href="../plan-du-site/index.html">Retour au plan du site</a></p>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../arithmetique/index.html">← Arithmétique</a><a href="../matrices-premiere-partie/index.html">Matrices première partie →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

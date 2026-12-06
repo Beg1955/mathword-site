@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — convergence en loi, convergence en probabilité</title>
+<meta name="description" content="Animation interactive : la convergence en loi ne compare que les histogrammes, la convergence en probabilité compare les valeurs tirage par tirage ; nuages de points, contre-exemples et cas d'une limite constante.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.ok { color: var(--vert); } .ko { color: var(--rouge); }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.verdict { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 0; }
+.verdict div { flex: 1 1 260px; border-radius: 6px; padding: 6px 10px; font-weight: 600; }
+.verdict .oui { background: #eaf5f2; color: var(--vert); border-left: 3px solid var(--vert); }
+.verdict .non { background: #fdf0ef; color: var(--rouge); border-left: 3px solid var(--rouge); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+select { width: 100%; font: .95rem system-ui, sans-serif; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .9rem system-ui, sans-serif; padding: .45rem .5rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .88rem Consolas, ui-monospace, monospace; color: #1b4f45; display: block; margin: 2px 0; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Convergence en loi, convergence en probabilité</h1>
+  <p class="sous-titre">On simule 1 500 « mondes » ω. La loi ne regarde que la répartition des valeurs ; la probabilité compare les valeurs dans chaque monde.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Ce que voit la loi<span>les histogrammes</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Ce que voit la probabilité<span>le nuage des couples</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Côte à côte<span>les deux regards</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Limite constante<span>les deux coïncident</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="470" aria-label="Histogrammes et nuages de points des variables simulées"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="verdict" id="verdict"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div id="blocCas">
+      <label for="cas">Suite étudiée</label>
+      <select id="cas">
+        <option value="A">A. Xₙ = X + Y/n</option>
+        <option value="B">B. Xₙ = (−1)ⁿ X</option>
+        <option value="C">C. Zₙ : somme centrée réduite (TCL)</option>
+      </select>
+    </div>
+    <div>
+      <label for="curseurN">n = <span id="valN"></span></label>
+      <input type="range" id="curseurN" min="1" max="200" step="1" value="1">
+    </div>
+    <div>
+      <label for="curseurE">ε = <span id="valE"></span></label>
+      <input type="range" id="curseurE" min="0.05" max="1" step="0.05" value="0.3">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="nouveau" class="second" title="Nouveaux tirages">🎲</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var NB = 1500, NMAX = 200;
+  var etat = { etape: 1, cas: "A", n: 1, eps: 0.3, lecture: false, t: 0, graine: 2026 };
+
+  // ---------- Simulation (graine fixe : mêmes « mondes » à chaque ouverture) ----------
+  function generateur(g) { var a = g >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var X, Y, S; // X, Y ~ N(0 ; 1) indépendantes ; S[ω][k] = nombre de « pile » sur k lancers (k ≤ 2·NMAX)
+  function simuler() {
+    var r = generateur(etat.graine), normale = function () { var u = r() || 1e-12, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    X = new Float64Array(NB); Y = new Float64Array(NB); S = [];
+    for (var i = 0; i < NB; i++) {
+      X[i] = normale(); Y[i] = normale();
+      var s = new Uint16Array(2 * NMAX + 1);
+      for (var k = 1; k <= 2 * NMAX; k++) s[k] = s[k - 1] + (r() < 0.5 ? 1 : 0);
+      S.push(s);
+    }
+  }
+  // valeur de la suite au rang n dans le monde i
+  function Z(i, n) { return (S[i][n] - n / 2) / Math.sqrt(n / 4); }
+  function valeur(cas, i, n) {
+    if (cas === "A") return X[i] + Y[i] / n;
+    if (cas === "B") return n % 2 ? -X[i] : X[i];
+    if (cas === "C") return Z(i, n);
+    return S[i][n] / n; // D : moyenne Mₙ de n lancers, limite constante 1/2
+  }
+  // ce à quoi on compare Xₙ, monde par monde
+  function comparaison(cas, i, n) {
+    if (cas === "A" || cas === "B") return X[i];
+    if (cas === "C") return Z(i, 2 * n);
+    return 0.5;
+  }
+  var NOM_COMP = { A: "X", B: "X", C: "Z₂ₙ", D: "0,5" };
+
+  // ---------- Mesures ----------
+  function phi(x) { return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI); }
+  function Phi(z) { var s = z < 0 ? -1 : 1, x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x); var y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return 0.5 * (1 + s * y); }
+  function ecartLoi(cas, n) { // plus grand écart entre la fonction de répartition empirique de Xₙ et celle de la loi limite
+    var v = []; for (var i = 0; i < NB; i++) v.push(valeur(cas, i, n));
+    v.sort(function (a, b) { return a - b; });
+    if (cas === "D") { // limite constante c : on ne teste qu'aux points de continuité, c − ε et c + ε
+      var bas = 0, haut = 0; v.forEach(function (x) { if (x <= 0.5 - etat.eps) bas++; if (x <= 0.5 + etat.eps) haut++; });
+      return Math.max(bas / NB, 1 - haut / NB);
+    }
+    var e = 0;
+    for (i = 0; i < NB; i++) {
+      var F = cas === "D" ? (v[i] >= 0.5 ? 1 : 0) : Phi(v[i]);
+      e = Math.max(e, Math.abs((i + 1) / NB - F), Math.abs(i / NB - F));
+    }
+    return e;
+  }
+  function horsBande(cas, n) { var h = 0; for (var i = 0; i < NB; i++) if (Math.abs(valeur(cas, i, n) - comparaison(cas, i, n)) >= etat.eps) h++; return h / NB; }
+
+  // ---------- Dessin ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  function cadre(x, y, w, h, titre) { ctx.fillStyle = "#fff"; ctx.fillRect(x, y, w, h); ctx.strokeStyle = "#e3e7ee"; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1); if (titre) { ctx.fillStyle = "#333"; ctx.font = "600 14px system-ui, sans-serif"; ctx.fillText(titre, x + 10, y + 20); } }
+  function histogramme(cas, n, x, y, w, h) {
+    var D = cas === "D", a = D ? 0 : -4, b = D ? 1 : 4, nb = D ? 50 : 48, comptes = new Array(nb).fill(0), larg = (b - a) / nb;
+    for (var i = 0; i < NB; i++) { var v = valeur(cas, i, n), k = Math.floor((v - a) / larg); if (k >= 0 && k < nb) comptes[k]++; }
+    var dens = comptes.map(function (c) { return c / NB / larg; }), ymax = D ? Math.max.apply(null, dens) * 1.1 : 0.55;
+    var X0 = function (v) { return x + 30 + (v - a) / (b - a) * (w - 50); }, Y0 = function (d) { return y + h - 28 - Math.min(d, ymax) / ymax * (h - 60); };
+    ctx.fillStyle = "rgba(42,93,176,.55)";
+    dens.forEach(function (d, k) { ctx.fillRect(X0(a + k * larg) + .5, Y0(d), X0(a + (k + 1) * larg) - X0(a + k * larg) - 1, Y0(0) - Y0(d)); });
+    // la loi limite
+    ctx.strokeStyle = "#d9822b"; ctx.lineWidth = 2.6; ctx.beginPath();
+    if (D) { ctx.moveTo(X0(0.5), Y0(0)); ctx.lineTo(X0(0.5), y + 30); }
+    else for (var j = 0; j <= 200; j++) { var t = a + (b - a) * j / 200; if (j) ctx.lineTo(X0(t), Y0(phi(t))); else ctx.moveTo(X0(t), Y0(phi(t))); }
+    ctx.stroke();
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 30, Y0(0)); ctx.lineTo(x + w - 20, Y0(0)); ctx.stroke();
+    ctx.fillStyle = "#8a93a3"; ctx.font = "12px system-ui, sans-serif";
+    (D ? [0, 0.25, 0.5, 0.75, 1] : [-3, -2, -1, 0, 1, 2, 3]).forEach(function (t) { ctx.fillText(String(t).replace(".", ","), X0(t) - 6, Y0(0) + 15); });
+    ctx.fillStyle = "#d9822b"; ctx.font = "600 12px system-ui, sans-serif"; ctx.fillText(D ? "limite : la constante 0,5" : "loi limite N(0 ; 1)", x + w - 150, y + 38);
+  }
+  function nuage(cas, n, x, y, w, h) {
+    var D = cas === "D", a = D ? 0 : -3.5, b = D ? 1 : 3.5;
+    var P = function (u, v) { return [x + 40 + (u - a) / (b - a) * (w - 60), y + h - 30 - (v - a) / (b - a) * (h - 60)]; };
+    // bande |valeur − comparaison| < ε autour de la diagonale
+    var e = etat.eps;
+    ctx.fillStyle = "rgba(42,127,111,.12)"; ctx.beginPath();
+    var p1 = P(a, a + e), p2 = P(b - e, b), p3 = P(b, b - e), p4 = P(a + e, a); ctx.moveTo(P(a, a)[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(P(b, b)[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]); ctx.lineTo(P(a, a)[0], p4[1]); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); var d1 = P(a, a), d2 = P(b, b); ctx.beginPath(); ctx.moveTo(d1[0], d1[1]); ctx.lineTo(d2[0], d2[1]); ctx.stroke(); ctx.setLineDash([]);
+    for (var i = 0; i < NB; i++) {
+      var u = comparaison(cas, i, n), v = valeur(cas, i, n), hors = Math.abs(v - u) >= e, q = P(D ? u + (X[i] * 0.06) : u, v);
+      ctx.fillStyle = hors ? "rgba(192,57,43,.55)" : "rgba(42,93,176,.5)"; ctx.fillRect(q[0] - 1.6, q[1] - 1.6, 3.2, 3.2);
+    }
+    ctx.strokeStyle = "#8a93a3"; ctx.strokeRect(P(a, a)[0], P(a, b)[1], P(b, a)[0] - P(a, a)[0], P(a, a)[1] - P(a, b)[1]);
+    ctx.fillStyle = "#555"; ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText(NOM_COMP[cas] + (D ? " (étalé pour la lisibilité)" : ""), x + w / 2 - 30, y + h - 8);
+    ctx.save(); ctx.translate(x + 14, y + h / 2 + 10); ctx.rotate(-Math.PI / 2); ctx.fillText(cas === "C" ? "Zₙ" : cas === "D" ? "Mₙ" : "Xₙ", 0, 0); ctx.restore();
+  }
+
+  function dessiner() {
+    var cas = etat.etape === 4 ? "D" : etat.cas, n = etat.n;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    if (etat.etape === 1) { cadre(0, 0, W, H, "Histogramme de " + (cas === "C" ? "Zₙ" : "Xₙ") + " pour n = " + n + " (1 500 mondes)"); histogramme(cas, n, 0, 10, W, H - 10); }
+    else if (etat.etape === 2) { cadre(0, 0, W, H, "Nuage des couples (" + NOM_COMP[cas] + " ; " + (cas === "C" ? "Zₙ" : "Xₙ") + "), n = " + n); nuage(cas, n, W / 2 - H / 2 - 40, 20, H + 80, H - 20); }
+    else { cadre(0, 0, W / 2 - 4, H, "Ce que voit la loi"); histogramme(cas, n, 0, 20, W / 2 - 4, H - 20); cadre(W / 2 + 4, 0, W / 2 - 4, H, "Ce que voit la probabilité"); nuage(cas, n, W / 2 + 4, 20, W / 2 - 4, H - 20); }
+    var eL = ecartLoi(cas, n), pH = horsBande(cas, n);
+    el("mesures").innerHTML = '<span>n = <b>' + n + '</b></span><span>' + (cas === "D" ? "max(Fₙ(0,5 − ε) ; 1 − Fₙ(0,5 + ε))" : "écart des fonctions de répartition") + ' ≈ <b>' + eL.toFixed(3).replace(".", ",") + '</b>' + (cas === "D" ? "" : ' <small>(avec 1 500 mondes, un écart de l\'ordre de 0,02 n\'est que du hasard)</small>') + '</span><span>P(|' + (cas === "C" ? "Zₙ" : cas === "D" ? "Mₙ" : "Xₙ") + " − " + NOM_COMP[cas] + '| ≥ ε) ≈ <b>' + pH.toFixed(3).replace(".", ",") + '</b></span>';
+    var V = { A: [true, true], B: [true, false], C: [true, false], D: [true, true] }[cas];
+    el("verdict").innerHTML = '<div class="' + (V[0] ? "oui" : "non") + '">' + (V[0] ? "✓ converge en loi" : "✗ ne converge pas en loi") + (cas === "D" ? " vers la constante 0,5" : " vers N(0 ; 1)") + '</div><div class="' + (V[1] ? "oui" : "non") + '">' + (V[1] ? "✓ converge en probabilité" + (cas === "D" ? " vers 0,5" : " vers X") : "✗ ne converge pas en probabilité") + '</div>';
+    el("explication").innerHTML = texte(cas);
+    el("valN").textContent = n; el("valE").textContent = etat.eps.toFixed(2).replace(".", ",");
+    majCalcul(cas);
+  }
+  function texte(cas) {
+    var e = etat.etape;
+    if (e === 4) return "<b>Limite constante</b> : Mₙ est la fréquence de « pile » sur n lancers. Son histogramme se resserre sur 0,5 (convergence en loi vers la constante 0,5) <b>et</b> le nuage s'écrase sur 0,5 (P(|Mₙ − 0,5| ≥ ε) → 0, convergence en probabilité : c'est la <b>loi faible des grands nombres</b>). Quand la limite est une constante, <b>les deux convergences sont équivalentes</b>.";
+    var base = {
+      A: "Xₙ = X + Y/n : le terme Y/n s'efface. Dans chaque monde, Xₙ(ω) se rapproche de X(ω) : le nuage s'écrase sur la diagonale (<b>convergence en probabilité</b>), et donc les histogrammes se ressemblent aussi (<b>convergence en loi</b>). La convergence en probabilité entraîne toujours la convergence en loi.",
+      B: "Xₙ = (−1)ⁿ X : par symétrie de N(0 ; 1), <b>Xₙ a exactement la même loi que X</b> pour tout n — l'histogramme ne bouge pas, la convergence en loi est triviale. Mais dans chaque monde, Xₙ(ω) vaut tantôt X(ω), tantôt −X(ω) : le nuage saute de la diagonale à l'anti-diagonale et ne se resserre jamais. <b>Pas de convergence en probabilité.</b>",
+      C: "Zₙ = (Sₙ − n/2)/√(n/4) où Sₙ est le nombre de « pile » sur n lancers : son histogramme tend vers la cloche N(0 ; 1) (<b>théorème central limite</b>, convergence en loi). Mais Zₙ et Z₂ₙ restent très différents dans un même monde (leur corrélation reste 1/√2 ≈ 0,71) : le nuage garde sa forme d'ellipse. Si Zₙ convergeait en probabilité, Zₙ et Z₂ₙ se rapprocheraient. <b>Pas de convergence en probabilité.</b>"
+    }[cas];
+    var intro = e === 1 ? "<b>Convergence en loi</b> : P(Xₙ ≤ x) → P(X ≤ x). On ne compare que les <b>histogrammes</b>, jamais les valeurs d'un même monde. " :
+      e === 2 ? "<b>Convergence en probabilité</b> : pour tout ε, P(|Xₙ − X| ≥ ε) → 0. Chaque point est un monde ω ; la bande verte est |Xₙ − X| &lt; ε. Il y a convergence si la proportion de points rouges (hors bande) tend vers 0. " :
+      "Les deux regards sur la même suite, au même rang n. ";
+    return intro + base;
+  }
+  function majCalcul(cas) {
+    var lignes = cas === "D" ? ["convergenceloi(1/2+(atan(n*x))/%pi)", "tchebychev(M,0.5,0.25/n,P(abs(M-0.5)>=" + etat.eps + ")<=0.05)"]
+      : ["convergenceloi(binomiale(n,(λ)/n))", "convergenceloi(parmorceaux(x<0,0,0<=x<=n,1-(1-x/n)^n,x>n,1))"];
+    el("calcul").innerHTML = "Avec la calculatrice (convergence en loi, inégalité de Bienaymé-Tchebychev) :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a> — voir aussi <a href=\"grands-nombres.html\">la loi des grands nombres</a> et <a href=\"binomiale-normale.html?etape=3\">de la binomiale à la normale</a>";
+  }
+
+  // ---------- Animation ----------
+  var dernierT = null, DUREE = 10;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    var u = Math.min(1, etat.t / DUREE), n = Math.max(1, Math.round(Math.pow(NMAX, u)));
+    // pour B, on ralentit sur les petits n pour voir la bascule pair / impair
+    if ((etat.etape === 4 ? "D" : etat.cas) === "B") n = Math.max(1, Math.floor(etat.t * 1.5) % 40 + 1);
+    if (n !== etat.n) { etat.n = n; el("curseurN").value = n; dessiner(); }
+    if (etat.t > DUREE + 2.5 && (etat.etape === 4 || etat.cas !== "B")) etat.t = 0;
+    if (etat.cas === "B" && etat.etape !== 4 && etat.t > 27) etat.t = 0;
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) { etat.lecture = oui; el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture"; if (oui) requestAnimationFrame(boucle); }
+
+  el("cas").addEventListener("change", function () { etat.cas = this.value; etat.t = 0; dessiner(); });
+  el("curseurN").addEventListener("input", function () { lire(false); etat.n = +this.value; dessiner(); });
+  el("curseurE").addEventListener("input", function () { etat.eps = +this.value; dessiner(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("nouveau").addEventListener("click", function () { etat.graine = Math.floor(Math.random() * 1e9); simuler(); dessiner(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; el("blocCas").hidden = etat.etape === 4; etat.t = 0; dessiner();
+    });
+  });
+
+  // Paramètres d'adresse : convergence-loi-probabilite.html?cas=B&etape=3&n=10 (lecture=1 : lecture automatique)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  if (/^[ABC]$/.test(params.cas || "")) { etat.cas = params.cas; el("cas").value = params.cas; }
+  var e0 = +(params.etape || 1); etat.etape = e0 >= 1 && e0 <= 4 ? e0 : 1;
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === etat.etape); });
+  el("blocCas").hidden = etat.etape === 4;
+  if (+params.n >= 1 && +params.n <= NMAX) { etat.n = Math.round(+params.n); el("curseurN").value = etat.n; }
+  simuler(); dessiner();
+  if (params.lecture === "1") lire(true);
+})();
+</script>
+</body>
+</html>

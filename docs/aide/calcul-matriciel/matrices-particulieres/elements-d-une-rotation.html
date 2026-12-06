@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eléments d'une rotation — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Eléments d'une rotation » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Eléments d’une rotation</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Calcul matriciel &gt; Matrices particulières</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Eléments d’une rotation</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">elementsrotation </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">retourne les éléments caractéristiques d’une rotation vectorielle du plan ou de l’espacedonnée sous forme de matrice.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Dans le plan, il s’agit simplement d’un angle. Dans l’espace, il s’agit d’un axe, droite vectorielle donnée par son vecteur directeur et d’un angle. Les résultats sont rendus sous la forme d’une liste.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt"> Argument et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Eléments d’une rotation vectorielle dans le plan ou dans l’espace</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : elementsrotation(matrice)</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="elementsrotation((matrice([1/2,-((sqrt(3))/2)],[(sqrt(3))/2,1/2])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>l</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>s</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mtd><mtd><mo>−</mo><mrow><mo>(</mo><mrow><mfrac><mrow><msqrt><mn>3</mn></msqrt></mrow><mrow><mn>2</mn></mrow></mfrac></mrow><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mfrac><mrow><msqrt><mn>3</mn></msqrt></mrow><mrow><mn>2</mn></mrow></mfrac></mtd><mtd><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mtd></mtr></mtable></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mfrac><mrow><mi>π</mi></mrow><mrow><mn>3</mn></mrow></mfrac></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer elementsrotation((matrice([1/2,-((sqrt(3))/2)],[(sqrt(3))/2,1/2])))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="elementsrotation(matrotation((2*%pi)/5))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>l</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>s</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><mn>5</mn></mrow></mfrac></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mfrac><mrow><mn>2</mn><mo>·</mo><mi>π</mi></mrow><mrow><mn>5</mn></mrow></mfrac></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer elementsrotation(matrotation((2*%pi)/5))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="elementsrotation(matrotation(vecteur(1,0,1),%pi/4))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>l</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>s</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mi>v</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>u</mi><mi>r</mi><mrow><mo>(</mo><mrow><mn>1,0</mn><mo>,</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>,</mo><mfrac><mrow><mi>π</mi></mrow><mrow><mn>4</mn></mrow></mfrac></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow><mo>,</mo><mfrac><mrow><mi>π</mi></mrow><mrow><mn>4</mn></mrow></mfrac></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer elementsrotation(matrotation(vecteur(1,0,1),%pi/4))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span style="font-size:12pt;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Un cas particulier</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="elementsrotation(id(3))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>l</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>s</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mi>i</mi><mi>d</mi><mrow><mo>(</mo><mrow><mn>3</mn></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow><mo>,</mo><mi> </mi><mn>0</mn></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer elementsrotation(id(3))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Message d’erreur si on n’a pas la matrice d’une rotation :</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="elementsrotation((matrice([1,0],[0,-1])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>l</mi><mi>e</mi><mi>m</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>s</mi><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mi>c</mi><mi>e</mi><mo>.</mo><msup><mrow><mi>n</mi></mrow><mrow><mi>'</mi></mrow></msup><mi>e</mi><mi>s</mi><mi>t</mi><mo>.</mo><mi>p</mi><mi>a</mi><mi>s</mi><mo>.</mo><mi>u</mi><mi>n</mi><mi>e</mi><mo>.</mo><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mo>.</mo><mi>d</mi><mi>e</mi><mo>.</mo><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer elementsrotation((matrice([1,0],[0,-1])))">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 4pt 0"><a href="matrice-d-une-rotation-vectorielle.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Matrice d’une rotation vectorielle</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">.</span></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Eléments d’une rotation »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — le théorème de Pythagore</title>
+<meta name="description" content="Animation interactive : cinq démonstrations géométriques du théorème de Pythagore (réarrangement, Bhaskara, Euclide, Garfield, triangles semblables).">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.4em; }
+.explication b { color: var(--bleu); }
+.mesures { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.c-a { color: var(--orange); } .c-b { color: var(--vert); } .c-c { color: var(--bleu); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons button.second { background: #fff; color: var(--bleu); }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Le théorème de Pythagore, cinq démonstrations</h1>
+  <p class="sous-titre">Dans un triangle rectangle de côtés de l'angle droit <i>a</i> et <i>b</i> et d'hypoténuse <i>c</i> : <i>a</i>² + <i>b</i>² = <i>c</i>².</p>
+
+  <div class="etapes" role="group" aria-label="Choix de la démonstration">
+    <button type="button" data-preuve="1" aria-pressed="true">1. Réarrangement<span>deux fois le même carré</span></button>
+    <button type="button" data-preuve="2" aria-pressed="false">2. Bhaskara<span>découpage de c²</span></button>
+    <button type="button" data-preuve="3" aria-pressed="false">3. Euclide<span>par glissements</span></button>
+    <button type="button" data-preuve="4" aria-pressed="false">4. Garfield<span>aire d'un trapèze</span></button>
+    <button type="button" data-preuve="5" aria-pressed="false">5. Similitude<span>la hauteur</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="560" aria-label="Figure animée de la démonstration choisie"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="curseurA">côté <span class="c-a">a</span> = <span id="valA"></span></label>
+      <input type="range" id="curseurA" min="1" max="6" step="0.5" value="3">
+    </div>
+    <div>
+      <label for="curseurB">côté <span class="c-b">b</span> = <span id="valB"></span></label>
+      <input type="range" id="curseurB" min="1" max="6" step="0.5" value="4">
+    </div>
+    <div>
+      <label for="curseurT">avancement : <span id="valT"></span></label>
+      <input type="range" id="curseurT" min="0" max="1" step="0.005" value="0">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var toile = el("toile"), ctx = toile.getContext("2d");
+  var L = toile.width, H = toile.height;
+
+  var etat = { a: 3, b: 4, preuve: 1, t: 0, lecture: false };
+
+  // ---------- Couleurs ----------
+  var COUL = {
+    tri: "#e6ebf3", triB: "#4e5f7d",
+    a: "#fbe3cf", aB: "#d9822b",
+    b: "#d7ece6", bB: "#2a7f6f",
+    c: "#d7e2f7", cB: "#2a5db0",
+    gris: "#8a93a3"
+  };
+
+  // ---------- Repère ----------
+  var vue = { ox: 0, oy: 0, k: 1 };
+  function cadrer(xmin, xmax, ymin, ymax, marge) {
+    var m = marge === undefined ? 34 : marge;
+    vue.k = Math.min((L - 2 * m) / (xmax - xmin), (H - 2 * m) / (ymax - ymin));
+    vue.ox = (L - vue.k * (xmax - xmin)) / 2 - vue.k * xmin;
+    vue.oy = (H + vue.k * (ymax - ymin)) / 2 + vue.k * ymin;
+  }
+  function X(x) { return vue.ox + vue.k * x; }
+  function Y(y) { return vue.oy - vue.k * y; }
+
+  // ---------- Dessin ----------
+  function poly(pts, remplissage, trait, lw, alpha) {
+    if (!pts.length) return;
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.beginPath();
+    ctx.moveTo(X(pts[0][0]), Y(pts[0][1]));
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(X(pts[i][0]), Y(pts[i][1]));
+    ctx.closePath();
+    if (remplissage) { ctx.fillStyle = remplissage; ctx.fill(); }
+    if (trait) { ctx.strokeStyle = trait; ctx.lineWidth = lw || 1.6; ctx.lineJoin = "round"; ctx.stroke(); }
+    ctx.restore();
+  }
+  function seg(p, q, couleur, lw, tirets, alpha) {
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = alpha;
+    if (tirets) ctx.setLineDash(tirets);
+    ctx.strokeStyle = couleur; ctx.lineWidth = lw || 1.6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke();
+    ctx.restore();
+  }
+  function txt(s, x, y, couleur, taille, align, alpha) {
+    ctx.save();
+    if (alpha !== undefined) ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.fillStyle = couleur || "#222";
+    ctx.font = (taille || 16) + "px system-ui, 'Segoe UI', sans-serif";
+    ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+    ctx.fillText(s, X(x), Y(y));
+    ctx.restore();
+  }
+  // petit carré de l'angle droit, au sommet s, entre les directions u et v
+  function angleDroit(s, u, v, couleur, alpha) {
+    var d = 14 / vue.k;
+    var p1 = [s[0] + u[0] * d, s[1] + u[1] * d];
+    var p3 = [s[0] + v[0] * d, s[1] + v[1] * d];
+    var p2 = [p1[0] + v[0] * d, p1[1] + v[1] * d];
+    poly([s, p1, p2, p3], null, couleur || COUL.gris, 1.2, alpha);
+  }
+  function centre(pts) {
+    var x = 0, y = 0;
+    pts.forEach(function (p) { x += p[0]; y += p[1]; });
+    return [x / pts.length, y / pts.length];
+  }
+  function unit(p, q) { var dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1; return [dx / n, dy / n]; }
+  function nb(v) { return String(Math.round(v * 1000) / 1000).replace(".", ","); }
+
+  // noms des sommets d'un petit triangle, écrits vers l'extérieur
+  function etiquettes(pts, noms, couleur, ech, alpha) {
+    var g = centre(pts);
+    pts.forEach(function (p, i) {
+      var u = unit(g, p);
+      // surtout vers le haut ou le bas : deux triangles voisins ne mêlent pas leurs étiquettes
+      txt(noms[i], p[0] + u[0] * 0.022 * ech, p[1] + u[1] * 0.075 * ech, couleur, 12, "center", alpha);
+    });
+  }
+  // triangle rectangle d'angle droit en P, côté a dans la direction d'angle th, côté b perpendiculaire
+  function triangle(P, th, a, b) {
+    var u = [Math.cos(th), Math.sin(th)], v = [-Math.sin(th), Math.cos(th)];
+    return [P, [P[0] + a * u[0], P[1] + a * u[1]], [P[0] + b * v[0], P[1] + b * v[1]]];
+  }
+
+  /* ================= 1. Réarrangement ================= */
+  // Deux dispositions des quatre mêmes triangles dans un carré de côté a+b.
+  // Les quatre déplacements sont de simples translations (les rotations coïncident).
+  function preuveRearrangement(t) {
+    var a = etat.a, b = etat.b, s = a + b, c = Math.hypot(a, b);
+    cadrer(-0.6, s + 0.6, -0.6, s + 0.6);
+    var depart = [[[0, 0], 0], [[s, 0], 90], [[s, s], 180], [[0, s], 270]];
+    var arrivee = [[[b, 0], 0], [[b, b], 90], [[s, b], 180], [[0, s], 270]];
+    // grand carré
+    poly([[0, 0], [s, 0], [s, s], [0, s]], "#fff", "#333", 2);
+    // trous : carré c² au départ, carrés a² et b² à l'arrivée
+    poly([[a, 0], [s, a], [b, s], [0, b]], COUL.c, COUL.cB, 1.6, 1 - t);
+    txt("c² = " + nb(c * c), s / 2, s / 2, COUL.cB, 20, "center", 1 - t);
+    poly([[0, 0], [b, 0], [b, b], [0, b]], COUL.b, COUL.bB, 1.6, t);
+    poly([[b, b], [s, b], [s, s], [b, s]], COUL.a, COUL.aB, 1.6, t);
+    txt("b² = " + nb(b * b), b / 2, b / 2, COUL.bB, 18, "center", t);
+    txt("a² = " + nb(a * a), b + a / 2, b + a / 2, COUL.aB, 18, "center", t);
+    // les quatre triangles
+    for (var i = 0; i < 4; i++) {
+      var P = [depart[i][0][0] + (arrivee[i][0][0] - depart[i][0][0]) * t,
+               depart[i][0][1] + (arrivee[i][0][1] - depart[i][0][1]) * t];
+      var T = triangle(P, depart[i][1] * Math.PI / 180, a, b);
+      poly(T, COUL.tri, COUL.triB, 1.6);
+      angleDroit(T[0], unit(T[0], T[1]), unit(T[0], T[2]));
+    }
+    // noms des côtés sur le premier triangle
+    var T0 = triangle([depart[0][0][0] + (arrivee[0][0][0] - depart[0][0][0]) * t, 0], 0, a, b);
+    txt("a", T0[0][0] + a / 2, -0.28, COUL.aB, 17);
+    txt("b", T0[0][0] - 0.28, b / 2, COUL.bB, 17);
+    txt("c", T0[0][0] + a / 2 - 0.25, b / 2 + 0.1, COUL.cB, 17);
+  }
+  function texteRearrangement(t) {
+    if (t < 0.03) return "Un carré de côté <b>a + b</b> contient quatre triangles rectangles identiques. La partie blanche qui reste est un carré de côté <b>c</b> : son aire est <b>c²</b>.";
+    if (t > 0.97) return "Les quatre mêmes triangles sont maintenant rangés autrement. La partie blanche est faite de deux carrés, de côtés <b>a</b> et <b>b</b> : son aire est <b>a² + b²</b>. Le grand carré et les triangles n'ayant pas changé, <b>c² = a² + b²</b>.";
+    return "Les quatre triangles glissent sans se déformer : l'aire qu'ils occupent ne change pas, donc l'aire laissée libre non plus.";
+  }
+
+  /* ================= 2. Bhaskara ================= */
+  // Le carré de côté c se découpe en quatre triangles et un carré de côté |b − a|.
+  function bhaskaraPieces() {
+    var a = etat.a, b = etat.b, c = Math.hypot(a, b);
+    var tourne = function (p) { return [c - p[1], p[0]]; };  // rotation d'un quart de tour autour du centre
+    var T = [[0, 0], [c, 0], [b * b / c, a * b / c]], tris = [], i, j;
+    for (i = 0; i < 4; i++) { tris.push(T); T = T.map(tourne); }
+    var A = [[b * b / c, a * b / c]];
+    for (j = 1; j < 4; j++) A.push(tourne(A[j - 1]));
+    return { tris: tris, centreCarre: A, c: c };
+  }
+  function preuveBhaskara(t) {
+    var a = etat.a, b = etat.b, p = bhaskaraPieces(), c = p.c, O = [c / 2, c / 2];
+    cadrer(-0.34 * c, 1.34 * c, -0.34 * c, 1.34 * c);
+    var ecart = 0.25 * c * t;
+    function ecarte(pts) {
+      var g = centre(pts), u = unit(O, g);
+      return pts.map(function (q) { return [q[0] + u[0] * ecart, q[1] + u[1] * ecart]; });
+    }
+    // carré de l'hypoténuse : ce qui se découvre en bleu est l'aire des pièces parties
+    poly([[0, 0], [c, 0], [c, c], [0, c]], COUL.c, COUL.cB, 2);
+    txt("c² = " + nb(c * c), c / 2, c + 0.16 * c, COUL.cB, 20, "center", 1);
+    // carré central de côté |b − a|
+    poly(ecarte(p.centreCarre), "#fff6e0", "#b9893a", 1.6);
+    var g = centre(p.centreCarre), u = unit(O, g);
+    if (Math.abs(b - a) > 1e-9)
+      txt("(b − a)²", g[0] + u[0] * ecart, g[1] + u[1] * ecart, "#8a6520", 15, "center", t);
+    // quatre triangles
+    p.tris.forEach(function (T) {
+      var D = ecarte(T);
+      poly(D, COUL.tri, COUL.triB, 1.6);
+      angleDroit(D[2], unit(D[2], D[0]), unit(D[2], D[1]));
+      if (t > 0.3) txt("ab/2", centre(D)[0], centre(D)[1], "#4a5a75", 14, "center", (t - 0.3) / 0.7);
+    });
+    // côtés du premier triangle
+    var T0 = ecarte(p.tris[0]);
+    txt("c", (T0[0][0] + T0[1][0]) / 2, (T0[0][1] + T0[1][1]) / 2 - 0.1 * c, COUL.cB, 16);
+    txt("b", (T0[0][0] + T0[2][0]) / 2 - 0.06 * c, (T0[0][1] + T0[2][1]) / 2, COUL.bB, 16);
+    txt("a", (T0[1][0] + T0[2][0]) / 2 + 0.06 * c, (T0[1][1] + T0[2][1]) / 2, COUL.aB, 16);
+  }
+  function texteBhaskara(t) {
+    if (t < 0.03) return "Le carré construit sur l'hypoténuse, d'aire <b>c²</b>, se découpe en quatre triangles rectangles identiques au triangle de départ et un petit carré au centre.";
+    var a = etat.a, b = etat.b;
+    var cote = Math.abs(b - a) < 1e-9 ? "nul (a = b)" : "<b>|b − a|</b>";
+    return "Les quatre triangles ont pour aire totale 4 × <b>ab/2</b> = <b>2ab</b> et le carré central a pour côté " + cote +
+      ". Donc <b>c² = 2ab + (b − a)² = 2ab + b² − 2ab + a²</b>, c'est-à-dire <b>c² = a² + b²</b>.";
+  }
+
+  /* ================= 3. Euclide ================= */
+  // Le carré d'un côté de l'angle droit devient, par glissements, un rectangle du carré de l'hypoténuse.
+  function euclideDonnees() {
+    var a = etat.a, b = etat.b, c = Math.hypot(a, b);
+    return { a: a, b: b, c: c, A: [0, 0], B: [c, 0], C: [b * b / c, a * b / c], Hp: [b * b / c, 0] };
+  }
+  // morceau mobile : t de 0 à 3 (cisaillement, descente, cisaillement)
+  function euclideMorceau(cote, t) {
+    var d = euclideDonnees(), a = d.a, b = d.b, c = d.c;
+    var P0, P1, dir, n, gliss, fixeX, pente;
+    if (cote === "b") {        // carré sur AC
+      P0 = d.A; P1 = d.C; dir = [b / c, a / c]; n = [-a * b / c, b * b / c]; gliss = a; fixeX = 0; pente = -a / b;
+    } else {                   // carré sur BC
+      P0 = d.B; P1 = d.C; dir = [-a / c, b / c]; n = [a * b / c, a * a / c]; gliss = b; fixeX = c; pente = b / a;
+    }
+    var o, pts, k;
+    if (t <= 1) {
+      o = [n[0] + t * gliss * dir[0], n[1] + t * gliss * dir[1]];
+      pts = [P0, P1, [P1[0] + o[0], P1[1] + o[1]], [P0[0] + o[0], P0[1] + o[1]]];
+    } else if (t <= 2) {
+      var dy = -(t - 1) * c;
+      pts = [[P0[0], P0[1] + dy], [P1[0], P1[1] + dy], [P1[0], P1[1] + c + dy], [P0[0], P0[1] + c + dy]];
+    } else {
+      k = t - 2;
+      pts = [[P0[0], P0[1] - c], [P1[0], P1[1] - c], P1.slice(), P0.slice()].map(function (q) {
+        return [q[0], q[1] + k * pente * (q[0] - fixeX)];
+      });
+    }
+    return pts;
+  }
+  function preuveEuclide(t) {
+    var d = euclideDonnees(), a = d.a, b = d.b, c = d.c;
+    var hx = a * b / c;
+    var ymax = Math.max(hx + c, b * (a + b) / c, a * (a + b) / c);
+    cadrer(-hx - 0.4, c + hx + 0.4, -c - 0.4, ymax + 0.4);
+    // carré de l'hypoténuse, partagé par la hauteur
+    poly([[0, 0], [c, 0], [c, -c], [0, -c]], "#fff", COUL.cB, 2);
+    seg([d.Hp[0], 0], [d.Hp[0], -c], COUL.gris, 1.2, [5, 4]);
+    txt("c²", c / 2, -c - 0.3, COUL.cB, 19);
+    // rectangles atteints
+    poly([[0, 0], [d.Hp[0], 0], [d.Hp[0], -c], [0, -c]], COUL.b, null, 0, t >= 3 ? 0.75 : 0);
+    poly([[d.Hp[0], 0], [c, 0], [c, -c], [d.Hp[0], -c]], COUL.a, null, 0, t >= 3 ? 0.75 : 0);
+    // triangle
+    poly([d.A, d.B, d.C], "#fff", "#333", 2);
+    angleDroit(d.C, unit(d.C, d.A), unit(d.C, d.B), "#333");
+    seg(d.C, d.Hp, COUL.gris, 1.2, [5, 4]);
+    // les deux morceaux mobiles
+    var Pb = euclideMorceau("b", t), Pa = euclideMorceau("a", t);
+    poly(Pb, COUL.b, COUL.bB, 1.8);
+    poly(Pa, COUL.a, COUL.aB, 1.8);
+    txt("b²", centre(Pb)[0], centre(Pb)[1], COUL.bB, 19);
+    txt("a²", centre(Pa)[0], centre(Pa)[1], COUL.aB, 19);
+    // sommets
+    txt("A", d.A[0] - 0.25, d.A[1] + 0.2, "#333", 15);
+    txt("B", d.B[0] + 0.25, d.B[1] + 0.2, "#333", 15);
+    txt("C", d.C[0], d.C[1] + 0.3, "#333", 15);
+    txt("H", d.Hp[0] + 0.22, d.Hp[1] + 0.22, COUL.gris, 14);
+  }
+  function texteEuclide(t) {
+    if (t < 0.03) return "Proposition 47 du livre I des <i>Éléments</i> d'Euclide. Sur chaque côté de l'angle droit on construit un carré ; la hauteur issue de <b>C</b> partage le carré de l'hypoténuse en deux rectangles.";
+    if (t < 1) return "<b>Premier glissement.</b> Le côté opposé du carré glisse sur sa propre droite : la base et la hauteur ne changent pas, donc l'aire non plus.";
+    if (t < 2) return "<b>Descente.</b> Le parallélogramme se déplace le long de ses côtés, d'une longueur <b>c</b> : son aire ne change pas.";
+    if (t < 3) return "<b>Second glissement.</b> Le parallélogramme se redresse en rectangle, toujours sans changer d'aire.";
+    return "Chaque carré est devenu exactement l'un des deux rectangles du carré de l'hypoténuse : <b>b² = AH × c</b> et <b>a² = HB × c</b>. En ajoutant : <b>a² + b² = c × (AH + HB) = c²</b>.";
+  }
+
+  /* ================= 4. Garfield ================= */
+  function preuveGarfield(t) {
+    var a = etat.a, b = etat.b, c = Math.hypot(a, b);
+    var O = [0, 0], U = [a, 0], W = [a + b, 0], V = [0, b], Xp = [a + b, a];
+    cadrer(-0.7, a + b + 0.7, -0.9, Math.max(a, b) + 0.7);
+    // triangle 1 (toujours visible)
+    poly([O, U, V], COUL.tri, COUL.triB, 1.8);
+    angleDroit(O, [1, 0], [0, 1]);
+    txt("a", a / 2, -0.3, COUL.aB, 17);
+    txt("b", -0.3, b / 2, COUL.bB, 17);
+    txt("c", a / 2 - 0.3, b / 2 + 0.1, COUL.cB, 17);
+    // triangle 2 : arrive en glissant depuis la droite
+    if (t > 0) {
+      var g = Math.min(1, t), dx = (1 - g) * (b + 1.2);
+      var U2 = [U[0] + dx, U[1]], W2 = [W[0] + dx, W[1]], X2 = [Xp[0] + dx, Xp[1]];
+      poly([U2, W2, X2], COUL.tri, COUL.triB, 1.8);
+      angleDroit(W2, [-1, 0], [0, 1]);
+      if (g > 0.85) {
+        txt("b", (U[0] + W[0]) / 2, -0.3, COUL.bB, 17, "center", (g - 0.85) / 0.15);
+        txt("a", W[0] + 0.3, a / 2, COUL.aB, 17, "center", (g - 0.85) / 0.15);
+        txt("c", (U[0] + Xp[0]) / 2 + 0.25, a / 2 - 0.1, COUL.cB, 17, "center", (g - 0.85) / 0.15);
+      }
+    }
+    // triangle isocèle rectangle d'hypoténuse VX
+    if (t > 1) {
+      var h = Math.min(1, t - 1);
+      poly([U, V, Xp], COUL.c, COUL.cB, 1.8, h);
+      angleDroit(U, unit(U, V), unit(U, Xp), COUL.cB, h);
+      txt("c²/2", (U[0] + V[0] + Xp[0]) / 3, (U[1] + V[1] + Xp[1]) / 3, COUL.cB, 16, "center", h);
+    }
+    // trapèze
+    if (t > 2) {
+      var k = Math.min(1, t - 2);
+      poly([O, W, Xp, V], null, "#333", 2.6, k);
+      seg(V, Xp, "#333", 2.6, null, k);
+      txt("(a + b)", (a + b) / 2, -0.62, "#333", 17, "center", k);
+    }
+  }
+  function texteGarfield(t) {
+    if (t < 1) return "Démonstration de <b>James A. Garfield</b> (1876), futur président des États-Unis. On part du triangle rectangle, puis on en place un second, identique, dans le prolongement.";
+    if (t < 2) return "Les angles aigus d'un triangle rectangle sont complémentaires : l'angle restant au point du milieu est droit. Le triangle bleu est donc <b>rectangle isocèle</b>, de côtés <b>c</b> et <b>c</b>, et son aire vaut <b>c²/2</b>.";
+    if (t < 3) return "L'ensemble forme un <b>trapèze</b> de bases <b>a</b> et <b>b</b> et de hauteur <b>a + b</b>.";
+    return "Aire du trapèze : <b>(a + b)/2 × (a + b)</b>. Aire des trois triangles : <b>2 × ab/2 + c²/2</b>. En égalant : <b>(a + b)² = 2ab + c²</b>, donc <b>a² + b² = c²</b>.";
+  }
+
+  /* ================= 5. Similitude ================= */
+  // La hauteur issue de l'angle droit partage le triangle en deux triangles de même forme.
+  function preuveSimilitude(t) {
+    var d = euclideDonnees(), a = d.a, b = d.b, c = d.c;
+    cadrer(-0.12 * c, 1.12 * c, -0.95 * c, 0.78 * c);
+    var Lh = 0.27 * c, base = -0.62 * c;
+    // emplacements du bas : trois triangles de même hypoténuse
+    function gabarit(cx) {
+      var e = Lh / c;
+      return [[cx - Lh / 2, base], [cx + Lh / 2, base], [cx - Lh / 2 + b * b / c * e, base + a * b / c * e]];
+    }
+    var slots = [gabarit(0.14 * c), gabarit(0.5 * c), gabarit(0.86 * c)];
+    function melange(P, Q, s) {
+      return P.map(function (p, i) { return [p[0] + (Q[i][0] - p[0]) * s, p[1] + (Q[i][1] - p[1]) * s]; });
+    }
+    // triangle principal et hauteur
+    poly([d.A, d.B, d.C], "#fff", "#333", 2);
+    if (t > 0.08) {
+      var hh = Math.min(1, (t - 0.08) / 0.92);
+      seg(d.C, [d.C[0], d.C[1] + (d.Hp[1] - d.C[1]) * hh], COUL.gris, 1.6, [5, 4]);
+      if (hh > 0.9) angleDroit(d.Hp, [1, 0], [0, 1]);
+    }
+    // les deux triangles de la découpe (ils s'en vont vers le bas)
+    var AHC = [d.A, d.Hp, d.C], CHB = [d.C, d.Hp, d.B];
+    var sA = t <= 1 ? 0 : Math.min(1, t - 1);
+    var sB = t <= 2 ? 0 : Math.min(1, t - 2);
+    // l'angle droit (H) rejoint le sommet du gabarit, l'hypoténuse sa base : le triangle n'a pas à se retourner
+    var versA = [slots[0][1], slots[0][2], slots[0][0]];
+    var versB = [slots[1][1], slots[1][2], slots[1][0]];
+    poly(melange(AHC, versA, sA), COUL.b, COUL.bB, 1.8, t > 0.9 ? 1 : 0);
+    poly(melange(CHB, versB, sB), COUL.a, COUL.aB, 1.8, t > 1.9 ? 1 : 0);
+    if (sA > 0.7) etiquettes(versA, ["A", "H", "C"], COUL.bB, c, (sA - 0.7) / 0.3);
+    if (sB > 0.7) etiquettes(versB, ["C", "H", "B"], COUL.aB, c, (sB - 0.7) / 0.3);
+    poly([d.A, d.B, d.C], null, "#333", 2);
+    angleDroit(d.C, unit(d.C, d.A), unit(d.C, d.B), "#333");
+    // copie du grand triangle dans le troisième emplacement
+    if (t > 2.9) {
+      var sC = Math.min(1, (t - 2.9) / 0.1);
+      poly(slots[2], COUL.c, COUL.cB, 1.8, sC);
+      etiquettes(slots[2], ["A", "B", "C"], COUL.cB, c, sC);
+    }
+    // étiquettes du bas
+    if (sA > 0.6) txt("AHC", slots[0][0][0] + Lh / 2, base - 0.12 * c, COUL.bB, 15, "center", (sA - 0.6) / 0.4);
+    if (sB > 0.6) txt("CHB", slots[1][0][0] + Lh / 2, base - 0.12 * c, COUL.aB, 15, "center", (sB - 0.6) / 0.4);
+    if (t > 2.9) txt("ABC", slots[2][0][0] + Lh / 2, base - 0.12 * c, COUL.cB, 15, "center", Math.min(1, (t - 2.9) / 0.1));
+    if (t > 2.95) txt("les trois triangles ont la même forme", 0.5 * c, base - 0.26 * c, "#444", 15, "center", Math.min(1, (t - 2.95) / 0.05));
+    // sommets
+    txt("A", d.A[0] - 0.05 * c, d.A[1] + 0.05 * c, "#333", 15);
+    txt("B", d.B[0] + 0.05 * c, d.B[1] + 0.05 * c, "#333", 15);
+    txt("C", d.C[0], d.C[1] + 0.06 * c, "#333", 15);
+    txt("H", d.Hp[0] + 0.05 * c, d.Hp[1] + 0.05 * c, COUL.gris, 14);
+  }
+  function texteSimilitude(t) {
+    if (t < 1) return "On trace la <b>hauteur issue de l'angle droit</b>, qui coupe l'hypoténuse en <b>H</b>. Elle partage le triangle en deux triangles rectangles.";
+    if (t < 2) return "Le triangle <b>AHC</b> a le même angle en <b>A</b> que <b>ABC</b>, et un angle droit : il a donc la même forme. Il en découle <b>AC/AB = AH/AC</b>, c'est-à-dire <b>AC² = AB × AH</b> : <b>b² = c × AH</b>.";
+    if (t < 3) return "De même le triangle <b>CHB</b> a le même angle en <b>B</b> que <b>ABC</b> : <b>BC² = BA × HB</b>, c'est-à-dire <b>a² = c × HB</b>.";
+    return "En ajoutant les deux égalités : <b>a² + b² = c × (AH + HB) = c × AB = c²</b>. Les trois triangles ont bien la même forme, à l'échelle près.";
+  }
+
+  /* ================= Pilotage ================= */
+  var PREUVES = {
+    1: { duree: 1, dessiner: preuveRearrangement, texte: texteRearrangement },
+    2: { duree: 1, dessiner: preuveBhaskara, texte: texteBhaskara },
+    3: { duree: 3, dessiner: preuveEuclide, texte: texteEuclide },
+    4: { duree: 3, dessiner: preuveGarfield, texte: texteGarfield },
+    5: { duree: 3, dessiner: preuveSimilitude, texte: texteSimilitude }
+  };
+  function preuve() { return PREUVES[etat.preuve]; }
+
+  function dessiner() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, L, H);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, L, H);
+    preuve().dessiner(etat.t);
+    el("explication").innerHTML = preuve().texte(etat.t);
+  }
+
+  function majMesures() {
+    var a = etat.a, b = etat.b, c = Math.hypot(a, b);
+    el("mesures").innerHTML =
+      '<span class="c-a">a = ' + nb(a) + "</span>" +
+      '<span class="c-b">b = ' + nb(b) + "</span>" +
+      '<span class="c-c">c = √(a² + b²) = ' + nb(c) + "</span>" +
+      "<span>a² + b² = " + nb(a * a) + " + " + nb(b * b) + " = " + nb(a * a + b * b) + "</span>" +
+      '<span class="c-c">c² = ' + nb(c * c) + "</span>";
+    el("valA").textContent = nb(a);
+    el("valB").textContent = nb(b);
+    var lignes = [
+      "naturetriangle([0,0],[" + a + ",0],[0," + b + "])",
+      "distance([" + a + ",0],[0," + b + "])",
+      a + "^2+" + b + "^2"
+    ];
+    el("calcul").innerHTML = "Avec la calculatrice : " + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join(", ") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  function majCurseurT() {
+    var c = el("curseurT");
+    c.max = preuve().duree;
+    c.step = preuve().duree / 200;
+    c.value = etat.t;
+    el("valT").textContent = Math.round(etat.t / preuve().duree * 100) + " %";
+  }
+
+  function tout() { majMesures(); majCurseurT(); dessiner(); }
+
+  // ---------- Animation ----------
+  var precedent = 0;
+  function pas(maintenant) {
+    if (!etat.lecture) return;
+    var dt = Math.min(0.05, (maintenant - precedent) / 1000);
+    precedent = maintenant;
+    etat.t += dt * (preuve().duree / 3.2);
+    if (etat.t >= preuve().duree) { etat.t = preuve().duree; arreter(); }
+    majCurseurT(); dessiner();
+    if (etat.lecture) requestAnimationFrame(pas);
+  }
+  function demarrer() {
+    if (etat.t >= preuve().duree) etat.t = 0;
+    etat.lecture = true; el("lecture").textContent = "❚❚ Pause";
+    precedent = performance.now(); requestAnimationFrame(pas);
+  }
+  function arreter() { etat.lecture = false; el("lecture").textContent = "▶ Lecture"; }
+
+  // ---------- Commandes ----------
+  document.querySelectorAll("[data-preuve]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      etat.preuve = Number(b.dataset.preuve); etat.t = 0; arreter();
+      document.querySelectorAll("[data-preuve]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x.dataset.preuve === b.dataset.preuve));
+      });
+      tout();
+    });
+  });
+  el("curseurA").addEventListener("input", function () { etat.a = Number(this.value); tout(); });
+  el("curseurB").addEventListener("input", function () { etat.b = Number(this.value); tout(); });
+  el("curseurT").addEventListener("input", function () { arreter(); etat.t = Number(this.value); majCurseurT(); dessiner(); });
+  el("lecture").addEventListener("click", function () { etat.lecture ? arreter() : demarrer(); });
+  el("rejouer").addEventListener("click", function () { etat.t = 0; demarrer(); });
+
+  // ---------- Démarrage ----------
+  // Paramètres d'adresse : ?a=3&b=4&preuve=2
+  var q = new URLSearchParams(location.search);
+  if (q.get("a")) etat.a = Math.max(1, Math.min(6, Number(q.get("a")) || 3));
+  if (q.get("b")) etat.b = Math.max(1, Math.min(6, Number(q.get("b")) || 4));
+  if (q.get("preuve") && PREUVES[q.get("preuve")]) etat.preuve = Number(q.get("preuve"));
+  el("curseurA").value = etat.a; el("curseurB").value = etat.b;
+  document.querySelectorAll("[data-preuve]").forEach(function (x) {
+    x.setAttribute("aria-pressed", String(Number(x.dataset.preuve) === etat.preuve));
+  });
+  tout();
+  window.__pythagore = { etat: etat, preuves: PREUVES, euclideMorceau: euclideMorceau, bhaskaraPieces: bhaskaraPieces };
+})();
+</script>
+</body>
+</html>

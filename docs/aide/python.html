@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python — Calculatrice MathWord</title>
+<meta name="description" content="Écrire et exécuter des programmes Python dans le navigateur, sans rien installer : boucles, fonctions, listes, modules math et random, comme dans les sujets de bac.">
+<link rel="stylesheet" href="moteur/fiche.css?v=4efe6c0a27">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a5db0">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icones/icone.svg">
+<style>
+.feuille h1 { color: var(--bleu); font-size: 22pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.py-barre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8pt 0 4pt; }
+.py-barre button, .py-barre select { font: 600 .9rem system-ui, sans-serif; border-radius: 6px; padding: .4rem .75rem; cursor: pointer; border: 1px solid var(--bord); background: #fff; color: #222; }
+.py-barre button.principal { color: #fff; background: #2a7f6f; border-color: #2a7f6f; }
+.py-barre button.arret { color: #fff; background: #b03a2e; border-color: #b03a2e; }
+.py-barre button:disabled { opacity: .45; cursor: default; }
+.py-barre .espace { flex: 1; }
+.py-editeur { display: flex; border: 1px solid var(--bord); border-radius: 8px; background: #fff; overflow: hidden; }
+#py-numeros { margin: 0; padding: .55rem .4rem .55rem .6rem; text-align: right; color: #999; background: #f4f6f9; border-right: 1px solid #e3e7ee; user-select: none; overflow: hidden; min-width: 1.6rem; }
+#py-numeros b { color: #fff; background: #b03a2e; border-radius: 3px; padding: 0 .15rem; }
+#py-code { flex: 1; border: 0; outline: none; resize: vertical; padding: .55rem .6rem; min-height: 16rem; white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 4; background: #fff; color: #111; }
+#py-numeros, #py-code { font: .95rem/1.4 Consolas, "Cascadia Mono", ui-monospace, monospace; }
+#py-sortie { margin: 6pt 0 0; min-height: 4rem; max-height: 22rem; overflow: auto; background: #1e2430; color: #e8ecf2; border-radius: 8px; padding: .55rem .7rem; font: .9rem/1.4 Consolas, "Cascadia Mono", ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#py-sortie:empty::before { content: "La sortie du programme (print) s'affichera ici."; color: #8a94a6; font-style: italic; }
+#py-sortie .py-err { color: #ff9e8f; }
+#py-sortie .py-cmd { color: #9fd3c7; }
+.py-entree { display: flex; gap: 6px; align-items: center; margin: .2rem 0; }
+.py-entree label { display: flex; gap: 6px; align-items: center; flex: 1; }
+.py-entree input { flex: 1; min-width: 6rem; font: inherit; background: #fff; color: #111; border: 0; border-radius: 4px; padding: .2rem .4rem; }
+.py-entree button { font: 600 .8rem system-ui, sans-serif; border: 0; border-radius: 4px; padding: .25rem .6rem; cursor: pointer; }
+.py-console { display: flex; align-items: center; gap: 6px; margin: 6pt 0 0; font: .95rem Consolas, ui-monospace, monospace; }
+.py-console span { color: #2a7f6f; font-weight: bold; }
+#py-console { flex: 1; font: inherit; padding: .4rem .55rem; border: 1px solid var(--bord); border-radius: 6px; }
+#py-etat { margin-top: 6pt; }
+#py-etat.ok { color: #2a7f6f; }
+#py-etat.erreur { color: var(--rouge); }
+.py-aide { font-size: 10pt; color: #555; }
+#py-exercice { margin: 8pt 0 0; padding: 8px 12px; background: #fff8e1; border: 1px solid #f0d58a; border-radius: 8px; }
+#py-exercice h2 { margin: 0 0 4pt; font-size: 13pt; color: #7a5a00; }
+#py-exercice p { margin: 2pt 0; }
+#py-exercice pre { margin: 4pt 0; padding: 4px 8px; background: #fff; border-radius: 4px; font: .85rem Consolas, ui-monospace, monospace; }
+#py-exercice details summary { cursor: pointer; font-size: 10pt; color: #7a5a00; }
+.py-barre button.verifier { background: #7a5a00; border-color: #7a5a00; }
+#py-sortie .py-ok { color: #9be39b; }
+#py-sortie .py-titre { color: #f0d58a; font-weight: bold; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="index.html">← Toutes les fiches</a><span class="sep">·</span><a href="calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h1>Python</h1>
+<p class="intro">Écrivez un programme Python (ou choisissez un exemple), puis cliquez sur <b>Exécuter</b> : il tourne dans votre navigateur, sans rien installer.
+Les fonctions définies par le programme s'utilisent ensuite dans la <b>console</b>, sous la sortie : tapez par exemple <code>seuil(18)</code>.
+Retour à la <a href="calculatrice.html">calculatrice</a>.</p>
+<div id="py-zone" data-pyodide="moteur/pyodide-314.0.7/" data-worker="moteur/python-worker.js?v=c01dd93cd6" data-noms="[&quot;ALmatrice&quot;,&quot;Arbredeprobabilite&quot;,&quot;Cb&quot;,&quot;DL&quot;,&quot;Ebinomiale&quot;,&quot;Im&quot;,&quot;PGCD&quot;,&quot;PPCM&quot;,&quot;TVI&quot;,&quot;Taylor&quot;,&quot;Vbinomiale&quot;,&quot;_dpartielle&quot;,&quot;_fonction&quot;,&quot;abs&quot;,&quot;acos&quot;,&quot;addcol&quot;,&quot;addrow&quot;,&quot;affinite&quot;,&quot;affixe&quot;,&quot;affixeverspoint&quot;,&quot;airepolygone&quot;,&quot;ajoutcolonne&quot;,&quot;ajoutecolonne&quot;,&quot;alignes&quot;,&quot;angle&quot;,&quot;append&quot;,&quot;arbredeprobabilite&quot;,&quot;arccos&quot;,&quot;arcsin&quot;,&quot;arctan&quot;,&quot;argument&quot;,&quot;arrangementfactorielle&quot;,&quot;arrangementfactorielledetail&quot;,&quot;asin&quot;,&quot;at&quot;,&quot;atan&quot;,&quot;barycentre&quot;,&quot;belln&quot;,&quot;bezout&quot;,&quot;bienaymetchebychev&quot;,&quot;binome&quot;,&quot;binomial&quot;,&quot;bissectrice&quot;,&quot;cabs&quot;,&quot;calculracine&quot;,&quot;card&quot;,&quot;cardinality&quot;,&quot;carg&quot;,&quot;carresmodulo&quot;,&quot;ceiling&quot;,&quot;centrecercle&quot;,&quot;centrecerclecirconscrit&quot;,&quot;centrecercleinscrit&quot;,&quot;centregravite&quot;,&quot;centresphere&quot;,&quot;cercle&quot;,&quot;cerclecirconscrit&quot;,&quot;cercleinscrit&quot;,&quot;changementdevariable&quot;,&quot;charpoly&quot;,&quot;classes&quot;,&quot;classesequivalence&quot;,&quot;cocycliques&quot;,&quot;coeff&quot;,&quot;coefficient&quot;,&quot;coefficientdirecteur&quot;,&quot;comatrice&quot;,&quot;combinaison&quot;,&quot;combinaisonfactorielle&quot;,&quot;combinaisonfactorielledetail&quot;,&quot;combinaisonlineaire&quot;,&quot;complementaire&quot;,&quot;completerbase&quot;,&quot;concavite&quot;,&quot;conjugate&quot;,&quot;conjugue&quot;,&quot;cons&quot;,&quot;continuite&quot;,&quot;convergenceloi&quot;,&quot;convertmatrice&quot;,&quot;coordonnees&quot;,&quot;coprime&quot;,&quot;cos&quot;,&quot;courbespe&quot;,&quot;create_list&quot;,&quot;creematrice&quot;,&quot;creerensemble&quot;,&quot;creerliste&quot;,&quot;decompositionLU&quot;,&quot;decompositionQR&quot;,&quot;degre&quot;,&quot;demoivre&quot;,&quot;denom&quot;,&quot;densite&quot;,&quot;densiteassociee&quot;,&quot;deriveedirectionnelle&quot;,&quot;deriveeproduit&quot;,&quot;deriveequotient&quot;,&quot;det&quot;,&quot;determinant&quot;,&quot;developpementlimite&quot;,&quot;developper&quot;,&quot;developperexp&quot;,&quot;developperln&quot;,&quot;developperpasapas&quot;,&quot;developpertrig&quot;,&quot;diff&quot;,&quot;differenceensembles&quot;,&quot;differencesymetrique&quot;,&quot;diophlin&quot;,&quot;distance&quot;,&quot;divide&quot;,&quot;diviseurcommun&quot;,&quot;diviseurs&quot;,&quot;diviseurscommuns&quot;,&quot;diviseursdezero&quot;,&quot;division&quot;,&quot;divisors&quot;,&quot;doolittle&quot;,&quot;droite&quot;,&quot;droitemediane&quot;,&quot;ecarttype&quot;,&quot;echantillon&quot;,&quot;effectifs&quot;,&quot;eigenvalues&quot;,&quot;eigenvectors&quot;,&quot;elementsrotation&quot;,&quot;elementssimples&quot;,&quot;eliminer&quot;,&quot;encadrement&quot;,&quot;endcons&quot;,&quot;ensembleparties&quot;,&quot;ensembleversliste&quot;,&quot;equadiff&quot;,&quot;equationseconddegre&quot;,&quot;equationtangente&quot;,&quot;equivalent&quot;,&quot;esperance&quot;,&quot;estorthogonale&quot;,&quot;euler&quot;,&quot;exp&quot;,&quot;expand&quot;,&quot;expandwrt&quot;,&quot;exponentialize&quot;,&quot;extremums&quot;,&quot;extremumscontrainte&quot;,&quot;extremumsglobaux&quot;,&quot;factor&quot;,&quot;factorial&quot;,&quot;factoriser&quot;,&quot;famillelibre&quot;,&quot;familleorthogonale&quot;,&quot;first&quot;,&quot;float&quot;,&quot;floor&quot;,&quot;fonctionreciproque&quot;,&quot;format&quot;,&quot;formealgebrique&quot;,&quot;formecanonique&quot;,&quot;formeechelonneereduite&quot;,&quot;formeexponentielle&quot;,&quot;formequadratique&quot;,&quot;formetrigonometrique&quot;,&quot;formuleeuler&quot;,&quot;fraccont&quot;,&quot;fractioncontinue&quot;,&quot;fractiondivision&quot;,&quot;fractionsimplifier&quot;,&quot;fractionsomme&quot;,&quot;frequences&quot;,&quot;fullratsimp&quot;,&quot;gcd&quot;,&quot;gcdex&quot;,&quot;generateurs&quot;,&quot;gradient&quot;,&quot;hauteur&quot;,&quot;hermite&quot;,&quot;hessienne&quot;,&quot;hipow&quot;,&quot;hypotheses&quot;,&quot;id&quot;,&quot;ident&quot;,&quot;ifactors&quot;,&quot;image&quot;,&quot;imagpart&quot;,&quot;integrate&quot;,&quot;integrer&quot;,&quot;inter&quot;,&quot;intervalleconfiance&quot;,&quot;intprim&quot;,&quot;inversemodulo&quot;,&quot;inversibles&quot;,&quot;invert&quot;,&quot;ipp&quot;,&quot;isobarycentre&quot;,&quot;isqrt&quot;,&quot;ker&quot;,&quot;last&quot;,&quot;lcm&quot;,&quot;leibniz&quot;,&quot;length&quot;,&quot;lhs&quot;,&quot;lignepascal&quot;,&quot;lim&quot;,&quot;limit&quot;,&quot;limite&quot;,&quot;lineariser&quot;,&quot;linearite&quot;,&quot;linsolve&quot;,&quot;listedespositions&quot;,&quot;listeversensemble&quot;,&quot;listeversmatrice&quot;,&quot;listify&quot;,&quot;lmax&quot;,&quot;lmin&quot;,&quot;ln&quot;,&quot;log&quot;,&quot;loicombinaison&quot;,&quot;loiimage&quot;,&quot;loimaximum&quot;,&quot;loiminimum&quot;,&quot;loiserie&quot;,&quot;longueur&quot;,&quot;lopow&quot;,&quot;lsum&quot;,&quot;makelist&quot;,&quot;markov&quot;,&quot;matantisym&quot;,&quot;matpermutation&quot;,&quot;matrice&quot;,&quot;matriceAL&quot;,&quot;matriceendomorphisme&quot;,&quot;matricegram&quot;,&quot;matriceorthogonale&quot;,&quot;matricequadratique&quot;,&quot;matricesysteme&quot;,&quot;matrix&quot;,&quot;matrotation&quot;,&quot;matsym&quot;,&quot;mattransvection&quot;,&quot;max&quot;,&quot;mediatrice&quot;,&quot;melanger&quot;,&quot;milieu&quot;,&quot;min&quot;,&quot;mod&quot;,&quot;module&quot;,&quot;moivre&quot;,&quot;momentn&quot;,&quot;moyenne&quot;,&quot;mwnomf&quot;,&quot;natureintegrale&quot;,&quot;naturepointcritique&quot;,&quot;natureserie&quot;,&quot;naturesuite&quot;,&quot;naturetransformation&quot;,&quot;naturetriangle&quot;,&quot;next_prime&quot;,&quot;norme&quot;,&quot;noyau&quot;,&quot;num&quot;,&quot;numer&quot;,&quot;oplignes&quot;,&quot;oplignessysteme&quot;,&quot;ordonner&quot;,&quot;ordremodulo&quot;,&quot;orthocentre&quot;,&quot;orthogonal&quot;,&quot;orthonormaliser&quot;,&quot;oublier&quot;,&quot;padic&quot;,&quot;parallele&quot;,&quot;parametrique&quot;,&quot;parite&quot;,&quot;parmorceaux&quot;,&quot;partfrac&quot;,&quot;partieimaginaire&quot;,&quot;partiereelle&quot;,&quot;partitionparclasses&quot;,&quot;partitionscolonne&quot;,&quot;partitionsensemble&quot;,&quot;pente&quot;,&quot;permutlignes&quot;,&quot;permutlignesysteme&quot;,&quot;perpendiculaire&quot;,&quot;plan&quot;,&quot;planbissecteur&quot;,&quot;planmediateur&quot;,&quot;plantangent&quot;,&quot;pointinflexion&quot;,&quot;pointscritiques&quot;,&quot;pointsur&quot;,&quot;polarform&quot;,&quot;polcarac&quot;,&quot;polycaracteristique&quot;,&quot;polynome&quot;,&quot;polynomecoordonnees&quot;,&quot;polynomespropres&quot;,&quot;poser&quot;,&quot;powerset&quot;,&quot;premiers&quot;,&quot;prev_prime&quot;,&quot;primep&quot;,&quot;probabilitecontinue&quot;,&quot;probabilitediscrete&quot;,&quot;probasbinomiale&quot;,&quot;prodscal&quot;,&quot;product&quot;,&quot;produit&quot;,&quot;produitL&quot;,&quot;produitfactorielle&quot;,&quot;produitscalaire&quot;,&quot;produittermes&quot;,&quot;produitvectoriel&quot;,&quot;prodvect&quot;,&quot;projection&quot;,&quot;projeteorthogonal&quot;,&quot;puissancemodulo&quot;,&quot;quotient&quot;,&quot;quotienteucl&quot;,&quot;quotienteuclidien&quot;,&quot;racinescarrees&quot;,&quot;racinesnieme&quot;,&quot;radcan&quot;,&quot;random&quot;,&quot;rang&quot;,&quot;rank&quot;,&quot;ratexpand&quot;,&quot;ratsimp&quot;,&quot;rayoncercle&quot;,&quot;rayonsphere&quot;,&quot;realpart&quot;,&quot;rectform&quot;,&quot;recurrence&quot;,&quot;recurrentversexplicite&quot;,&quot;reductiongauss&quot;,&quot;reflexion&quot;,&quot;regrouperexp&quot;,&quot;regrouperln&quot;,&quot;remainder&quot;,&quot;repartition&quot;,&quot;resolutionLU&quot;,&quot;resoudre&quot;,&quot;resoudreR&quot;,&quot;resoudremodulo&quot;,&quot;resoudresysteme&quot;,&quot;rest&quot;,&quot;resteeucl&quot;,&quot;resteeuclidien&quot;,&quot;restriction&quot;,&quot;reverse&quot;,&quot;rhs&quot;,&quot;rotation&quot;,&quot;round&quot;,&quot;serieentiere&quot;,&quot;set_partitions&quot;,&quot;setify&quot;,&quot;signe&quot;,&quot;signum&quot;,&quot;similitude&quot;,&quot;simplifier&quot;,&quot;sin&quot;,&quot;solve&quot;,&quot;sommeL&quot;,&quot;sommerecurrente&quot;,&quot;sommetermes&quot;,&quot;sort&quot;,&quot;sousechantillon&quot;,&quot;sousensemble&quot;,&quot;sousespacepropre&quot;,&quot;souslisteconditionnelle&quot;,&quot;sphere&quot;,&quot;sqrt&quot;,&quot;stirling&quot;,&quot;stirling2&quot;,&quot;subst&quot;,&quot;substituer&quot;,&quot;suiteintegrale&quot;,&quot;suiterec&quot;,&quot;sum&quot;,&quot;symcent&quot;,&quot;symetriecentrale&quot;,&quot;symetrieorthogonale&quot;,&quot;symorth&quot;,&quot;symortho&quot;,&quot;tableaddition&quot;,&quot;tableau&quot;,&quot;tableaudesignes&quot;,&quot;tableaudevariationsa&quot;,&quot;tableaudevariationsb&quot;,&quot;tableauprobabilite&quot;,&quot;tableaureciproque&quot;,&quot;tableaureciproquea&quot;,&quot;tableaureciproqueb&quot;,&quot;tablemultiplication&quot;,&quot;tablepuissances&quot;,&quot;tan&quot;,&quot;tangente&quot;,&quot;taylor&quot;,&quot;taylorlagrange&quot;,&quot;taylorordre2&quot;,&quot;tchebychev&quot;,&quot;termes&quot;,&quot;testalignement&quot;,&quot;testcolinearite&quot;,&quot;testconcourance&quot;,&quot;testcoplanarite&quot;,&quot;testdroites&quot;,&quot;testliberte&quot;,&quot;testproduitscalaire&quot;,&quot;tirage&quot;,&quot;totient&quot;,&quot;translation&quot;,&quot;transpose&quot;,&quot;trc&quot;,&quot;trianglepascal&quot;,&quot;trigexpand&quot;,&quot;trigreduce&quot;,&quot;trigsimp&quot;,&quot;truncate&quot;,&quot;union&quot;,&quot;unir&quot;,&quot;userliste&quot;,&quot;valapproch&quot;,&quot;valeurapprochee&quot;,&quot;valeursintermediaires&quot;,&quot;valeurspropres&quot;,&quot;valpropres&quot;,&quot;valuation&quot;,&quot;variance&quot;,&quot;varianceX&quot;,&quot;vaun&quot;,&quot;vecteur&quot;,&quot;vecteurdirecteur&quot;,&quot;vecteurnormal&quot;,&quot;vecteursimple&quot;,&quot;verifier&quot;,&quot;volumepolyedre&quot;,&quot;vptetras&quot;,&quot;zeromatrix&quot;]">
+<div id="py-exercice" hidden></div>
+<div class="py-barre">
+  <button type="button" id="py-executer" class="principal" title="Exécuter le programme (Ctrl+Entrée)">▶ Exécuter</button>
+  <button type="button" id="py-verifier" class="principal verifier" hidden title="Tester le script sur plusieurs valeurs et comparer avec le corrigé">✔ Vérifier</button>
+  <button type="button" id="py-recommencer" hidden title="Revenir au script de l'énoncé">Recommencer</button>
+  <button type="button" id="py-arreter" class="arret" disabled title="Arrêter un programme trop long (boucle sans fin)">■ Arrêter</button>
+  <select id="py-exemples" aria-label="Exemples de programmes"><option value="">Exemples…</option><option value="py-ex0">Seuil d'une suite (boucle while)</option><option value="py-ex1">Termes d'une suite (liste)</option><option value="py-ex2">Somme des termes</option><option value="py-ex3">Simulation (module random)</option><option value="py-ex4">Dichotomie</option><option value="py-ex5">Liste et moyenne</option><option value="py-ex6">Méthode de Monte-Carlo</option><option value="py-ex7">Saisie au clavier (input)</option></select>
+  <span class="espace"></span>
+  <button type="button" id="py-copier" title="Copier le programme">Copier le programme</button>
+  <button type="button" id="py-copier-sortie" title="Copier la sortie">Copier la sortie</button>
+  <button type="button" id="py-vers-calc" title="Traduire ce programme dans le langage de la calculatrice et l'ouvrir dans la calculatrice">Traduire pour la calculatrice</button>
+  <button type="button" id="py-lien" title="Copier un lien qui ouvre cette page avec ce programme">Lien</button>
+  <button type="button" id="py-effacer" title="Effacer la sortie">Effacer la sortie</button>
+</div>
+<div class="py-editeur"><pre id="py-numeros" aria-hidden="true">1</pre><textarea id="py-code" aria-label="Programme Python" spellcheck="false" autocomplete="off" autocapitalize="off">def seuil(s):
+    n = 0
+    u = 20
+    while u &gt; s:
+        u = 0.9 * u + 1
+        n = n + 1
+    return n
+
+print(seuil(15))</textarea></div>
+<pre id="py-sortie" aria-label="Sortie du programme" aria-live="polite"></pre>
+<div class="py-console"><span>&gt;&gt;&gt;</span><input id="py-console" aria-label="Console Python" placeholder="Console : une expression ou une instruction, par exemple seuil(18)" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<div id="py-etat" class="message" role="status" aria-live="polite">Chargement de Python…</div>
+</div>
+<p class="py-aide">Python complet (version 3.14), avec les modules de la bibliothèque standard : <code>math</code>, <code>random</code>, <code>statistics</code>, <code>fractions</code>…, et <code>numpy</code> (<code>import numpy as np</code>, <code>numpy.random</code> : chargé à la première importation, en quelques secondes).
+Tab décale les lignes sélectionnées vers la droite, Maj+Tab vers la gauche ; Entrée garde le décalage (et l'augmente après « : »).
+Un programme trop long s'interrompt avec <b>Arrêter</b>. Pour <code>input()</code>, la réponse se tape dans la sortie ; le programme reprend alors depuis le début.
+<b>Traduire pour la calculatrice</b> écrit le programme dans le langage de programmation de la calculatrice (le même que dans Word) et l'ouvre dans la calculatrice ; dans la calculatrice, le bouton <b>Traduire en Python</b> d'un programme fait l'inverse.
+Le programme est gardé dans le navigateur d'une visite à l'autre. Les graphiques (matplotlib) ne sont pas encore disponibles.
+Python fonctionne ici grâce à <a href="https://pyodide.org">Pyodide</a> (licence MPL 2.0), version de CPython (licence PSF) pour navigateur.</p>
+<script type="text/plain" id="py-ex0">
+def seuil(s):
+    n = 0
+    u = 20
+    while u > s:
+        u = 0.9 * u + 1
+        n = n + 1
+    return n
+
+print(seuil(15))</script>
+<script type="text/plain" id="py-ex1">
+def termes(N):
+    u = 2
+    L = [u]
+    for k in range(1, N + 1):
+        u = 3 * u - 1
+        L.append(u)
+    return L
+
+print(termes(6))</script>
+<script type="text/plain" id="py-ex2">
+def somme(n):
+    S = 0
+    for k in range(1, n + 1):
+        S = S + 1 / k**2
+    return S
+
+for n in [10, 100, 1000]:
+    print(n, somme(n))</script>
+<script type="text/plain" id="py-ex3">
+from random import random
+
+def experience(n, p):
+    """nombre de succès sur n essais de probabilité p"""
+    X = 0
+    for k in range(n):
+        if random() < p:
+            X = X + 1
+    return X
+
+def frequence(N, n, p, a):
+    """fréquence de X >= a sur N répétitions"""
+    c = 0
+    for i in range(N):
+        if experience(n, p) >= a:
+            c = c + 1
+    return c / N
+
+print(frequence(10000, 20, 0.3, 8))</script>
+<script type="text/plain" id="py-ex4">
+from math import exp
+
+def f(x):
+    return exp(x) - 3 * x
+
+def dichotomie(a, b, e):
+    while b - a > e:
+        m = (a + b) / 2
+        if f(a) * f(m) <= 0:
+            b = m
+        else:
+            a = m
+    return a, b
+
+print(dichotomie(0, 1, 0.001))</script>
+<script type="text/plain" id="py-ex5">
+notes = [12, 8.5, 15, 10, 17, 9]
+
+def moyenne(L):
+    s = 0
+    for x in L:
+        s = s + x
+    return s / len(L)
+
+def au_dessus(L, m):
+    return [x for x in L if x > m]
+
+m = moyenne(notes)
+print("moyenne :", m)
+print("au-dessus :", au_dessus(notes, m))</script>
+<script type="text/plain" id="py-ex6">
+from random import random
+
+def estimation(n):
+    c = 0
+    for k in range(n):
+        x, y = random(), random()
+        if x**2 + y**2 <= 1:
+            c = c + 1
+    return 4 * c / n
+
+print(estimation(100000))</script>
+<script type="text/plain" id="py-ex7">
+n = int(input("Nombre de termes : "))
+u = 1
+for k in range(n):
+    print("u(" + str(k) + ") =", u)
+    u = 2 * u + 1</script>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<script src="moteur/python-page.js?v=49adb266e1"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js?v=d3a596d460').catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- MathWord tracer-geogebra v3 -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure GeoGebra - MathWord</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", Arial, sans-serif; background: #fff; }
+  #barre { min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 6px 12px;
+           border-bottom: 1px solid #d0d7de; background: #f6f8fa; box-sizing: border-box; }
+  button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+           border: 1px solid #afb8c1; background: #fff; }
+  button.principal { background: #1f6feb; border-color: #1f6feb; color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  #message { font-size: 13px; color: #57606a; flex: 1; min-width: 200px; }
+  #message.ok { color: #1a7f37; } #message.erreur { color: #cf222e; }
+  #credit { font-size: 12px; color: #57606a; }
+  #credit a { color: inherit; }
+  #ggb { position: absolute; left: 0; right: 0; bottom: 0; }
+</style>
+</head>
+<body>
+<div id="barre">
+  <button id="copier" class="principal" disabled title="Copie l&#39;image avec un lien vers la figure interactive ; dans Word : Ctrl+V, puis Ctrl+clic sur l&#39;image pour rouvrir la figure">Copier pour Word</button>
+  <button id="lien" disabled title="Copie seulement l&#39;adresse de la figure interactive (pour un courriel, un ENT...)">Copier le lien</button>
+  <button id="enregistrer" disabled title="Enregistre l&#39;image de la figure (PNG) dans le dossier T&eacute;l&eacute;chargements">Enregistrer l'image</button>
+  <span id="message">Chargement de GeoGebra&hellip;</span>
+  <span id="credit">Made with <a href="https://www.geogebra.org" target="_blank" rel="noopener">GeoGebra&reg;</a> &middot; <a href="https://mathword.fr/" target="_blank" rel="noopener">mathword.fr</a></span>
+</div>
+<div id="ggb"></div>
+<script>
+/* Figure GeoGebra de MathWord (bouton Tracer de l'onglet Macros Maxima, et figures interactives de mathword.fr).
+   Parametres : app = graphing ou 3d ;
+                cmd = commandes GeoGebra separees par ; (ou z = les memes, compressees, dans les liens) ;
+                ggb = dossier geogebra-math-apps de WordMat (file://...), sinon GeoGebra est charge depuis geogebra.org.
+   \u00ab Copier pour Word \u00bb copie l'image avec un lien vers cette page sur mathword.fr : dans Word,
+   Ctrl+clic sur l'image rouvre la figure interactive (GeoGebra : usage non commercial libre, geogebra.org/license). */
+var ADRESSE_EN_LIGNE = "https://mathword.fr/aide/geogebra/tracer.html";
+var p = new URLSearchParams(location.search);
+var dossier = p.get("ggb") || "";
+if (dossier && dossier.slice(-1) != "/") dossier += "/";
+var appli = p.get("app") == "3d" ? "3d" : "graphing";
+var commandes = [];
+var api = null, dejaTrace = false, adresse = "", etatInitial = "";
+
+function message(texte, classe) {
+  var m = document.getElementById("message");
+  m.textContent = texte; m.className = classe || "";
+}
+
+/* ---- commandes <-> parametre z (deflate + base64 url) ---- */
+function versBase64Url(octets) {
+  var s = ""; for (var i = 0; i < octets.length; i++) s += String.fromCharCode(octets[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function depuisBase64Url(t) {
+  t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "=";
+  var s = atob(t), o = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
+  return o;
+}
+function transformer(octets, flux) {
+  return new Response(new Blob([octets]).stream().pipeThrough(flux)).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+}
+function compresser(texte) {
+  if (!window.CompressionStream) return Promise.resolve(null);
+  return transformer(new TextEncoder().encode(texte), new CompressionStream("deflate-raw")).then(versBase64Url, function () { return null; });
+}
+function decompresser(z) {
+  return transformer(depuisBase64Url(z), new DecompressionStream("deflate-raw")).then(function (o) { return new TextDecoder().decode(o); });
+}
+function lireCommandes() {
+  var z = p.get("z");
+  if (z && window.DecompressionStream) return decompresser(z).catch(function () { return p.get("cmd") || ""; });
+  return Promise.resolve(p.get("cmd") || "");
+}
+/* etat actuel de la figure (noms, couleurs, styles, deplacements, cadrage) : la construction et la vue
+   du fichier GeoGebra, precedees de \u00ab X: \u00bb ; sans GeoGebra, les commandes de depart */
+function etatFigure() {
+  if (!api) return commandes.join(";");
+  var x = "";
+  try { x = api.getXML(); } catch (e) {}
+  var c = x.match(/<construction[\s\S]*<\/construction>/);
+  if (!c) return commandes.join(";");
+  var vues = x.match(/<euclidianView>[\s\S]*?<\/euclidianView>|<euclidianView3D>[\s\S]*?<\/euclidianView3D>/g) || [];
+  return "X:" + c[0] + vues.join("");
+}
+/* adresse de la figure interactive sur mathword.fr, dans son etat actuel */
+function preparerAdresse() {
+  var texte = etatFigure();
+  return compresser(texte).then(function (z) {
+    adresse = ADRESSE_EN_LIGNE + "?app=" + appli + (z ? "&z=" + z : "&cmd=" + encodeURIComponent(texte));
+    return adresse;
+  });
+}
+/* figure enregistree (\u00ab X: \u00bb) : construction et vues remplacees dans le fichier de l'appli */
+function restaurer(etat) {
+  var x = api.getXML(), c = etat.match(/<construction[\s\S]*<\/construction>/);
+  if (!c) return false;
+  x = x.replace(/<construction[\s\S]*<\/construction>/, function () { return c[0]; });
+  (etat.match(/<euclidianView>[\s\S]*?<\/euclidianView>|<euclidianView3D>[\s\S]*?<\/euclidianView3D>/g) || []).forEach(function (v) {
+    var ouvre = v.slice(0, v.indexOf(">") + 1), ferme = "</" + ouvre.slice(1);
+    var i = x.indexOf(ouvre), j = i < 0 ? -1 : x.indexOf(ferme, i);
+    if (j >= 0) x = x.slice(0, i) + v + x.slice(j + ferme.length);
+  });
+  api.setXML(x);
+  return true;
+}
+
+/* ---- image ---- */
+function image(rappel) {
+  /* echelle 2 : image nette une fois collee dans Word (elle y est affichee a la moitie de sa taille) */
+  var b64 = "", echelle = 2;
+  try { b64 = api.getPNGBase64(2, false, 300); } catch (e) {}
+  if (!b64) { echelle = 1; try { b64 = api.getPNGBase64(1, false); } catch (e) {} }
+  if (!b64) { message("GeoGebra n'a pas fourni d'image de cette figure.", "erreur"); return; }
+  var octets = atob(b64), t = new Uint8Array(octets.length);
+  for (var i = 0; i < octets.length; i++) t[i] = octets.charCodeAt(i);
+  /* dimensions lues dans l'en-tete PNG */
+  var largeur = (t[16] << 24 | t[17] << 16 | t[18] << 8 | t[19]) / echelle;
+  var hauteur = (t[20] << 24 | t[21] << 16 | t[22] << 8 | t[23]) / echelle;
+  if (largeur > 600) { hauteur = hauteur * 600 / largeur; largeur = 600; }
+  rappel(new Blob([t], { type: "image/png" }), b64, Math.round(largeur), Math.round(hauteur));
+}
+
+function enregistrer() {
+  image(function (blob) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "figure-geogebra.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    message("Image enregistr\u00e9e dans T\u00e9l\u00e9chargements (figure-geogebra.png) : dans Word, Insertion > Images.", "ok");
+  });
+}
+
+function echapper(s) { return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+function copier() {
+  image(function (blob, b64, l, h) {
+    if (!(navigator.clipboard && window.ClipboardItem)) { enregistrer(); return; }
+    /* Word colle la version HTML : l'image, avec un lien vers la figure interactive dans son etat actuel */
+    var html = preparerAdresse().then(function (a) {
+      return new Blob(['<a href="' + echapper(a) + '"><img src="data:image/png;base64,' + b64 + '" width="' + l + '" height="' + h +
+               '" alt="Figure GeoGebra interactive : ' + echapper(a) + '"></a>'], { type: "text/html" });
+    });
+    var elements = {
+      "text/html": html,
+      "image/png": blob
+    };
+    navigator.clipboard.write([new ClipboardItem(elements)]).then(function () {
+      message("Copi\u00e9 : dans Word, Ctrl+V. Ensuite, Ctrl+clic sur l'image rouvre la figure interactive.", "ok");
+    }, function () {
+      /* certains navigateurs refusent le HTML : image seule */
+      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(function () {
+        message("Image copi\u00e9e (sans lien) : dans Word, Ctrl+V. Le bouton \u00ab Copier le lien \u00bb donne l'adresse de la figure.", "ok");
+      }, function () {
+        message("Le navigateur refuse de copier l'image : elle est enregistr\u00e9e \u00e0 la place.", "erreur");
+        enregistrer();
+      });
+    });
+  });
+}
+
+function copierLien() {
+  var fini = function () { message("Lien copi\u00e9 : il ouvre la figure interactive sur mathword.fr, dans son \u00e9tat actuel.", "ok"); };
+  preparerAdresse().then(function (a) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a).then(fini, function () { prompt("Adresse de la figure :", a); });
+    else prompt("Adresse de la figure :", a);
+  });
+}
+
+/* ---- GeoGebra ---- */
+function demarrer(codebase) {
+  var zone = document.getElementById("ggb");
+  zone.style.top = document.getElementById("barre").offsetHeight + "px";
+  var parametres = {
+    /* GeoGebra Classique : toutes les commandes (Polygon, Segment, CircularSector, ZoomIn...) */
+    appName: "classic", perspective: appli == "3d" ? "AT" : "AG", language: "fr",
+    width: zone.clientWidth, height: zone.clientHeight,
+    showToolBar: true, showAlgebraInput: true, showMenuBar: true,
+    showZoomButtons: true, enableShiftDragZoom: true, showResetIcon: false,
+    showKeyboardOnFocus: false, keyboardType: "noKeyboard",
+    allowUpscale: true, scaleContainerClass: "",
+    appletOnLoad: function (a) {
+      /* appele parfois deux fois (changement de perspective) : les commandes ne sont envoyees qu'une fois */
+      api = a;
+      if (dejaTrace) return;
+      dejaTrace = true;
+      var erreurs = 0;
+      try { api.setErrorDialogsActive(false); } catch (e) {}
+      /* figure enregistree dans un lien : rouverte telle quelle */
+      if (etatInitial && restaurer(etatInitial)) commandes = [];
+      /* les commandes de script (SetColor, ZoomIn...) ne creent pas d'objet : evalCommand rend faux meme si elles ont agi */
+      var script = /^(SetColor|ZoomIn|ZoomOut|ShowLabel|SetFilling|SetCaption|SetLineThickness|SetVisibleInView|SetPointSize|SetAxesRatio|ShowAxes|ShowGrid|CenterView|SetPerspective)\(/;
+      commandes.forEach(function (c) { var ok = false; try { ok = api.evalCommand(c); } catch (e) {} if (!ok && !script.test(c)) { erreurs++; console.log("MathWord : commande refusee : " + c); } });
+      ["copier", "lien", "enregistrer"].forEach(function (b) { document.getElementById(b).disabled = false; });
+      preparerAdresse();
+      message(erreurs ? erreurs + " commande(s) non comprise(s) par GeoGebra." : "Figure pr\u00eate.", erreurs ? "erreur" : "");
+    }
+  };
+  var applet = new GGBApplet(parametres, true);
+  if (codebase) applet.setHTML5Codebase(codebase);
+  applet.inject("ggb");
+}
+
+function chargerScript(src, ok, echec) {
+  var s = document.createElement("script");
+  s.src = src; s.onload = ok; s.onerror = echec;
+  document.head.appendChild(s);
+}
+
+function charger() {
+  lireCommandes().then(function (texte) {
+    if (texte.slice(0, 2) == "X:") etatInitial = texte.slice(2);
+    else commandes = texte.split(";").filter(function (c) { return c.trim() != ""; });
+  }).then(function () {
+    var enLigne = function () {
+      chargerScript("https://www.geogebra.org/apps/deployggb.js", function () { demarrer(null); },
+        function () { message("GeoGebra n'a pas pu \u00eatre charg\u00e9 : v\u00e9rifiez la connexion \u00e0 Internet.", "erreur"); });
+    };
+    /* GeoGebra installe avec WordMat s'il est indique, sinon celui de geogebra.org */
+    if (dossier) chargerScript(dossier + "GeoGebra/deployggb.js", function () { demarrer(dossier + "GeoGebra/HTML5/5.0/web3d/"); }, enLigne);
+    else enLigne();
+  });
+}
+document.getElementById("copier").onclick = copier;
+document.getElementById("lien").onclick = copierLien;
+document.getElementById("enregistrer").onclick = enregistrer;
+window.addEventListener("load", charger);
+</script>
+</body>
+</html>

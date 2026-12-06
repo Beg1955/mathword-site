@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — extremums sous contrainte</title>
+<meta name="description" content="Animation interactive : un randonneur sur un sentier tracé sur une carte à lignes de niveau. Le point le plus haut du sentier est atteint quand le gradient est orthogonal au vecteur tangent.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #6c4bb4;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2; --grille: #edf0f5; --axe: #8a93a3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 180px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { position: relative; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; }
+.formules { font: .92rem Consolas, "Cascadia Mono", ui-monospace, monospace; color: var(--doux); margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.explication.plat { border-left-color: var(--vert); }
+.bilan { color: var(--doux); font-size: .92rem; margin: 0 0 10px; }
+.mesures { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.c-gf { color: var(--rouge); } .c-tan { color: var(--vert); } .c-gg { color: var(--violet); } .c-niv { color: var(--orange); } .c-sen { color: var(--bleu); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+select { width: 100%; font: .95rem system-ui, sans-serif; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; white-space: nowrap; }
+.boutons button.second { background: #fff; color: var(--bleu); }
+.critiques { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: .85rem; color: var(--doux); }
+.critiques button { font: .9rem system-ui, sans-serif; padding: .3rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--vert); background: #fff; color: var(--vert); }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Extremums sous contrainte : le randonneur et son sentier</h1>
+  <p class="sous-titre">f est l'altitude d'une montagne, la contrainte est un sentier tracé sur la carte : où est le point le plus haut du sentier ?</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Marcher sur le sentier<span>pente ressentie ∇f·M′(t)</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. La ligne de niveau de M<span>la couper ou la longer</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Lagrange<span>∇f = λ∇g</span></button>
+  </div>
+
+  <div class="formules" id="formules"></div>
+  <div class="scene"><canvas id="toile" width="940" height="560" aria-label="Carte à lignes de niveau avec le sentier, le randonneur, le gradient et le vecteur tangent ; à droite, l'altitude le long du sentier"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+  <p class="bilan" id="bilan"></p>
+
+  <div class="commandes">
+    <div>
+      <label for="cas">Situation</label>
+      <select id="cas">
+        <option value="1">xy sur le cercle x² + y² = 1</option>
+        <option value="2">x² + y² sur la droite x + y = 1</option>
+        <option value="3">x + 2y sur le cercle x² + y² = 5</option>
+        <option value="4">x + y sur la courbe x³ = y² (une pointe)</option>
+        <option value="5">x·e^(x(y²+z²+1)) sur la droite x = 1, y + z = 0</option>
+      </select>
+    </div>
+    <div>
+      <label for="curseurT">t = <span id="valT"></span></label>
+      <input type="range" id="curseurT" min="0" max="6.283" step="0.001" value="0.4">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+  <div class="critiques" id="critiques"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var R5 = Math.sqrt(5), A2 = Math.atan(2);
+  var CAS = {
+    1: { f: function (x, y) { return x * y; }, gf: function (x, y) { return [y, x]; }, gg: function (x, y) { return [2 * x, 2 * y]; },
+         M: function (t) { return [Math.cos(t), Math.sin(t)]; }, dM: function (t) { return [-Math.sin(t), Math.cos(t)]; },
+         t0: 0, t1: 2 * Math.PI, tdep: 0.3, vue: [-1.8, 1.8, -1.8, 1.8], niveaux: [-0.75, -0.5, -0.25, 0.25, 0.5, 0.75],
+         formules: ["f(x,y) = xy", "g(x,y) = x² + y² − 1", "M(t) = (cos t ; sin t)", "M′(t) = (−sin t ; cos t)", "∇f = (y ; x)", "∇g = (2x ; 2y)"],
+         crit: [[Math.PI / 4, "π/4"], [3 * Math.PI / 4, "3π/4"], [5 * Math.PI / 4, "5π/4"], [7 * Math.PI / 4, "7π/4"]],
+         bilan: "Bilan : le cercle est fermé et borné, donc f y atteint un maximum et un minimum, et ils sont parmi les candidats. Maximum 1/2 en t = π/4 et 5π/4, minimum −1/2 en t = 3π/4 et 7π/4 (λ = ±1/2)." },
+    2: { f: function (x, y) { return x * x + y * y; }, gf: function (x, y) { return [2 * x, 2 * y]; }, gg: function () { return [1, 1]; },
+         M: function (t) { return [t, 1 - t]; }, dM: function () { return [1, -1]; },
+         t0: -1.4, t1: 2.4, tdep: -0.5, vue: [-1.5, 2.5, -1.5, 2.5], niveaux: [0.125, 0.5, 1, 2, 3, 4.5],
+         formules: ["f(x,y) = x² + y²", "g(x,y) = x + y − 1", "M(t) = (t ; 1 − t)", "M′(t) = (1 ; −1)", "∇f = (2x ; 2y)", "∇g = (1 ; 1)"],
+         crit: [[0.5, "1/2"]],
+         bilan: "Bilan : la droite n'est pas bornée. Un seul candidat, t = 1/2, point (1/2 ; 1/2) où f vaut 1/2 (λ = 1). C'est le minimum, car f(M(t)) = 2t² − 2t + 1 tend vers +∞ aux deux bouts ; il n'y a pas de maximum." },
+    3: { f: function (x, y) { return x + 2 * y; }, gf: function () { return [1, 2]; }, gg: function (x, y) { return [2 * x, 2 * y]; },
+         M: function (t) { return [R5 * Math.cos(t), R5 * Math.sin(t)]; }, dM: function (t) { return [-R5 * Math.sin(t), R5 * Math.cos(t)]; },
+         t0: 0, t1: 2 * Math.PI, tdep: 2.6, vue: [-3.2, 3.2, -3.2, 3.2], niveaux: [-7.5, -5, -2.5, 0, 2.5, 5, 7.5],
+         formules: ["f(x,y) = x + 2y", "g(x,y) = x² + y² − 5", "M(t) = (√5 cos t ; √5 sin t)", "M′(t) = (−√5 sin t ; √5 cos t)", "∇f = (1 ; 2)", "∇g = (2x ; 2y)"],
+         crit: [[A2, "arctan 2"], [A2 + Math.PI, "arctan 2 + π"]],
+         bilan: "Bilan : ici la montagne est un plan incliné, ses lignes de niveau sont des droites. Le cercle est fermé et borné : maximum 5 en (1 ; 2) avec λ = 1/2, minimum −5 en (−1 ; −2) avec λ = −1/2." },
+    4: { f: function (x, y) { return x + y; }, gf: function () { return [1, 1]; }, gg: function (x, y) { return [3 * x * x, -2 * y]; },
+         M: function (t) { return [t * t, t * t * t]; }, dM: function (t) { return [2 * t, 3 * t * t]; },
+         t0: -1.35, t1: 1.1, tdep: -1.3, vue: [-1, 3, -2.6, 1.4], niveaux: [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2],
+         formules: ["f(x,y) = x + y", "g(x,y) = x³ − y²", "M(t) = (t² ; t³)", "M′(t) = (2t ; 3t²)", "∇f = (1 ; 1)", "∇g = (3x² ; −2y)"],
+         crit: [[-2 / 3, "−2/3"], [0, "0 (la pointe)"]],
+         bilan: "Bilan : deux candidats. En t = −2/3, point (4/9 ; −8/27), f vaut 4/27 : maximum local, avec λ = 27/16. En t = 0, la pointe (0 ; 0) : M′(0) = 0 et ∇g = 0, la méthode de Lagrange ne la voit pas, et pourtant f y a un minimum local. La courbe n'est pas bornée : ni maximum ni minimum global." },
+    5: { f: function (y, z) { return Math.exp(y * y + z * z + 1); }, gf: function (y, z) { var e = Math.exp(y * y + z * z + 1); return [2 * y * e, 2 * z * e]; }, gg: function () { return [1, 1]; },
+         M: function (t) { return [t, -t]; }, dM: function () { return [1, -1]; },
+         t0: -1.3, t1: 1.3, tdep: -1.1, vue: [-2.2, 2.2, -2.2, 2.2], axes: ["y", "z"], nomG: "∇g₂", nomF: "∇f",
+         niveaux: [0.4, 0.8, 1.2, 1.6, 2, 2.4].map(function (r) { return Math.exp(1 + r * r); }),
+         formules: ["f(x,y,z) = x·e^(x(y²+z²+1))", "contraintes : x = 1 et y + z = 0", "carte : le plan x = 1, où f(1,y,z) = e^(y²+z²+1)", "M(t) = (1 ; t ; −t)", "M′(t) = (0 ; 1 ; −1)", "∇f dans le plan = (2y ; 2z)·e^(y²+z²+1)", "∇g₂ = ∇(y + z) = (1 ; 1)"],
+         crit: [[0, "0"]],
+         bilan: "Bilan : la carte est le plan x = 1, où f vaut e^(y²+z²+1) (lignes de niveau : des cercles), et le sentier est la droite y + z = 0 de ce plan. Remplacer toutes les contraintes donne φ(t) = f(1, t, −t) = e^(2t²+1) : minimum e en t = 0, au point (1 ; 0 ; 0), pas de maximum. Ce point est le minimum de f sur tout le plan : ∇f y est nul dans le plan, donc λ₂ = 0, la contrainte y + z = 0 ne sert à rien. Dans l'espace, ∇f(1,0,0) = (2e ; 0 ; 0) est normal au plan x = 1 : c'est λ₁ = 2e." }
+  };
+
+  var toile = document.getElementById("toile"), ctx = toile.getContext("2d");
+  var el = function (id) { return document.getElementById(id); };
+  var etat = { cas: CAS[1], num: 1, t: 0.3, etape: 1, lecture: false, segNiv: [], prof: null };
+
+  // ---------- Outils ----------
+  function fmt(v, n) {
+    if (!isFinite(v)) return "—";
+    var s = v.toFixed(n === undefined ? 3 : n);
+    if (/^-0[.,]?0*$/.test(s)) s = s.slice(1);
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function scal(u, v) { return u[0] * v[0] + u[1] * v[1]; }
+  function norme(u) { return Math.sqrt(scal(u, u)); }
+  function det(u, v) { return u[0] * v[1] - u[1] * v[0]; }
+
+  // carte : carré 560 × 560 à gauche ; profil à droite
+  var CARTE = 560, P = { x0: 610, x1: 925, y0: 70, y1: 330 };
+  function MX(x) { var v = etat.cas.vue; return (x - v[0]) / (v[1] - v[0]) * CARTE; }
+  function MY(y) { var v = etat.cas.vue; return CARTE - (y - v[2]) / (v[3] - v[2]) * CARTE; }
+
+  // lignes de niveau par carrés marchants : liste de segments [x1,y1,x2,y2] en pixels
+  function lignesNiveau(c) {
+    var v = etat.cas.vue, F = etat.cas.f, N = 140, dx = (v[1] - v[0]) / N, dy = (v[3] - v[2]) / N, i, j, val = [];
+    for (i = 0; i <= N; i++) { val[i] = []; for (j = 0; j <= N; j++) val[i][j] = F(v[0] + i * dx, v[2] + j * dy) - c; }
+    var segs = [];
+    for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+      var x0 = v[0] + i * dx, y0 = v[2] + j * dy;
+      var a = val[i][j], b = val[i + 1][j], d = val[i + 1][j + 1], e = val[i][j + 1], pts = [];
+      if ((a < 0) !== (b < 0)) pts.push([x0 + dx * a / (a - b), y0]);
+      if ((b < 0) !== (d < 0)) pts.push([x0 + dx, y0 + dy * b / (b - d)]);
+      if ((e < 0) !== (d < 0)) pts.push([x0 + dx * e / (e - d), y0 + dy]);
+      if ((a < 0) !== (e < 0)) pts.push([x0, y0 + dy * a / (a - e)]);
+      for (var k = 0; k + 1 < pts.length; k += 2) segs.push([MX(pts[k][0]), MY(pts[k][1]), MX(pts[k + 1][0]), MY(pts[k + 1][1])]);
+    }
+    return segs;
+  }
+  function tracerSegs(segs, couleur, largeur, tirets) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.setLineDash(tirets || []);
+    ctx.beginPath();
+    segs.forEach(function (s) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); });
+    ctx.stroke(); ctx.restore();
+  }
+  function fleche(x, y, u, longueur, couleur, nom, cote) {
+    var n = norme(u); if (!(n > 1e-9)) return;
+    var ex = u[0] / n, ey = -u[1] / n, x2 = x + ex * longueur, y2 = y + ey * longueur;
+    var lx = cote ? -ey * 18 * cote : 0, ly = cote ? ex * 18 * cote : 0;
+    ctx.save(); ctx.strokeStyle = couleur; ctx.fillStyle = couleur; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2 - ex * 8, y2 - ey * 8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ex * 13 - ey * 6, y2 - ey * 13 + ex * 6); ctx.lineTo(x2 - ex * 13 + ey * 6, y2 - ey * 13 - ex * 6); ctx.closePath(); ctx.fill();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, x2 + ex * 8 - (ex < 0 ? 22 : 0) + lx, y2 + ey * 10 + 5 + ly); }
+    ctx.restore();
+  }
+  function point(px, py, couleur, nom) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, px + 10, py + 18); }
+  }
+
+  // ---------- Préparation d'une situation ----------
+  function preparer() {
+    var c = etat.cas;
+    etat.segNiv = c.niveaux.map(function (n) { return lignesNiveau(n); });
+    var tmin = Infinity, tmax = -Infinity, pts = [];
+    for (var i = 0; i <= 400; i++) {
+      var t = c.t0 + (c.t1 - c.t0) * i / 400, m = c.M(t), v = c.f(m[0], m[1]);
+      pts.push([t, v]); tmin = Math.min(tmin, v); tmax = Math.max(tmax, v);
+    }
+    var marge = (tmax - tmin) * 0.12 || 1;
+    etat.prof = { pts: pts, ymin: tmin - marge, ymax: tmax + marge };
+    var cur = el("curseurT"); cur.min = c.t0; cur.max = c.t1;
+    el("formules").innerHTML = c.formules.map(function (s) { return "<span>" + s + "</span>"; }).join("");
+    el("bilan").textContent = c.bilan;
+    el("critiques").innerHTML = "Aller au candidat : " + c.crit.map(function (k, i) { return '<button type="button" data-i="' + i + '">t = ' + k[1] + "</button>"; }).join(" ");
+    Array.prototype.forEach.call(el("critiques").querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { lire(false); etat.t = c.crit[+b.dataset.i][0]; el("curseurT").value = etat.t; dessiner(); });
+    });
+  }
+  function PXt(t) { var c = etat.cas; return P.x0 + (t - c.t0) / (c.t1 - c.t0) * (P.x1 - P.x0); }
+  function PYv(v) { var p = etat.prof; return P.y1 - (v - p.ymin) / (p.ymax - p.ymin) * (P.y1 - P.y0); }
+
+  // ---------- Dessin ----------
+  function dessiner() {
+    var c = etat.cas, t = etat.t, W = toile.width, H = toile.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+
+    // carte : quadrillage, axes, lignes de niveau
+    var v = c.vue, k;
+    ctx.strokeStyle = "#edf0f5"; ctx.lineWidth = 1;
+    for (k = Math.ceil(v[0]); k <= v[1]; k++) { ctx.beginPath(); ctx.moveTo(MX(k), 0); ctx.lineTo(MX(k), CARTE); ctx.stroke(); }
+    for (k = Math.ceil(v[2]); k <= v[3]; k++) { ctx.beginPath(); ctx.moveTo(0, MY(k)); ctx.lineTo(CARTE, MY(k)); ctx.stroke(); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, MY(0)); ctx.lineTo(CARTE, MY(0)); ctx.moveTo(MX(0), 0); ctx.lineTo(MX(0), CARTE); ctx.stroke();
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    for (k = Math.ceil(v[0]); k <= v[1]; k++) if (k) ctx.fillText(k, MX(k) + 3, MY(0) + 14);
+    for (k = Math.ceil(v[2]); k <= v[3]; k++) if (k) ctx.fillText(k, MX(0) + 4, MY(k) - 3);
+    var ax = c.axes || ["x", "y"]; ctx.font = "italic 15px system-ui, sans-serif"; ctx.fillStyle = "#666";
+    ctx.fillText(ax[0], CARTE - 16, MY(0) - 8); ctx.fillText(ax[1], MX(0) - 16, 44);
+    etat.segNiv.forEach(function (s) { tracerSegs(s, "#b9c0cc", 1.2, [5, 4]); });
+
+    // sentier
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, CARTE, CARTE); ctx.clip();
+    ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 3.5; ctx.beginPath();
+    for (var i = 0; i <= 400; i++) { var m = c.M(c.t0 + (c.t1 - c.t0) * i / 400); if (i) ctx.lineTo(MX(m[0]), MY(m[1])); else ctx.moveTo(MX(m[0]), MY(m[1])); }
+    ctx.stroke(); ctx.restore();
+    ctx.fillStyle = "#e6ebf3"; ctx.fillRect(CARTE, 0, 2, H);
+
+    var M = c.M(t), x = M[0], y = M[1], alt = c.f(x, y), gf = c.gf(x, y), dM = c.dM(t), gg = c.gg(x, y);
+    var pente = scal(gf, dM), arret = norme(dM) < 0.03;
+    var fNul = norme(gf) < 0.15, nomG = c.nomG || "∇g", nomL = nomG === "∇g" ? "λ" : "λ" + nomG.slice(2);
+    var cosA = arret || fNul ? 0 : pente / (norme(gf) * norme(dM)), plat = arret || fNul || Math.abs(cosA) < 0.025;
+    var gNul = norme(gg) < 0.03, colin = !gNul && !fNul && Math.abs(det(gf, gg)) / (norme(gf) * norme(gg)) < 0.025;
+    var lambda = gNul ? NaN : scal(gf, gg) / scal(gg, gg);
+
+    // ligne de niveau de M
+    if (etat.etape >= 2) {
+      tracerSegs(lignesNiveau(alt), "#d9822b", 2.5);
+      ctx.font = "600 14px system-ui, sans-serif"; ctx.fillStyle = "#d9822b";
+      ctx.fillText("ligne de niveau f = " + fmt(alt, 3), 10, CARTE - 12);
+    }
+    var px = MX(x), py = MY(y);
+    if (etat.etape === 3) fleche(px, py, gg, 62, "#6c4bb4", nomG, 1);
+    fleche(px, py, gf, 80, "#c0392b", "∇f");
+    if (!arret) fleche(px, py, dM, 80, "#2a7f6f", "M′(t)");
+    if (plat && !arret && !fNul && etat.etape === 1) {
+      // petit symbole d'angle droit entre ∇f et M'(t)
+      var a = [gf[0] / norme(gf), -gf[1] / norme(gf)], b = [dM[0] / norme(dM), -dM[1] / norme(dM)], s = 14;
+      ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(px + a[0] * s, py + a[1] * s); ctx.lineTo(px + a[0] * s + b[0] * s, py + a[1] * s + b[1] * s); ctx.lineTo(px + b[0] * s, py + b[1] * s); ctx.stroke();
+    }
+    point(px, py, "#222", "M(t)");
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0";
+    ctx.fillText("Carte : lignes de niveau de f et sentier g = 0", 10, 22);
+
+    // profil d'altitude φ(t) = f(M(t))
+    var p = etat.prof;
+    ctx.font = "600 15px system-ui, sans-serif"; ctx.fillStyle = "#2a5db0";
+    ctx.fillText("Altitude le long du sentier", P.x0 - 10, 30);
+    ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#666";
+    ctx.fillText("φ(t) = f(M(t))", P.x0 - 10, 50);
+    ctx.strokeStyle = "#cfd6e2"; ctx.lineWidth = 1; ctx.strokeRect(P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0);
+    if (p.ymin < 0 && p.ymax > 0) { ctx.strokeStyle = "#8a93a3"; ctx.beginPath(); ctx.moveTo(P.x0, PYv(0)); ctx.lineTo(P.x1, PYv(0)); ctx.stroke(); }
+    c.crit.forEach(function (kk) {
+      ctx.save(); ctx.strokeStyle = "rgba(42,127,111,.35)"; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(PXt(kk[0]), P.y0); ctx.lineTo(PXt(kk[0]), P.y1); ctx.stroke(); ctx.restore();
+    });
+    ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2.5; ctx.beginPath();
+    p.pts.forEach(function (q, i) { if (i) ctx.lineTo(PXt(q[0]), PYv(q[1])); else ctx.moveTo(PXt(q[0]), PYv(q[1])); });
+    ctx.stroke();
+    var h = (c.t1 - c.t0) * 0.08;
+    ctx.save(); ctx.beginPath(); ctx.rect(P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0); ctx.clip();
+    ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(PXt(t - h), PYv(alt - h * pente)); ctx.lineTo(PXt(t + h), PYv(alt + h * pente)); ctx.stroke(); ctx.restore();
+    point(PXt(t), PYv(alt), "#222", null);
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    ctx.fillText("t = " + fmt(c.t0, 2), P.x0, P.y1 + 16);
+    ctx.fillText("t = " + fmt(c.t1, 2), P.x1 - 52, P.y1 + 16);
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#2a7f6f";
+    ctx.fillText("en vert : pente φ′(t) = ∇f·M′(t)", P.x0, P.y1 + 40);
+    ctx.fillStyle = "#666";
+    ctx.fillText("pointillés : les candidats (φ′(t) = 0)", P.x0, P.y1 + 60);
+
+    // légende
+    var lg = [["#2a5db0", "sentier (contrainte g = 0)"], ["#c0392b", "∇f : la plus forte montée"], ["#2a7f6f", "M′(t) : le sens de la marche"]];
+    if (etat.etape >= 2) lg.push(["#d9822b", "ligne de niveau passant par M"]);
+    if (etat.etape === 3) lg.push(["#6c4bb4", "∇g : perpendiculaire au sentier"]);
+    lg.forEach(function (l, i) {
+      ctx.fillStyle = l[0]; ctx.fillRect(P.x0, P.y1 + 86 + i * 22, 22, 4);
+      ctx.fillStyle = "#444"; ctx.font = "13px system-ui, sans-serif"; ctx.fillText(l[1], P.x0 + 30, P.y1 + 92 + i * 22);
+    });
+
+    // mesures et explication
+    var mes = '<span>t = <b>' + fmt(t, 3) + '</b></span><span>M(t) = (<b>' + (c.axes ? '1 ; ' : '') + fmt(x, 3) + ' ; ' + fmt(y, 3) + '</b>)</span>' +
+      '<span>altitude f(M(t)) = <b>' + fmt(alt, 3) + '</b></span>' +
+      '<span class="c-tan">∇f·M′(t) = <b>' + fmt(pente, 3) + '</b></span>';
+    if (etat.etape === 3) mes += '<span class="c-gg">' + (gNul ? "∇g = 0" : fNul ? nomL + " = <b>0</b>" : colin ? nomL + " = <b>" + fmt(lambda, 3) + "</b>" : "∇f, ∇g non colinéaires") + "</span>";
+    el("mesures").innerHTML = mes;
+
+    var txt;
+    if (arret) {
+      txt = "En t = 0, <b>M′(t) = 0</b> : le randonneur s'arrête sur la pointe, il n'a pas de direction de marche. Le produit ∇f·M′(t) est nul sans que ∇f soit orthogonal à quoi que ce soit, et <b class='c-gg'>∇g = 0</b> aussi : ∇f = λ∇g est impossible. Un tel point doit être examiné à part. Ici, de part et d'autre de la pointe, l'altitude remonte : c'est un minimum local.";
+    } else if (etat.etape === 1) {
+      txt = plat
+        ? "Ici la pente ressentie est nulle : <b class='c-gf'>∇f</b> est <b>orthogonal</b> à <b class='c-tan'>M′(t)</b>, φ′(t) = ∇f(M(t))·M′(t) = 0. Le randonneur marche à plat : c'est un candidat. Le profil de droite dit s'il s'agit d'un sommet, d'un creux ou d'un simple palier."
+        : "La boussole <b class='c-gf'>∇f</b> indique la plus forte montée. La pente ressentie est sa composante dans le sens de la marche : φ′(t) = ∇f(M(t))·M′(t) = " + fmt(pente, 2) + (pente > 0 ? ". Elle est positive : on monte, ce n'est pas encore le point le plus haut." : ". Elle est négative : on descend.") + " Avancez jusqu'à ce que les deux flèches soient perpendiculaires.";
+    } else if (fNul && etat.etape >= 2) {
+      txt = etat.etape === 2
+        ? "M est le point le plus bas de tout le plan : la <b class='c-niv'>ligne de niveau</b> passant par M se réduit à ce point, et ∇f y est nul. Le sentier passe par M : c'est forcément son point le plus bas."
+        : "Dans le plan, <b class='c-gf'>∇f</b> est <b>nul</b> en M : ∇f = 0·" + nomG + ", donc " + nomL + " = 0. La contrainte y + z = 0 ne change rien : M est déjà le minimum de f sur tout le plan x = 1, sans tenir compte de la droite.";
+    } else if (etat.etape === 2) {
+      txt = plat
+        ? "La <b class='c-niv'>ligne de niveau</b> passant par M est <b>tangente</b> au sentier : le sentier la longe sans la traverser. Juste avant et juste après, on reste du même côté, donc à une altitude plus basse (ou plus haute) : c'est là que se trouvent les extremums."
+        : "Le sentier <b>coupe</b> la <b class='c-niv'>ligne de niveau</b> passant par M : il passe d'un côté où l'altitude est plus basse à un côté où elle est plus haute. M ne peut donc pas être le point le plus haut, ni le plus bas, du sentier.";
+    } else {
+      txt = gNul ? "∇g = 0 en ce point : la méthode de Lagrange ne s'applique pas."
+        : colin
+          ? "<b class='c-gg'>∇g</b> est perpendiculaire au sentier, puisque le sentier est la ligne de niveau g = 0. Au point candidat, <b class='c-gf'>∇f</b> est lui aussi perpendiculaire au sentier : les deux flèches sont <b>colinéaires</b>, ∇f = λ∇g avec λ = " + fmt(lambda, 3) + ". C'est la condition de Lagrange, qui se passe du paramétrage."
+          : "<b class='c-gg'>∇g</b> est toujours perpendiculaire au sentier. Tant que <b class='c-gf'>∇f</b> ne lui est pas colinéaire, ∇f a une composante le long du sentier : on peut encore monter. La condition ∇f = λ∇g dit exactement que cette composante est nulle.";
+    }
+    el("explication").innerHTML = txt;
+    el("explication").classList.toggle("plat", plat);
+    el("valT").textContent = fmt(t, 3);
+  }
+
+  // ---------- Animation ----------
+  var dernierT = null;
+  function boucle(ts) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((ts - dernierT) / 1000, 0.05);
+    dernierT = ts;
+    var c = etat.cas;
+    etat.t += dt * (c.t1 - c.t0) / 14;
+    if (etat.t > c.t1) etat.t = c.t0;
+    el("curseurT").value = etat.t;
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    etat.lecture = oui;
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) requestAnimationFrame(boucle);
+  }
+  function rejouer() { etat.t = etat.cas.tdep; el("curseurT").value = etat.t; dessiner(); lire(true); }
+  function choisirCas(n) {
+    etat.num = n; etat.cas = CAS[n]; el("cas").value = n;
+    preparer(); etat.t = etat.cas.tdep; el("curseurT").value = etat.t; dessiner();
+  }
+
+  // ---------- Commandes ----------
+  el("cas").addEventListener("change", function () { lire(false); choisirCas(+this.value); });
+  el("curseurT").addEventListener("input", function () { lire(false); etat.t = +this.value; dessiner(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; dessiner();
+    });
+  });
+
+  // Glisser le randonneur sur le sentier
+  var glisse = false;
+  function versT(ev) {
+    var r = toile.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * toile.width, sy = (ev.clientY - r.top) / r.height * toile.height;
+    if (sx > CARTE) return;
+    var c = etat.cas, meil = null, dmin = Infinity;
+    for (var i = 0; i <= 800; i++) {
+      var t = c.t0 + (c.t1 - c.t0) * i / 800, m = c.M(t), d = Math.pow(MX(m[0]) - sx, 2) + Math.pow(MY(m[1]) - sy, 2);
+      if (d < dmin) { dmin = d; meil = t; }
+    }
+    if (meil !== null) { etat.t = meil; el("curseurT").value = meil; dessiner(); }
+  }
+  toile.addEventListener("pointerdown", function (ev) { glisse = true; lire(false); toile.setPointerCapture(ev.pointerId); versT(ev); });
+  toile.addEventListener("pointermove", function (ev) { if (glisse) versT(ev); });
+  toile.addEventListener("pointerup", function () { glisse = false; });
+
+  // Paramètres d'URL : extremum-contrainte.html?cas=2&etape=3&t=0.5
+  var q = new URLSearchParams(location.search);
+  var n0 = +(q.get("cas") || 1); choisirCas(CAS[n0] ? n0 : 1);
+  if (q.get("t") !== null && isFinite(+q.get("t"))) { etat.t = Math.min(Math.max(+q.get("t"), etat.cas.t0), etat.cas.t1); el("curseurT").value = etat.t; }
+  var e0 = +(q.get("etape") || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 3 ? e0 : 1) + '"]').click();
+})();
+</script>
+</body>
+</html>

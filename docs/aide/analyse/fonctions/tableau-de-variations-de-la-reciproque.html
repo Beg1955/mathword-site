@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de variations de la réciproque — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Tableau de variations de la réciproque » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Tableau de variations de la réciproque</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Analyse &gt; Fonctions</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Les variations de f⁻¹ déduites de celles de f, sans expression de f⁻¹</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">tableaureciproqueb</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> (flèches dessinées) ou </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">tableaureciproquea</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> (flèches en caractères) dresse le tableau de variations de la fonction réciproque f⁻¹, à partir de celui de f, même quand f⁻¹ ne s’exprime pas avec les fonctions usuelles. Avec l’option </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">detail</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, le tableau est précédé d’une explication : f est continue et strictement monotone sur I, elle réalise une bijection de I sur J, sa réciproque va de J sur I. Dans Word, écrire la commande sans la calculer, placer le curseur dedans et cliquer sur « Tableau de variations ».</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Si f est continue et strictement monotone sur un intervalle I, elle réalise une bijection de I sur J = f(I), et sa réciproque f⁻¹ est continue et strictement monotone sur J, de même sens de variation que f. Le tableau de f⁻¹ s’obtient en échangeant les deux lignes du tableau de f : les valeurs de f deviennent les abscisses. Si f′(a) = 0, f⁻¹ n’est pas dérivable en f(a) (tangente verticale).</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Syntaxe et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Tableau de la réciproque</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : tableaureciproqueb(f(x)) sur l’ensemble de définition, tableaureciproqueb(f(x),a,b) sur [a,b] (minf et inf permis).</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="tableaureciproqueb(x^3+x)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑡𝑎𝑏𝑙𝑒𝑎𝑢𝑟𝑒𝑐𝑖𝑝𝑟𝑜𝑞𝑢𝑒𝑏</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msup><mo>+</mo><mi>x</mi></mrow><mo>)</mo></mrow></mrow></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer tableaureciproqueb(x^3+x)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="tableaureciproqueb(x^2,0,+inf)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑡𝑎𝑏𝑙𝑒𝑎𝑢𝑟𝑒𝑐𝑖𝑝𝑟𝑜𝑞𝑢𝑒𝑏</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>,</mo><mn>0</mn><mo>,</mo><mo>+</mo><mi mathvariant="normal">∞</mi></mrow><mo>)</mo></mrow></mrow></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer tableaureciproqueb(x^2,0,+inf)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="tableaureciproqueb(exp(x)+1)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑡𝑎𝑏𝑙𝑒𝑎𝑢𝑟𝑒𝑐𝑖𝑝𝑟𝑜𝑞𝑢𝑒𝑏</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mrow><mrow><mi>𝑒𝑥𝑝</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mi>x</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer tableaureciproqueb(exp(x)+1)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Fonction définie, restriction</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Avec h(x):=restriction(g(x),x,a,b), le tableau est fait sur [a,b] et la réciproque s’appelle h⁻¹.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>h</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mi>x</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>≔</mo><mrow><mrow><mi>𝑟𝑒𝑠𝑡𝑟𝑖𝑐𝑡𝑖𝑜𝑛</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo>−</mo><mn>2</mn><mo>·</mo><mi>x</mi><mo>,</mo><mi>x</mi><mo>,</mo><mn>1</mn><mo>,</mo><mo>+</mo><mi mathvariant="normal">∞</mi></mrow><mo>)</mo></mrow></mrow></mrow></math></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="tableaureciproqueb(mwnomf(h,restriction(x^2-2*x,x,1,+inf)))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑡𝑎𝑏𝑙𝑒𝑎𝑢𝑟𝑒𝑐𝑖𝑝𝑟𝑜𝑞𝑢𝑒𝑏</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mrow><mrow><mi>h</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mi>x</mi></mrow><mo>)</mo></mrow></mrow></mrow></mrow><mo>)</mo></mrow></mrow></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer tableaureciproqueb(mwnomf(h,restriction(x^2-2*x,x,1,+inf)))">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Avec l’explication</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:35.4pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Option detail : le tableau est précédé de l’explication (continuité, stricte monotonie, bijection de I sur J, réciproque de J sur I).</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="tableaureciproqueb(mwnomf(h,restriction(x^2-2*x,x,1,+inf)),detail)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑡𝑎𝑏𝑙𝑒𝑎𝑢𝑟𝑒𝑐𝑖𝑝𝑟𝑜𝑞𝑢𝑒𝑏</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mrow><mrow><mi>h</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mi>x</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>,</mo><mi>d</mi><mi>e</mi><mi>t</mi><mi>a</mi><mi>i</mi><mi>l</mi></mrow><mo>)</mo></mrow></mrow></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer tableaureciproqueb(mwnomf(h,restriction(x^2-2*x,x,1,+inf)),detail)">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">À savoir</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Si f n’est pas strictement monotone sur l’intervalle (x² sur ℝ), la commande le signale : préciser un intervalle où elle l’est.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Dans Word, l’explication de l’option detail demande le module ModuleTableau v12 (à importer dans MenuMaxima.dotm).</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Quand f⁻¹ s’exprime avec les fonctions usuelles, fonctionreciproque(f(x)) en donne l’expression.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 0pt 0"><a href="fonction-reciproque.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Fonction réciproque</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="tableau-de-variations.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Tableau de variations</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">, </span><a href="restriction-d-une-fonction.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Restriction d’une fonction</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Tableau de variations de la réciproque »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inéquations trigonométriques – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/inequations-trigonometriques/">
+<meta property="og:title" content="Inéquations trigonométriques">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/inequations-trigonometriques/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Équations et inéquations</p>
+<h1>Equations trigonométriques dans Wordmat</h1>
+<p class="date">Publié le 11 septembre 2025</p>
+<figure class="illustration"><img src="../medias/2025/09/trigo.webp" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous permet de découvrir comment résoudre et représenter des inéquations trigonométriques avec Wordmat</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=BaUoetDt3YM" data-youtube="BaUoetDt3YM" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/BaUoetDt3YM/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>Nous allons examiner le même type d’équations trigonométriques que pour les inéquations.</p>
+<h2>Les équations simples</h2>
+<p>Il s’agit des équations du type sin(x)=a, cos(x)=b, ou tan(x)=c ou encore toutes les équations qui se ramènent simplement à l’un de ces types.</p>
+<h3>Avec Maxima</h3>
+<div class="formules">\[\mathit{solve}\left(\sin(x)=\frac{1}{2}\right){\color{teal}{=\left[x=\frac{\pi}{6}\right]}}\]\[{\color{teal}{\mathit{solve}\left(\cos(x)=\frac{1}{4}\right)=\left[x=\cos^{-1}\left(\frac{1}{4}\right)\right]}}\]\[\mathit{solve}\left(\tan(x)=1\right){\color{teal}{=\left[x=\frac{\pi}{4}\right]}}\]</div>
+<h3>Avec GeoGebra</h3>
+<div class="formules">\[\mathit{solve}\left(\sin(x)=\frac{1}{2}\right){\color{teal}{=\left\{x=2k_1\pi+\frac{1}{6}\pi,x=2k_1\pi+\frac{5}{6}\pi\right\}}}\]\[{\color{teal}{\mathit{solve}\left(\cos(x)=\frac{1}{4}\right)=\left\{x=2k_1\pi-\cos^{-1}\left(\frac{1}{4}\right),x=2k_1\pi+\cos^{-1}\left(\frac{1}{4}\right)\right\}}}\]\[\mathit{solve}\left(\tan(x)=1\right){\color{teal}{=\left\{x=k_1\pi+\frac{1}{4}\pi\right\}}}\]</div>
+<p>La différence est édifiante. On peut aussi résoudre des « équations plus complexes ».</p>
+<div class="formules">\[\mathit{solve}\left(\sin\left(\frac{1}{x}+1\right)=\frac{1}{2}\right){\color{teal}{=\left\{x=\frac{6}{12k_1\pi+\pi-6},x=\frac{6}{12k_1\pi+5\pi-6}\right\}}}\]</div>
+<h2>Combinaison linéaire de sinus et de cosinus</h2>
+<p>Il s’agit de forme du type a sin(x) + b cos(x) = c.</p>
+<h3>Maxima</h3>
+<div class="formules">\[\mathit{solve}\left(2\sin(x)-\cos(x)=1\right){\color{teal}{=\left[\sin(x)=\frac{\cos(x)+1}{2}\right]}}\]</div>
+<p>On ne peut pas dire que ce soit très concluant.</p><p>Regardons avec GeoGebra :</p>
+<h3>GeoGebra</h3>
+<div class="formules">\[\begin{aligned}&amp;\mathit{solve}\left(2\sin(x)-\cos(x)=1\right)\\&amp;\qquad{\color{teal}{=\left\{x=2k_1\pi+\sin^{-1}\left(\frac{\sqrt{5}}{5}\right)+\tan^{-1}\left(\frac{1}{2}\right),x=2k_1\pi+\pi-\sin^{-1}\left(\frac{\sqrt{5}}{5}\right)+\tan^{-1}\left(\frac{1}{2}\right)\right\}}}\end{aligned}\]</div>
+<h2>Equations polynomiales en sinus et cosinus</h2>
+<p>Il s’agit d’équation du type P(sin(x),cos(x))=0 où P est un polynôme.</p>
+<h3>Maxima</h3>
+<div class="formules">\[\mathit{solve}\left(2\cos^2(x)-3\cos(x)+1=0\right){\color{teal}{=\left[x=0,x=\frac{\pi}{3}\right]}}\]</div>
+<p>Cela fonctionne mais il ne faut pas que l’équation soit trop compliquée comme le montre l’exemple suivant :</p>
+<div class="formules">\[\begin{aligned}&amp;\mathit{solve}\left(\sin(x)\cos(x)-2\sin^2(x)+1=0\right)\\&amp;\qquad{\color{teal}{=\left[\sin(x)=\frac{\cos(x)}{4}-\frac{\sqrt{\cos^2(x)+8}}{4},\sin(x)=\frac{\sqrt{\cos^2(x)+8}}{4}+\frac{\cos(x)}{4}\right]}}\end{aligned}\]</div>
+<h3>GeoGebra</h3>
+<div class="formules">\[\begin{aligned}&amp;\mathit{solve}\left(2\cos^2(x)-3\cos(x)+1=0\right){\color{teal}{=\left\{x=2k_1\pi-\frac{1}{3}\pi,x=2k_1\pi+\frac{1}{3}\pi,x=2k_2\pi\right\}}}\\&amp;\quad\mathit{solve}\left(\sin(x)\cos(x)-2\sin^2(x)+1=0\right)\\&amp;\qquad\qquad{\color{teal}{=\left\{x=k_1\pi-\tan^{-1}\left(\frac{\sqrt{5}-1}{2}\right),x=k_2\pi-\tan^{-1}\left(\frac{-\sqrt{5}-1}{2}\right)\right\}}}\end{aligned}\]</div>
+<p>Rien à voir !!!</p><p>Nous trouverions des résultats identiques avec des équations en quotient de sinus et de cosinus, ou avec les tangentes.</p><p>GeoGebra réussit (au moins en valeurs approchées) à résoudre la plupart d’entre elles. Maxima non !</p><p>Toutefois, nous verrons que Maxima possède une gamme d’outils permettant de manipuler des écritures trigonométriques et qu’avec les transformations apportées par ces outils, on peut résoudre efficacement certaines équations qui semblaient insolubles par la simple utilisation de solve.</p>
+<h2><a href="../plan-du-site/index.html">Retour au plan du site</a></h2>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../inequations-logarithmiques-et-exponentielles/index.html">← Inéquations logarithmiques et exponentielles</a><a href="../arithmetique/index.html">Arithmétique →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrices première partie – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/matrices-premiere-partie/">
+<meta property="og:title" content="Matrices première partie">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/matrices-premiere-partie/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Algèbre linéaire</p>
+<h1>Matrices première partie</h1>
+<p class="date">Publié le 7 avril 2025</p>
+<figure class="illustration"><img src="../medias/2025/04/image-2-matrice.webp" alt="" loading="lazy"></figure>
+<p>La vidéo qui suit va présenter comment écrire une matrice. Il s’agit d’ailleurs à cette occasion plus d’utiliser l’éditeur d’équations de Word que Maxima ou GeoGebra. </p><p>Nous laisserons de côté les spécificités de ces deux logiciels dans l’écriture des matrices. </p><p>Toutefois, dans la partie consacrée à Maxima, nous verrons comment réaliser cette opération puisque cela nous sera utile pour la programmation et la construction de macros personnalisées.</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=Z2pZAXHCAzo" data-youtube="Z2pZAXHCAzo" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/Z2pZAXHCAzo/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>La saisie des matrices se faisant par l’intermédiaire de l’éditeur d’équations de Word, elle est identique que l’on utilise Maxima ou GeoGebra.</p><p>GeoGebra possède les mêmes propriétés de calcul matriciel qu Maxima (du moins dans l’interface WordMat)</p><p>On a ainsi la matrice inverse, ou la matrice identité :</p>
+<div class="formules">\[M:=\begin{pmatrix}1&amp;0&amp;-1\\1&amp;1&amp;1\\0&amp;1&amp;1\end{pmatrix}\]\[M^{-1}=\begin{pmatrix}0&amp;1&amp;-1\\1&amp;-1&amp;2\\-1&amp;1&amp;-1\end{pmatrix}\]\[\mathit{invert}(M)=\begin{pmatrix}0&amp;1&amp;-1\\1&amp;-1&amp;2\\-1&amp;1&amp;-1\end{pmatrix}\]</div>
+<p>On a bien sûr</p>
+<div class="formules">\[M\cdot \mathit{invert}(M)=\begin{pmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;1\end{pmatrix}\]</div>
+<p>On a également la matrice identité, par rapport à l’ordre 4 :</p>
+<div class="formules">\[\mathit{identity}(4)=\begin{pmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\end{pmatrix}\]</div>
+<p>GeoGebra ne possède pas de fonction équivalente à « genmatrix » montrée dans la vidéo. Mais comme cela a déjà été dit (et comme cela sera souvent répété), la puissance de WordMat est d’associe totalement Maxima et GeoGebra.</p><p>Non seulement on peut alterner dans un même documents des séquences Maxima et GeoGebra suivant les besoins, ne serait-ce que parce que certaines fonctions n’existent que dans un des deux logiciels, ou simplement qu’elles sont plus simples à utiliser dans un cas que dans l’autre. </p><p>Mais plus encore, tout objet créé par l’un des deux peut être utilisé par l’autre, Word jouant le rôle d’interface entre les deux. </p><p>Le fait que tout tourne autour de l’éditeur d’équations de Word permet une immense souplesse, impossible à avoir  si l’on travaille dans un environnement à commandes spécifiques. </p><p>Pour être plus précis sur un exemple, on entre une matrice dans l’environnement Maxima, on peut alors l’inverser par exemple par invert de Geogebra, parce qu’avant tout cette matrice est un objet Word. </p><p>La puissance de WordMat est de faire que les objets de l’éditeur d’équations de Word soient compréhensibles aussi bien par Maxima que par GeoGebra et que les calculs faits sur ces objets retournent des résultats dans l’éditeur d’équations de Word.</p>
+<figure class="illustration"><img src="../medias/2025/04/equation-magique-2.webp" alt="" loading="lazy"></figure>
+<p>Regardons cela sur un calcul.</p><p>On détermine dans Maxima une matrice carrée d’ordre 3 par l’instruction genmatrix.</p>
+<div class="formules">\[\mathit{genmatrix}(\mathit{lambda}([i,j],i^j),3{,}3)\]\[\mathit{genmatrix}(\mathit{lambda}([i,j],i^j),3{,}3)\]\[\begin{pmatrix}1&amp;1&amp;1\\2&amp;4&amp;8\\3&amp;9&amp;27\end{pmatrix}\]</div>
+<p>On range cette matrice dans une variable B avec le :=, fondamental dans le cas où l’on travaille simultanément avec Maxima et GeoGebra.</p>
+<div class="formules">\[B:=\begin{pmatrix}1&amp;1&amp;1\\2&amp;4&amp;8\\3&amp;9&amp;27\end{pmatrix}\]</div>
+<p>Pour déterminer le rang d’une matrice, Maxima et GeoGebra ont des fonctions différentes (cela sera vu ultérieurement).</p><p>Dans Maxima, cela sera simplement « rank » et dans GeoGebra « matrixrank ».</p><p>On passe à GeoGebra :</p>
+<div class="formules">\[\mathit{matrixrank}(B)=3\]</div>
+<p class="bouton-lien"><a class="bouton plein" href="../plan-du-site/index.html">Retour vers le plan du site</a></p>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../fonctions-derivees-limites/index.html">← Fonctions, dérivées, limites</a><a href="../matrices-deuxieme-partie/index.html">Matrices deuxième partie →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

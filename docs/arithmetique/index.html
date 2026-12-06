@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arithmétique – Des maths dans Word</title>
+<meta name="description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<link rel="canonical" href="https://mathword.fr/arithmetique/">
+<meta property="og:title" content="Arithmétique">
+<meta property="og:description" content="Faire des mathématiques dans Word avec WordMat, Maxima et GeoGebra : leçons en vidéo, fiches d&#x27;aide des macros et calculatrice en ligne.">
+<meta property="og:url" content="https://mathword.fr/arithmetique/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Nombres</p>
+<h1>Arithmétique</h1>
+<p class="date">Publié le 9 avril 2025</p>
+<figure class="illustration"><img src="../medias/2025/04/arithmetique-1.webp" alt="" loading="lazy"></figure>
+<p>La vidéo ci-dessous montre des instructions Maxima pour effectuer des calculs arithétiques.</p><p>Elle montre en particulier certains problèmes que l’on rencontre, mais aussi comment il sera possible à partir de macros personnalisées de surmonter ces difficultés.</p>
+<div class="video"><a class="lancer" href="https://www.youtube.com/watch?v=eWaGdnx0JHY" data-youtube="eWaGdnx0JHY" aria-label="Lire la vidéo"><img src="https://i.ytimg.com/vi/eWaGdnx0JHY/hqdefault.jpg" alt="" loading="lazy"><span></span></a></div>
+<p>Comme dans les pages précédentes, il faut jeter un coup d’oeil du côté de Geogebra.</p>
+<p>Commençons par la décomposition en facteurs premiers.</p>
+<p>Nous retrouvons des fonctions équivalentes à celles de Maxima.</p>
+<div class="formules">\[\mathit{factor}(245)=5\cdot 7^2\]\[\mathit{factors}(245)=\begin{pmatrix}5&amp;1\\7&amp;2\end{pmatrix}\]\[\mathit{primefactors}(245)=\{5,7,7\}\]</div>
+<div class="formules">\[\mathit{isprime}(245)=\mathit{false}\]\[\mathit{isprime}(2711)=\mathit{true}\]\[\mathit{nextprime}(245)=251\]\[\mathit{previousprime}(2711)=2707\]</div>
+<p>On retrouve les tests de primalité vues dans la vidéo avec « primep ».</p><p>Mais également les deux fonctions permettant de trouver l’entier premier précédent ou suivant un entier donné.</p>
+<p>Il n’existe pas dans GeoGebra de fonctions équivalentes à « primes » de Maxima, fonction qui permettait de trouver la liste des nombres premiers compris entre deux nombres.</p>
+<p>On peut utiliser le fonction keepif permettant de ne conserver dans une liste que les nombres respectant une certaine propriété. </p>
+<p>La liste est obtenue par l’instruction sequence qui sera vue plus tard.</p>
+<div class="formules">\[\mathit{keepif}\big(\mathit{isprime}(x),x,\mathit{sequence}(k,k,3{,}18)\big)=\{3,5,7,11,13,17\}\]</div>
+<p>Dans GeoGebra, les problèmes rencontrées avec la division euclidienne façon Maxima n’existent pas.</p><p>En contrepartie, il est difficile de créer des macros comme on peut le faire dans Maxima</p>
+<div class="formules">\[\mathit{mod}(47{,}6)=5\]\[\mathit{mod}(-56{,}6)=4\]\[\mathit{div}(47{,}6)=7\]\[\mathit{div}(-56{,}6)=-10\]\[\mathit{division}(-56{,}6)=\{-10,4\}\]</div>
+<div class="formules">\[\mathit{divisors}(245)=6\]\[\mathit{divisorslist}(245)=\{1,5,7,35,49,245\}\]\[\mathit{divisorssum}(245)=342\]</div>
+<p>On retrouve des fonctions équivalentes en ce qui concerne les diviseurs d’un nombre. Attention toutefois à divisors qui dans Maxoma retourne la liste des diviseurs et dans GeoGebra simplement le nombre de diviseurs.</p>
+<p>Pas de problèmes non plus pour la recherche du PGCD, du PPCM et de la formule de Bézout.</p>
+<div class="formules">\[\gcd(245{,}130)=5\]\[\mathit{lcm}(245{,}130)=6370\]\[\mathit{ExtendedGCD}(245{,}130)=\{-9,17,5\}\]</div>
+<p>Une fois encore, il est difficile de privilégier Maxima ou GeoGebra. C’est vraiment dans l’utilisation conjointe des deux que l’on peut optimiser l’utilisation de Wordmat, du moins tant que nous ne disposons pas de macros personnalisées.</p>
+<p class="bouton-lien"><a class="bouton plein" href="../plan-du-site/index.html">Retour au plan du site</a></p>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../inequations-trigonometriques/index.html">← Inéquations trigonométriques</a><a href="../fonctions-derivees-limites/index.html">Fonctions, dérivées, limites →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

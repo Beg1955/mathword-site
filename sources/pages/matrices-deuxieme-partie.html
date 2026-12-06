@@ -1,0 +1,17 @@
+<!-- {"titre": "Matrices deuxième partie", "titre_page": "", "description": "", "date": "2025-04-23", "modifie": "2025-04-23", "ancienne_adresse": "/matrices-deuxieme-partie/"} -->
+<figure class="illustration"><img src="/medias/2025/04/matrices-2-le-retour-1.webp" alt="" loading="lazy"></figure>
+<p>Dans cette page, vous allez trouver une vidéo qui vous permettra de voir quelles sont les façons usuelles d’entrer une matrice dans Word.</p><p>Elle vous parlera du format d’une matrice ou de ses éléments, de ses lignes et de ses colonnes.</p><p>Elle vous apprendra à insérer ou supprimer des lignes et des colonnes dans une matrice, mais aussi à extraire une sous-matrice.</p><p>Enfin, nous verrons comment construire des fonctions absentes de Maxima comme le calcul des mineurs ou des cofacteurs d’une matrice et enfin de la comatrice, ce qui nous permettra de retrouver l’inverse d’une matrice inversible.</p>
+<div class="video" data-youtube="4hv_04Uhuwk"></div>
+<p>Regardons ce qui se passe du côté de Geogebra.</p>
+<p>Evidemment, pour entrer une matrice avec Geogebra dans Wordmat, les trois façons vues dans la vidéo restent d’actualité, puisqu’elles concernent Word et non spécifiquement Maxima.</p><p>Il existe toutefois une autre façon d’entrée une matrice dans Geogebra :</p>
+<div class="formules">\[M=\{\{1{,}1{,}0\},\{0{,}1{,}1\},\{1{,}0{,}1\}\}=\begin{pmatrix}1&amp;1&amp;0\\0&amp;1&amp;1\\1&amp;0&amp;1\end{pmatrix}\]</div>
+<p>Remarquons que cette méthode existe aussi dans Maxima, mais avec des crochets au lieu des accolades.</p>
+<div class="formules">\[M=\mathit{matrix}[[1{,}0{,}1],[0{,}1{,}1],[1{,}0{,}1]]=\begin{bmatrix}1&amp;0&amp;1\\0&amp;1&amp;1\\1&amp;0&amp;1\end{bmatrix}\]</div>
+<h2>Format d'une matrice</h2>
+<p>Geogebra possède deux fonctions pour déterminer le format d’une matrice : la fonction <strong>length</strong> identique à celle de Maxima, qui retourne donc le nombre de lignes d’une matrice et la commande <strong>dimension</strong> qui retourne le couple formé du nombre de lignes et du nombre de colonnes. Avec les matrices A,B et C de la vidéo :</p>
+<div class="formules">\[\begin{aligned}&amp;\mathit{length}(A)=3\\&amp;\mathit{length}(C)=2\end{aligned}\]</div>
+<div class="formules">\[\begin{aligned}&amp;\mathit{dimension}(A)=\{3,3\}\\&amp;\mathit{dimension}(B)=\{3,4\}\end{aligned}\]</div>
+<p>Pour obtenir un élément d’une matrice, ou une ligne, on utilise l’instruction <strong>element</strong>. Nous retrouverons cette fonction dans les listes.</p>
+<div class="formules">\[\mathit{element}(A,1{,}2)=-1\]</div>
+<div class="formules">\[\mathit{element}(A,1)=\{2,-1,3\}\]</div>
+<p>En conclusion, on peut constater que Geogebra n’a pas la richesse de Maxima sur les matrices. </p><p>En pratique, le calcul matriciel est dans Geogebra souvent relié à la géométrie, ce qui explique qu’il n’ait pas été une priorité des programmeurs.</p>

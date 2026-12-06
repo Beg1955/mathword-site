@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effectifs et effectifs cumulés — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Effectifs et effectifs cumulés » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Effectifs et effectifs cumulés</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Statistiques &gt; Calculer</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Effectifs et effectifs cumulés</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">effectifs </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">affiche sous forme de matrice les effectifs et les effectifs cumulés d’une liste.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Les occurrences sont en colonne 1, les effectifs en colonne 2 et les effectifs cumulés en colonne 3.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Argument et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Effectifs et effectifs cumulés</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : effectifs(liste)</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Exemple 1</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="effectifs([5,7,7,2,5,8,6,2,3,4,4,6,5,3,8,1,8,5,2,3])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>i</mi><mi>f</mi><mi>s</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>5,7</mn><mo>,</mo><mn>7,2</mn><mo>,</mo><mn>5,8</mn><mo>,</mo><mn>6,2</mn><mo>,</mo><mn>3,4</mn><mo>,</mo><mn>4,6</mn><mo>,</mo><mn>5,3</mn><mo>,</mo><mn>8,1</mn><mo>,</mo><mn>8,5</mn><mo>,</mo><mn>2,3</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>7</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>9</mn></mtd></mtr><mtr><mtd><mn>5</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>13</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>15</mn></mtd></mtr><mtr><mtd><mn>7</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>17</mn></mtd></mtr><mtr><mtd><mn>8</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>20</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer effectifs([5,7,7,2,5,8,6,2,3,4,4,6,5,3,8,1,8,5,2,3])">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Exemple 2</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Par la fonction userliste, on peut construire une liste dont on connaît le nombre d’éléments de chaque occurrence</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi><mo>≔</mo><mi>u</mi><mi>s</mi><mi>e</mi><mi>r</mi><mi>l</mi><mi>i</mi><mi>s</mi><mi>t</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>1</mn><mo>,</mo><mi> </mi><mn>20</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>2</mn><mo>,</mo><mi> </mi><mn>10</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>3</mn><mo>,</mo><mi> </mi><mn>30</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>4</mn><mo>,</mo><mi> </mi><mn>15</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>5</mn><mo>,</mo><mi> </mi><mn>15</mn></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mn>6</mn><mo>,</mo><mi> </mi><mn>10</mn></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow></math></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="effectifs((userliste([1,20],[2,10],[3,30],[4,15],[5,15],[6,10])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>i</mi><mi>f</mi><mi>s</mi><mrow><mo>(</mo><mrow><mi>A</mi></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>20</mn></mtd><mtd><mn>20</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>10</mn></mtd><mtd><mn>30</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>30</mn></mtd><mtd><mn>60</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>15</mn></mtd><mtd><mn>75</mn></mtd></mtr><mtr><mtd><mn>5</mn></mtd><mtd><mn>15</mn></mtd><mtd><mn>90</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>10</mn></mtd><mtd><mn>100</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer effectifs((userliste([1,20],[2,10],[3,30],[4,15],[5,15],[6,10])))">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Procédons à un tirage de sans remise de longueur 1000 dans cette liste. Ce qui correspond à 1000 lancers d’un dé non équilibré.</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi><mo>≔</mo><mi>t</mi><mi>i</mi><mi>r</mi><mi>a</mi><mi>g</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>A</mi><mo>,</mo><mi> </mi><mn>1000</mn><mo>,</mo><mi> </mi><mn>2</mn></mrow><mo>)</mo></mrow></math></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="effectifs((tirage((userliste([1,20],[2,10],[3,30],[4,15],[5,15],[6,10])),1000,2)))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>i</mi><mi>f</mi><mi>s</mi><mrow><mo>(</mo><mrow><mi>T</mi></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>225</mn></mtd><mtd><mn>225</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>86</mn></mtd><mtd><mn>311</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>302</mn></mtd><mtd><mn>613</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>137</mn></mtd><mtd><mn>750</mn></mtd></mtr><mtr><mtd><mn>5</mn></mtd><mtd><mn>156</mn></mtd><mtd><mn>906</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd><mtd><mn>94</mn></mtd><mtd><mn>1000</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer effectifs((tirage((userliste([1,20],[2,10],[3,30],[4,15],[5,15],[6,10])),1000,2)))">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 4pt 0"><a href="frequences-et-frequences-cumulees.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Fréquences et fréquences cumulées</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">. </span><a href="../../listes/outils/liste-utilisateur.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Liste utilisateur</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">.</span></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Effectifs et effectifs cumulés »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

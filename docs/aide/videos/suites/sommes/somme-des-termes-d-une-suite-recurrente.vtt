@@ -1,0 +1,229 @@
+WEBVTT
+
+1
+00:00:01.150 --> 00:00:04.862
+Somme des termes d'une suite récurrente. Dans cette vidéo,
+
+2
+00:00:04.862 --> 00:00:07.678
+nous découvrons la commande sommerecurrente,
+
+3
+00:00:07.678 --> 00:00:12.989
+qui calcule la somme des termes d'une suite définie par une relation de récurrence.
+
+4
+00:00:14.250 --> 00:00:19.046
+Le principe est simple : la commande additionne les termes de la suite,
+
+5
+00:00:19.046 --> 00:00:22.288
+depuis son premier terme jusqu'à un terme final.
+
+6
+00:00:23.083 --> 00:00:27.800
+Ce terme final peut être un nombre entier, une lettre, ou l'infini.
+
+7
+00:00:29.050 --> 00:00:33.914
+La commande fonctionne de deux façons. Si le terme final est un entier,
+
+8
+00:00:33.914 --> 00:00:38.983
+les termes sont calculés un par un, comme avec suiterec, puis additionnés.
+
+9
+00:00:38.983 --> 00:00:42.613
+La relation de récurrence peut alors être quelconque.
+
+10
+00:00:43.417 --> 00:00:46.318
+Si le terme final est une lettre, ou l'infini,
+
+11
+00:00:46.318 --> 00:00:51.489
+la commande cherche d'abord la forme explicite de la suite, puis calcule la somme.
+
+12
+00:00:51.489 --> 00:00:57.165
+Il faut donc que la suite ait une forme explicite : c'est le cas des suites arithmétiques,
+
+13
+00:00:57.165 --> 00:00:59.624
+géométriques, arithmético-géométriques,
+
+14
+00:00:59.624 --> 00:01:03.030
+et des récurrences linéaires à coefficients constants.
+
+15
+00:01:04.283 --> 00:01:08.929
+Les arguments sont les mêmes que pour suiterec : la relation de récurrence,
+
+16
+00:01:08.929 --> 00:01:14.504
+le nom de la suite, le nom de l'indice, le terme final, puis la liste des premiers termes,
+
+17
+00:01:14.504 --> 00:01:15.743
+qui est facultative.
+
+18
+00:01:16.550 --> 00:01:21.748
+Attention : la somme commence au premier terme donné. Avec u indice zéro égale un,
+
+19
+00:01:21.748 --> 00:01:26.312
+elle commence à u zéro. Avec une simple valeur, ou sans premiers termes,
+
+20
+00:01:26.312 --> 00:01:27.644
+elle commence à u un.
+
+21
+00:01:28.883 --> 00:01:35.892
+Premier exemple : u n plus un égale deux u n plus trois, avec u zéro égale un,
+
+22
+00:01:35.892 --> 00:01:38.588
+et un terme final égal à cinq.
+
+23
+00:01:39.383 --> 00:01:45.673
+Les termes sont calculés un par un : un, cinq, treize, vingt-neuf, soixante et un,
+
+24
+00:01:45.673 --> 00:01:47.130
+et cent vingt-cinq.
+
+25
+00:01:47.917 --> 00:01:51.232
+Leur somme vaut deux cent trente-quatre.
+
+26
+00:01:52.483 --> 00:01:56.408
+Avec la suite de Fibonacci, de premiers termes un et un,
+
+27
+00:01:56.408 --> 00:02:00.472
+la somme des dix premiers termes vaut cent quarante-trois.
+
+28
+00:02:01.283 --> 00:02:08.013
+La relation peut être non linéaire : avec u n plus un égale u n au carré plus un,
+
+29
+00:02:08.013 --> 00:02:13.995
+et u zéro égale zéro, les termes sont zéro, un, deux, cinq et vingt-six,
+
+30
+00:02:13.995 --> 00:02:18.398
+et la somme jusqu'au terme quatre vaut trente-quatre.
+
+31
+00:02:19.183 --> 00:02:23.631
+Enfin, avec un placement à cinq pour cent et un premier terme de mille,
+
+32
+00:02:23.631 --> 00:02:28.955
+la somme des trois premiers termes vaut trois mille cent cinquante-deux virgule cinq.
+
+33
+00:02:30.217 --> 00:02:36.412
+Reprenons la même suite, mais avec un terme final littéral : la lettre N majuscule.
+
+34
+00:02:37.217 --> 00:02:42.352
+La commande trouve la forme explicite de la suite, puis renvoie la somme :
+
+35
+00:02:42.352 --> 00:02:46.168
+deux puissance N plus trois, moins trois N, moins sept.
+
+36
+00:02:46.983 --> 00:02:52.537
+On peut vérifier : pour N égale cinq, on obtient deux cent cinquante-six moins vingt-deux,
+
+37
+00:02:52.537 --> 00:02:56.302
+soit deux cent trente-quatre, comme dans l'exemple précédent.
+
+38
+00:02:57.550 --> 00:03:02.842
+Pour une suite arithmétique de raison trois et de premier terme deux,
+
+39
+00:03:02.842 --> 00:03:06.983
+on retrouve la formule trois n carré plus n, sur deux.
+
+40
+00:03:07.783 --> 00:03:11.406
+Pour une suite géométrique de raison q et de premier terme a,
+
+41
+00:03:11.406 --> 00:03:16.157
+on obtient la formule classique : a fois q puissance N moins un, sur q moins un.
+
+42
+00:03:16.950 --> 00:03:22.298
+Avec u n plus un égale u n plus deux n plus un, et u zéro égale zéro,
+
+43
+00:03:22.298 --> 00:03:28.577
+la suite est celle des carrés. La commande donne la somme des carrés de zéro à p.
+
+44
+00:03:29.383 --> 00:03:33.417
+Sans premiers termes, le résultat contient une constante, notée c un.
+
+45
+00:03:34.683 --> 00:03:40.592
+Enfin, avec inf comme terme final, la commande calcule la somme de la série.
+
+46
+00:03:40.592 --> 00:03:46.189
+Prenons u n plus un égale u n sur deux, avec un premier terme égal à un.
+
+47
+00:03:46.983 --> 00:03:51.943
+On additionne un, un demi, un quart, un huitième, et ainsi de suite : la somme vaut deux.
+
+48
+00:03:53.183 --> 00:03:57.120
+Quelques remarques pour terminer. Sans premiers termes,
+
+49
+00:03:57.120 --> 00:04:03.205
+le résultat contient des constantes, c un, c deux, comme avec recurrentversexplicite.
+
+50
+00:04:04.017 --> 00:04:06.876
+Si la suite n'a pas de forme explicite,
+
+51
+00:04:06.876 --> 00:04:10.615
+par exemple u n plus un égale u n au carré plus un,
+
+52
+00:04:10.615 --> 00:04:16.994
+la somme jusqu'à un terme littéral n'est pas calculée : la commande renvoie un message,
+
+53
+00:04:16.994 --> 00:04:19.927
+et il faut donner un terme final entier.
+
+54
+00:04:20.717 --> 00:04:25.106
+Pour la suite de Fibonacci, la somme jusqu'à un terme littéral est exacte,
+
+55
+00:04:25.106 --> 00:04:26.115
+mais très longue.
+
+56
+00:04:27.350 --> 00:04:32.760
+Pour aller plus loin, consultez aussi les fiches Calcul des termes, Écriture explicite,
+
+57
+00:04:32.760 --> 00:04:34.003
+et Somme des termes.

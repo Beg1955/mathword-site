@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — produit scalaire et angle</title>
+<meta name="description" content="Animation interactive : le produit scalaire de deux vecteurs par la projection, par le cosinus de l'angle, par les coordonnées, et la formule d'Al-Kashi.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; cursor: grab; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-u { color: var(--bleu); } .c-v { color: var(--vert); } .c-p { color: var(--orange); } .c-pos { color: var(--vert); } .c-neg { color: var(--rouge); } .c-w { color: var(--violet); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text] { width: 100%; font: .95rem Consolas, ui-monospace, monospace; padding: .35rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; }
+.calcul a { color: var(--vert); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Produit scalaire et angle de deux vecteurs</h1>
+  <p class="sous-titre">Trois façons de calculer u · v, qui donnent toujours le même nombre. Faites glisser l'extrémité des vecteurs.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Projection<span>u · v = ‖u‖ × OH</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Angle<span>u · v = ‖u‖‖v‖ cos θ</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Coordonnées<span>u · v = xx′ + yy′</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Al-Kashi<span>‖u − v‖² = …</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="560" aria-label="Vecteurs u et v, projection, angle et produit scalaire"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="saisieU">u = (x ; y)</label>
+      <input type="text" id="saisieU" value="3 ; 1" spellcheck="false" autocomplete="off">
+    </div>
+    <div>
+      <label for="saisieV">v = (x′ ; y′)</label>
+      <input type="text" id="saisieV" value="1 ; 2" spellcheck="false" autocomplete="off">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Faire tourner v</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+
+  // ---------- État ----------
+  var etat = { u: [3, 1], v: [1, 2], etape: 1, lecture: false, t: 0, depart: null };
+  var dot = function (a, b) { return a[0] * b[0] + a[1] * b[1]; };
+  var norme = function (a) { return Math.hypot(a[0], a[1]); };
+  function angle() { // angle géométrique dans [0 ; π]
+    var nu = norme(etat.u), nv = norme(etat.v);
+    if (!nu || !nv) return NaN;
+    return Math.acos(Math.max(-1, Math.min(1, dot(etat.u, etat.v) / (nu * nv))));
+  }
+
+  // ---------- Affichage des nombres ----------
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(d === undefined ? 2 : d)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function calc(v) { var s = (+v.toFixed(2)).toString(); return s === "-0" ? "0" : s; }
+  function pgcd(a, b) { return b ? pgcd(b, a % b) : a; }
+  function fracPi(t) {
+    for (var q = 1; q <= 12; q++) {
+      var p = Math.round(t / Math.PI * q);
+      if (Math.abs(p * Math.PI / q - t) < 1e-9) {
+        var g = pgcd(Math.abs(p), q) || 1; p /= g; var qq = q / g;
+        if (!p) return "0";
+        return (p === 1 ? "" : p) + "π" + (qq === 1 ? "" : "/" + qq);
+      }
+    }
+    return null;
+  }
+  function fmtAngle(t) { var d = t * 180 / Math.PI, f = fracPi(t); return fmt(d, 1) + "°" + (f ? " = " + f : " ≈ " + fmt(t, 4) + " rad"); }
+  // racine exacte d'un entier : √10, 2√5, 5
+  function racine(n) {
+    if (Math.abs(n - Math.round(n)) > 1e-9) return null;
+    n = Math.round(n); if (n < 0) return null;
+    var a = 1, b = n;
+    for (var k = Math.floor(Math.sqrt(n)); k > 1; k--) if (n % (k * k) === 0) { a = k; b = n / (k * k); break; }
+    return b === 1 ? String(a) : (a === 1 ? "" : a) + "√" + b;
+  }
+  function entiers() { return [etat.u[0], etat.u[1], etat.v[0], etat.v[1]].every(function (c) { return Math.abs(c - Math.round(c)) < 1e-9; }); }
+
+  // ---------- Repère (mêmes unités sur les deux axes) ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var vue = { cx: 0.5, cy: 0.8, s: 62 };
+  function X(x) { return W / 2 + (x - vue.cx) * vue.s; }
+  function Y(y) { return H / 2 - (y - vue.cy) * vue.s; }
+  function versMaths(px, py) { return [vue.cx + (px - W / 2) / vue.s, vue.cy - (py - H / 2) / vue.s]; }
+  function cadrer() {
+    var pts = [[0, 0], etat.u, etat.v];
+    if (etat.etape === 4) pts.push([etat.u[0] - etat.v[0], etat.u[1] - etat.v[1]]);
+    var r = Math.max(norme(etat.u), norme(etat.v), 2) * 1.25;
+    vue.s = Math.max(22, Math.min(80, Math.min(W, H) / (2 * r + 1)));
+    vue.cx = 0; vue.cy = 0;
+  }
+  function repere() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    var a = versMaths(0, H), b = versMaths(W, 0), p = vue.s < 30 ? 2 : 1;
+    ctx.lineWidth = 1; ctx.strokeStyle = "#edf0f5";
+    for (var x = Math.ceil(a[0] / p) * p; x <= b[0]; x += p) { ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), H); ctx.stroke(); }
+    for (var y = Math.ceil(a[1] / p) * p; y <= b[1]; y += p) { ctx.beginPath(); ctx.moveTo(0, Y(y)); ctx.lineTo(W, Y(y)); ctx.stroke(); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), H); ctx.stroke();
+    ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#8a93a3";
+    for (x = Math.ceil(a[0] / p) * p; x <= b[0]; x += p) if (x) ctx.fillText(x, X(x) + 3, Y(0) + 14);
+    for (y = Math.ceil(a[1] / p) * p; y <= b[1]; y += p) if (y) ctx.fillText(y, X(0) + 4, Y(y) - 3);
+  }
+  function fleche(p, q, couleur, largeur, nom, tirets) {
+    var ang = Math.atan2(Y(q[1]) - Y(p[1]), X(q[0]) - X(p[0])), L = Math.hypot(X(q[0]) - X(p[0]), Y(q[1]) - Y(p[1]));
+    ctx.save(); ctx.strokeStyle = couleur; ctx.fillStyle = couleur; ctx.lineWidth = largeur || 3; ctx.setLineDash(tirets || []);
+    ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]) - 8 * Math.cos(ang), Y(q[1]) - 8 * Math.sin(ang)); ctx.stroke();
+    ctx.setLineDash([]);
+    if (L > 4) {
+      ctx.beginPath(); ctx.moveTo(X(q[0]), Y(q[1]));
+      ctx.lineTo(X(q[0]) - 14 * Math.cos(ang - 0.38), Y(q[1]) - 14 * Math.sin(ang - 0.38));
+      ctx.lineTo(X(q[0]) - 14 * Math.cos(ang + 0.38), Y(q[1]) - 14 * Math.sin(ang + 0.38)); ctx.fill();
+    }
+    if (nom) {
+      ctx.font = "600 17px system-ui, sans-serif";
+      var m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], n = [-(q[1] - p[1]), q[0] - p[0]], ln = Math.hypot(n[0], n[1]) || 1;
+      ctx.fillText(nom, X(m[0] + n[0] / ln * 0.35) - 5, Y(m[1] + n[1] / ln * 0.35) + 5);
+    }
+    ctx.restore();
+  }
+  function segment(p, q, couleur, largeur, tirets) {
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = largeur || 1.5; ctx.setLineDash(tirets || []);
+    ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke(); ctx.restore();
+  }
+  function point(p, couleur, nom, dx, dy) {
+    ctx.fillStyle = couleur; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (nom) { ctx.font = "600 15px system-ui, sans-serif"; ctx.fillText(nom, X(p[0]) + (dx || 7), Y(p[1]) + (dy || -8)); }
+  }
+  function poignee(p, couleur) {
+    ctx.save(); ctx.strokeStyle = couleur; ctx.globalAlpha = .35; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 11, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  }
+  function arcAngle(r, couleur, texte) {
+    var a0 = Math.atan2(etat.u[1], etat.u[0]), a1 = Math.atan2(etat.v[1], etat.v[0]), d = a1 - a0;
+    while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.arc(X(0), Y(0), r, -a0, -(a0 + d), d > 0); ctx.stroke();
+    if (texte) { var m = a0 + d / 2; ctx.fillStyle = couleur; ctx.font = "600 16px system-ui, sans-serif"; ctx.fillText(texte, X(0) + (r + 12) * Math.cos(m) - 5, Y(0) - (r + 12) * Math.sin(m) + 5); }
+    ctx.restore();
+  }
+  function angleDroit(c, d1, d2, couleur) { // petit carré au point c, dans les directions d1, d2 (unitaires)
+    var t = 12 / vue.s;
+    ctx.save(); ctx.strokeStyle = couleur; ctx.lineWidth = 1.4; ctx.beginPath();
+    ctx.moveTo(X(c[0] + d1[0] * t), Y(c[1] + d1[1] * t));
+    ctx.lineTo(X(c[0] + d1[0] * t + d2[0] * t), Y(c[1] + d1[1] * t + d2[1] * t));
+    ctx.lineTo(X(c[0] + d2[0] * t), Y(c[1] + d2[1] * t)); ctx.stroke(); ctx.restore();
+  }
+
+  // ---------- Dessin ----------
+  function dessiner() {
+    repere();
+    var u = etat.u, v = etat.v, nu = norme(u), nv = norme(v), ps = dot(u, v), th = angle();
+    var signe = Math.abs(ps) < 1e-9 ? 0 : ps > 0 ? 1 : -1;
+    var cSigne = signe > 0 ? "#2a7f6f" : signe < 0 ? "#c0392b" : "#7a4bb0";
+    var mesures = "", texte = "";
+    var O = [0, 0];
+
+    if (etat.etape === 1) {
+      // H : projeté orthogonal de l'extrémité de v sur la droite dirigée par u
+      var k = nu ? ps / (nu * nu) : 0, Hp = [k * u[0], k * u[1]];
+      var ext = 40 / vue.s * 10, du = nu ? [u[0] / nu, u[1] / nu] : [1, 0];
+      segment([-du[0] * ext, -du[1] * ext], [du[0] * ext, du[1] * ext], "#cfd6e2", 1.4, [6, 5]);
+      segment(v, Hp, "#888", 1.4, [4, 4]);
+      if (Math.abs(k) > 1e-9 && norme([v[0] - Hp[0], v[1] - Hp[1]]) > 1e-9) angleDroit(Hp, [-du[0] * Math.sign(k), -du[1] * Math.sign(k)], [(v[0] - Hp[0]) / norme([v[0] - Hp[0], v[1] - Hp[1]]), (v[1] - Hp[1]) / norme([v[0] - Hp[0], v[1] - Hp[1]])], "#888");
+      // le projeté OH, coloré selon le signe
+      ctx.save(); ctx.strokeStyle = cSigne; ctx.lineWidth = 7; ctx.globalAlpha = .45; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(Hp[0]), Y(Hp[1])); ctx.stroke(); ctx.restore();
+      fleche(O, u, "#2a5db0", 3, "u"); fleche(O, v, "#2a7f6f", 3, "v");
+      point(Hp, cSigne, "H", 8, 18); point(O, "#222", "O", -18, 18);
+      poignee(u, "#2a5db0"); poignee(v, "#2a7f6f");
+      mesures = '<span class="c-u">‖u‖ = <b>' + fmt(nu, 3) + '</b></span><span class="c-p">OH = <b>' + fmt(Math.abs(k) * nu, 3) + '</b></span><span>' + (signe > 0 ? "même sens" : signe < 0 ? "sens contraires" : "H = O") + '</span><span class="' + (signe > 0 ? "c-pos" : signe < 0 ? "c-neg" : "c-w") + '">u · v = ' + (signe < 0 ? "−" : "") + '‖u‖ × OH = <b>' + fmt(ps, 3) + '</b></span>';
+      texte = "On projette orthogonalement l'extrémité de <b class='c-v'>v</b> sur la droite dirigée par <b class='c-u'>u</b> : on obtient H. Alors <b>u · v = ‖u‖ × OH</b> si OH et u sont <b class='c-pos'>de même sens</b>, et <b>u · v = −‖u‖ × OH</b> s'ils sont <b class='c-neg'>de sens contraires</b>. " +
+        (signe === 0 ? "Ici H = O : <b class='c-w'>u · v = 0</b>, les vecteurs sont orthogonaux." : "Faites tourner v : le produit scalaire change de signe quand H passe de l'autre côté de O.");
+    } else if (etat.etape === 2) {
+      fleche(O, u, "#2a5db0", 3, "u"); fleche(O, v, "#2a7f6f", 3, "v");
+      if (isFinite(th)) arcAngle(34, "#d9822b", "θ");
+      if (Math.abs(ps) < 1e-9 && nu && nv) angleDroit(O, [u[0] / nu, u[1] / nu], [v[0] / nv, v[1] / nv], "#7a4bb0");
+      point(O, "#222", "O", -18, 18); poignee(u, "#2a5db0"); poignee(v, "#2a7f6f");
+      // encart : θ ↦ ‖u‖‖v‖ cos θ sur [0 ; π]
+      var g = { x: W - 300, y: H - 175, w: 280, h: 155 }, A = nu * nv || 1;
+      ctx.save(); ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.strokeStyle = "#cfd6e2"; ctx.fillRect(g.x - 10, g.y - 22, g.w + 20, g.h + 40); ctx.strokeRect(g.x - 10, g.y - 22, g.w + 20, g.h + 40);
+      var gx = function (t) { return g.x + t / Math.PI * g.w; }, gy = function (val) { return g.y + g.h / 2 - val / A * (g.h / 2 - 6); };
+      ctx.fillStyle = "rgba(42,127,111,.10)"; ctx.fillRect(g.x, g.y, g.w / 2, g.h / 2);
+      ctx.fillStyle = "rgba(192,57,43,.08)"; ctx.fillRect(g.x + g.w / 2, g.y + g.h / 2, g.w / 2, g.h / 2);
+      ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.x, gy(0)); ctx.lineTo(g.x + g.w, gy(0)); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x, g.y + g.h); ctx.stroke();
+      ctx.strokeStyle = "#d9822b"; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (var i = 0; i <= 100; i++) { var tt = Math.PI * i / 100; if (i) ctx.lineTo(gx(tt), gy(A * Math.cos(tt))); else ctx.moveTo(gx(tt), gy(A * Math.cos(tt))); }
+      ctx.stroke();
+      ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#555";
+      ctx.fillText("u · v = ‖u‖‖v‖ cos θ", g.x, g.y - 8); ctx.fillText("π/2", gx(Math.PI / 2) - 8, gy(0) + 14); ctx.fillText("π", gx(Math.PI) - 8, gy(0) + 14); ctx.fillText("θ", g.x + g.w + 2, gy(0) - 4);
+      if (isFinite(th)) { ctx.fillStyle = cSigne; ctx.beginPath(); ctx.arc(gx(th), gy(ps), 5, 0, 2 * Math.PI); ctx.fill(); }
+      ctx.restore();
+      mesures = '<span class="c-u">‖u‖ = <b>' + fmt(nu, 3) + '</b></span><span class="c-v">‖v‖ = <b>' + fmt(nv, 3) + '</b></span><span class="c-p">θ = <b>' + fmtAngle(th) + '</b></span><span>cos θ = <b>' + fmt(Math.cos(th), 4) + '</b></span><span class="' + (signe > 0 ? "c-pos" : signe < 0 ? "c-neg" : "c-w") + '">u · v = <b>' + fmt(ps, 3) + '</b></span>';
+      texte = "<b>u · v = ‖u‖ × ‖v‖ × cos θ</b>, où θ est l'angle géométrique des deux vecteurs (entre 0 et π). Le signe du produit scalaire est celui de cos θ : <b class='c-pos'>positif si l'angle est aigu</b>, <b class='c-neg'>négatif s'il est obtus</b>, <b class='c-w'>nul si l'angle est droit</b>. Il est maximal quand les vecteurs sont colinéaires de même sens (θ = 0) : u · v = ‖u‖‖v‖.";
+    } else if (etat.etape === 3) {
+      // coordonnées : on montre les composantes de chaque vecteur
+      segment([u[0], 0], u, "rgba(42,93,176,.5)", 1.3, [4, 4]); segment([0, u[1]], u, "rgba(42,93,176,.5)", 1.3, [4, 4]);
+      segment([v[0], 0], v, "rgba(42,127,111,.5)", 1.3, [4, 4]); segment([0, v[1]], v, "rgba(42,127,111,.5)", 1.3, [4, 4]);
+      fleche(O, u, "#2a5db0", 3, "u"); fleche(O, v, "#2a7f6f", 3, "v");
+      if (isFinite(th)) arcAngle(30, "#d9822b", "θ");
+      point(O, "#222", "O", -18, 18); poignee(u, "#2a5db0"); poignee(v, "#2a7f6f");
+      var cosT = nu && nv ? ps / (nu * nv) : NaN;
+      var exact = entiers() ? (function () { var r = racine(dot(u, u) * dot(v, v)); return r ? " = " + fmt(Math.round(ps), 0) + "/" + (r.indexOf("√") > 0 ? "(" + r + ")" : r) : ""; })() : "";
+      mesures = '<span>u · v = <span class="c-u">' + fmt(u[0]) + '</span> × <span class="c-v">' + fmt(v[0]) + '</span> + <span class="c-u">' + fmt(u[1]) + '</span> × <span class="c-v">' + fmt(v[1]) + '</span> = <b>' + fmt(ps, 3) + '</b></span>' +
+        '<span>cos θ = u · v / (‖u‖‖v‖)' + exact + ' ≈ <b>' + fmt(cosT, 4) + '</b></span><span class="c-p">θ = <b>' + fmtAngle(th) + '</b></span>';
+      texte = "Dans un repère orthonormé, si u(x ; y) et v(x′ ; y′), alors <b>u · v = xx′ + yy′</b>. En égalant avec ‖u‖‖v‖ cos θ, on obtient l'angle : <b>cos θ = (xx′ + yy′) / (‖u‖ × ‖v‖)</b>, avec ‖u‖ = √(x² + y²). C'est ce que fait la commande <b>angle</b> de la calculatrice.";
+    } else {
+      // Al-Kashi : triangle O, A (extrémité de u), B (extrémité de v)
+      var w = [u[0] - v[0], u[1] - v[1]], nw = norme(w);
+      ctx.save(); ctx.fillStyle = "rgba(122,75,176,.07)"; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(u[0]), Y(u[1])); ctx.lineTo(X(v[0]), Y(v[1])); ctx.closePath(); ctx.fill(); ctx.restore();
+      fleche(O, u, "#2a5db0", 3, "u"); fleche(O, v, "#2a7f6f", 3, "v"); fleche(v, u, "#7a4bb0", 3, "u − v");
+      if (isFinite(th)) arcAngle(30, "#d9822b", "θ");
+      point(O, "#222", "O", -18, 18); poignee(u, "#2a5db0"); poignee(v, "#2a7f6f");
+      mesures = '<span class="c-w">‖u − v‖² = <b>' + fmt(nw * nw, 3) + '</b></span><span>‖u‖² + ‖v‖² − 2 u · v = ' + fmt(nu * nu, 3) + ' + ' + fmt(nv * nv, 3) + ' − 2 × ' + (ps < 0 ? "(" + fmt(ps, 3) + ")" : fmt(ps, 3)) + ' = <b>' + fmt(nu * nu + nv * nv - 2 * ps, 3) + '</b></span>';
+      texte = "En développant, <b>‖u − v‖² = ‖u‖² + ‖v‖² − 2 u · v</b> : le produit scalaire mesure l'écart à Pythagore. Avec u · v = ‖u‖‖v‖ cos θ, c'est la <b>formule d'Al-Kashi</b> dans le triangle formé par les deux vecteurs : c² = a² + b² − 2ab cos θ. " +
+        (signe === 0 ? "Ici u · v = 0 : on retrouve <b>Pythagore</b>, le triangle est rectangle en O." : "Le triangle est rectangle en O exactement quand u · v = 0.");
+    }
+    el("mesures").innerHTML = mesures;
+    el("explication").innerHTML = texte;
+    majCalcul();
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function majCalcul() {
+    var vu = "vecteur(" + calc(etat.u[0]) + "," + calc(etat.u[1]) + ")", vv = "vecteur(" + calc(etat.v[0]) + "," + calc(etat.v[1]) + ")";
+    var lignes = ["prodscal(" + vu + "," + vv + ")", "angle(" + vu + "," + vv + ")", "norme(" + vu + ")", "norme(" + vv + ")"];
+    el("calcul").innerHTML = "Avec la calculatrice : " + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join(", ") +
+      ([etat.u[0], etat.u[1], etat.v[0], etat.v[1]].some(function (c) { return Math.abs(c - +c.toFixed(2)) > 1e-9; }) ? " (coordonnées arrondies au centième)" : "") +
+      " — <a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+    el("saisieU").value = fmt(etat.u[0]) + " ; " + fmt(etat.u[1]);
+    el("saisieV").value = fmt(etat.v[0]) + " ; " + fmt(etat.v[1]);
+  }
+
+  // ---------- Animation : v tourne autour de O (même longueur) ----------
+  var dernierT = null, TOUR = 12;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    var d = etat.depart, a = d.a + 2 * Math.PI * etat.t / TOUR;
+    if (etat.t >= TOUR) { etat.t = 0; a = d.a; }
+    etat.v = [d.r * Math.cos(a), d.r * Math.sin(a)];
+    // on s'arrête un instant sur les valeurs entières (positions de départ)
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) {
+    if (oui && !etat.depart) etat.depart = { r: norme(etat.v), a: Math.atan2(etat.v[1], etat.v[0]), v: etat.v.slice() };
+    if (!oui && etat.depart && etat.t === 0) etat.v = etat.depart.v.slice();
+    etat.lecture = oui;
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Faire tourner v";
+    if (oui) requestAnimationFrame(boucle);
+  }
+  function rejouer() {
+    if (etat.depart) etat.v = etat.depart.v.slice();
+    etat.depart = null; etat.t = 0; lire(false); dessiner();
+  }
+
+  // ---------- Commandes ----------
+  function lireVecteur(t) {
+    var m = String(t).replace(/,/g, ".").replace(/−/g, "-").match(/-?\d*\.?\d+/g);
+    if (!m || m.length !== 2) throw new Error("deux coordonnées attendues");
+    return [+m[0], +m[1]];
+  }
+  ["saisieU", "saisieV"].forEach(function (id, i) {
+    var maj = function () {
+      try { var p = lireVecteur(el(id).value); lire(false); etat.depart = null; etat.t = 0; if (i) etat.v = p; else etat.u = p; el(id).classList.remove("erreur"); cadrer(); dessiner(); }
+      catch (e) { el(id).classList.add("erreur"); }
+    };
+    el(id).addEventListener("change", maj);
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") maj(); });
+  });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; cadrer(); dessiner();
+    });
+  });
+
+  // Glisser l'extrémité de u ou de v (aimantée aux points entiers)
+  var prise = null;
+  function cible(ev) { var r = toile.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; }
+  toile.addEventListener("pointerdown", function (ev) {
+    var c = cible(ev), du = Math.hypot(X(etat.u[0]) - c[0], Y(etat.u[1]) - c[1]), dv = Math.hypot(X(etat.v[0]) - c[0], Y(etat.v[1]) - c[1]);
+    if (Math.min(du, dv) < 22) { prise = dv <= du ? "v" : "u"; lire(false); etat.depart = null; etat.t = 0; toile.setPointerCapture(ev.pointerId); toile.style.cursor = "grabbing"; }
+  });
+  toile.addEventListener("pointermove", function (ev) {
+    if (!prise) return;
+    var m = versMaths.apply(null, cible(ev)), q = [Math.round(m[0]), Math.round(m[1])];
+    if (q[0] === 0 && q[1] === 0) return; // pas de vecteur nul
+    etat[prise] = q; dessiner();
+  });
+  toile.addEventListener("pointerup", function () { if (prise) { prise = null; toile.style.cursor = ""; cadrer(); dessiner(); } });
+
+  // Paramètres d'adresse : produit-scalaire.html?u=3,1&v=1,2&etape=2
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  ["u", "v"].forEach(function (n) { if (params[n]) { var p = params[n].split(/[,;]/).map(Number); if (p.length === 2 && p.every(isFinite) && (p[0] || p[1])) etat[n] = p; } });
+  var e0 = +(params.etape || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 4 ? e0 : 1) + '"]').click();
+})();
+</script>
+</body>
+</html>

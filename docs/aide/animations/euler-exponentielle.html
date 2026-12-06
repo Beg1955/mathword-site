@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — l'exponentielle par la méthode d'Euler</title>
+<meta name="description" content="Animation interactive : construction approchée de la fonction exponentielle, solution de y′ = y et y(0) = 1, par la méthode d'Euler ; convergence quand le pas diminue et limite de (1 + 1/n)^n.">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.mesures { display: flex; flex-wrap: wrap; gap: 4px 18px; font: .95rem Consolas, "Cascadia Mono", ui-monospace, monospace; margin: 6px 0 2px; }
+.mesures b { font-weight: 600; }
+.points { font: .86rem Consolas, ui-monospace, monospace; color: #555; overflow-wrap: anywhere; min-height: 1.2em; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; min-height: 3.2em; }
+.c-e { color: var(--bleu); } .c-x { color: var(--vert); } .c-t { color: var(--orange); } .c-r { color: var(--rouge); }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 16px; align-items: end; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=range] { width: 100%; accent-color: var(--bleu); }
+.boutons { display: flex; gap: 6px; }
+.boutons button { flex: 1; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: var(--bleu); color: #fff; }
+.boutons .second { background: #fff; color: var(--bleu); }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .88rem Consolas, ui-monospace, monospace; color: #1b4f45; overflow-wrap: anywhere; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 520px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>L'exponentielle par la méthode d'Euler</h1>
+  <p class="sous-titre">On cherche f telle que f′ = f et f(0) = 1. Sans la connaître, on avance pas à pas en suivant la tangente.</p>
+
+  <div class="etapes" role="group" aria-label="Étapes de l'animation">
+    <button type="button" data-etape="1" aria-pressed="true">1. Le principe<span>f(x + h) ≈ f(x) + h f′(x)</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Le pas diminue<span>les lignes brisées convergent</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. (1 + 1/n)ⁿ → e<span>une suite géométrique</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. y′ = k y<span>exp(kx)</span></button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="520" aria-label="Ligne brisée d'Euler et courbe de l'exponentielle"></canvas></div>
+
+  <div class="mesures" id="mesures"></div>
+  <div class="points" id="points"></div>
+  <div class="explication" id="explication"></div>
+
+  <div class="commandes">
+    <div>
+      <label for="curseurH">pas h = <span id="valH"></span></label>
+      <input type="range" id="curseurH" min="0" max="7" step="1" value="4">
+    </div>
+    <div>
+      <label for="curseurX">jusqu'à x = <span id="valX"></span></label>
+      <input type="range" id="curseurX" min="1" max="3" step="1" value="1">
+    </div>
+    <div id="blocK" hidden>
+      <label for="curseurK">k = <span id="valK"></span></label>
+      <input type="range" id="curseurK" min="-2" max="2" step="0.5" value="-1">
+    </div>
+    <div class="boutons">
+      <button type="button" id="lecture">▶ Lecture</button>
+      <button type="button" id="rejouer" class="second">↺ Rejouer</button>
+    </div>
+  </div>
+
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var PAS = [1, 0.5, 0.25, 0.2, 0.1, 0.05, 0.02, 0.01];
+  var etat = { h: 0.1, xmax: 1, k: 1, kReglage: -1, etape: 1, lecture: false, t: 0 };
+
+  // points d'Euler : x_{i+1} = x_i + h, y_{i+1} = y_i + h·k·y_i = (1 + kh) y_i
+  function euler(h, xmax, k) {
+    var n = Math.round(xmax / h), pts = [[0, 1]];
+    for (var i = 1; i <= n; i++) pts.push([i * h, pts[i - 1][1] * (1 + k * h)]);
+    return pts;
+  }
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var s = (+v.toFixed(d === undefined ? 4 : d)).toString();
+    if (s === "-0") s = "0";
+    return s.replace(".", ",").replace("-", "−");
+  }
+  function sub(n) { return String(n).replace(/\d/g, function (c) { return "₀₁₂₃₄₅₆₇₈₉"[c]; }); }
+
+  // ---------- Repère ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var M = { g: 52, d: 20, h: 28, b: 36 }, cadre;
+  function X(x) { return M.g + (x - cadre.x0) / (cadre.x1 - cadre.x0) * (W - M.g - M.d); }
+  function Y(y) { return H - M.b - (y - cadre.y0) / (cadre.y1 - cadre.y0) * (H - M.h - M.b); }
+  function pasG(e) { var p = Math.pow(10, Math.floor(Math.log10(e / 6))); return e / p > 30 ? p * 5 : e / p > 12 ? p * 2 : p; }
+  function axes(x0, x1, y0, y1, nomX, nomY) {
+    cadre = { x0: x0, x1: x1, y0: y0, y1: y1 };
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    var px = pasG(x1 - x0), py = pasG(y1 - y0);
+    ctx.lineWidth = 1; ctx.font = "12px system-ui, sans-serif";
+    for (var x = Math.ceil(x0 / px) * px; x <= x1 + 1e-9; x += px) { ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(X(x), M.h); ctx.lineTo(X(x), H - M.b); ctx.stroke(); ctx.fillStyle = "#8a93a3"; ctx.fillText(fmt(x, 3), X(x) - 6, H - M.b + 16); }
+    for (var y = Math.ceil(y0 / py) * py; y <= y1 + 1e-9; y += py) { ctx.strokeStyle = "#edf0f5"; ctx.beginPath(); ctx.moveTo(M.g, Y(y)); ctx.lineTo(W - M.d, Y(y)); ctx.stroke(); ctx.fillStyle = "#8a93a3"; ctx.fillText(fmt(y, 3), 6, Y(y) + 4); }
+    ctx.strokeStyle = "#8a93a3"; ctx.lineWidth = 1.3;
+    if (y0 <= 0 && y1 >= 0) { ctx.beginPath(); ctx.moveTo(M.g, Y(0)); ctx.lineTo(W - M.d, Y(0)); ctx.stroke(); }
+    if (x0 <= 0 && x1 >= 0) { ctx.beginPath(); ctx.moveTo(X(0), M.h); ctx.lineTo(X(0), H - M.b); ctx.stroke(); }
+    ctx.fillStyle = "#555"; ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText(nomX, W - M.d - 12, H - M.b + 30); ctx.fillText(nomY, M.g + 6, M.h - 8);
+  }
+  function courbe(g, couleur, largeur, tirets, a, b) {
+    ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h, W - M.g - M.d, H - M.h - M.b); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.setLineDash(tirets || []); ctx.beginPath();
+    a = a === undefined ? cadre.x0 : a; b = b === undefined ? cadre.x1 : b;
+    for (var i = 0; i <= 300; i++) { var x = a + (b - a) * i / 300; if (i) ctx.lineTo(X(x), Y(g(x))); else ctx.moveTo(X(x), Y(g(x))); }
+    ctx.stroke(); ctx.restore();
+  }
+  function ligneBrisee(pts, nb, couleur, largeur, points) {
+    ctx.save(); ctx.beginPath(); ctx.rect(M.g, M.h, W - M.g - M.d, H - M.h - M.b); ctx.clip();
+    ctx.strokeStyle = couleur; ctx.lineWidth = largeur; ctx.beginPath(); ctx.moveTo(X(pts[0][0]), Y(pts[0][1]));
+    var entier = Math.floor(nb), r = nb - entier;
+    for (var i = 1; i <= Math.min(entier, pts.length - 1); i++) ctx.lineTo(X(pts[i][0]), Y(pts[i][1]));
+    if (entier < pts.length - 1 && r > 0) { var p = pts[entier], q = pts[entier + 1]; ctx.lineTo(X(p[0] + (q[0] - p[0]) * r), Y(p[1] + (q[1] - p[1]) * r)); }
+    ctx.stroke();
+    if (points) { ctx.fillStyle = couleur; for (i = 0; i <= Math.min(entier, pts.length - 1); i++) { ctx.beginPath(); ctx.arc(X(pts[i][0]), Y(pts[i][1]), pts.length > 40 ? 2 : 4, 0, 2 * Math.PI); ctx.fill(); } }
+    ctx.restore();
+  }
+  function champ(k) { // petits segments de pente k·y : le champ de directions de y′ = k y
+    ctx.save(); ctx.strokeStyle = "rgba(122,75,176,.28)"; ctx.lineWidth = 1.3;
+    var nx = 18, ny = 12;
+    for (var i = 0; i <= nx; i++) for (var j = 0; j <= ny; j++) {
+      var x = cadre.x0 + (cadre.x1 - cadre.x0) * i / nx, y = cadre.y0 + (cadre.y1 - cadre.y0) * j / ny, s = k * y;
+      var dx = 1, dy = s, L = Math.hypot(dx * (W / (cadre.x1 - cadre.x0)), dy * (H / (cadre.y1 - cadre.y0))) || 1, l = 9 / L;
+      ctx.beginPath(); ctx.moveTo(X(x - dx * l), Y(y - dy * l)); ctx.lineTo(X(x + dx * l), Y(y + dy * l)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---------- Dessin ----------
+  function dessiner() {
+    var h = etat.h, xm = etat.xmax, k = etat.etape === 4 ? etat.kReglage : 1;
+    var mesures = "", texte = "", points = "";
+    var ymax = Math.max(Math.exp(k * xm), 1) * 1.12, ymin = Math.min(0, Math.exp(k * xm) - 0.1);
+    if (etat.etape === 1 || etat.etape === 4) {
+      var pts = euler(h, xm, k), duree = Math.min(0.6, 6 / (pts.length - 1)), nb = etat.t / duree;
+      axes(-0.05 * xm, xm * 1.05, ymin, ymax, "x", "y");
+      champ(k);
+      courbe(function (x) { return Math.exp(k * x); }, "rgba(42,93,176,.35)", 2, [6, 5], 0, xm * 1.05);
+      ligneBrisee(pts, nb, "#d9822b", 2.6, true);
+      // tangente du pas en cours
+      var i = Math.min(Math.floor(nb), pts.length - 2);
+      if (i >= 0 && nb < pts.length - 1) {
+        var p = pts[i];
+        ctx.save(); ctx.strokeStyle = "#2a7f6f"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(X(p[0] - h), Y(p[1] - h * k * p[1])); ctx.lineTo(X(p[0] + 2 * h), Y(p[1] + 2 * h * k * p[1])); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = "#2a7f6f"; ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillText("pente " + (k === 1 ? "" : fmt(k, 1) + " × ") + "y" + sub(i) + " = " + fmt(k * p[1], 3), X(p[0]) + 8, Y(p[1]) - 10);
+      }
+      var fin = pts[pts.length - 1], vrai = Math.exp(k * fin[0]), n = pts.length - 1;
+      var atteint = Math.min(n, Math.floor(nb));
+      mesures = '<span>h = <b>' + fmt(h) + '</b>, ' + n + ' pas</span><span class="c-t">y' + sub(atteint) + ' = (1 ' + (k < 0 ? "− " + fmt(-k * h) : "+ " + fmt(k * h)) + ')' + (atteint > 1 ? "^" + atteint : atteint === 1 ? "" : "^0") + ' = <b>' + fmt(pts[atteint][1], 5) + '</b></span>' +
+        '<span class="c-e">exp(' + (k === 1 ? "" : fmt(k, 1) + " × ") + fmt(pts[atteint][0], 3) + ') = <b>' + fmt(Math.exp(k * pts[atteint][0]), 5) + '</b></span>';
+      points = pts.slice(0, Math.min(atteint + 1, 11)).map(function (q, j) { return "(" + fmt(q[0], 3) + " ; " + fmt(q[1], 4) + ")"; }).join("  ") + (atteint >= 11 ? "  …" : "");
+      texte = etat.etape === 1
+        ? "On part de <b>A₀(0 ; 1)</b>. En chaque point, la tangente à la courbe cherchée a pour pente f′(x) = <b>f(x)</b> (petits segments violets). On avance de h en suivant cette tangente : <b>yₖ₊₁ = yₖ + h × yₖ = (1 + h) yₖ</b>. Les points obtenus forment une ligne brisée proche de la courbe de l'exponentielle (en tirets), et <b>yₖ = (1 + h)ᵏ</b> : c'est une suite géométrique."
+        : "Même méthode pour <b>y′ = k y, y(0) = 1</b> : yₖ₊₁ = (1 + kh) yₖ, donc yₖ = (1 + kh)ᵏ. La ligne brisée approche la courbe de <b>x ↦ e^(kx)</b>. " + (k < 0 ? "Pour k < 0, la fonction décroît vers 0 (désintégration radioactive, refroidissement) ; attention, si 1 + kh < 0 (pas trop grand), les points oscillent." : k > 0 ? "Pour k > 0, croissance exponentielle (population, intérêts composés)." : "Pour k = 0, y reste égal à 1.");
+    } else if (etat.etape === 2) {
+      axes(-0.05 * xm, xm * 1.05, 0, Math.exp(xm) * 1.12, "x", "y");
+      courbe(Math.exp, "#2a5db0", 3, null, 0, xm * 1.05);
+      var visibles = PAS.filter(function (q) { return q >= h; }), couleurs = ["#c0392b", "#d9822b", "#b8860b", "#2a7f6f", "#7a4bb0", "#5a6fa8", "#888", "#333"];
+      visibles.forEach(function (q) { var pp = euler(q, xm, 1); ligneBrisee(pp, pp.length, couleurs[PAS.indexOf(q)], 2, false); });
+      ctx.font = "600 13px system-ui, sans-serif";
+      visibles.forEach(function (q, j) { ctx.fillStyle = couleurs[PAS.indexOf(q)]; ctx.fillText("h = " + fmt(q), M.g + 10, M.h + 16 + j * 17); });
+      ctx.fillStyle = "#2a5db0"; ctx.fillText("y = eˣ", X(xm) - 50, Y(Math.exp(xm)) - 8);
+      var yf = euler(h, xm, 1); yf = yf[yf.length - 1][1];
+      mesures = '<span>h = <b>' + fmt(h) + '</b></span><span class="c-t">valeur d\'Euler en x = ' + xm + ' : (1 + h)^(' + xm + '/h) = <b>' + fmt(yf, 6) + '</b></span><span class="c-e">e^' + xm + ' = <b>' + fmt(Math.exp(xm), 6) + '</b></span><span class="c-r">écart : <b>' + fmt(Math.exp(xm) - yf, 6) + '</b></span>';
+      texte = "Plus le pas h est petit, plus la ligne brisée colle à la courbe. Comme f′ = f > 0 rend f convexe, la courbe est au-dessus de ses tangentes : les lignes d'Euler sont <b>toujours en dessous</b> de la courbe. L'écart en x = " + xm + " est à peu près <b>proportionnel à h</b> (méthode d'ordre 1) : diviser h par 10 divise l'écart par environ 10. À la limite, on <b>définit</b> ainsi la fonction exponentielle.";
+    } else {
+      // (1 + 1/n)^n → e : avec h = 1/n et x = 1
+      var NMAX = 200, ns = [];
+      for (var q = 1; q <= NMAX; q++) ns.push(q);
+      axes(0, NMAX * 1.03, 1.9, 2.8, "n", "(1 + 1/n)ⁿ");
+      ctx.save(); ctx.strokeStyle = "#2a5db0"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(Math.E)); ctx.lineTo(X(NMAX * 1.03), Y(Math.E)); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = "#2a5db0"; ctx.font = "600 14px system-ui, sans-serif"; ctx.fillText("e ≈ 2,71828", X(NMAX) - 90, Y(Math.E) - 8);
+      var nAff = Math.max(1, Math.min(NMAX, Math.round(Math.pow(NMAX, Math.min(1, etat.t / 8)))));
+      ctx.fillStyle = "#d9822b";
+      ns.forEach(function (m) { if (m > nAff) return; ctx.beginPath(); ctx.arc(X(m), Y(Math.pow(1 + 1 / m, m)), m <= 20 ? 4 : 2.2, 0, 2 * Math.PI); ctx.fill(); });
+      var v = Math.pow(1 + 1 / nAff, nAff);
+      mesures = '<span>n = <b>' + nAff + '</b></span><span class="c-t">(1 + 1/n)ⁿ = <b>' + fmt(v, 6) + '</b></span><span class="c-r">e − (1 + 1/n)ⁿ = <b>' + fmt(Math.E - v, 6) + '</b></span><span>(pour n grand, cet écart est proche de e/(2n) = ' + fmt(Math.E / (2 * nAff), 6) + ')</span>';
+      texte = "Pour atteindre x = 1 en n pas, on prend h = 1/n : la valeur d'Euler est <b>(1 + 1/n)ⁿ</b>. Quand n → +∞, elle tend vers <b>e = exp(1)</b>. Plus généralement, en x on obtient (1 + x/n)ⁿ, et <b>exp(x) = lim (1 + x/n)ⁿ</b>. La convergence est lente : l'écart est d'environ e/(2n). C'est aussi la formule des <b>intérêts composés</b> : un taux de 100 % réparti en n versements.";
+    }
+    el("mesures").innerHTML = mesures;
+    el("points").textContent = points;
+    el("explication").innerHTML = texte;
+    el("valH").textContent = fmt(etat.h); el("valX").textContent = etat.xmax; el("valK").textContent = fmt(etat.kReglage, 1);
+    majCalcul();
+  }
+
+  // ---------- Lien vers la calculatrice ----------
+  function xDec(v) { var s = String(+v.toFixed(6)); return /\./.test(s) ? s : s + ".0"; } // décimal : valeur approchée, comme Euler
+  function majCalcul() {
+    var k = etat.etape === 4 ? etat.kReglage : 1, h = etat.h, n = Math.round(etat.xmax / h);
+    var facteur = String(+(1 + k * h).toFixed(6)); // 1 + kh en décimal : la calculatrice calcule alors en valeurs approchées
+    var kfois = k === 1 ? "" : k === -1 ? "-" : String(k) + "*"; // y, -y, 0.5*y
+    var lignes = [
+      "equadiff(diff(y,x)=" + kfois + "y,y(0)=1)",
+      "suiterec(u[n+1]=" + facteur + "*u_n,u,n," + Math.min(n, 20) + ",[u_0=1.0],tous)",
+      etat.etape === 3 ? "limit((1+1/n)^n,n,inf)" : "exp(" + xDec(k * Math.min(n, 20) * h) + ")"
+    ];
+    if (etat.etape === 3) lignes.push("(1+1/100)^100.0");
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      (n > 20 ? "<small>(suite limitée aux 20 premiers termes)</small>" : "") +
+      "<br><a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Animation ----------
+  var dernierT = null;
+  function boucle(t) {
+    if (!etat.lecture) { dernierT = null; return; }
+    var dt = dernierT === null ? 0 : Math.min((t - dernierT) / 1000, 0.05);
+    dernierT = t; etat.t += dt;
+    if (etat.etape === 2) {
+      // le pas diminue : 1 ; 0,5 ; … ; 0,01
+      var i = Math.min(PAS.length - 1, Math.floor(etat.t / 1.4));
+      if (etat.t > PAS.length * 1.4 + 2) { etat.t = 0; i = 0; }
+      etat.h = PAS[i]; el("curseurH").value = i;
+    } else if (etat.etape === 3) { if (etat.t > 11) etat.t = 0; }
+    else { var nbp = Math.round(etat.xmax / etat.h), duree = Math.min(0.6, 6 / nbp); if (etat.t > nbp * duree + 2.5) etat.t = 0; }
+    dessiner();
+    requestAnimationFrame(boucle);
+  }
+  function lire(oui) { etat.lecture = oui; el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture"; if (oui) requestAnimationFrame(boucle); }
+  function rejouer() { etat.t = 0; if (etat.etape === 2) { etat.h = PAS[0]; el("curseurH").value = 0; } dessiner(); lire(true); }
+  function toutAfficher() { lire(false); etat.t = 1e6; dessiner(); }
+
+  el("curseurH").addEventListener("input", function () { etat.h = PAS[+this.value]; toutAfficher(); });
+  el("curseurX").addEventListener("input", function () { etat.xmax = +this.value; toutAfficher(); });
+  el("curseurK").addEventListener("input", function () { etat.kReglage = +this.value; toutAfficher(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("rejouer").addEventListener("click", rejouer);
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; el("blocK").hidden = etat.etape !== 4;
+      if (etat.etape === 4 && etat.h > 0.25) { etat.h = 0.1; el("curseurH").value = 4; }
+      rejouer();
+    });
+  });
+
+  // Paramètres d'adresse : euler-exponentielle.html?h=0.1&x=1&k=-1&etape=1 (lecture=0 : figure complète)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  var iH = PAS.indexOf(+params.h); if (iH >= 0) { etat.h = PAS[iH]; el("curseurH").value = iH; }
+  if ([1, 2, 3].indexOf(+params.x) >= 0) { etat.xmax = +params.x; el("curseurX").value = etat.xmax; }
+  if (params.k !== undefined && isFinite(+params.k) && Math.abs(+params.k) <= 2) { etat.kReglage = Math.round(+params.k * 2) / 2; el("curseurK").value = etat.kReglage; }
+  var e0 = +(params.etape || 1);
+  document.querySelector('.etapes button[data-etape="' + (e0 >= 1 && e0 <= 4 ? e0 : 1) + '"]').click();
+  if (params.lecture === "0") toutAfficher();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noyau — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Noyau » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h2 style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Noyau</span></h2>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Algèbre linéaire &gt; Applications linéaires</span></p>
+<h3 style="margin:11pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Noyau</span></h3>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">noyau </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">permet d’obtenir une base du noyau d’une application linéaire à partir des relations qui la définissent ou de sa matrice. On peut aussi utiliser l’instruction </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">ker</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Le résultat est une matrice dont, si elle n’est pas réduite au vecteur nul, les colonnes forment une base du noyau.</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Le </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">noyau</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> d'une application linéaire est l'ensemble des vecteurs de qui ont pour image le vecteur nul de . C’est un sous-espace vectoriel de </span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Dans un espace vectoriel de dimension finie, si l’application linéaire est un endomorphisme de cet espace (sa matrice est une matrice carrée), son noyau est réduit au vecteur nul si et seulement si cet endomorphisme est bijectif. Sa matrice est alors inversible.</span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#215E99;font-size:13pt"> Argument et exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Noyau d’une application linéaire</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : noyau(liste des relations, liste des variables) ou noyau(matrice)</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="noyau([2*x+y,x+3*y,-x-y],[x,y])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mi>o</mi><mi>y</mi><mi>a</mi><mi>u</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>,</mo><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>,</mo><mo>−</mo><mi>x</mi><mo>−</mo><mi>y</mi></mrow><mo>]</mo></mrow><mo>,</mo><mo>[</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>]</mo></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer noyau([2*x+y,x+3*y,-x-y],[x,y])">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="ker([u+v],[u,v])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi><mi>e</mi><mi>r</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mi>u</mi><mo>+</mo><mi>v</mi></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer ker([u+v],[u,v])">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="noyau([x+y+z+t,2*x-y-5*t],[x,y,z,t])"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mi>o</mi><mi>y</mi><mi>a</mi><mi>u</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>+</mo><mi>z</mi><mo>+</mo><mi>t</mi><mo>,</mo><mn>2</mn><mi>x</mi><mo>−</mo><mi>y</mi><mo>−</mo><mn>5</mn><mi>t</mi></mrow><mo>]</mo></mrow><mo>,</mo><mrow><mo>[</mo><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo><mi>t</mi></mrow><mo>]</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mo>−</mo><mn>4</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer noyau([x+y+z+t,2*x-y-5*t],[x,y,z,t])">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="noyau((matrice([2,1,0],[3,2,3],[-1,4,5])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mi>o</mi><mi>y</mi><mi>a</mi><mi>u</mi><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer noyau((matrice([2,1,0],[3,2,3],[-1,4,5])))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="ker((matrice([2,6,8],[1,8,9],[5,2,7])))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>𝑘𝑒𝑟</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>6</mn></mtd><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>8</mn></mtd><mtd><mn>9</mn></mtd></mtr><mtr><mtd><mn>5</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>7</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer ker((matrice([2,6,8],[1,8,9],[5,2,7])))">▶</button></span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:0pt 0 0pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:0pt 0 4pt 0"><a href="matrice-vers-application-lineaire.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Matrice vers application linéaire</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">. </span><a href="matrice-d-une-application-lineaire.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Application linéaire vers matrice</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">. </span><a href="image.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Image</span></a><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">.</span></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Noyau »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

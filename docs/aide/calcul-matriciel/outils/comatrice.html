@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comatrice — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Comatrice » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../../moteur/fiche.css?v=4efe6c0a27">
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<p style="margin:0pt 0 3pt 0"><span style="font-weight:bold;color:#305496;font-size:22pt">Comatrice</span></p>
+<p style="margin:0pt 0 10pt 0;border-bottom:1.5pt solid #305496;padding-bottom:2pt"><span style="font-style:italic;color:#595959">Calcul matriciel &nbsp;&gt;  Outils &nbsp;&nbsp; </span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Comatrice</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La commande </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">comatrice </span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">permet déterminer la comatrice d’une matrice carrée. </span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Rappel</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">La </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">comatrice</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> d'une matrice carrée est une matrice construite à partir des </span><span style="font-weight:bold;font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">cofacteurs</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif"> de la matrice d'origine.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Le cofacteur d'un élément se calcule en deux temps :</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">1.</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">On barre la ligne et la colonne qui passent par cet élément dans la matrice.</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">2.</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">On calcule le déterminant de ce qui reste, et on multiplie par un signe (+ ou −) en damier :</span></p>
+<p style="margin:0pt 0 0pt 0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mo>+</mo></mtd><mtd><mo>−</mo></mtd><mtd><mo>+</mo></mtd></mtr><mtr><mtd><mo>−</mo></mtd><mtd><mo>+</mo></mtd><mtd><mo>−</mo></mtd></mtr><mtr><mtd><mo>+</mo></mtd><mtd><mo>−</mo></mtd><mtd><mo>+</mo></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Ce petit déterminant, avec son signe, c'est le cofacteur.</span></p>
+<p style="margin:0pt 0 0pt 0"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">On a pour une matrice inversible :</span></p>
+<p style="margin:0pt 0 0pt 0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>A</mi></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mrow><mo>(</mo><mrow><mi>A</mi></mrow><mo>)</mo></mrow></mrow></mfrac><mo>×</mo><msup><mrow><mi> </mi></mrow><mrow><mi>t</mi></mrow></msup><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mrow><mo>(</mo><mrow><mi>A</mi></mrow><mo>)</mo></mrow></math></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Argument et Exemples</span></p>
+<p class="liste" style="margin:0pt 0 0pt 0;padding-left:36pt;text-indent:0"><span class="puce">•</span><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Comatrice</span></p>
+<p style="margin:0pt 0 0pt 0;padding-left:36pt"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Syntaxe : comatrice(matrice carrée)</span></p>
+<p style="margin:0pt 0 0pt 0">&nbsp;</p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi><mo>≔</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow><mi> </mi></math></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="0" data-saisie="det(((matrice([2,3,1],[0,1,5],[2,3,2]))))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">det</mi></mrow><mo>⁡</mo><mrow><mrow><mo>(</mo><mrow><mi>A</mi></mrow><mo>)</mo></mrow></mrow></mrow><mo>=</mo><mn>2</mn></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer det(((matrice([2,3,1],[0,1,5],[2,3,2]))))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><mo>≔</mo><mi>c</mi><mi>o</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mi>A</mi></mrow><mo>)</mo></mrow></math></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="1" data-saisie="(comatrice(((matrice([2,3,1],[0,1,5],[2,3,2])))))"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><mo>=</mo><mrow><mo>(</mo><mrow><mtable><mtr><mtd><mo>−</mo><mn>13</mn></mtd><mtd><mn>10</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>14</mn></mtd><mtd><mo>−</mo><mn>10</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable></mrow><mo>)</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer (comatrice(((matrice([2,3,1],[0,1,5],[2,3,2])))))">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi><mi>a</mi><mi>p</mi><mi>e</mi><mi>z</mi><mi> </mi><mi>u</mi><mi>n</mi><mi>e</mi><mi> </mi><mi>é</mi><mi>q</mi><mi>u</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mi> </mi><mi>i</mi><mi>c</mi><mi>i</mi><mo>.</mo></math></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="2" data-saisie="listeversmatrice([1,2,3,4,5,6,7,8,9],3,3)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi><mi>i</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>s</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>1,2</mn><mo>,</mo><mn>3,4</mn><mo>,</mo><mn>5,6</mn><mo>,</mo><mn>7,8</mn><mo>,</mo><mn>9</mn></mrow><mo>]</mo></mrow><mo>,</mo><mn>3,3</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>6</mn></mtd></mtr><mtr><mtd><mn>7</mn></mtd><mtd><mn>8</mn></mtd><mtd><mn>9</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer listeversmatrice([1,2,3,4,5,6,7,8,9],3,3)">▶</button></span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;font-size:12pt">Matrice ligne et matrice colonne</span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="3" data-saisie="listeversmatrice([1,2,3],3,1)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi><mi>i</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>s</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>1,2</mn><mo>,</mo><mn>3</mn></mrow><mo>]</mo></mrow><mo>,</mo><mn>3,1</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer listeversmatrice([1,2,3],3,1)">▶</button></span></p>
+<p style="margin:2pt 0 6pt 0;background:#F2F2F2"><span class="exemple" data-n="4" data-saisie="listeversmatrice([1,2,3],1,3)"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi><mi>i</mi><mi>s</mi><mi>t</mi><mi>e</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>s</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mrow><mo>(</mo><mrow><mrow><mo>[</mo><mrow><mn>1,2</mn><mo>,</mo><mn>3</mn></mrow><mo>]</mo></mrow><mo>,</mo><mn>1,3</mn></mrow><mo>)</mo></mrow><mo>=</mo><mrow><mo>[</mo><mrow><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable></mrow><mo>]</mo></mrow></math><button type="button" class="calculer" title="Calculer cet exemple" aria-label="Calculer listeversmatrice([1,2,3],1,3)">▶</button></span></p>
+<p style="margin:11pt 0 4pt 0"><span style="font-weight:bold;color:#305496;font-size:13pt">Voir aussi</span></p>
+<p style="margin:11pt 0 4pt 0"><a href="creer-une-matrice.html"><span style="font-family:'Aptos',Carlito,'Segoe UI',Arial,sans-serif">Créer une matrice</span></a></p>
+<p style="margin:20pt 0 0pt 0"><span style="font-style:italic;color:#595959;font-size:8pt">Aide macros Maxima — fiche « Liste vers matrice »</span></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+<div class="calcul" role="region" aria-label="Calcul">
+  <div class="ligne">
+    <input id="saisie" aria-label="Saisie" placeholder="Cliquez ▶ sur un exemple, ou tapez une commande" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="calculer" type="button">Calculer</button>
+  </div>
+  <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
+</div>
+<script src="../../moteur/traduction.js?v=e71ffb752b"></script>
+<script src="../../moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="../../moteur/fiche.js?v=3aca26f2cb"></script>
+<script src="../../moteur/giacwasm.js?v=91b7b68fbb"></script>
+</body>
+</html>

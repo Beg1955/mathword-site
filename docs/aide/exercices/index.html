@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices — Aide macros Maxima</title>
+<meta name="description" content="Aide de la fiche « Exercices » : macros Maxima pour WordMat, avec exemples calculés dans la page.">
+<link rel="stylesheet" href="../moteur/fiche.css?v=4efe6c0a27">
+<style>
+.ex-tete { font: .85rem system-ui, sans-serif; color: var(--doux); margin: 0 0 4pt; letter-spacing: .04em; text-transform: uppercase; }
+.feuille h1 { color: var(--bleu); font-size: 20pt; margin: 0 0 4pt; border-bottom: 1.5pt solid var(--bleu); padding-bottom: 4pt; }
+.notions { color: #444; margin: 6pt 0 14pt; }
+.notions b { color: var(--bleu); }
+.enonce { background: #f6f8fb; border-left: 3pt solid var(--bleu); padding: 8pt 12pt; margin: 10pt 0 14pt; }
+.enonce ol { margin: 6pt 0 0; padding-left: 18pt; }
+.enonce li { margin: 3pt 0; }
+.etapes { list-style: none; padding: 0; margin: 6pt 0 10pt; }
+.etapes li { margin: 8pt 0; }
+.etapes code, .ouvrir code { font: .95em Consolas, "Cascadia Mono", ui-monospace, monospace; }
+.etapes .exemple { background: #f3f5f8; padding: 2pt 4pt; }
+.etapes .exemple.actif { background: #e3f1ee; }
+.etapes .dit { display: block; color: #444; margin: 2pt 0 0 2pt; }
+a.ouvrir { display: inline-block; margin: 4pt 0 10pt; padding: 5pt 10pt; border-radius: 6px; background: #2a7f6f; color: #fff !important; text-decoration: none !important; font: 600 .9rem system-ui, sans-serif; }
+a.ouvrir:hover { background: #1f6356; }
+details.corrige { border: 1px solid var(--bord); border-radius: 6px; padding: 6pt 10pt; margin: 12pt 0; }
+details.corrige summary { cursor: pointer; font-weight: bold; color: var(--bleu); }
+details.corrige p, details.corrige li { line-height: 1.45; }
+.aretenir { border-top: 1px solid #e3e7ee; margin-top: 14pt; padding-top: 6pt; }
+.voir { font-size: 10pt; color: #555; }
+.donnees { display: flex; flex-wrap: wrap; align-items: center; gap: 6pt 10pt; margin: 4pt 0 0; font: .9rem system-ui, sans-serif; color: #555; }
+.donnees button { font: 600 .9rem system-ui, sans-serif; padding: 4pt 10pt; border-radius: 6px; border: 1px solid #2a7f6f; background: #fff; color: #2a7f6f; cursor: pointer; }
+.donnees button:hover { background: #e3f1ee; }
+.variante[hidden] { display: none; }
+.figure { margin: 6pt 0 14pt; }
+.figure .ggb { width: 100%; max-width: 760px; height: 420px; border: 1px solid var(--bord); border-radius: 6px; overflow: hidden; }
+.figure .anim { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; display: flex; gap: 8pt; align-items: center; }
+.figure .anim[hidden] { display: none; }
+.figure .anim input { flex: 1; max-width: 420px; }
+.figure .anim button { font: inherit; padding: 2pt 10pt; }
+.figure .legende { font-size: 10pt; color: #555; margin: 4pt 0 0; }
+</style>
+<style>
+.liste-ex { padding-left: 18pt; } .liste-ex li { margin: 8pt 0; }
+.liste-ex a { font-weight: bold; color: var(--bleu); }
+.niveau { font: .85rem system-ui, sans-serif; color: #777; margin-left: 4pt; }
+.notions-ex { font-size: 10pt; color: #555; }
+</style>
+</head>
+<body>
+<main class="feuille">
+<nav class="haut"><a href="../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
+<h1>Exercices</h1>
+<p class="notions">Des exercices corrigés avec les macros Maxima : chaque étape se calcule dans la page (bouton ▶), ou dans la calculatrice.
+Les données changent d'un élève à l'autre (bouton « Autres données ») et chaque correction est calculée par les macros.</p>
+<h2>Algèbre linéaire</h2>
+<ul class="liste-ex">
+<li><a href="theoreme-du-rang.html">Le théorème du rang sur un exemple</a> <span class="niveau">Première année du supérieur</span><br><span class="notions-ex">application linéaire, rang, noyau, image, théorème du rang, appartenance à l'image</span></li>
+<li><a href="polynome-caracteristique-gauss.html">Polynôme caractéristique par le pivot de Gauss</a> <span class="niveau">Première année du supérieur</span><br><span class="notions-ex">polynôme caractéristique, opérations sur les lignes, déterminant, valeurs propres, sous-espaces propres, diagonalisation</span></li>
+<li><a href="forme-quadratique-gauss.html">Réduction d'une forme quadratique</a> <span class="niveau">Première et deuxième années du supérieur</span><br><span class="notions-ex">forme quadratique, matrice symétrique, réduction de Gauss, rang, signature, forme positive ou définie, noyau</span></li>
+</ul>
+<h2>Géométrie</h2>
+<ul class="liste-ex">
+<li><a href="droite-euler.html">La droite d'Euler</a> <span class="niveau">Lycée, première année du supérieur</span><br><span class="notions-ex">centre de gravité, orthocentre, centre du cercle circonscrit, alignement, vecteurs colinéaires, démonstration en coordonnées</span></li>
+<li><a href="similitude-espace.html">Une similitude de l'espace</a> <span class="niveau">Première année du supérieur</span><br><span class="notions-ex">similitude, homothétie, rotation autour d'un axe, image d'un point et d'un plan, conservation des rapports de longueurs, point invariant</span></li>
+</ul>
+<h2>Nombres</h2>
+<ul class="liste-ex">
+<li><a href="restes-chinois.html">Combien de soldats ?</a> <span class="niveau">Terminale (maths expertes), supérieur</span><br><span class="notions-ex">division euclidienne, congruences, théorème des restes chinois</span></li>
+<li><a href="transvasements.html">Mesurer un volume avec deux seaux</a> <span class="niveau">Terminale (maths expertes), supérieur</span><br><span class="notions-ex">PGCD, égalité de Bézout, équation diophantienne ax + by = c, condition d'existence des solutions</span></li>
+</ul>
+<h2>Probabilités</h2>
+<ul class="liste-ex">
+<li><a href="simulation-urne.html">Simuler des tirages dans une urne</a> <span class="niveau">Lycée</span><br><span class="notions-ex">simulation, fréquence, loi des grands nombres, intervalle de fluctuation, tirages avec et sans remise, loi d'une variable aléatoire, espérance</span></li>
+</ul>
+<h2>Suites</h2>
+<ul class="liste-ex">
+<li><a href="suite-arithmetico-geometrique.html">Une suite arithmético-géométrique</a> <span class="niveau">Terminale, supérieur</span><br><span class="notions-ex">suite récurrente, point fixe, suite géométrique auxiliaire, forme explicite, limite, somme des termes</span></li>
+</ul>
+<p class="voir aretenir"><a href="../index.html">Toutes les fiches d'aide</a> · <a href="../calculatrice.html">Calculatrice</a></p>
+<footer class="pied">Aide des macros Maxima pour WordMat — <a href="https://mathword.fr/">mathword.fr</a> ·
+les calculs sont faits dans votre navigateur par <a href="../licence.html">Giac (licence GNU GPL)</a>.</footer>
+</main>
+</body>
+</html>

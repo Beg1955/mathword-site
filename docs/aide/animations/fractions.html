@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation — calculer avec des fractions</title>
+<meta name="description" content="Animation interactive : fractions égales et simplification, somme (même dénominateur), produit (aire d'un rectangle) et quotient (combien de fois, multiplier par l'inverse).">
+<style>
+:root {
+  --bleu: #2a5db0; --vert: #2a7f6f; --rouge: #c0392b; --orange: #d9822b; --violet: #7a4bb0;
+  --texte: #222; --doux: #666; --fond: #ffffff; --panneau: #f6f8fb; --bord: #cfd6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+.page { max-width: 980px; margin: 0 auto; padding: 14px 16px 28px; }
+.haut { font-size: .9rem; margin: 0 0 6px; }
+.haut a { color: var(--bleu); text-decoration: none; }
+.haut a:hover { text-decoration: underline; }
+h1 { color: var(--bleu); font-size: 1.45rem; margin: 0 0 4px; border-bottom: 2px solid var(--bleu); padding-bottom: 4px; }
+.sous-titre { color: var(--doux); margin: 0 0 10px; }
+.etapes { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.etapes button { flex: 1 1 160px; font: 600 .92rem system-ui, sans-serif; padding: .5rem .6rem; border: 1px solid var(--bord); background: #fff; color: var(--bleu); border-radius: 7px; cursor: pointer; text-align: left; }
+.etapes button span { display: block; font-weight: 400; font-size: .8rem; color: var(--doux); }
+.etapes button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.etapes button[aria-pressed="true"] span { color: #dfe7f7; }
+.commandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; align-items: end; margin-bottom: 8px; }
+label { display: block; font-size: .85rem; color: var(--doux); margin-bottom: 2px; }
+input[type=text], select { width: 100%; font: 1rem Consolas, ui-monospace, monospace; padding: .4rem .55rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; color: var(--texte); }
+select { font-family: system-ui, sans-serif; font-size: .92rem; }
+input[type=text].erreur { border-color: var(--rouge); background: #fdf1f0; }
+.message { color: var(--rouge); font-size: .85rem; min-height: 1.1em; }
+.boutons { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.boutons button { flex: 1 1 120px; font: 600 .92rem system-ui, sans-serif; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); }
+.boutons button.principal { background: var(--bleu); color: #fff; }
+.boutons button:disabled { opacity: .4; cursor: default; }
+.scene { border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+canvas { display: block; width: 100%; height: auto; }
+.calculs { border: 1px solid var(--bord); border-radius: 8px; background: #fff; padding: 8px 14px; margin-top: 10px; min-height: 64px; }
+.calculs .ligne { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px dashed #e3e7ee; }
+.calculs .ligne:last-child { border-bottom: 0; }
+.calculs .ligne.nouvelle { animation: apparait .45s ease-out; }
+.calculs .eq { font: 1.35rem "Cambria Math", "STIX Two Math", "Times New Roman", serif; white-space: nowrap; }
+.calculs .com { font-size: .9rem; color: #555; flex: 1 1 260px; }
+@keyframes apparait { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .9em; line-height: 1.1; margin: 0 .12em; }
+.fr > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 .2em; }
+.c1 { color: var(--bleu); } .c2 { color: var(--orange); } .c3 { color: var(--violet); } .res { color: #fff; background: var(--vert); border-radius: 4px; padding: 0 .25em; }
+.conclusion { margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: #eaf5f2; border-left: 3px solid var(--vert); display: none; }
+.conclusion.visible { display: block; animation: apparait .5s ease-out; }
+.explication { background: var(--panneau); border-left: 3px solid var(--bleu); border-radius: 0 6px 6px 0; padding: 8px 12px; margin: 10px 0; }
+.calcul { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed #9db3dd; border-radius: 6px; background: #f5f8fd; font-size: .9rem; }
+.calcul code { font: .9rem Consolas, ui-monospace, monospace; color: #1b4f45; display: block; margin: 2px 0; }
+.calcul a { color: var(--vert); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 640px) { h1 { font-size: 1.2rem; } .etapes button span { display: none; } .calculs .eq { font-size: 1.1rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+  <h1>Calculer avec des fractions</h1>
+  <p class="sous-titre">Des bandes et des rectangles partagés en parts égales pour voir ce que font les calculs.</p>
+
+  <div class="etapes" role="group" aria-label="Opérations">
+    <button type="button" data-etape="1" aria-pressed="true">1. Fractions égales<span>amplifier, simplifier</span></button>
+    <button type="button" data-etape="2" aria-pressed="false">2. Somme<span>même dénominateur</span></button>
+    <button type="button" data-etape="3" aria-pressed="false">3. Produit<span>aire d'un rectangle</span></button>
+    <button type="button" data-etape="4" aria-pressed="false">4. Quotient<span>multiplier par l'inverse</span></button>
+  </div>
+
+  <div class="commandes">
+    <div>
+      <label for="exemple">Exemple</label>
+      <select id="exemple"></select>
+    </div>
+    <div><label for="frac1">première fraction</label><input type="text" id="frac1" value="18/24" spellcheck="false" autocomplete="off"></div>
+    <div id="bloc2"><label for="frac2">seconde fraction</label><input type="text" id="frac2" value="3/4" spellcheck="false" autocomplete="off"></div>
+  </div>
+  <div class="message" id="message"></div>
+
+  <div class="boutons">
+    <button type="button" id="precedent">◀ Précédent</button>
+    <button type="button" id="suivant" class="principal">Suivant ▶</button>
+    <button type="button" id="lecture">▶ Lecture</button>
+    <button type="button" id="recommencer">↺ Recommencer</button>
+  </div>
+
+  <div class="scene"><canvas id="toile" width="940" height="420" aria-label="Fractions représentées par des parts de bandes ou de rectangles"></canvas></div>
+  <div class="calculs" id="calculs"></div>
+  <div class="conclusion" id="conclusion"></div>
+  <div class="explication" id="explication"></div>
+  <div class="calcul" id="calcul"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  function pgcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function ppcm(a, b) { return a / pgcd(a, b) * b; }
+  function fr(n, d, cls) {
+    if (d === 1) return cls ? '<span class="' + cls + '">' + n + '</span>' : String(n); // un entier s'écrit sans barre
+    return '<span class="fr' + (cls ? " " + cls : "") + '"><span>' + n + '</span><span>' + d + '</span></span>';
+  }
+  function irr(n, d) { var g = pgcd(n, d); return [n / g, d / g]; }
+  function frRes(n, d) { var r = irr(n, d); return r[1] === 1 ? '<span class="res">' + r[0] + '</span>' : '<span class="res">' + fr(r[0], r[1]) + '</span>'; }
+
+  var EXEMPLES = {
+    1: [["18/24", ""], ["6/9", ""], ["12/18", ""], ["7/5", ""], ["10/4", ""]],
+    2: [["2/3", "3/4"], ["5/6", "1/4"], ["1/2", "1/3"], ["3/4", "3/4"], ["7/10", "2/5"]],
+    3: [["2/3", "3/4"], ["3/5", "1/2"], ["4/9", "3/8"], ["3/2", "2/3"], ["5/4", "3/2"]],
+    4: [["2/3", "4/9"], ["3/4", "1/8"], ["1/2", "3/4"], ["5/6", "5/12"], ["2", "2/3"]]
+  };
+  var etat = { etape: 1, a: 18, b: 24, c: 3, d: 4, pas: 0, lecture: null, k: 2 };
+
+  // ---------- Dessin ----------
+  var toile = el("toile"), ctx = toile.getContext("2d"), W = toile.width, H = toile.height;
+  var COUL = { c1: "#2a5db0", c2: "#d9822b", c3: "#7a4bb0", vert: "#2a7f6f" };
+  function fond() { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); }
+  function texte(t, x, y, coul, taille) { ctx.fillStyle = coul || "#333"; ctx.font = "600 " + (taille || 15) + "px system-ui, sans-serif"; ctx.fillText(t, x, y); }
+  // une bande : n unités (cadres), parts = nombre de parts par unité, cases[i] = couleur de la i-ième part (ou null), regroupe = traits épais tous les « regroupe »
+  function bande(x, y, larg, haut, unites, parts, cases, options) {
+    options = options || {};
+    var lu = (larg - (unites - 1) * 14) / unites, lp = lu / parts;
+    for (var u = 0; u < unites; u++) {
+      var x0 = x + u * (lu + 14);
+      for (var p = 0; p < parts; p++) {
+        var c = cases[u * parts + p];
+        if (c) { ctx.fillStyle = c; ctx.globalAlpha = options.alpha || .75; ctx.fillRect(x0 + p * lp, y, lp, haut); ctx.globalAlpha = 1; }
+      }
+      // séparations
+      ctx.strokeStyle = "#555"; ctx.lineWidth = 1;
+      for (p = 1; p < parts; p++) {
+        var epais = options.regroupe && p % options.regroupe === 0;
+        if (options.cacheFines && !epais) continue;
+        ctx.lineWidth = epais ? 2.4 : 1; ctx.strokeStyle = epais ? "#222" : (options.fines || "#777");
+        if (options.pointilles && !epais) ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x0 + p * lp, y); ctx.lineTo(x0 + p * lp, y + haut); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.strokeStyle = "#222"; ctx.lineWidth = 2.2; ctx.strokeRect(x0, y, lu, haut);
+      if (unites > 1) texte("1", x0 + lu / 2 - 4, y + haut + 18, "#888", 12);
+    }
+  }
+  function cases(nb, coul, total) { var t = []; for (var i = 0; i < total; i++) t.push(i < nb ? coul : null); return t; }
+  function unitesPour(n, d) { return Math.max(1, Math.ceil(n / d)); }
+
+  // ---------- Les pas de chaque opération ----------
+  // chaque pas : { dessin: function, eq: html, com: texte }
+  function pasEtape() {
+    var a = etat.a, b = etat.b, c = etat.c, d = etat.d, P = [];
+    if (etat.etape === 1) {
+      var g = pgcd(a, b), ai = a / g, bi = b / g, k = etat.k, U = unitesPour(a, b);
+      P.push({ eq: fr(a, b, "c1"), com: "La bande (l'unité) est partagée en " + b + " parts égales ; on en colorie " + a + ".",
+        dessin: function () { bande(60, 120, W - 120, 90, U, b, cases(a, COUL.c1, U * b)); } });
+      P.push({ eq: fr(a, b, "c1") + " = " + fr(a + " × " + k, b + " × " + k) + " = " + fr(a * k, b * k, "c3"), com: "<b>Amplifier</b> : on coupe chaque part en " + k + ". Il y a " + k + " fois plus de parts, et " + k + " fois plus de parts coloriées : la quantité ne change pas.",
+        dessin: function () { bande(60, 70, W - 120, 70, U, b, cases(a, COUL.c1, U * b)); bande(60, 230, W - 120, 70, U, b * k, cases(a * k, COUL.c3, U * b * k), { regroupe: k }); texte("× " + k, 20, 200, COUL.c3, 18); } });
+      if (g === 1) {
+        P.push({ eq: fr(a, b, "c1") + ' <span class="res">irréductible</span>', com: "PGCD(" + a + " ; " + b + ") = 1 : on ne peut pas regrouper les parts. La fraction est <b>irréductible</b>.",
+          dessin: function () { bande(60, 120, W - 120, 90, U, b, cases(a, COUL.vert, U * b)); } });
+      } else {
+        P.push({ eq: fr(a, b, "c1") + " = " + fr(g + " × " + ai, g + " × " + bi), com: "<b>Simplifier</b> : PGCD(" + a + " ; " + b + ") = " + g + ". On regroupe les parts par paquets de " + g + " (traits épais).",
+          dessin: function () { bande(60, 120, W - 120, 90, U, b, cases(a, COUL.c1, U * b), { regroupe: g }); } });
+        P.push({ eq: fr(a, b, "c1") + " = " + fr(g + " × " + ai, g + " × " + bi) + " = " + frRes(a, b), com: "Chaque paquet de " + g + " devient une seule part : il reste " + bi + " parts, dont " + ai + " coloriées. C'est la même quantité, avec la <b>fraction irréductible</b>.",
+          dessin: function () { bande(60, 70, W - 120, 70, U, b, cases(a, COUL.c1, U * b), { regroupe: g }); bande(60, 230, W - 120, 70, U, bi, cases(ai, COUL.vert, U * bi)); texte("÷ " + g, 20, 200, COUL.vert, 18); } });
+      }
+    } else if (etat.etape === 2) {
+      var m = ppcm(b, d), A = a * m / b, C = c * m / d, S = A + C, U2 = Math.max(unitesPour(a, b), unitesPour(c, d)), US = unitesPour(S, m);
+      var lig = function (y, n, dd, coul, nom) { texte(nom, 12, y + 40, coul, 18); };
+      P.push({ eq: fr(a, b, "c1") + " + " + fr(c, d, "c2"), com: "Les parts ne sont pas de la même taille (des " + b + "<sup>e</sup> et des " + d + "<sup>e</sup>) : on ne peut pas encore les compter ensemble.",
+        dessin: function () { bande(80, 50, W - 140, 70, U2, b, cases(a, COUL.c1, U2 * b)); bande(80, 170, W - 140, 70, U2, d, cases(c, COUL.c2, U2 * d)); texte(a + "/" + b, 14, 92, COUL.c1, 18); texte(c + "/" + d, 14, 212, COUL.c2, 18); } });
+      P.push({ eq: fr(a, b, "c1") + " + " + fr(c, d, "c2") + " = " + fr(a + " × " + m / b, b + " × " + m / b) + " + " + fr(c + " × " + m / d, d + " × " + m / d) + " = " + fr(A, m, "c1") + " + " + fr(C, m, "c2"),
+        com: "On découpe tout en " + m + "<sup>e</sup> (" + m + " = PPCM(" + b + " ; " + d + "), le plus petit dénominateur commun) : chaque " + b + "<sup>e</sup> donne " + m / b + " parts, chaque " + d + "<sup>e</sup> donne " + m / d + " parts.",
+        dessin: function () { bande(80, 50, W - 140, 70, U2, m, cases(A, COUL.c1, U2 * m), { regroupe: m / b, pointilles: true }); bande(80, 170, W - 140, 70, U2, m, cases(C, COUL.c2, U2 * m), { regroupe: m / d, pointilles: true }); texte(A + "/" + m, 14, 92, COUL.c1, 18); texte(C + "/" + m, 14, 212, COUL.c2, 18); } });
+      P.push({ eq: fr(A, m, "c1") + " + " + fr(C, m, "c2") + " = " + fr("(" + A + " + " + C + ")", m) + " = " + fr(S, m), com: "Les parts ont maintenant la même taille : on les met bout à bout et on <b>additionne les numérateurs</b> (" + A + " + " + C + " = " + S + "). Le dénominateur ne change pas.",
+        dessin: function () { var t = []; for (var i = 0; i < Math.max(US, U2) * m; i++) t.push(i < A ? COUL.c1 : i < S ? COUL.c2 : null); bande(80, 50, W - 140, 60, U2, m, cases(A, COUL.c1, U2 * m), { alpha: .35 }); bande(80, 140, W - 140, 60, U2, m, cases(C, COUL.c2, U2 * m), { alpha: .35 }); bande(80, 260, W - 140, 80, Math.max(US, U2), m, t); texte("somme", 10, 305, COUL.vert, 16); } });
+      var gS = pgcd(S, m);
+      P.push({ eq: fr(a, b, "c1") + " + " + fr(c, d, "c2") + " = " + fr(S, m) + (gS > 1 ? " = " + frRes(S, m) : ' = <span class="res">' + fr(S, m) + '</span>'), com: gS > 1 ? "On simplifie par " + gS + "." : "La fraction " + S + "/" + m + " est irréductible." + (S > m ? " Elle est plus grande que 1 : la somme dépasse une unité." : ""),
+        dessin: function () { var t = []; for (var i = 0; i < Math.max(US, U2) * m; i++) t.push(i < S ? COUL.vert : null); bande(80, 150, W - 140, 90, Math.max(US, U2), m, t, { regroupe: gS > 1 ? gS : 0 }); } });
+    } else if (etat.etape === 3) {
+      var X = unitesPour(a, b), Y = unitesPour(c, d);
+      var carre = function (montre1, montre2, inter) {
+        var s = Math.min((W - 200) / X, (H - 80) / Y), ox = 140, oy = H - 40 - Y * s;
+        for (var i = 0; i < X; i++) for (var j = 0; j < Y; j++) { ctx.strokeStyle = "#222"; ctx.lineWidth = 2.2; ctx.strokeRect(ox + i * s, oy + (Y - 1 - j) * s, s, s); }
+        var cw = s / b, ch = s / d;
+        if (montre1) { ctx.fillStyle = COUL.c1; ctx.globalAlpha = .35; ctx.fillRect(ox, oy, a * cw, Y * s); ctx.globalAlpha = 1; }
+        if (montre2) { ctx.fillStyle = COUL.c2; ctx.globalAlpha = .35; ctx.fillRect(ox, oy + Y * s - c * ch, X * s, c * ch); ctx.globalAlpha = 1; }
+        if (inter) { ctx.fillStyle = COUL.c3; ctx.globalAlpha = .8; ctx.fillRect(ox, oy + Y * s - c * ch, a * cw, c * ch); ctx.globalAlpha = 1; }
+        ctx.strokeStyle = "#888"; ctx.lineWidth = 1;
+        for (i = 1; i < X * b; i++) if (i % b) { ctx.beginPath(); ctx.moveTo(ox + i * cw, oy); ctx.lineTo(ox + i * cw, oy + Y * s); ctx.stroke(); }
+        if (montre2) for (j = 1; j < Y * d; j++) if (j % d) { ctx.beginPath(); ctx.moveTo(ox, oy + Y * s - j * ch); ctx.lineTo(ox + X * s, oy + Y * s - j * ch); ctx.stroke(); }
+        texte(a + "/" + b, ox + a * cw / 2 - 12, oy + Y * s + 24, COUL.c1, 17);
+        if (montre2) texte(c + "/" + d, ox - 50, oy + Y * s - c * ch / 2 + 6, COUL.c2, 17);
+        texte("unité : carré de côté 1", W - 220, 26, "#888", 13);
+      };
+      P.push({ eq: fr(a, b, "c1") + " × " + fr(c, d, "c2"), com: "Dans un carré de côté 1, on colorie une bande verticale de largeur " + a + "/" + b + " (le carré est coupé en " + b + " colonnes).", dessin: function () { carre(true, false, false); } });
+      P.push({ eq: fr(a, b, "c1") + " × " + fr(c, d, "c2"), com: "On coupe aussi en " + d + " lignes et on colorie une bande horizontale de hauteur " + c + "/" + d + ".", dessin: function () { carre(true, true, false); } });
+      var g3 = pgcd(a * c, b * d);
+      P.push({ eq: fr(a, b, "c1") + " × " + fr(c, d, "c2") + " = " + fr(a + " × " + c, b + " × " + d) + " = " + fr(a * c, b * d, "c3"), com: "Le produit est l'<b>aire du rectangle</b> commun (en violet) : " + a + " × " + c + " = " + a * c + " petites cases, et le carré unité en contient " + b + " × " + d + " = " + b * d + ". On <b>multiplie les numérateurs entre eux et les dénominateurs entre eux</b>.", dessin: function () { carre(true, true, true); } });
+      P.push({ eq: fr(a, b, "c1") + " × " + fr(c, d, "c2") + " = " + fr(a * c, b * d) + " = " + frRes(a * c, b * d), com: g3 > 1 ? "On simplifie par " + g3 + " (on aurait pu simplifier avant de multiplier)." : "La fraction est irréductible.", dessin: function () { carre(true, true, true); } });
+    } else {
+      var m4 = ppcm(b, d), A4 = a * m4 / b, C4 = c * m4 / d, q = Math.floor(A4 / C4), r = A4 - q * C4, max = Math.max(a / b, c / d) * 1.15;
+      var ligne = function (nb, partiel) {
+        var x0 = 60, x1 = W - 40, X4 = function (v) { return x0 + v / max * (x1 - x0); }, y = 150;
+        ctx.strokeStyle = "#888"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+        for (var t = 0; t <= Math.floor(max * m4); t++) { var ent = t % m4 === 0; ctx.strokeStyle = ent ? "#222" : "#bbb"; ctx.lineWidth = ent ? 2 : 1; ctx.beginPath(); ctx.moveTo(X4(t / m4), y - (ent ? 10 : 5)); ctx.lineTo(X4(t / m4), y + (ent ? 10 : 5)); ctx.stroke(); if (ent) texte(String(t / m4), X4(t / m4) - 4, y + 28, "#555", 14); }
+        ctx.fillStyle = COUL.c1; ctx.globalAlpha = .7; ctx.fillRect(X4(0), y - 60, X4(a / b) - X4(0), 34); ctx.globalAlpha = 1; texte(a + "/" + b, X4(a / b / 2) - 14, y - 70, COUL.c1, 17);
+        for (var i = 0; i < nb; i++) { ctx.fillStyle = i % 2 ? "#e8a35a" : COUL.c2; ctx.fillRect(X4(i * c / d), y + 40, X4(c / d) - X4(0) - 2, 34); texte(String(i + 1), X4((i + .5) * c / d) - 4, y + 63, "#fff", 15); }
+        if (partiel && r > 0) { ctx.fillStyle = COUL.c3; ctx.globalAlpha = .7; ctx.fillRect(X4(q * c / d), y + 40, X4(r / m4) - X4(0), 34); ctx.globalAlpha = 1; texte(r + "/" + C4 + " de fois", X4(q * c / d), y + 96, COUL.c3, 15); }
+        texte("on reporte " + c + "/" + d, 60, y + 125, COUL.c2, 14);
+      };
+      P.push({ eq: fr(a, b, "c1") + " ÷ " + fr(c, d, "c2"), com: "Diviser par " + c + "/" + d + ", c'est chercher <b>combien de fois " + c + "/" + d + " est contenu dans " + a + "/" + b + "</b>.", dessin: function () { ligne(0, false); } });
+      P.push({ eq: fr(a, b, "c1") + " ÷ " + fr(c, d, "c2"), com: "On reporte " + c + "/" + d + " autant de fois que possible : <b>" + q + " fois</b>" + (r > 0 ? ", et il reste un morceau." : ", exactement."), dessin: function () { ligne(q, false); } });
+      P.push({ eq: fr(a, b, "c1") + " ÷ " + fr(c, d, "c2") + " = " + fr(A4, m4, "c1") + " ÷ " + fr(C4, m4, "c2") + " = " + fr(A4, C4), com: "En " + m4 + "<sup>e</sup> : " + a + "/" + b + " = " + A4 + "/" + m4 + " et " + c + "/" + d + " = " + C4 + "/" + m4 + ". Combien de fois " + C4 + " parts dans " + A4 + " parts ? <b>" + A4 + "/" + C4 + " fois</b>" + (r > 0 ? " (" + q + " fois et " + r + "/" + C4 + ")" : "") + ".", dessin: function () { ligne(q, true); } });
+      var g4 = pgcd(a * d, b * c);
+      P.push({ eq: fr(a, b, "c1") + " ÷ " + fr(c, d, "c2") + " = " + fr(a, b, "c1") + " × " + fr(d, c, "c3") + " = " + fr(a + " × " + d, b + " × " + c) + " = " + frRes(a * d, b * c),
+        com: "La règle : <b>diviser par une fraction, c'est multiplier par son inverse</b> (" + d + "/" + c + "). On retrouve " + A4 + "/" + C4 + (g4 > 1 || pgcd(A4, C4) > 1 ? ", qui se simplifie" : "") + ".", dessin: function () { ligne(q, true); } });
+    }
+    return P;
+  }
+
+  // ---------- Affichage ----------
+  var EXPLI = {
+    1: "Deux fractions sont <b>égales</b> si l'on passe de l'une à l'autre en multipliant (ou en divisant) le numérateur et le dénominateur par un même nombre non nul. <b>Simplifier</b>, c'est diviser les deux par un diviseur commun ; avec leur PGCD, on obtient directement la fraction <b>irréductible</b>.",
+    2: "On ne peut ajouter que des parts de même taille : on met d'abord les fractions <b>au même dénominateur</b> (le plus petit est le PPCM des dénominateurs), puis on <b>additionne les numérateurs</b> et on garde le dénominateur. Jamais on n'additionne les dénominateurs !",
+    3: "Le produit de deux fractions se voit comme l'<b>aire d'un rectangle</b> : on multiplie les numérateurs entre eux et les dénominateurs entre eux. Prendre les 3/4 de 2/3, c'est calculer 3/4 × 2/3.",
+    4: "Diviser par une fraction, c'est chercher combien de fois elle est contenue dans l'autre. Au même dénominateur, il suffit de diviser les numérateurs ; la règle pratique est de <b>multiplier par l'inverse</b> du diviseur (on retourne la seconde fraction)."
+  };
+  function afficher() {
+    var P = pasEtape();
+    etat.pas = Math.min(etat.pas, P.length - 1);
+    fond(); P[etat.pas].dessin();
+    el("calculs").innerHTML = P.slice(0, etat.pas + 1).map(function (p, i) { return '<div class="ligne' + (i === etat.pas ? " nouvelle" : "") + '"><div class="eq">' + p.eq + '</div><div class="com">' + p.com + '</div></div>'; }).join("");
+    var fini = etat.pas >= P.length - 1;
+    el("precedent").disabled = etat.pas === 0; el("suivant").disabled = fini;
+    el("conclusion").className = "conclusion" + (fini ? " visible" : ""); el("conclusion").innerHTML = fini ? conclusion() : "";
+    el("explication").innerHTML = EXPLI[etat.etape];
+    majCalcul();
+  }
+  function conclusion() {
+    var a = etat.a, b = etat.b, c = etat.c, d = etat.d;
+    if (etat.etape === 1) return pgcd(a, b) > 1 ? fr(a, b) + " = " + frRes(a, b) + " : même quantité, écriture la plus simple." : fr(a, b) + " est déjà <b>irréductible</b>.";
+    if (etat.etape === 2) return fr(a, b) + " + " + fr(c, d) + " = " + frRes(a * d + c * b, b * d);
+    if (etat.etape === 3) return fr(a, b) + " × " + fr(c, d) + " = " + frRes(a * c, b * d);
+    return fr(a, b) + " ÷ " + fr(c, d) + " = " + frRes(a * d, b * c) + ". Vérification : " + frRes(a * d, b * c) + " × " + fr(c, d) + " = " + frRes(a * d * c, b * c * d) + " ✓";
+  }
+  function majCalcul() {
+    var f1 = etat.a + "/" + etat.b, f2 = etat.c + "/" + etat.d, lignes;
+    if (etat.etape === 1) lignes = ["fractionsimplifier(" + f1 + ")"];
+    else if (etat.etape === 2) lignes = ["fractionsomme(" + f1 + "," + f2 + ")"];
+    else if (etat.etape === 3) lignes = ["(" + f1 + ")*(" + f2 + ")", "fractionsimplifier(" + (etat.a * etat.c) + "/" + (etat.b * etat.d) + ")"];
+    else lignes = ["fractiondivision(" + f1 + "," + f2 + ")"];
+    el("calcul").innerHTML = "Avec la calculatrice :" + lignes.map(function (l) { return "<code>" + l + "</code>"; }).join("") +
+      "<a href=\"../calculatrice.html#feuille=" + encodeURIComponent(JSON.stringify(lignes)) + "\">▶ Calculer dans la calculatrice</a>";
+  }
+
+  // ---------- Commandes ----------
+  function lireFraction(t) {
+    var m = String(t).replace(/\s+/g, "").match(/^(\d{1,3})(?:\/(\d{1,3}))?$/);
+    if (!m) return null;
+    var n = +m[1], d = m[2] ? +m[2] : 1;
+    return d > 0 && d <= 40 && n <= 60 ? [n, d] : null;
+  }
+  function remplirExemples() {
+    var s = el("exemple"); s.innerHTML = "";
+    EXEMPLES[etat.etape].forEach(function (e) { var o = document.createElement("option"); o.value = e.join("|"); o.textContent = etat.etape === 1 ? e[0] : e[0] + (etat.etape === 2 ? " + " : etat.etape === 3 ? " × " : " ÷ ") + e[1]; s.appendChild(o); });
+    var o = document.createElement("option"); o.value = ""; o.textContent = "Autres fractions…"; s.appendChild(o);
+    el("bloc2").hidden = etat.etape === 1;
+  }
+  function changer() {
+    var f1 = lireFraction(el("frac1").value), f2 = etat.etape === 1 ? [1, 1] : lireFraction(el("frac2").value);
+    var ok = f1 && f2 && !(etat.etape === 4 && f2[0] === 0) && !(etat.etape !== 1 && f1[0] === 0 && etat.etape === 4);
+    el("frac1").classList.toggle("erreur", !f1); el("frac2").classList.toggle("erreur", !f2 || (etat.etape === 4 && f2 && f2[0] === 0));
+    el("message").textContent = ok ? "" : "Écrivez des fractions positives a/b (a ≤ 60, 1 ≤ b ≤ 40)" + (etat.etape === 4 ? " ; on ne divise pas par 0." : ".");
+    if (!ok) return;
+    lire(false); etat.a = f1[0]; etat.b = f1[1]; etat.c = f2[0]; etat.d = f2[1]; etat.pas = 0; afficher();
+  }
+  function avancer() { if (etat.pas >= pasEtape().length - 1) return false; etat.pas++; afficher(); return true; }
+  function lire(oui) {
+    if (etat.lecture) { clearInterval(etat.lecture); etat.lecture = null; }
+    el("lecture").textContent = oui ? "❚❚ Pause" : "▶ Lecture";
+    if (oui) { if (etat.pas >= pasEtape().length - 1) { etat.pas = 0; afficher(); } etat.lecture = setInterval(function () { if (!avancer()) lire(false); }, 2600); }
+  }
+  el("suivant").addEventListener("click", function () { lire(false); avancer(); });
+  el("precedent").addEventListener("click", function () { lire(false); if (etat.pas > 0) { etat.pas--; afficher(); } });
+  el("recommencer").addEventListener("click", function () { lire(false); etat.pas = 0; afficher(); });
+  el("lecture").addEventListener("click", function () { lire(!etat.lecture); });
+  el("exemple").addEventListener("change", function () { if (!this.value) { el("frac1").focus(); return; } var p = this.value.split("|"); el("frac1").value = p[0]; if (p[1]) el("frac2").value = p[1]; changer(); });
+  ["frac1", "frac2"].forEach(function (id) {
+    el(id).addEventListener("change", function () { el("exemple").value = ""; changer(); });
+    el(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { el("exemple").value = ""; changer(); } });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", c === b); });
+      etat.etape = +b.dataset.etape; remplirExemples();
+      var e = EXEMPLES[etat.etape][0]; el("frac1").value = e[0]; if (e[1]) el("frac2").value = e[1];
+      changer();
+    });
+  });
+
+  // Paramètres d'adresse : fractions.html?etape=2&f1=2/3&f2=3/4 (lecture=1 : lecture automatique)
+  var params = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (c) { var i = c.indexOf("="); if (i > 0) { try { params[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); } catch (e) {} } });
+  var e0 = +(params.etape || 1); etat.etape = e0 >= 1 && e0 <= 4 ? e0 : 1;
+  Array.prototype.forEach.call(document.querySelectorAll(".etapes button"), function (c) { c.setAttribute("aria-pressed", +c.dataset.etape === etat.etape); });
+  remplirExemples();
+  var ex0 = EXEMPLES[etat.etape][0]; el("frac1").value = params.f1 || ex0[0]; el("frac2").value = params.f2 || ex0[1] || "3/4";
+  if (params.f1) el("exemple").value = "";
+  changer();
+  if (params.lecture === "1") lire(true);
+})();
+</script>
+</body>
+</html>
