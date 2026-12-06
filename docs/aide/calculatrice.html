@@ -207,6 +207,16 @@ mover.conjugue > mo { visibility: hidden; }
 .bloc li, .bloc li.lien { font-size: 10.5pt; margin: 1.5pt 0; }
 .bloc .lien { margin: 6pt 0 0; }
 </style>
+<link rel="canonical" href="https://mathword.fr/aide/calculatrice.html">
+<meta property="og:title" content="Calculatrice">
+<meta property="og:description" content="Calculatrice en ligne des macros Maxima de mathword.fr : choisissez une fonction dans le menu, modifiez l'exemple et calculez, sans rien installer.">
+<meta property="og:url" content="https://mathword.fr/aide/calculatrice.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Des maths dans Word">
+<meta property="og:image" content="https://mathword.fr/assets/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Calculatrice","description":"Calculatrice en ligne des macros Maxima de mathword.fr : choisissez une fonction dans le menu, modifiez l'exemple et calculez, sans rien installer.","url":"https://mathword.fr/aide/calculatrice.html","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Fiche d'aide","isPartOf":{"@type":"WebSite","name":"Des maths dans Word","url":"https://mathword.fr/"}}</script>
 </head>
 <body>
 <main class="feuille">
@@ -5398,7 +5408,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=d3a596d460').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=f461a73721').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://mathword.fr/sitemap.xml
+Sitemap: https://mathword.fr/aide/sitemap.xml

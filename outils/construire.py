@@ -87,7 +87,40 @@ def relatif(contenu, profondeur):
     return re.sub(r'\b(href|src|poster)="(/[^"]*)"', r, contenu)
 
 
-def gabarit(titre, contenu, *, slug="", description="", profondeur=0, courant="", math=False, tete=""):
+APERCU = f"{DOMAINE}/assets/apercu.png"  # image des partages (1200 x 630)
+
+
+def index_fiches():
+    """Commande -> (adresse de la fiche, titre), d'après la phrase « La commande X ... » de chaque fiche de /aide."""
+    racine = AIDE if AIDE.exists() else DOCS / "aide"
+    idx = {}
+    for f in sorted(racine.rglob("*.html")):
+        rel = f.relative_to(racine).as_posix()
+        if "/" not in rel or rel.split("/")[0] in ("manuel", "animations", "examens", "exercices", "fiches-maths", "geogebra", "lexique", "telechargement"):
+            continue
+        t = f.read_text(encoding="utf-8", errors="ignore")
+        texte = html.unescape(re.sub(r"<[^>]+>", " ", t[:30000]))
+        m = re.search(r"\b(?:[Ll]a|[Ll]es)\s+commandes?\s+([A-Za-z]\w*)(?:\s+et\s+([A-Za-z]\w*))?", texte)
+        titre = re.search(r"<title>(.*?)</title>", t)
+        if not (m and titre):
+            continue
+        for c in filter(None, m.groups()):
+            if c.lower() not in idx or f.stem == c.lower():  # à défaut, la fiche qui porte le nom de la commande l'emporte
+                idx[c.lower()] = (f"/aide/{rel}", html.unescape(titre.group(1)).split(" — ")[0])
+    return idx
+
+
+def fiches_citees(corps, idx):
+    """Fiches des macros citées dans la leçon (<code>macro</code> ou \\mathit{macro}), dans l'ordre d'apparition."""
+    vus = {}
+    for m in re.finditer(r"<code>([^<]+)</code>|\\mathit\{([A-Za-z]+)\}", corps):
+        for mot in re.findall(r"[A-Za-z]\w*", m.group(1) or m.group(2)):
+            if mot.lower() in idx and idx[mot.lower()][0] not in vus:
+                vus[idx[mot.lower()][0]] = (idx[mot.lower()][1], mot)
+    return vus
+
+
+def gabarit(titre, contenu, *, slug="", description="", profondeur=0, courant="", math=False, tete="", image=APERCU, ld=None):
     nav = "".join(f'<a href="{u}"{" aria-current=\"page\"" if u == courant else ""}>{esc(n)}</a>' for n, u in NAV)
     titre_complet = f"{titre} – Des maths dans Word" if slug else "Des maths dans Word – WordMat, Maxima et GeoGebra"
     canon = f"{DOMAINE}/{slug + '/' if slug else ''}"
@@ -103,8 +136,11 @@ def gabarit(titre, contenu, *, slug="", description="", profondeur=0, courant=""
 <meta property="og:title" content="{esc(titre)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canon}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{'article' if ld else 'website'}">
 <meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Des maths dans Word">
+<meta property="og:image" content="{image}">
+<meta name="twitter:card" content="summary_large_image">{ld_json(ld)}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,6 +166,32 @@ def gabarit(titre, contenu, *, slug="", description="", profondeur=0, courant=""
     return relatif(page, profondeur)
 
 
+def ld_json(ld):
+    if not ld:
+        return ""
+    return '\n<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def donnees_lecon(slug, meta, corps, rubrique):
+    """Données structurées d'une leçon (schema.org) : ressource pédagogique, et sa vidéo YouTube s'il y en a une."""
+    url = f"{DOMAINE}/{slug}/"
+    ld = {"@context": "https://schema.org", "@type": "LearningResource", "name": meta.get("titre_page") or meta["titre"],
+          "description": meta.get("description", ""), "url": url, "inLanguage": "fr", "isAccessibleForFree": True,
+          "learningResourceType": "Leçon", "datePublished": meta["date"], "dateModified": meta.get("modifie") or meta["date"],
+          "isPartOf": {"@type": "WebSite", "name": "Des maths dans Word", "url": f"{DOMAINE}/"}}
+    if rubrique:
+        ld["about"] = rubrique
+    vids = re.findall(r'data-youtube="([\w-]{11})"', corps)
+    if vids:
+        ld["video"] = [{"@type": "VideoObject", "name": meta["titre"] + (f" ({i + 1})" if len(vids) > 1 else ""),
+                        "description": meta.get("description") or meta["titre"],
+                        "thumbnailUrl": f"https://i.ytimg.com/vi/{v}/hqdefault.jpg", "uploadDate": meta["date"],
+                        "embedUrl": f"https://www.youtube-nocookie.com/embed/{v}", "url": f"https://www.youtube.com/watch?v={v}"}
+                       for i, v in enumerate(vids)]
+    image = f"https://i.ytimg.com/vi/{vids[0]}/hqdefault.jpg" if vids else APERCU
+    return ld, image
+
+
 def ecrire(chemin_rel, texte):
     f = DOCS / chemin_rel
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -140,10 +202,16 @@ def construire_pages():
     ordre = [s for _, _, pages in PLAN for s in pages]
     rubrique = {s: r for r, _, pages in PLAN for s in pages}
     metas = {}
+    idx = index_fiches()
     for f in sorted((SRC / "pages").glob("*.html")):
         slug = f.stem
         meta, corps = lire_page(slug)
         metas[slug] = meta
+        ld, image = donnees_lecon(slug, meta, corps, rubrique.get(slug))
+        cites = fiches_citees(corps, idx)
+        if cites:  # renvoi vers les fiches d'aide des macros utilisées dans la leçon
+            items = "".join(f'<li><a href="{u}">{esc(t)}</a> — <code>{esc(c)}</code></li>' for u, (t, c) in cites.items())
+            corps = corps.rstrip() + f'\n<section class="fiches-lecon"><h2>Les fiches d\'aide de cette leçon</h2>\n<ul>{items}</ul></section>\n'
         corps = re.sub(r'<div class="video" data-youtube="([\w-]{11})"></div>', video, corps)
         math = bool(re.search(r"\\\[|\\\(|\$\$", corps))
         h1 = meta.get("titre_page") or meta["titre"]
@@ -159,7 +227,8 @@ def construire_pages():
         date_txt = f'<p class="date">Publié le {fr_date(meta["date"])}' + (f' · mis à jour le {fr_date(meta["modifie"])}' if meta.get("modifie") and meta["modifie"] != meta["date"] else "") + "</p>"
         contenu = f'<main class="article" id="contenu">\n{fil}\n<h1>{esc(h1)}</h1>\n{date_txt}\n{corps.strip()}\n{suite}\n</main>'
         courant = f"/{slug}/" if any(u == f"/{slug}/" for _, u in NAV) else "/plan-du-site/"
-        ecrire(f"{slug}/index.html", gabarit(meta["titre"], contenu, slug=slug, description=meta.get("description", ""), profondeur=1, courant=courant, math=math))
+        ecrire(f"{slug}/index.html", gabarit(meta["titre"], contenu, slug=slug, description=meta.get("description", ""), profondeur=1, courant=courant, math=math,
+                                                   image=image, ld=ld if slug in rubrique else None))
     return metas
 
 
@@ -216,7 +285,11 @@ def construire_annexes(metas):
     modif = {f"{s}/": metas[s].get("modifie") or metas[s]["date"] for s in metas}
     lignes = "".join(f"<url><loc>{DOMAINE}/{u}</loc>{'<lastmod>' + modif[u] + '</lastmod>' if u in modif else ''}</url>" for u in urls)
     ecrire("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{lignes}</urlset>\n')
-    ecrire("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAINE}/sitemap.xml\n")
+    ecrire("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAINE}/sitemap.xml\nSitemap: {DOMAINE}/aide/sitemap.xml\n")
+    # fichiers à servir à la racine tels quels (vérification Bing Webmaster Tools...)
+    for f in (SRC / "racine").glob("*"):
+        if f.is_file():
+            shutil.copy2(f, DOCS / f.name)
     ecrire(".nojekyll", "")
     ecrire("CNAME", "mathword.fr\n")  # domaine personnalisé de GitHub Pages (bascule du 06/12/2026)
 
