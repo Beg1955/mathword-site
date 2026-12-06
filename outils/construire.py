@@ -216,6 +216,7 @@ def construire_annexes(metas):
     ecrire("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{lignes}</urlset>\n')
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {DOMAINE}/sitemap.xml\n")
     ecrire(".nojekyll", "")
+    ecrire("CNAME", "mathword.fr\n")  # domaine personnalisé de GitHub Pages (bascule du 06/12/2026)
 
 
 IGNORES = {".site-mathword", ".nojekyll"}
