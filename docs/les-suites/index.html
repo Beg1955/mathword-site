@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les suites – Des maths dans Word</title>
+<meta name="description" content="Définir une suite, calculer ses termes, trouver sa forme explicite, étudier sa nature, calculer sommes, produits et limites dans Word avec WordMat et les macros Maxima.">
+<link rel="canonical" href="https://mathword.fr/les-suites/">
+<meta property="og:title" content="Les suites">
+<meta property="og:description" content="Définir une suite, calculer ses termes, trouver sa forme explicite, étudier sa nature, calculer sommes, produits et limites dans Word avec WordMat et les macros Maxima.">
+<meta property="og:url" content="https://mathword.fr/les-suites/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=20261206">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=20261206"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Suites</p>
+<h1>Les suites dans WordMat</h1>
+<p class="date">Publié le 6 décembre 2026</p>
+<figure class="illustration"><img src="../medias/suites/escalier.svg" alt="Graphique en escalier de la suite définie par u(n+1) = √(u(n) + 2), qui converge vers 2" width="480" height="360"></figure>
+
+<p>Les suites occupent une grande place au lycée et dans le supérieur : calcul des premiers termes, suites arithmétiques et géométriques, suites récurrentes, sommes, limites, raisonnement par récurrence…</p>
+<p>WordMat sait déjà faire beaucoup de choses avec Maxima ou GeoGebra, mais la saisie d'une suite récurrente y est vite laborieuse. Les macros présentées sur cette page permettent d'écrire directement dans Word ce que l'on écrirait sur une feuille, par exemple \(u_{n+1}=2u_n+3\), et d'obtenir le résultat sous une forme lisible.</p>
+<p>Chaque partie renvoie à la fiche d'aide de la macro, où les exemples se calculent directement dans la page.</p>
+
+<h2>1. Définir une suite</h2>
+<p>Une suite se donne de deux façons :</p>
+<ul>
+<li><strong>par une formule explicite</strong>, qui donne \(u_n\) directement en fonction de \(n\) : \(u_n=n^2+1\) ;</li>
+<li><strong>par récurrence</strong>, qui donne un terme à partir du précédent (ou des précédents) et un ou plusieurs premiers termes : \(u_{n+1}=2u_n+3\) avec \(u_0=1\).</li>
+</ul>
+<p>Dans Maxima, sans macro, la seconde forme demande une définition en plusieurs lignes (<code>u[0]:1$ u[n]:=2*u[n-1]+3$</code>), ce qui ne s'écrit pas naturellement dans l'éditeur d'équations de Word. Les macros acceptent au contraire la notation indicée de Word : \(u_n\), \(u_{n+1}\), \(u_{n+2}\)…</p>
+<p>Dans GeoGebra, on utilise <code>Sequence</code> pour une formule explicite et <code>IterationList</code> pour une récurrence :</p>
+<div class="formules">\[\mathit{Sequence}(n^2+1,\,n,\,0,\,5)=\{1,2,5,10,17,26\}\]\[\mathit{IterationList}(2x+3,\,1,\,5)=\{1,5,13,29,61,125\}\]</div>
+
+<h2>2. Calculer des termes</h2>
+<p>La macro <code>termes</code> donne un terme de rang choisi. On écrit la relation, le ou les premiers termes, puis le rang :</p>
+<div class="formules">\[\mathit{termes}(u_{n+1}=2u_n+3,\ u_0=1,\ 5)=125\]\[\mathit{termes}(u_n=n^2+1,\ 10)=101\]\[\mathit{termes}(u_{n+2}=u_{n+1}+u_n,\ u_0=1,\ u_1=1,\ 10)=89\]</div>
+<p>Le dernier exemple est la suite de Fibonacci : il faut alors donner les deux premiers termes.</p>
+<p>La macro <code>suiterec</code> fait le même travail et, avec l'option <code>tous</code>, affiche le tableau de tous les termes jusqu'au rang demandé :</p>
+<div class="formules">\[\mathit{suiterec}(u_{n+1}=0{,}8u_n+20,\ u,\ n,\ 3,\ [u_0=50],\ \mathit{tous})=\begin{pmatrix}0&amp;50\\1&amp;60\\2&amp;68\\3&amp;74{,}4\end{pmatrix}\]</div>
+<p>Fiches d'aide : <a href="../aide/suites/suites-recurrentes/termes-d-une-suite.html">Termes d'une suite</a> · <a href="../aide/suites/suites-recurrentes/calcul-des-termes.html">Calcul des termes</a></p>
+
+<h2>3. De la récurrence à la formule explicite</h2>
+<p>Pour une suite récurrente linéaire, <code>recurrentversexplicite</code> cherche l'expression de \(u_n\) en fonction de \(n\) (elle s'appuie sur la fonction <code>solve_rec</code> de Maxima) :</p>
+<div class="formules">\[\mathit{recurrentversexplicite}(u_{n+1}=2u_n+3,\ u,\ n,\ [u_0=1])\quad\Rightarrow\quad u_n=2^{n+2}-3\]\[\mathit{recurrentversexplicite}(u_{n+1}=0{,}8u_n+20,\ u,\ n,\ [u_0=50])\quad\Rightarrow\quad u_n=100-50\times0{,}8^n\]\[\mathit{recurrentversexplicite}(u_{n+2}=4u_{n+1}-4u_n,\ u,\ n,\ [u_0=1,\ u_1=4])\quad\Rightarrow\quad u_n=(n+1)\,2^n\]</div>
+<p>On vérifie facilement le premier résultat : \(2^{0+2}-3=1=u_0\), et les termes \(1, 5, 13, 29, 61, 125\) trouvés plus haut sont bien ceux de \(2^{n+2}-3\).</p>
+<p>GeoGebra ne propose pas de commande pour passer d'une récurrence à une formule explicite : c'est un des points où Maxima et les macros apportent un vrai plus.</p>
+<p>Fiche d'aide : <a href="../aide/suites/suites-recurrentes/ecriture-explicite.html">Écriture explicite</a></p>
+
+<h2>4. Étudier la nature d'une suite</h2>
+<p>La macro <code>naturesuite</code> ne se contente pas de répondre « arithmétique » ou « géométrique » : elle rédige le raisonnement, comme on l'attend d'un élève. Pour une suite définie par récurrence :</p>
+<div class="formules">\[\mathit{naturesuite}(u_{n+1}=u_n-4,\ u_0=7)\]</div>
+<blockquote><p>\(u_{n+1}-u_n=-4\), donc la suite est arithmétique de raison \(-4\) ;<br>\(u_n=u_0+nr=7-4n\).</p></blockquote>
+<p>Pour une suite arithmético-géométrique, elle introduit elle-même la suite auxiliaire :</p>
+<div class="formules">\[\mathit{naturesuite}(u_{n+1}=0{,}8u_n+6,\ u_0=10)\]</div>
+<blockquote><p>La suite est arithmético-géométrique. Le point fixe vérifie \(\ell=0{,}8\ell+6\), soit \(\ell=30\).<br>
+On pose \(v_n=u_n-30\) : \(v_{n+1}=0{,}8u_n+6-30=0{,}8(u_n-30)=0{,}8\,v_n\), donc \((v_n)\) est géométrique de raison \(0{,}8\) ;<br>
+\(v_0=u_0-30=-20\), \(v_n=-20\times0{,}8^n\) et \(u_n=30-20\times0{,}8^n\).</p></blockquote>
+<p>Une formule explicite est aussi acceptée : \(\mathit{naturesuite}(3\times2^n)\) établit que \(\dfrac{u_{n+1}}{u_n}=2\) et conclut que la suite est géométrique de raison \(2\) et de premier terme \(u_0=3\).</p>
+<p>Fiche d'aide : <a href="../aide/suites/etude-des-suites/nature-d-une-suite.html">Nature d'une suite</a></p>
+
+<h3>Le raisonnement par récurrence</h3>
+<p>La macro <code>recurrence</code> rédige une démonstration complète : initialisation, hérédité, conclusion.</p>
+<div class="formules">\[\mathit{recurrence}(u_n=3\times2^n-1,\ u_{n+1}=2u_n+1,\ u_0=2)\]</div>
+<blockquote><p>Soit \(P(n)\) la propriété : \(u_n=3\times2^n-1\).<br>
+<em>Initialisation :</em> \(u_0=2\) et \(3\times2^0-1=2\), donc \(P(0)\) est vraie.<br>
+<em>Hérédité :</em> supposons \(P(n)\) vraie pour un entier \(n\geqslant0\). Alors \(u_{n+1}=2u_n+1=2(3\times2^n-1)+1=3\times2^{n+1}-1\), donc \(P(n+1)\) est vraie.<br>
+<em>Conclusion :</em> pour tout entier \(n\geqslant0\), \(u_n=3\times2^n-1\).</p></blockquote>
+<p>Elle sait aussi démontrer un encadrement comme \(0\leqslant u_n\leqslant u_{n+1}\leqslant2\) pour \(u_{n+1}=\sqrt{u_n+2}\) : elle justifie alors la croissance de la fonction \(x\mapsto\sqrt{x+2}\) sur \([0\,;2]\) avant de l'appliquer à l'encadrement.</p>
+<p>Fiche d'aide : <a href="../aide/suites/raisonnement-par-recurrence/raisonnement-par-recurrence.html">Raisonnement par récurrence</a></p>
+
+<h2>5. Sommes et produits</h2>
+<p><code>sommetermes</code> calcule une somme sous forme fermée, y compris pour une borne \(n\) quelconque ou infinie :</p>
+<div class="formules">\[\mathit{sommetermes}(k^2,\ k,\ 1,\ n)=\frac{n(n+1)(2n+1)}{6}\]\[\mathit{sommetermes}(q^k,\ k,\ 0,\ n)=\frac{q^{n+1}-1}{q-1}\]\[\mathit{sommetermes}\left(\frac{1}{k(k+1)},\ k,\ 1,\ n\right)=\frac{n}{n+1}\]\[\mathit{sommetermes}\left(\frac{1}{k^2},\ k,\ 1,\ +\infty\right)=\frac{\pi^2}{6}\]</div>
+<p>Attention : la fonction <code>sum</code> de Maxima, utilisée seule, laisse la dernière somme non calculée ; il faut lui ajouter l'option <code>simpsum</code>. La macro donne directement le résultat.</p>
+<p>Pour une suite récurrente, <code>sommerecurrente</code> additionne les termes sans qu'il soit nécessaire de connaître la formule explicite :</p>
+<div class="formules">\[\mathit{sommerecurrente}(u_{n+1}=2u_n+3,\ u,\ n,\ 5,\ [u_0=1])=234\]</div>
+<p>C'est bien \(1+5+13+29+61+125\). La vidéo ci-dessous présente cette macro en détail.</p>
+<figure class="video-locale"><video controls preload="none" poster="../aide/videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.jpg" src="../aide/videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.mp4"><track kind="subtitles" srclang="fr" label="Français" src="../aide/videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.vtt" default></video></figure>
+<p>Pour les produits, <code>produittermes</code> et <code>produit</code> jouent le même rôle :</p>
+<div class="formules">\[\mathit{produittermes}(k,\ k,\ 1,\ 6)=720\]\[\mathit{produit}\left(\frac{k+1}{k},\ k,\ 1,\ n\right)=n+1\]</div>
+<p>Fiches d'aide : <a href="../aide/suites/sommes/somme-des-termes.html">Somme des termes</a> · <a href="../aide/suites/sommes/somme-des-termes-d-une-suite-recurrente.html">Somme des termes d'une suite récurrente</a> · <a href="../aide/suites/sommes/produit-des-termes.html">Produit des termes</a> · <a href="../aide/suites/sommes/changement-d-indice.html">Changement d'indice</a> · <a href="../aide/suites/sommes/nature-d-une-serie.html">Nature d'une série</a></p>
+
+<h2>6. Limites</h2>
+<p>La fonction <code>limit</code> de Maxima s'utilise directement, avec <code>inf</code> pour \(+\infty\) :</p>
+<div class="formules">\[\lim_{n\to+\infty}\left(1+\frac1n\right)^n=\mathrm{e}\]\[\lim_{n\to+\infty}\frac{3n^2+1}{n^2+n}=3\]\[\lim_{n\to+\infty}\left(100-50\times0{,}8^n\right)=100\]</div>
+<p>La dernière limite est celle de la suite \(u_{n+1}=0{,}8u_n+20\) de la partie 3 : on retrouve son point fixe, \(100\). GeoGebra propose la commande équivalente <code>Limit</code>.</p>
+
+<h2>7. Représentations graphiques</h2>
+<p>Deux macros produisent les graphiques classiques :</p>
+<ul>
+<li><code>nuagesuite</code> place les points \((n\,;u_n)\) ;</li>
+<li><code>escaliersuite</code> trace le graphique « en escalier » (ou « en toile d'araignée ») d'une suite \(u_{n+1}=f(u_n)\), comme celui en haut de cette page : on y voit les termes se rapprocher du point d'intersection de la courbe et de la droite \(y=x\).</li>
+</ul>
+<div class="formules">\[\mathit{escaliersuite}\left(u_{n+1}=\sqrt{u_n+2},\ u,\ n,\ 6,\ [u_0=0]\right)\]</div>
+<p>Fiches d'aide : <a href="../aide/suites/graphiques/nuage-de-points.html">Nuage de points</a> · <a href="../aide/suites/graphiques/escalier.html">Escalier</a> · <a href="../aide/suites/graphiques/suite-recurrente-nuage-de-points.html">Suite récurrente en nuage de points</a></p>
+
+<h2>Pour aller plus loin</h2>
+<ul>
+<li><a href="../aide/suites/etude-des-suites/suite-d-integrales.html">Suites d'intégrales</a> avec la macro <code>suiteintegrale</code> ;</li>
+<li><a href="../aide/suites/sommes/produit-ecrit-avec-des-factorielles.html">Produits écrits avec des factorielles</a> ;</li>
+<li>un exercice complet : <a href="../aide/exercices/suite-arithmetico-geometrique.html">la suite arithmético-géométrique</a>.</li>
+</ul>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../fonctions-derivees-limites/index.html">← Fonctions, dérivées, limites</a><a href="../matrices-premiere-partie/index.html">Matrices première partie →</a></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>

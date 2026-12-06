@@ -31,6 +31,7 @@ PLAN = [
         "inequations-logarithmiques-et-exponentielles", "inequations-trigonometriques"]),
     ("Nombres", "/medias/2025/04/arithmetique-1.webp", ["arithmetique"]),
     ("Analyse", "/medias/2025/03/lequation-magique-800.jpg", ["fonctions-derivees-limites"]),
+    ("Suites", "/medias/suites/escalier.svg", ["les-suites"]),
     ("Algèbre linéaire", "/medias/2025/04/image-2-matrice-800.jpg", ["matrices-premiere-partie", "matrices-deuxieme-partie"]),
 ]
 OUTILS = [  # ressources de /aide, affichées sur l'accueil et dans le plan
@@ -82,7 +83,7 @@ def relatif(contenu, profondeur):
         if base == "" or base.endswith("/"):
             base += "index.html"
         return f'{attr}="{pre}{base}{"#" + ancre if ancre else ""}"'
-    return re.sub(r'\b(href|src)="(/[^"]*)"', r, contenu)
+    return re.sub(r'\b(href|src|poster)="(/[^"]*)"', r, contenu)
 
 
 def gabarit(titre, contenu, *, slug="", description="", profondeur=0, courant="", math=False, tete=""):
