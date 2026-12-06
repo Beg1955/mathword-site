@@ -1,0 +1,72 @@
+<!-- {"titre": "Les statistiques", "titre_page": "Les statistiques dans WordMat", "description": "Effectifs, fréquences, classes, moyenne, médiane, quartiles, variance, écart type, graphiques, échantillons, simulations et intervalles de confiance dans Word avec WordMat et les macros Maxima.", "date": "2026-12-06", "modifie": "2026-12-06", "ancienne_adresse": ""} -->
+<figure class="illustration"><img src="/medias/statistiques/boite.svg" alt="Diagramme en bâtons d'une série de 20 valeurs et sa boîte à moustaches" width="480" height="360"></figure>
+
+<p>En statistique, le calcul n'est pas difficile, mais il est long : compter les effectifs, cumuler, additionner des carrés, ranger la série pour trouver la médiane… Une seule erreur de recopie fausse tous les résultats qui suivent.</p>
+<p>Les macros présentées ici font ces calculs dans Word à partir de la série elle-même. Les résultats restent <strong>exacts</strong> (fractions, racines) tant que les données sont entières, et plusieurs macros <strong>écrivent le calcul</strong>, comme on l'attend dans une copie.</p>
+<p>Tous les exemples portent sur la même série de 20 valeurs, représentée ci-dessus :</p>
+<div class="formules">\[S=[5,\ 7,\ 7,\ 2,\ 5,\ 8,\ 6,\ 2,\ 3,\ 4,\ 4,\ 6,\ 5,\ 3,\ 8,\ 1,\ 8,\ 5,\ 2,\ 3]\]</div>
+<p>Une série se donne de trois façons, la même pour toutes les macros : la série brute comme \(S\), les valeurs suivies de leurs effectifs, \([8,\ 10,\ 12],\ [3,\ 5,\ 2]\), ou une matrice à deux lignes (valeurs, effectifs).</p>
+
+<h2>1. Organiser les données</h2>
+<p><code>effectifs</code> range la série : chaque ligne donne une valeur, son effectif et l'effectif cumulé.</p>
+<div class="formules">\[\mathit{effectifs}(S)=\begin{pmatrix}1&amp;1&amp;1\\2&amp;3&amp;4\\3&amp;3&amp;7\\4&amp;2&amp;9\\5&amp;4&amp;13\\6&amp;2&amp;15\\7&amp;2&amp;17\\8&amp;3&amp;20\end{pmatrix}\]</div>
+<p><code>frequences</code> fait de même avec les fréquences : \(0{,}05\) pour la valeur 1, \(0{,}15\) pour la valeur 2, et ainsi de suite jusqu'à la fréquence cumulée \(1\).</p>
+<p>Pour regrouper les valeurs en classes, on donne les bornes. Chaque ligne de <code>classes</code> indique la classe, son effectif et sa fréquence ; la dernière classe contient sa borne de droite :</p>
+<div class="formules">\[\mathit{classes}\big(S,\ [1,\ 3,\ 7,\ 8]\big)=\begin{pmatrix}1&amp;3&amp;4&amp;0{,}2\\3&amp;7&amp;11&amp;0{,}55\\7&amp;8&amp;5&amp;0{,}25\end{pmatrix}\]</div>
+<p>Il y a donc 4 valeurs dans \([1\,;3[\), 11 dans \([3\,;7[\) et 5 dans \([7\,;8]\). <code>partitionparclasses</code> montre les valeurs elles-mêmes, classe par classe :</p>
+<div class="formules">\[\mathit{partitionparclasses}\big(S,\ [1,\ 3,\ 7,\ 8]\big)\]\[=\big[[2,2,1,2],\ [5,5,6,3,4,4,6,5,3,5,3],\ [7,7,8,8,8]\big]\]</div>
+<p>Fiches d'aide : <a href="/aide/statistiques/calculer/effectifs-et-effectifs-cumules.html">Effectifs</a> · <a href="/aide/statistiques/calculer/frequences-et-frequences-cumulees.html">Fréquences</a> · <a href="/aide/statistiques/organiser-les-donnees/classes.html">Classes</a> · <a href="/aide/statistiques/organiser-les-donnees/partition-par-classes.html">Partition par classes</a></p>
+
+<h2>2. Moyenne, médiane et quartiles</h2>
+<div class="formules">\[\mathit{moyenne}(S)=\frac{47}{10}=4{,}7\qquad \mathit{mediane}(S)=5\]\[\mathit{quartiles}(S,\ 4)=[3,\ 5,\ 6]\]</div>
+<p>Le dernier argument de <code>quartiles</code> choisit le résultat : 1 pour \(Q_1\), 2 pour la médiane, 3 pour \(Q_3\), 4 pour les trois. La macro suit la convention du lycée : \(Q_1\) est la valeur de rang \(\frac n4\) arrondi à l'entier supérieur dans la série rangée, ici la 5<sup>e</sup> valeur, et \(Q_3\) celle de rang \(\frac{3n}4\), ici la 15<sup>e</sup>.</p>
+<p>Avec les effectifs, l'option <code>details</code> écrit le calcul de la moyenne :</p>
+<div class="formules">\[\mathit{moyenne}\big(\mathit{arithmetique},\ [8,\ 10,\ 12],\ [3,\ 5,\ 2],\ \mathit{details}\big)\]\[\Rightarrow\quad \bar x=\frac{3\times8+5\times10+2\times12}{10}=\frac{98}{10}=\frac{49}{5}\]</div>
+<p>La médiane de cette série est \(10\) et ses quartiles \([8,\ 10,\ 10]\). <code>moyenne</code> calcule aussi les moyennes géométrique, harmonique et quadratique. Avec <code>toutes</code>, elle les donne ensemble et rappelle l'inégalité qui les relie :</p>
+<div class="formules">\[\mathit{moyenne}\big(\mathit{toutes},\ [2,\ 8]\big)\]\[\Rightarrow\quad H=\frac{16}{5}\leqslant G=4\leqslant A=5\leqslant Q=\sqrt{34}\]</div>
+<p>Fiche d'aide : <a href="/aide/statistiques/calculer/moyenne.html">Moyenne</a></p>
+
+<h2>3. Variance et écart type</h2>
+<div class="formules">\[\mathit{variance}(S)=\frac{461}{100}=4{,}61\]\[\mathit{ecarttype}(S)=\frac{\sqrt{461}}{10}\approx2{,}147\]</div>
+<p>On le vérifie avec la formule de König-Huygens : la moyenne des carrés vaut \(\frac{534}{20}=26{,}7\), d'où \(V=26{,}7-4{,}7^2=4{,}61\).</p>
+<p>Par défaut, la macro calcule la variance de la <strong>population</strong> (division par \(n\)). Avec 2 en dernier argument, elle donne la variance <strong>corrigée</strong> d'un échantillon (division par \(n-1\)), celle qui sert à estimer la variance d'une population :</p>
+<div class="formules">\[\mathit{variance}\big([12,\ 15,\ 9,\ 14]\big)=\frac{21}{4}\]\[\mathit{variance}\big([12,\ 15,\ 9,\ 14],\ 2\big)=7\]\[\mathit{ecarttype}\big([12,\ 15,\ 9,\ 14]\big)=\frac{\sqrt{21}}{2}\]\[\mathit{ecarttype}\big([12,\ 15,\ 9,\ 14],\ 2\big)=\sqrt7\]</div>
+<p>Avec des effectifs, on précise 1 (population) ou 2 (échantillon) après les effectifs :</p>
+<div class="formules">\[\mathit{variance}\big([8,\ 10,\ 12],\ [3,\ 5,\ 2],\ 1\big)=\frac{49}{25}\]\[\mathit{ecarttype}\big([8,\ 10,\ 12],\ [3,\ 5,\ 2],\ 1\big)=\frac75\]</div>
+<p>Fiches d'aide : <a href="/aide/statistiques/calculer/variance.html">Variance</a> · <a href="/aide/statistiques/calculer/ecart-type.html">Écart type</a></p>
+
+<h2>4. Graphiques</h2>
+<p>Les graphiques usuels s'écrivent dans un champ mathématique, sans le calculer. Le bouton <strong>Tracer</strong> de l'onglet Macros Maxima ouvre alors GeoGebra avec le tracé, et <strong>Copier pour Word</strong> le colle dans le document :</p>
+<div class="formules">\[\mathit{boitemoustaches}(S)\]\[\mathit{diagrammebatons}\big([0,\ 1,\ 2,\ 3],\ [4,\ 7,\ 5,\ 2]\big)\]\[\mathit{histogramme}\big([0,\ 10,\ 20,\ 40],\ [5,\ 8,\ 6]\big)\]\[\mathit{camembert}\big([\mathit{rouge},\ \mathit{vert},\ \mathit{bleu}],\ [12,\ 7,\ 5]\big)\]\[\mathit{nuage}\big([1,\ 2,\ 3,\ 4],\ [2{,}1,\ 3{,}9,\ 6{,}2,\ 7{,}8]\big)\]</div>
+<p>Pour l'histogramme, on donne les \(n+1\) bornes des classes puis les \(n\) effectifs ; quand les classes n'ont pas la même amplitude, ce sont les <em>aires</em> des rectangles qui sont proportionnelles aux effectifs. La boîte à moustaches utilise les quartiles de la partie 2 : c'est celle du dessin en haut de la page.</p>
+<p>Fiche d'aide : <a href="/aide/statistiques/graphiques/graphiques-statistiques.html">Graphiques statistiques</a></p>
+
+<h2>5. Échantillons et sous-échantillons</h2>
+<p>Quand on relève plusieurs caractères sur chaque individu, <code>tableau</code> les range dans une matrice : une ligne par individu, une colonne par caractère. Ici, une note, le sexe (F ou G) et un temps de trajet :</p>
+<div class="formules">\[M=\mathit{tableau}\big([12,14,17,11,16],\ [F,G,F,G,F],\ [15,9,11,16,8]\big)\]\[=\begin{pmatrix}12&amp;F&amp;15\\14&amp;G&amp;9\\17&amp;F&amp;11\\11&amp;G&amp;16\\16&amp;F&amp;8\end{pmatrix}\]</div>
+<p><code>sousechantillon</code> garde les individus qui vérifient une ou plusieurs conditions, \(x[k]\) désignant le caractère de la colonne \(k\). Des numéros de colonnes à la fin ne gardent que ces caractères :</p>
+<div class="formules">\[\mathit{sousechantillon}\big(M,\ x,\ x[2]=F,\ x[3]\geqslant10\big)=\begin{pmatrix}12&amp;F&amp;15\\17&amp;F&amp;11\end{pmatrix}\]\[\mathit{sousechantillon}\big(M,\ x,\ x[1]&gt;13,\ 1,\ 3\big)=\begin{pmatrix}14&amp;9\\17&amp;11\\16&amp;8\end{pmatrix}\]</div>
+<p>Le sous-échantillon obtenu se traite ensuite avec les macros des parties précédentes.</p>
+<p>Fiches d'aide : <a href="/aide/statistiques/echantillons/construction-d-un-echantillon.html">Construction d'un échantillon</a> · <a href="/aide/statistiques/echantillons/sous-echantillon.html">Sous-échantillon</a></p>
+
+<h2>6. Simuler une expérience</h2>
+<p><code>tirage</code> tire au hasard des éléments d'une liste : le dernier argument vaut 1 pour un tirage <strong>sans remise</strong>, 2 pour un tirage <strong>avec remise</strong>.</p>
+<div class="formules">\[\mathit{tirage}\big([1,2,3,4,5,6],\ 5,\ 1\big)=[6,\ 4,\ 3,\ 1,\ 2]\]\[\mathit{tirage}\big([1,2,3,4,5,6],\ 10,\ 2\big)=[2,\ 1,\ 6,\ 6,\ 2,\ 5,\ 6,\ 3,\ 1,\ 3]\]</div>
+<p>Combiné à <code>effectifs</code>, il simule une expérience répétée. Voici par exemple 600 lancers d'un dé ; chaque valeur sort environ 100 fois, et un nouveau calcul donne d'autres résultats :</p>
+<div class="formules">\[\mathit{effectifs}\Big(\mathit{tirage}\big([1,2,3,4,5,6],\ 600,\ 2\big)\Big)=\begin{pmatrix}1&amp;115&amp;115\\2&amp;84&amp;199\\3&amp;84&amp;283\\4&amp;103&amp;386\\5&amp;103&amp;489\\6&amp;111&amp;600\end{pmatrix}\]</div>
+<p>Pour une urne dont les boules ne sont pas en même nombre, <code>userliste</code> fabrique la liste : \(\mathit{userliste}\big([a,b,c,d],\ [2,3,1,4]\big)\) contient deux \(a\), trois \(b\), un \(c\) et quatre \(d\).</p>
+<p>Fiche d'aide : <a href="/aide/statistiques/simulations/tirages.html">Tirages</a> · exercice : <a href="/aide/exercices/simulation-urne.html">simulation d'une urne</a></p>
+
+<h2>7. Intervalle de confiance</h2>
+<p>Sur un échantillon de 400 personnes, 42 % se disent favorables à un projet. <code>intervalleconfiance</code> donne un intervalle de confiance de la proportion \(p\) au niveau 95 % et, avec <code>details</code>, rédige le raisonnement :</p>
+<div class="formules">\[\mathit{intervalleconfiance}\big(\mathit{proportion},\ 0{,}42,\ 400,\ 0{,}95,\ \mathit{details}\big)\]\[\Rightarrow\quad e=1{,}96\sqrt{\frac{0{,}42\times(1-0{,}42)}{400}}\approx0{,}0484\]\[[f-e\,;f+e]=[0{,}3716\,;0{,}4684]\]</div>
+<p>Le calcul s'appuie sur le théorème central limite : \(\frac{F_n-p}{\sqrt{p(1-p)/n}}\) suit approximativement la loi normale \(\mathcal N(0,1)\), et \(1{,}96\) est le réel \(t\) tel que \(2\Phi(t)-1=0{,}95\).</p>
+<p>Avec une lettre à la place d'une donnée, la macro cherche l'inconnue. Pour une marge de \(0{,}02\) au lieu de \(0{,}0484\), il faut interroger au moins 2 340 personnes :</p>
+<div class="formules">\[\mathit{intervalleconfiance}\big(\mathit{proportion},\ 0{,}42,\ n,\ 0{,}95,\ 0{,}02\big)\]\[\Rightarrow\quad n=2340\]</div>
+<p>Pour une moyenne, on donne la moyenne observée \(\bar x\), l'écart type \(\sigma\) supposé connu et la taille de l'échantillon :</p>
+<div class="formules">\[\mathit{intervalleconfiance}\big(\mathit{moyenne},\ 12{,}3,\ 2,\ 100,\ 0{,}95\big)=[11{,}908\,;12{,}692]\]</div>
+<p>Deux options changent de méthode. <code>lycee</code> donne l'intervalle de seconde \(\left[f-\frac1{\sqrt n}\,;f+\frac1{\sqrt n}\right]=[0{,}37\,;0{,}47]\). <code>tchebychev</code> s'appuie sur l'inégalité de Bienaymé-Tchebychev, sans approximation, et donne un intervalle plus large, \([0{,}3082\,;0{,}5318]\).</p>
+<p>Fiche d'aide : <a href="/aide/statistiques/estimation/intervalle-de-confiance.html">Intervalle de confiance</a></p>
+
+<h2>Pour aller plus loin</h2>
+<p>Les probabilités prolongent naturellement les statistiques : loi binomiale, loi normale et inégalité de Bienaymé-Tchebychev sont présentées dans la leçon <a href="/les-probabilites/">Les probabilités</a>. Toutes les macros de statistique sont rassemblées dans les <a href="/aide/index.html">fiches d'aide</a>, où chaque exemple se calcule directement dans la page.</p>

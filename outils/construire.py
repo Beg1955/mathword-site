@@ -33,6 +33,7 @@ PLAN = [
     ("Analyse", "/medias/2025/03/lequation-magique-800.jpg", ["fonctions-derivees-limites"]),
     ("Suites", "/medias/suites/escalier.svg", ["les-suites"]),
     ("Probabilités", "/medias/probabilites/binomiale.svg", ["les-probabilites"]),
+    ("Statistiques", "/medias/statistiques/boite.svg", ["les-statistiques"]),
     ("Algèbre linéaire", "/medias/2025/04/image-2-matrice-800.jpg", ["matrices-premiere-partie", "matrices-deuxieme-partie"]),
 ]
 OUTILS = [  # ressources de /aide, affichées sur l'accueil et dans le plan
@@ -251,7 +252,7 @@ def construire_plan(metas):
     contenu = ('<main class="article plan" id="contenu">\n<p class="fil"><a href="/">Accueil</a></p>\n<h1>Plan du site</h1>\n'
                '<p class="date">Toutes les leçons, dans l\'ordre conseillé. Chaque leçon s\'accompagne d\'une vidéo.</p>\n' + "\n".join(blocs) + "\n</main>")
     ecrire("plan-du-site/index.html", gabarit("Plan du site", contenu, slug="plan-du-site", profondeur=1, courant="/plan-du-site/",
-                                             description="Toutes les leçons du site : WordMat, équations, inéquations, nombres, analyse, algèbre linéaire."))
+                                             description="Toutes les leçons du site : WordMat, équations, inéquations, nombres, analyse, suites, probabilités, statistiques, algèbre linéaire."))
 
 
 def construire_accueil(metas):
