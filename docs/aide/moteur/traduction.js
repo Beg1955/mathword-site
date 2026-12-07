@@ -13062,8 +13062,8 @@
         if (k < 0) return ['une racine carree est positive et ' + T(D) + '<0 : ' + (['=', '<', '<='].includes(o) ? 'aucune solution' : 'toujours vrai'), ['=', '<', '<='].includes(o) ? 'faux' : 'vrai'];
         return ['les deux membres sont positifs : on eleve au carre', [arg(L), o, court(op('^', D, num(2)))]];
       }
-      // équation trigonométrique cos(u)=c, sin(u)=c, tan(u)=c (07/12/2026)
-      if (o === '=' && k !== null && L.k === 'call' && ['sin', 'cos', 'tan'].includes(L.f)) return trigo(L, D, k);
+      // équation ou inéquation trigonométrique cos(u) o c, sin(u) o c, tan(u) o c (07/12/2026)
+      if (k !== null && L.k === 'call' && ['sin', 'cos', 'tan'].includes(L.f)) return o === '=' ? trigo(L, D, k) : trigoIneq(L, o, D, k);
       if (!algebrique(op('-', L, D))) return changement(op('-', L, D), o);
       return null;
     };
@@ -13086,6 +13086,37 @@
       if (l && nb(l.a) !== null && !(nb(l.a) === 1 && nb(l.b) === 0)) {
         const pa = court(op('/', P, giacA('abs(' + G(l.a) + ')')));
         out.push('soit ' + S.map(s => fam(v, court(op('/', op('-', s, l.b), l.a)), pa)).join(' ou '));
+      }
+      return ['fin', out.map(t => t.replace(/\ba(cos|sin|tan)\(/g, 'arc$1('))];
+    };
+    // inéquations : intervalle d'une période lu sur le cercle trigonométrique (rd_trigoineq d'equations.mac)
+    // cos(u)>c : -alpha<u<alpha ; cos(u)<c : alpha<u<2*pi-alpha ; sin(u)>c : alpha<u<pi-alpha ; sin(u)<c : -pi-alpha<u<alpha ;
+    // tan(u)>c : alpha<u<pi/2 ; tan(u)<c : -pi/2<u<alpha
+    const trigoIneq = (L, o, D, k) => {
+      const f = L.f, sup = o === '>' || o === '>=', inc = o === '>=' || o === '<=';
+      if (f !== 'tan') {
+        const nom = f === 'cos' ? 'un cosinus' : 'un sinus';
+        if ((sup && (k > 1 || (k >= 1 && o === '>'))) || (!sup && (k < -1 || (k <= -1 && o === '<')))) return [nom + ' est compris entre -1 et 1 : ' + rel(L, o, D) + ' n a pas de solution', 'faux'];
+        if ((sup && (k < -1 || (k <= -1 && o === '>='))) || (!sup && (k > 1 || (k >= 1 && o === '<=')))) return [nom + ' est compris entre -1 et 1 : ' + rel(L, o, D) + ' est toujours vrai', 'vrai'];
+      }
+      const K = { k: 'sym', v: v === 'k' ? 'n' : 'k' }, PI = { k: 'sym', v: '%pi' };
+      const al = court(giacA((f === 'cos' ? 'acos' : f === 'sin' ? 'asin' : 'atan') + '(' + G(D) + ')'));
+      const P = f === 'tan' ? PI : op('*', num(2), PI);
+      const neg = x => court({ k: 'neg', a: [x] }), demiPi = op('/', PI, num(2));
+      const I = f === 'cos' ? (sup ? [neg(al), inc, al, inc] : [al, inc, court(op('-', P, al)), inc])
+        : f === 'sin' ? (sup ? [al, inc, court(op('-', PI, al)), inc] : [court(op('-', { k: 'neg', a: [PI] }, al)), inc, al, inc])
+          : (sup ? [al, inc, demiPi, false] : [{ k: 'neg', a: [demiPi] }, false, al, inc]);
+      const tk = (s, p) => (nb(s) === 0 ? T(op('*', p, K)) : T(s) + '+' + T(op('*', p, K)));
+      const itv = (w, J, p) => (Math.abs(nb(J[0]) - nb(J[2])) < 1e-12 ? w + '=' + tk(J[0], p)
+        : tk(J[0], p) + (J[1] ? '<=' : '<') + w + (J[3] ? '<=' : '<') + tk(J[2], p));
+      const u = arg(L), out = [];
+      if (!/a(cos|sin|tan)|arc/.test(JSON.stringify(al))) out.push('on reconnait ' + f + '(' + T(al) + ')=' + T(D));
+      out.push('par lecture sur le cercle trigonometrique : ' + itv(T(u), I, P) + ' avec ' + K.v + ' entier');
+      const l = lineaire(u);
+      if (l && nb(l.a) !== null && !(nb(l.a) === 1 && nb(l.b) === 0)) {
+        let J = [court(op('/', op('-', I[0], l.b), l.a)), I[1], court(op('/', op('-', I[2], l.b), l.a)), I[3]];
+        if (nb(l.a) < 0) J = [J[2], J[3], J[0], J[1]];
+        out.push('soit ' + itv(v, J, court(op('/', P, giacA('abs(' + G(l.a) + ')')))));
       }
       return ['fin', out.map(t => t.replace(/\ba(cos|sin|tan)\(/g, 'arc$1('))];
     };
