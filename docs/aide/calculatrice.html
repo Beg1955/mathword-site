@@ -392,7 +392,7 @@ mover.conjugue > mo { visibility: hidden; }
 <input id="filtre" type="search" placeholder="Chercher une fonction (droite, pgcd, rotation…)" aria-label="Chercher une fonction" autocomplete="off">
 <nav id="menu" aria-label="Menu des fonctions">
 <details class="theme">
-<summary>Algèbre <span class="nb">(25)</span></summary>
+<summary>Algèbre <span class="nb">(26)</span></summary>
 <div class="categorie">
 <h3>Equations</h3>
 <details class="fiche" data-sortie="algebre/equations/eliminer.html" data-cherche="eliminer eliminer">
@@ -636,6 +636,16 @@ mover.conjugue > mo { visibility: hidden; }
 <div class="exemples"><button type="button" class="ex" data-saisie="quotienteuclidien(60,48)">quotienteuclidien(60,48)</button><button type="button" class="ex" data-saisie="quotienteuclidien(60,[48,15,34])">quotienteuclidien(60,[48,15,34])</button><button type="button" class="ex" data-saisie="quotienteuclidien([56,17,35],5)">quotienteuclidien([56,17,35],5)</button><button type="button" class="ex" data-saisie="quotienteuclidien([45,56,18],[6,15,4])">quotienteuclidien([45,56,18],[6,15,4])</button><button type="button" class="ex" data-saisie="quotienteuclidien(x^3-1,x^2-1)">quotienteuclidien(x^3-1,x^2-1)</button><button type="button" class="ex" data-saisie="quotienteuclidien([(2*x+1)*(x-2),4*x^2+4*x+1,4*x^2-1],x+3)">quotienteuclidien([(2*x+1)*(x-2),4*x^2+4*x+1,4*x^2-1],x+3)</button><button type="button" class="ex" data-saisie="quotienteuclidien(x^4-1,[x+2,3*x^2+4*x-6])">quotienteuclidien(x^4-1,[x+2,3*x^2+4*x-6])</button><button type="button" class="ex" data-saisie="quotienteuclidien([2*x^2+3,x^3+4*x-1],[3*x-4,5*x^2-2])">quotienteuclidien([2*x^2+3,x^3+4*x-1],[3*x-4,5*x^2-2])</button></div>
 <p class="lien-video lien-animation"><a href="animations/division-polynomes.html?a=x^4-1&amp;b=x-1">▶ Voir l'animation : Division euclidienne des polynômes</a></p>
 <p class="lien"><a href="algebre/polynomes/quotient-euclidien.html">Ouvrir la fiche d'aide ›</a></p>
+</div>
+</details>
+<details class="fiche" data-sortie="algebre/polynomes/racines-multiples.html" data-cherche="racines multiples racinesmultiples">
+<summary>Racines multiples <span class="noms">racinesmultiples</span></summary>
+<div class="contenu">
+<p class="resume">La commande racinesmultiples donne les racines réelles et complexes d’un polynôme P avec leur ordre de multiplicité. Chaque ordre est justifié par les dérivées successives de P, et le calcul se termine par la forme…</p>
+<ul class="syntaxes"><li>racinesmultiples(P), ou racinesmultiples(P, x) pour préciser la variable. Les dérivées utiles sont écrites, puis chaque racine avec sa justification, puis la forme factorisée.</li><li>racinesmultiples(P, x=a) : calcule P(a), P′(a), … jusqu’à la première dérivée non nulle en a.</li><li>racinesmultiples(P, pgcd) : calcule PGCD(P, P′) (unitaire) ; ses racines sont les racines multiples de P.</li><li>racinesmultiples(P, x) : la variable doit être précisée. Les conditions « ≠0 » portent alors sur le paramètre.</li></ul>
+<div class="inserer"><button type="button" class="ins" data-nom="racinesmultiples" title="Insérer racinesmultiples( ) à l'endroit du curseur, sans effacer la saisie">racinesmultiples( )</button></div>
+<div class="exemples"><button type="button" class="ex" data-saisie="racinesmultiples(x^3-3*x+2)">racinesmultiples(x^3-3*x+2)</button><button type="button" class="ex" data-saisie="racinesmultiples(2*x^5-4*x^4+2*x^3)">racinesmultiples(2*x^5-4*x^4+2*x^3)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^4+2*x^2+1)">racinesmultiples(x^4+2*x^2+1)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^3-3*x+2,x=1)">racinesmultiples(x^3-3*x+2,x=1)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^4-4*x^3+6*x^2-4*x+1,x=1)">racinesmultiples(x^4-4*x^3+6*x^2-4*x+1,x=1)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^3-3*x+2,x=0)">racinesmultiples(x^3-3*x+2,x=0)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^3-3*x+2,pgcd)">racinesmultiples(x^3-3*x+2,pgcd)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^4+2*x^2+1,pgcd)">racinesmultiples(x^4+2*x^2+1,pgcd)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^3-x,pgcd)">racinesmultiples(x^3-x,pgcd)</button><button type="button" class="ex" data-saisie="racinesmultiples((x-m)^2*(x+1),x)">racinesmultiples((x-m)^2*(x+1),x)</button><button type="button" class="ex" data-saisie="racinesmultiples(x^3-3*a^2*x+2*a^3,x)">racinesmultiples(x^3-3*a^2*x+2*a^3,x)</button></div>
+<p class="lien"><a href="algebre/polynomes/racines-multiples.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
 <details class="fiche" data-sortie="algebre/polynomes/reste-euclidien.html" data-cherche="reste euclidien resteeuclidien">
@@ -3596,7 +3606,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=e71ffb752b"></script>
+<script src="moteur/traduction.js?v=fa0c9ff358"></script>
 <script src="moteur/macros-giac.js?v=b49e7c6e35"></script>
 <script>
 (function () {
@@ -5409,7 +5419,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=302f7d8b1a').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=0de740c21e').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

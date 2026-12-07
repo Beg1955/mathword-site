@@ -262,7 +262,9 @@
     // développements limités (developpements.mac)
     'developpementlimite', 'DL', 'Taylor', 'taylorlagrange',
     // exponentielles et logarithmes (polynomes.mac)
-    'developperexp', 'regrouperexp', 'developperln', 'regrouperln'];
+    'developperexp', 'regrouperexp', 'developperln', 'regrouperln',
+    // racines multiples d'un polynôme (polynomes.mac)
+    'racinesmultiples'];
   // alias déclarés dans alias.mac
   const ALIAS = {
     valapproch: 'valeurapprochee',
@@ -1682,6 +1684,8 @@
     // matriceendomorphisme(u(x^k),k,x,n)
     ordonner: { mots: [], route: a => polyCalcul('ordonner', a) },
     degre: { mots: [], route: a => polyCalcul('degre', a) },
+    // racinesmultiples(P [, x | x=a] [, pgcd]) : racines et ordre de multiplicite, justifies par les derivees ou par PGCD(P,P')
+    racinesmultiples: { mots: ['pgcd'], route: (a, o) => rmCalcul(a, o) },
     valuation: { mots: [], route: a => polyCalcul('valuation', a) },
     coefficient: { mots: [], route: a => polyCalcul('coefficient', a) },
     matriceendomorphisme: { mots: [], route: a => meCalcul(a) },
@@ -5943,7 +5947,7 @@
       equation: 'équation', differentielle: 'différentielle', differentiel: 'différentiel', lineaire: 'linéaire', homogene: 'homogène', associee: 'associée',
       caracteristique: 'caractéristique', reelles: 'réelles', conjuguees: 'conjuguées', particuliere: 'particulière', separables: 'séparables',
       integre: 'intègre', integrant: 'intégrant', remplacant: 'remplaçant', evidente: 'évidente', reelle: 'réelle', independantes: 'indépendantes',
-      polynome: 'polynôme', reecriture: 'réécriture', matricielle: 'matricielle', resoluble: 'résoluble', ecriture: 'écriture',
+      polynome: 'polynôme', exprimees: 'exprimées', etre: 'être', reecriture: 'réécriture', matricielle: 'matricielle', resoluble: 'résoluble', ecriture: 'écriture',
       // TVI
       alpha: 'α', intermediaires: 'intermédiaires', theoreme: 'théorème', apres: 'après', decroissante: 'décroissante', approchee: 'approchée', pres: 'près',
       // resoudreR(…, details)
@@ -10765,6 +10769,111 @@
     if (!det) return { arbre: lire(g) };
     const fin = `${f0}~${g}`, E = [etPhrase(`au voisinage de ${borne} :`), ...L];
     if (!(E.length && E[E.length - 1].m === fin)) E.push(etPhrase('donc :'), { m: fin });
+    return { etapes: E, seul: true };
+  }
+  // ---------- racinesmultiples(P [, x | x=a] [, pgcd]) (polynomes.mac, rm_principal, 07/12/2026)
+  // racines de P et ordre de multiplicité : a d'ordre m <=> P(a)=…=P^(m-1)(a)=0 et P^(m)(a)#0 ;
+  // racines par factors (facteurs irréductibles sur Q) puis cZeros ; option pgcd : PGCD(P,P')
+  function rmCalcul(a, o) {
+    const msg = s => ({ etapes: [etPhrase(s)], seul: true });
+    if (a.length < 1 || a.length > 2) return msg('racinesmultiples(P), racinesmultiples(P, x), racinesmultiples(P, x=a) ou racinesmultiples(P, pgcd)');
+    let x = null, val = null;
+    if (a.length === 2) {
+      const u = a[1];
+      if (u.k === 'sym') x = u.v;
+      else if (u.k === 'op' && u.o === '=' && u.a[0].k === 'sym') { x = u.a[0].v; val = u.a[1]; }
+      else return msg('racinesmultiples : arguments non reconnus');
+    }
+    if (x === null) {
+      const v = [...ggVars(a[0])].filter(s => !/^%/.test(s) && !['pi', 'e', 'i', 'inf', 'minf'].includes(s));
+      if (v.length !== 1) return msg('racinesmultiples : preciser la variable, racinesmultiples(P, x)');
+      x = v[0];
+    }
+    // normal : expand de Giac laisse (-x)^2 dans (x^5-x-1)^2, que plTermes refuse
+    const Pg = '(' + caseval(`normal(${versGiac(a[0])})`) + ')';
+    const L = plTermes(Pg, x);
+    if (!L || L.some(u => !/^\d+$/.test(u.e))) return msg('racinesmultiples : P n est pas un polynome en ' + x);
+    const n = L.length ? Number(L[0].e) : 0;
+    if (n < 1) return msg('racinesmultiples : P doit etre de degre au moins 1');
+    const ecr = g => { const T = plTermes(g, x); return T ? plEcrire(T, x) : etM(g); };
+    const nom = k => 'P' + "'".repeat(k);
+    const mot = m => ['', 'simple', 'double', 'triple', 'quadruple'][m] || 'd ordre ' + m;
+    // dérivées successives (textes Giac)
+    const Ds = [Pg];
+    const der = k => { while (Ds.length <= k) Ds.push('(' + caseval(`normal(diff(${Ds[Ds.length - 1]},${x}))`) + ')'); return Ds[k]; };
+    // valeur exacte en a : la plus courte écriture (pl_coef), 0 reconnu après simplification
+    const valeur = (k, aG) => {
+      const g = `subst(${der(k)},${x}=(${aG}))`;
+      const cs = ['normal', 'simplify', 'factor', 'expand'].map(f => etM(`${f}(${g})`)).filter(s => s !== 'und');
+      if (!cs.length) return 'und';
+      if (cs.includes('0')) return '0';
+      return cs.reduce((p, q) => (q.length < p.length ? q : p));
+    };
+    const arg = s => plTxt(s);
+    // étude de la valeur a (texte Maxima) : [ordre, phrase]
+    const etude = aM => {
+      const aG = etG(aM), zero = [];
+      let k = 0, v = valeur(0, aG);
+      while (v === '0' && k < n) { zero.push(`${nom(k)}(${arg(aM)})`); k++; v = valeur(k, aG); }
+      const s = `${nom(k)}(${arg(aM)})=${plTxt(v)}#0`;
+      if (k === 0) return [0, etPhrase(`${s} donc ${arg(aM)} n est pas racine de P`)];
+      return [k, etPhrase(`${zero.join('=')}=0 et ${s} donc ${arg(aM)} est racine ${mot(k)}`)];
+    };
+    // une seule valeur
+    if (val !== null) return { etapes: [etude(vmx(val))[1]], seul: true };
+    // racines : facteurs irréductibles sur Q, chacun résolu dans C (racines simples : ordre = exposant)
+    const R = [], N = [];
+    const F = depuisGiac(caseval(`factors(${Pg})`));
+    const fa = F.k === 'list' ? F.a : [];
+    for (let i = 0; i + 1 < fa.length; i += 2) {
+      const fG = '(' + versGiac(fa[i]) + ')', m = Number(vmx(fa[i + 1]));
+      if (!ggVars(fa[i]).has(x)) continue;
+      const d = Number(etM(`degree(${fG},${x})`));
+      const Z = depuisGiac(caseval(`cZeros(${fG},${x})`));
+      const zs = Z.k === 'list' ? Z.a.map(vmx) : [];
+      if (zs.length === d && zs.every(z => !/\d\.\d|rootof|\bund\b/.test(z) && !etVars(z).has(x))) zs.forEach(z => R.push([z, m]));
+      else N.push([fG, m]);
+    }
+    // ordre : racines numériques par partie réelle puis imaginaire, puis les autres (ordre alphabétique de l'écriture)
+    const num = z => { const r = Number(caseval(`evalf(re(${etG(z)}))`)), i = Number(caseval(`evalf(im(${etG(z)}))`)); return Number.isFinite(r) && Number.isFinite(i) ? [r, i] : null; };
+    const R1 = R.filter(u => num(u[0])).map(u => [...u, num(u[0])])
+      .sort((p, q) => (p[2][0] < q[2][0] - 1e-12 ? -1 : q[2][0] < p[2][0] - 1e-12 ? 1 : p[2][1] - q[2][1])).map(u => [u[0], u[1]]);
+    const R2 = R.filter(u => !num(u[0])).sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0));
+    const Rs = [...R1, ...R2];
+    const E = [];
+    if (o === 'pgcd') {
+      E.push({ m: `P'(${x})=${ecr(der(1))}` });
+      let G = caseval(`gcd(${Pg},${der(1)})`);
+      const dG = Number(etM(`degree(${G},${x})`));
+      G = dG > 0 ? `normal((${G})/coeff(${G},${x},${dG}))` : '1';
+      const Gt = G === '1' ? '1' : ecr(G);
+      E.push({ m: `PGCD(P,P')=${Gt}` });
+      if (Gt === '1') E.push(etPhrase('donc P n a pas de racine multiple'));
+      else {
+        E.push(etPhrase(`donc les racines multiples de P sont les racines de ${Gt}`));
+        for (const [z, m] of Rs) if (m >= 2) E.push(etPhrase(`${arg(z)} est racine ${mot(m - 1)} de PGCD(P,P') donc racine ${mot(m)} de P`));
+        for (const [f, m] of N) if (m >= 2) E.push(etPhrase(`les racines de ${ecr(f)}=0 sont racines ${mot(m)} de P`));
+      }
+    } else {
+      const mmax = Math.max(1, ...Rs.map(u => u[1]));
+      for (let k = 1; k <= Math.min(mmax, n); k++) E.push({ m: `${nom(k)}(${x})=${ecr(der(k))}` });
+      let ok = true;
+      for (const [z, m] of Rs) { const [k, p] = etude(z); if (k !== m) ok = false; E.push(p); }
+      for (const [f, m] of N) E.push(etPhrase(`les racines de ${ecr(f)}=0 (non exprimees) sont racines ${mot(m)} de P`));
+      if (!ok) E.push(etPhrase('attention : controle par les derivees en echec, resultat a verifier'));
+      if ([...Rs, ...N].every(u => u[1] === 1)) E.push(etPhrase('donc P n a pas de racine multiple'));
+    }
+    // x-a écrit x+2, x-sqrt(2), x+(%i*sqrt(3)+1)/2 (et non x-(-%i*sqrt(3)-1)/2)
+    // x-a écrit x+2, x-sqrt(2), x+(%i*sqrt(3)+1)/2 (et non x-(-%i*sqrt(3)-1)/2)
+    const facteur = z => { const zn = etM(`normal(-(${etG(z)}))`), par = s => (plSomme(s) ? '(' + s + ')' : s); return /^\(?-/.test(z) ? x + '+' + par(zn) : x + '-' + par(z); };
+    // forme factorisée c*(x-a)^m*…
+    const c = plCoef(`coeff(${Pg},${x},${n})`);
+    const fs = [...Rs.map(([z, m]) => (z === '0' ? x : '(' + facteur(z) + ')') + (m === 1 ? '' : '^' + m)),
+      ...N.map(([f, m]) => '(' + ecr(f) + ')' + (m === 1 ? '' : '^' + m))];
+    let s = fs.join('*');
+    if (fs.length === 1 && Rs.length === 1 && Rs[0][1] === 1 && Rs[0][0] !== '0') s = facteur(Rs[0][0]);
+    s = c === '1' ? s : c === '-1' ? '-' + s : plSomme(c) ? '(' + c + ')*' + s : c + '*' + s;
+    E.push({ m: `P(${x})=${s}` });
     return { etapes: E, seul: true };
   }
   // ---------- produittermes(terme, k, debut, fin) (nom court produit) : produit des termes, forme fermée avec des
