@@ -34,7 +34,7 @@ PLAN = [
     ("Suites", "/medias/suites/escalier.svg", ["les-suites"]),
     ("Probabilités", "/medias/probabilites/binomiale.svg", ["les-probabilites"]),
     ("Statistiques", "/medias/statistiques/boite.svg", ["les-statistiques"]),
-    ("Algèbre linéaire", "/medias/2025/04/image-2-matrice-800.jpg", ["matrices-premiere-partie", "matrices-deuxieme-partie"]),
+    ("Algèbre linéaire", "/medias/2025/04/image-2-matrice-800.jpg", ["matrices-premiere-partie", "matrices-deuxieme-partie", "algebre-lineaire"]),
 ]
 OUTILS = [  # ressources de /aide, affichées sur l'accueil et dans le plan
     ("Téléchargement", "Les onglets dans Word", "Installer les macros et leurs onglets dans Word.", "/aide/telechargement/"),

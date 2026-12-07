@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L&#x27;algèbre linéaire – Des maths dans Word</title>
+<meta name="description" content="Familles libres, bases, applications linéaires, noyau, image et rang, pivot de Gauss, valeurs et vecteurs propres, diagonalisation, formes quadratiques et produits scalaires dans Word avec WordMat et les macros Maxima.">
+<link rel="canonical" href="https://mathword.fr/algebre-lineaire/">
+<meta property="og:title" content="L&#x27;algèbre linéaire">
+<meta property="og:description" content="Familles libres, bases, applications linéaires, noyau, image et rang, pivot de Gauss, valeurs et vecteurs propres, diagonalisation, formes quadratiques et produits scalaires dans Word avec WordMat et les macros Maxima.">
+<meta property="og:url" content="https://mathword.fr/algebre-lineaire/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Des maths dans Word">
+<meta property="og:image" content="https://mathword.fr/assets/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "L'algèbre linéaire dans WordMat", "description": "Familles libres, bases, applications linéaires, noyau, image et rang, pivot de Gauss, valeurs et vecteurs propres, diagonalisation, formes quadratiques et produits scalaires dans Word avec WordMat et les macros Maxima.", "url": "https://mathword.fr/algebre-lineaire/", "inLanguage": "fr", "isAccessibleForFree": true, "learningResourceType": "Leçon", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "isPartOf": {"@type": "WebSite", "name": "Des maths dans Word", "url": "https://mathword.fr/"}, "about": "Algèbre linéaire"}</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css?v=fd7cd0ca">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script defer src="../assets/site.js?v=fd7cd0ca"></script>
+<script data-goatcounter="https://mathword.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+<header class="site"><div class="conteneur">
+  <a class="marque" href="../index.html"><span class="logo" aria-hidden="true">∑</span>Des maths dans Word</a>
+  <nav class="principal" aria-label="Navigation principale"><a href="../quest-ce-que-wordmat/index.html">WordMat</a><a href="../plan-du-site/index.html" aria-current="page">Leçons</a><a href="../aide/index.html">Fiches d&#x27;aide</a><a href="../aide/calculatrice.html">Calculatrice</a><a href="../aide/telechargement/index.html">Télécharger</a><a href="../qui-suis-je/index.html">Qui suis-je ?</a></nav>
+</div></header>
+<main class="article" id="contenu">
+<p class="fil"><a href="../index.html">Accueil</a> › <a href="../plan-du-site/index.html">Leçons</a> › Algèbre linéaire</p>
+<h1>L&#x27;algèbre linéaire dans WordMat</h1>
+<p class="date">Publié le 7 décembre 2026</p>
+<figure class="illustration"><img src="../medias/algebre-lineaire/vecteurs-propres.svg" alt="Une matrice symétrique transforme le cercle unité en ellipse ; les vecteurs propres sont dirigés selon les axes de l'ellipse" width="480" height="360"></figure>
+
+<p>Les deux leçons sur les matrices présentent le calcul matriciel : produits, inverse, déterminant. Celle-ci va plus loin, vers l'algèbre linéaire du supérieur : familles de vecteurs, applications linéaires, réduction des matrices, formes quadratiques et produits scalaires.</p>
+<p>Ces calculs sont longs et les erreurs s'y propagent : une faute dans un pivot fausse le rang, une faute dans le polynôme caractéristique fausse toute la réduction. Les macros les font en <strong>valeurs exactes</strong>, et plusieurs d'entre elles <strong>rédigent la démarche</strong>.</p>
+<p>Dans Word, un vecteur s'écrit \(\mathit{vecteur}(1,2,3)\) ou comme une matrice colonne ; une matrice s'écrit avec l'éditeur d'équations.</p>
+
+<h2>1. Familles de vecteurs</h2>
+<p>Prenons \(u_1=\mathit{vecteur}(1,2,3)\), \(u_2=\mathit{vecteur}(2,-4,7)\), \(u_3=\mathit{vecteur}(2,4,6)\) et \(u_4=\mathit{vecteur}(3,-2,10)\). <code>testliberte</code> dit si la famille est libre ou liée, et <code>famillelibre</code> en extrait une sous-famille libre maximale :</p>
+<div class="formules">\[\mathit{testliberte}(u_1,\ u_2,\ u_3,\ u_4)=\text{liée}\]\[\mathit{famillelibre}(u_1,\ u_2,\ u_3,\ u_4)=\begin{pmatrix}1&amp;2\\2&amp;-4\\3&amp;7\end{pmatrix}\]</div>
+<p>Le résultat se lit en colonnes : \(u_1\) et \(u_2\) forment une famille libre, et les deux autres en dépendent : \(u_3=2u_1\) et \(u_4=u_1+u_2\). <code>completerbase</code> complète une famille libre en une base de \(\mathbb R^3\) :</p>
+<div class="formules">\[\mathit{completerbase}(u_1,\ u_2)=\begin{pmatrix}1&amp;2&amp;1\\2&amp;-4&amp;0\\3&amp;7&amp;0\end{pmatrix}\]</div>
+<p><code>orthonormaliser</code> applique le procédé de Gram-Schmidt :</p>
+<div class="formules">\[\mathit{orthonormaliser}\big(\mathit{vecteur}(1,1,0),\ \mathit{vecteur}(1,0,1)\big)=\begin{pmatrix}\frac1{\sqrt2}&amp;\frac1{\sqrt6}\\\frac1{\sqrt2}&amp;-\frac1{\sqrt6}\\0&amp;\frac2{\sqrt6}\end{pmatrix}\]</div>
+<p>Fiches d'aide : <a href="../aide/algebre-lineaire/famille-de-vecteurs/test-de-liberte.html">Test de liberté</a> · <a href="../aide/algebre-lineaire/famille-de-vecteurs/famille-libre.html">Famille libre</a> · <a href="../aide/algebre-lineaire/famille-de-vecteurs/base-incomplete.html">Base incomplète</a> · <a href="../aide/algebre-lineaire/famille-de-vecteurs/orthonormalisation.html">Orthonormalisation</a></p>
+
+<h2>2. Applications linéaires</h2>
+<p>Une application linéaire se donne par ses expressions et ses variables. <code>matriceAL</code> écrit sa matrice dans les bases canoniques :</p>
+<div class="formules">\[\mathit{matriceAL}\big([2x-y+z,\ x+2y+6z,\ 3x+3y+4z],\ [x,y,z]\big)\]\[=\begin{pmatrix}2&amp;-1&amp;1\\1&amp;2&amp;6\\3&amp;3&amp;4\end{pmatrix}\]</div>
+<p><code>noyau</code>, <code>image</code> et <code>rang</code> acceptent indifféremment les expressions ou la matrice. Le noyau et l'image sont donnés par une base, écrite en colonnes :</p>
+<div class="formules">\[A=\begin{pmatrix}1&amp;2&amp;3\\2&amp;4&amp;6\\1&amp;1&amp;1\end{pmatrix}\qquad \mathit{noyau}(A)=\begin{pmatrix}1\\-2\\1\end{pmatrix}\]\[\mathit{image}(A)=\begin{pmatrix}1&amp;2\\2&amp;4\\1&amp;1\end{pmatrix}\qquad \mathit{rang}(A)=2\]</div>
+<p>On retrouve le théorème du rang : \(\dim\ker A+\operatorname{rg}A=1+2=3\). Avec des expressions, pour \(f(x,y,z,t)=(x+y+z+t,\ 2x-y-5t)\) :</p>
+<div class="formules">\[\mathit{noyau}\big([x+y+z+t,\ 2x-y-5t],\ [x,y,z,t]\big)=\begin{pmatrix}1&amp;4\\2&amp;-7\\-3&amp;0\\0&amp;3\end{pmatrix}\]</div>
+<p>Fiches d'aide : <a href="../aide/algebre-lineaire/applications-lineaires/matrice-d-une-application-lineaire.html">Matrice d'une application linéaire</a> · <a href="../aide/algebre-lineaire/applications-lineaires/noyau.html">Noyau</a> · <a href="../aide/algebre-lineaire/applications-lineaires/image.html">Image</a> · <a href="../aide/algebre-lineaire/applications-lineaires/rang.html">Rang</a></p>
+
+<h2>3. Le pivot de Gauss</h2>
+<p><code>oplignes</code> effectue les opérations sur les lignes en les notant comme au tableau, ici \(L_2\leftarrow2L_2-L_1\) et \(L_4\leftarrow2L_4+3L_1\) :</p>
+<div class="formules">\[\mathit{oplignes}\left(\begin{pmatrix}2&amp;3&amp;-1&amp;2\\1&amp;3&amp;1&amp;5\\0&amp;-2&amp;0&amp;3\\-3&amp;0&amp;1&amp;4\end{pmatrix},\ [L_2,L_4],\ [2L_2-L_1,\ 2L_4+3L_1]\right)\]\[=\begin{pmatrix}2&amp;3&amp;-1&amp;2\\0&amp;3&amp;3&amp;8\\0&amp;-2&amp;0&amp;3\\0&amp;9&amp;-1&amp;14\end{pmatrix}\]</div>
+<p>On garde ainsi la trace de chaque étape, comme dans une copie. <code>formeechelonneereduite</code> donne directement le résultat final :</p>
+<div class="formules">\[\mathit{formeechelonneereduite}\begin{pmatrix}1&amp;2&amp;-1&amp;3\\2&amp;4&amp;1&amp;0\\1&amp;2&amp;2&amp;-3\end{pmatrix}=\begin{pmatrix}1&amp;2&amp;0&amp;1\\0&amp;0&amp;1&amp;-2\\0&amp;0&amp;0&amp;0\end{pmatrix}\]</div>
+<p><code>decompositionLU</code> écrit une matrice comme produit d'une matrice triangulaire inférieure \(L\) et d'une matrice triangulaire supérieure \(U\), précédé d'une éventuelle matrice de permutation, ici l'identité :</p>
+<div class="formules">\[\begin{pmatrix}2&amp;1&amp;1\\4&amp;3&amp;3\\8&amp;7&amp;9\end{pmatrix}=\begin{pmatrix}1&amp;0&amp;0\\2&amp;1&amp;0\\4&amp;3&amp;1\end{pmatrix}\begin{pmatrix}2&amp;1&amp;1\\0&amp;1&amp;1\\0&amp;0&amp;2\end{pmatrix}\]</div>
+<p>Fiches d'aide : <a href="../aide/calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes.html">Opérations sur les lignes</a> · <a href="../aide/calcul-matriciel/outils/forme-echelonnee-reduite.html">Forme échelonnée réduite</a> · <a href="../aide/calcul-matriciel/decompositions/decomposition-lu.html">Décomposition LU</a></p>
+
+<h2>4. Valeurs propres et diagonalisation</h2>
+<p>Pour la matrice \(A=\begin{pmatrix}5&amp;1&amp;3\\0&amp;6&amp;3\\0&amp;-2&amp;-1\end{pmatrix}\) :</p>
+<div class="formules">\[\mathit{polycaracteristique}(A,\ x)=x^3-10x^2+25x=x(x-5)^2\]\[\mathit{valpropres}(A)=[0,\ 5]\]</div>
+<p>Le polynôme caractéristique est \(\det(xI-A)\). La valeur propre 5 est double : la matrice est diagonalisable si son sous-espace propre est de dimension 2. <code>sousespacepropre</code> en donne une base :</p>
+<div class="formules">\[\mathit{sousespacepropre}(A,\ 5)=\begin{pmatrix}1&amp;0\\0&amp;3\\0&amp;-1\end{pmatrix}\]\[\mathit{sousespacepropre}(A,\ 0)=\begin{pmatrix}1\\1\\-2\end{pmatrix}\]</div>
+<p>Les dimensions (2 et 1) font bien 3 : \(A\) est diagonalisable. En rangeant ces vecteurs en colonnes, on obtient \(A=PDP^{-1}\) avec</p>
+<div class="formules">\[P=\begin{pmatrix}1&amp;0&amp;1\\0&amp;3&amp;1\\0&amp;-1&amp;-2\end{pmatrix}\qquad D=\begin{pmatrix}5&amp;0&amp;0\\0&amp;5&amp;0\\0&amp;0&amp;0\end{pmatrix}\]</div>
+<p>Par défaut, <code>valpropres</code> ne donne que les valeurs propres réelles ; l'option <code>C</code> donne aussi les complexes :</p>
+<div class="formules">\[\mathit{valpropres}\begin{pmatrix}3&amp;-1&amp;-1\\4&amp;3&amp;-4\\4&amp;1&amp;-2\end{pmatrix}=[2]\]\[\mathit{valpropres}\left(\begin{pmatrix}3&amp;-1&amp;-1\\4&amp;3&amp;-4\\4&amp;1&amp;-2\end{pmatrix},\ C\right)=[1-2i,\ 1+2i,\ 2]\]</div>
+<p>Le dessin en haut de la page montre ce que sont les vecteurs propres. La matrice \(\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}\) a pour valeurs propres 1 et 3, de vecteurs propres \(\begin{pmatrix}1\\-1\end{pmatrix}\) et \(\begin{pmatrix}1\\1\end{pmatrix}\). Elle transforme le cercle unité en une ellipse : dans la direction de \(\begin{pmatrix}1\\1\end{pmatrix}\), tout est multiplié par 3 ; dans celle de \(\begin{pmatrix}1\\-1\end{pmatrix}\), rien ne bouge.</p>
+<p>Fiches d'aide : <a href="../aide/calcul-matriciel/elements-propres/polynome-caracteristique.html">Polynôme caractéristique</a> · <a href="../aide/calcul-matriciel/elements-propres/valeurs-propres.html">Valeurs propres</a> · <a href="../aide/calcul-matriciel/elements-propres/sous-espaces-propres.html">Sous-espaces propres</a></p>
+
+<h2>5. Formes quadratiques</h2>
+<p><code>matricequadratique</code> donne la matrice symétrique d'une forme quadratique, et <code>formequadratique</code> fait le chemin inverse :</p>
+<div class="formules">\[\mathit{matricequadratique}\big(x^2+4xy-3y^2\big)=\begin{pmatrix}1&amp;2\\2&amp;-3\end{pmatrix}\]</div>
+<p><code>reductiongauss</code> écrit la forme comme combinaison de carrés de formes linéaires indépendantes, et en déduit le rang et la signature :</p>
+<div class="formules">\[\mathit{reductiongauss}\big(x^2+4xy-3y^2\big)\]\[\Rightarrow\quad (x+2y)^2-7y^2,\quad \text{rang }2,\quad \text{signature }(1,1)\]\[\mathit{reductiongauss}(xy+yz+zx)\]\[\Rightarrow\quad \frac{(x+y+2z)^2}4-z^2-\frac{(x-y)^2}4,\quad \text{rang }3,\quad \text{signature }(1,2)\]</div>
+<p>Le dernier exemple n'a aucun terme carré : la méthode de Gauss passe alors par un produit, que la macro traite sans qu'on ait à choisir le changement de variables.</p>
+<p>Fiches d'aide : <a href="../aide/algebre-lineaire/formes-quadratiques/matrice-d-une-forme-quadratique.html">Matrice d'une forme quadratique</a> · <a href="../aide/algebre-lineaire/formes-quadratiques/forme-quadratique.html">Forme quadratique</a> · <a href="../aide/algebre-lineaire/formes-quadratiques/reduction-de-gauss.html">Réduction de Gauss</a></p>
+
+<h2>6. Produit scalaire défini par une intégrale</h2>
+<p>Sur les polynômes, \(\varphi(P,Q)=\int_{-1}^1P(t)\,Q(t)\,\mathrm dt\) est un produit scalaire. <code>orthonormaliser</code> applique Gram-Schmidt à \((1,\ t,\ t^2)\) en <strong>rédigeant chaque étape</strong>. On obtient d'abord une famille orthogonale :</p>
+<div class="formules">\[v_0=1,\qquad v_1=t,\qquad v_2=t^2-\frac13\]</div>
+<p>Ce sont, à un coefficient près, les polynômes de Legendre. On divise ensuite chacun par sa norme, par exemple \(\varphi(v_0,v_0)=2\) donne \(e_0=\frac{\sqrt2}2\).</p>
+<p><code>projeteorthogonal</code> projette un polynôme sur un sous-espace et calcule la distance par le théorème de Pythagore. Pour \(t^3\) sur \(\mathrm{Vect}(1,t)\) :</p>
+<div class="formules">\[\mathit{projeteorthogonal}\big(\varphi,\ t^3,\ [1,\ t]\big)\]\[\Rightarrow\quad p(t^3)=\frac35\,t,\qquad d\big(t^3,\ \mathrm{Vect}(1,t)\big)^2=\frac27-\left(\frac35\right)^2\times\frac23=\frac{8}{175}\]</div>
+<p>Dans Word, \(\varphi\) s'écrit en entier dans l'appel : l'intégrale, puis les noms \(P\) et \(Q\). La fiche donne la syntaxe exacte.</p>
+<p>Fiches d'aide : <a href="../aide/algebre-lineaire/formes-quadratiques/orthonormalisation-de-polynomes.html">Orthonormalisation de polynômes</a> · <a href="../aide/algebre-lineaire/formes-quadratiques/projete-orthogonal-pour-un-produit-scalaire.html">Projeté orthogonal</a> · <a href="../aide/algebre-lineaire/formes-quadratiques/produit-scalaire-defini-par-une-integrale.html">Produit scalaire défini par une intégrale</a></p>
+
+<h2>Pour aller plus loin</h2>
+<p>Les bases du calcul matriciel sont présentées en vidéo dans <a href="../matrices-premiere-partie/index.html">Matrices, première partie</a> et <a href="../matrices-deuxieme-partie/index.html">deuxième partie</a>. Pour s'entraîner, les exercices <a href="../aide/exercices/theoreme-du-rang.html">théorème du rang</a>, <a href="../aide/exercices/polynome-caracteristique-gauss.html">polynôme caractéristique</a> et <a href="../aide/exercices/forme-quadratique-gauss.html">forme quadratique</a> utilisent ces macros.</p>
+<section class="fiches-lecon"><h2>Les fiches d'aide de cette leçon</h2>
+<ul><li><a href="../aide/algebre-lineaire/famille-de-vecteurs/test-de-liberte.html">Test de liberté (testliberte) (Famille de vecteurs)</a> — <code>testliberte</code></li><li><a href="../aide/algebre-lineaire/famille-de-vecteurs/famille-libre.html">Famille libre (famillelibre)</a> — <code>famillelibre</code></li><li><a href="../aide/algebre-lineaire/famille-de-vecteurs/base-incomplete.html">Base incomplète (completerbase)</a> — <code>completerbase</code></li><li><a href="../aide/algebre-lineaire/famille-de-vecteurs/orthonormalisation.html">Orthonormalisation (orthonormaliser)</a> — <code>orthonormaliser</code></li><li><a href="../aide/algebre-lineaire/applications-lineaires/matrice-d-une-application-lineaire.html">Matrice d&#x27;une application linéaire (matriceAL)</a> — <code>matriceAL</code></li><li><a href="../aide/algebre-lineaire/applications-lineaires/noyau.html">Noyau</a> — <code>noyau</code></li><li><a href="../aide/algebre-lineaire/applications-lineaires/image.html">Image</a> — <code>image</code></li><li><a href="../aide/algebre-lineaire/applications-lineaires/rang.html">Rang</a> — <code>rang</code></li><li><a href="../aide/calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes.html">Opérations sur les lignes (oplignes)</a> — <code>oplignes</code></li><li><a href="../aide/calcul-matriciel/outils/forme-echelonnee-reduite.html">Forme échelonnée réduite (formeechelonneereduite)</a> — <code>formeechelonneereduite</code></li><li><a href="../aide/calcul-matriciel/decompositions/decomposition-lu.html">Décomposition LU (decompositionLU)</a> — <code>decompositionLU</code></li><li><a href="../aide/calcul-matriciel/elements-propres/polynome-caracteristique.html">Polynôme caractéristique (polycaracteristique)</a> — <code>polycaracteristique</code></li><li><a href="../aide/calcul-matriciel/elements-propres/valeurs-propres.html">Valeurs propres (valpropres)</a> — <code>valpropres</code></li><li><a href="../aide/calcul-matriciel/elements-propres/sous-espaces-propres.html">Sous-espaces propres (sousespacepropre)</a> — <code>sousespacepropre</code></li><li><a href="../aide/algebre-lineaire/formes-quadratiques/matrice-d-une-forme-quadratique.html">Matrice d&#x27;une forme quadratique (matricequadratique)</a> — <code>matricequadratique</code></li><li><a href="../aide/algebre-lineaire/formes-quadratiques/forme-quadratique.html">Forme quadratique (formequadratique)</a> — <code>formequadratique</code></li><li><a href="../aide/algebre-lineaire/formes-quadratiques/reduction-de-gauss.html">Réduction de Gauss (reductiongauss)</a> — <code>reductiongauss</code></li><li><a href="../aide/algebre-lineaire/formes-quadratiques/projete-orthogonal-pour-un-produit-scalaire.html">Projeté orthogonal pour un produit scalaire (projeteorthogonal)</a> — <code>projeteorthogonal</code></li></ul></section>
+<nav class="suite" aria-label="Leçon précédente et suivante"><a href="../matrices-deuxieme-partie/index.html">← Matrices deuxième partie</a><span></span></nav>
+</main>
+<footer class="site"><div class="conteneur">
+  <span>mathword.fr — Des maths dans Word</span>
+  <span>Contact : <a href="mailto:contact@mathword.fr">contact@mathword.fr</a> · <a href="../plan-du-site/index.html">Plan du site</a></span>
+</div></footer>
+</body>
+</html>
