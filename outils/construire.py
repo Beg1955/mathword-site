@@ -53,6 +53,9 @@ PAGE_IDS = {196: "quest-ce-que-wordmat", 208: "qui-suis-je", 239: "parametres-de
             568: "matrices-deuxieme-partie", 627: "inequations-premiere-partie", 691: "inequations-logarithmiques-et-exponentielles",
             791: "inequations-trigonometriques", 847: "les-nouveautes-de-la-version-1-35-4-de-wordmat", 1064: "wordmath-calculer"}
 
+# mesure d'audience GoatCounter (sans cookie, sans bandeau ; les visites depuis localhost ne sont pas comptées)
+COMPTEUR = '<script data-goatcounter="https://mathword.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+
 MATHJAX = """<script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]'], ['$$', '$$']] }, chtml: { scale: 1.05 } };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>"""
 
@@ -149,6 +152,7 @@ def gabarit(titre, contenu, *, slug="", description="", profondeur=0, courant=""
 <link rel="stylesheet" href="/assets/site.css?v={VERSION}">
 {MATHJAX if math else ""}{tete}
 <script defer src="/assets/site.js?v={VERSION}"></script>
+{COMPTEUR}
 </head>
 <body>
 <a class="aller-contenu" href="#contenu">Aller au contenu</a>
