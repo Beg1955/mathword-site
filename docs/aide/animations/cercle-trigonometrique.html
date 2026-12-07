@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le cercle trigonométrique : animation — macros Maxima pour Word</title>
+<meta name="description" content="Le cercle trigonométrique : le point M tourne sur le cercle de centre O et de rayon 1. Ses coordonnées sont (cos x ; sin x), et tan x se lit sur la tangente…">
+<style>
+/* VOICE everyday : une leçon de maths de lycée, claire et précise
+   IDEA une figure tracée aux encres de couleur sur papier quadrillé (tableau noir la nuit)
+   PICTURE le cercle trigonométrique, M qui tourne, cos, sin et tan tracés en direct
+   COLOUR papier blanc quadrillé, encre bleu nuit ; cos bleu, sin rouge, tan vert, angle associé violet
+   TYPE system-ui, comme les autres animations (marchent hors ligne)
+   LAYOUT ordinateur : cercle à gauche (60 %), lecture et commandes à droite ; téléphone : titre, cercle, valeurs, commandes */
+/* couleurs des animations de l'aide MathWord (derivee.html, pythagore.html…) */
+:root{color-scheme:light;--bg:#ffffff;--grid:#edf0f5;--ink:#222;--mute:#666;--panel:#f6f8fb;--line:#cfd6e2;--cos:#2a5db0;--sin:#c0392b;--tan:#2a7f6f;--ass:#d9822b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,2.4vw,30px) 16px}
+.wrap{max-width:1180px;margin:0 auto}
+.haut{font-size:.9rem;margin:0 0 6px}
+.haut a{color:var(--cos);text-decoration:none}
+.haut a:hover{text-decoration:underline}
+h1{color:var(--cos);font-size:1.6rem;line-height:1.2;margin:0 0 6px;font-weight:700;border-bottom:2px solid var(--cos);padding-bottom:4px}
+h2{color:var(--cos);font-size:1.25rem;line-height:1.2;margin:0 0 12px;font-weight:700}
+.sub{margin:0;color:var(--mute);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:20px;align-items:start}
+.fig{position:relative;width:100%;aspect-ratio:1/1;max-height:min(80svh,700px);min-height:320px;border:1px solid var(--line);border-radius:14px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:center}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px system-ui,"Segoe UI",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.hit{cursor:pointer}
+.ang{font-size:clamp(40px,5.5vw,60px);font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.ang .fr{font-size:.8em}
+.deg{color:var(--mute);margin:2px 0 16px}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px}
+.card b{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.card b i{width:10px;height:10px;border-radius:50%;background:currentColor;display:inline-block}
+.card .v{font-size:clamp(24px,2.6vw,32px);font-weight:700;line-height:1.25;min-height:2.1em;display:flex;align-items:center;white-space:nowrap}
+.card .v small{font-size:15px;font-weight:600;white-space:normal}
+#cc{color:var(--cos)}#cs{color:var(--sin)}#ct{color:var(--tan)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;margin:0 .08em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .12em .04em}
+.fr>span:last-child{padding-top:.04em}
+.rt{white-space:nowrap}
+.rt>span{padding-left:.02em}
+.ctl{display:grid;gap:12px;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px system-ui,"Segoe UI",sans-serif;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--cos);color:#fff;border-color:var(--cos)}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.seg .btn{padding:0 12px}
+.lab{font-size:14px;color:var(--mute);margin:0 0 4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--cos);margin:0}
+label.chk{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--cos)}
+:focus-visible{outline:3px solid var(--cos);outline-offset:2px}
+.form{margin:6px 0 0;font-size:16px;min-height:3.2em;color:var(--ass)}
+.form .fr{font-size:.85em}
+.alt{background:var(--panel);border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:18px}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;font-weight:600;font-size:16px}
+thead th{font-weight:700}
+tr:last-child td{border-bottom:0}
+.hl{background:color-mix(in srgb,var(--cos) 14%,transparent)}
+.note{color:var(--mute);margin:10px 0 0;font-size:15px}
+ul.lire{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.lire li{display:flex;gap:10px;align-items:baseline}
+ul.lire i{flex:none;width:12px;height:12px;border-radius:50%;display:inline-block;transform:translateY(1px)}
+.assoc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:14px 0 0;font-size:15px}
+.assoc span{white-space:nowrap}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}.fig{max-height:none}}
+@media(max-width:600px){table{font-size:15px}th,td{padding:8px 4px}th:first-child,td:first-child{font-size:14px}.assoc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<link rel="canonical" href="https://mathword.fr/aide/animations/cercle-trigonometrique.html">
+<meta property="og:title" content="Le cercle trigonométrique : animation">
+<meta property="og:description" content="Le cercle trigonométrique : le point M tourne sur le cercle de centre O et de rayon 1. Ses coordonnées sont (cos x ; sin x), et tan x se lit sur la tangente…">
+<meta property="og:url" content="https://mathword.fr/aide/animations/cercle-trigonometrique.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Des maths dans Word">
+<meta property="og:image" content="https://mathword.fr/assets/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Le cercle trigonométrique : animation","description":"Le cercle trigonométrique : le point M tourne sur le cercle de centre O et de rayon 1. Ses coordonnées sont (cos x ; sin x), et tan x se lit sur la tangente…","url":"https://mathword.fr/aide/animations/cercle-trigonometrique.html","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Fiche d'aide","isPartOf":{"@type":"WebSite","name":"Des maths dans Word","url":"https://mathword.fr/"}}</script>
+<script data-goatcounter="https://mathword.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+<h1>Le cercle trigonométrique</h1>
+<p class="sub">Le point M tourne sur le cercle de centre O et de rayon 1. Ses coordonnées sont (cos x ; sin x), et tan x se lit sur la tangente au cercle en I.</p>
+<div class="top">
+  <div class="fig" id="fig"><svg id="s" role="img" aria-label="Cercle trigonométrique avec le point M, son cosinus, son sinus et sa tangente"></svg></div>
+  <div>
+    <div class="ang" id="ang">x = 0</div>
+    <div class="deg" id="deg">soit 0°</div>
+    <div class="vals">
+      <div class="card" id="cc"><b><i></i>cos x</b><div class="v" id="vc"></div></div>
+      <div class="card" id="cs"><b><i></i>sin x</b><div class="v" id="vs"></div></div>
+      <div class="card" id="ct"><b><i></i>tan x</b><div class="v" id="vt"></div></div>
+    </div>
+    <div class="ctl">
+      <div class="row">
+        <button class="btn" id="play" type="button"></button>
+        <button class="btn" id="prev" type="button" aria-label="Angle usuel précédent"><svg viewBox="0 0 16 16"><path d="M11 2 4 8l7 6z"/></svg>Précédent</button>
+        <button class="btn" id="next" type="button" aria-label="Angle usuel suivant">Suivant<svg viewBox="0 0 16 16"><path d="m5 2 7 6-7 6z"/></svg></button>
+      </div>
+      <div>
+        <p class="lab">Choisir l'angle (en degrés, de 0 à 360)</p>
+        <input type="range" id="rg" min="0" max="359" step="1" value="0" aria-label="Angle en degrés">
+        <label class="chk"><input type="checkbox" id="snap" checked> S'arrêter sur les angles usuels</label>
+      </div>
+      <div class="row seg" id="unit" role="group" aria-label="Unité">
+        <button class="btn on" type="button" data-u="rad">Radians</button>
+        <button class="btn" type="button" data-u="deg">Degrés</button>
+      </div>
+      <div>
+        <p class="lab">Angle associé</p>
+        <div class="row seg" id="as" role="group" aria-label="Angle associé">
+          <button class="btn on" type="button" data-a="">Aucun</button>
+          <button class="btn" type="button" data-a="m">−x</button>
+          <button class="btn" type="button" data-a="pm">π − x</button>
+          <button class="btn" type="button" data-a="pp">π + x</button>
+          <button class="btn" type="button" data-a="dm">π/2 − x</button>
+        </div>
+        <div class="form" id="form"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+<section class="band alt">
+<div class="wrap cols">
+  <div>
+    <h2>Les valeurs à connaître</h2>
+    <div class="scroll"><table id="tab"></table></div>
+    <p class="note">Pour s'en souvenir : de 0 à π/2, sin x vaut √0/2, √1/2, √2/2, √3/2 puis √4/2, et cos x prend les mêmes valeurs dans l'ordre inverse. Pour les autres angles usuels, la colonne surlignée donne l'angle de référence : seul le signe change.</p>
+  </div>
+  <div>
+    <h2>Lire sur le cercle</h2>
+    <ul class="lire">
+      <li><i style="background:var(--cos)"></i><span>cos x est l'abscisse de M.</span></li>
+      <li><i style="background:var(--sin)"></i><span>sin x est l'ordonnée de M.</span></li>
+      <li><i style="background:var(--tan)"></i><span>tan x = sin x / cos x est l'ordonnée du point T où la droite (OM) coupe la tangente en I(1 ; 0). Elle n'existe pas quand cos x = 0.</span></li>
+      <li><i style="background:var(--ink)"></i><span>Pour tout réel x : cos²x + sin²x = 1, et −1 ≤ cos x ≤ 1, −1 ≤ sin x ≤ 1.</span></li>
+    </ul>
+    <div class="assoc">
+      <span>cos(−x) = cos x</span><span>sin(−x) = −sin x</span>
+      <span>cos(π − x) = −cos x</span><span>sin(π − x) = sin x</span>
+      <span>cos(π + x) = −cos x</span><span>sin(π + x) = −sin x</span>
+      <span>cos(π/2 − x) = sin x</span><span>sin(π/2 − x) = cos x</span>
+    </div>
+  </div>
+</div>
+</section>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = Math.sqrt;
+const USU = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const rt = n => `<span class="rt">√<span>${n}</span></span>`;
+const KNOWN = [[0, '0'], [0.5, '1/2'], [S(2) / 2, '√2/2'], [S(3) / 2, '√3/2'], [1, '1'], [S(3) / 3, '√3/3'], [S(3), '√3']];
+const HT = { '0': '0', '1': '1', '1/2': fr('1', '2'), '√2/2': fr(rt(2), '2'), '√3/2': fr(rt(3), '2'), '√3/3': fr(rt(3), '3'), '√3': rt(3) };
+const exact = v => { for (const [c, k] of KNOWN) if (Math.abs(Math.abs(v) - c) < 1e-9) return { neg: v < -1e-9, k }; return null; };
+const dec = (v, n) => v.toFixed(n).replace('.', ',').replace('-', '−');
+const valH = v => { const e = exact(v); return e ? (e.neg ? '−' : '') + HT[e.k] : '≈ ' + dec(v, 3); };
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const radParts = deg => {
+  if (Math.abs(deg - Math.round(deg / 15) * 15) > 1e-6) return null;
+  let n = Math.round(deg), d = 180; const g = gcd(Math.abs(n), d) || 1; n /= g; d /= g;
+  if (n === 0) return { n: '0', d: 1 };
+  const num = (n < 0 ? '−' : '') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π';
+  return { n: num, d };
+};
+const radTxt = deg => { const p = radParts(deg); return p ? (p.d === 1 ? p.n : p.n + '/' + p.d) : null; };
+const radH = deg => { const p = radParts(deg); return p ? (p.d === 1 ? p.n : (p.n[0] === '−' ? '−' : '') + fr(p.n.replace('−', ''), p.d)) : null; };
+const cl = v => (Math.abs(v) < 1e-12 ? 0 : v);
+const norm = d => ((d % 360) + 360) % 360;
+const isU = d => USU.some(u => Math.abs(u - d) < 1e-6);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let th = 0, unit = 'rad', as = '', playing = false, anim = null, holdUntil = 0, raf = 0;
+const fig = $('fig'), svg = $('s');
+
+function draw() {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W || !H) return;
+  const m = W < 420 ? 40 : 54, R = Math.max(60, Math.min(W, H) / 2 - m), cx = W / 2, cy = H / 2;
+  const X = x => cx + R * x, Y = y => cy - R * y;
+  const rad = th * Math.PI / 180, c = cl(Math.cos(rad)), s = cl(Math.sin(rad));
+  const all = R >= 118;
+  let o = '';
+  o += `<line x1="8" y1="${cy}" x2="${W - 8}" y2="${cy}" stroke="var(--mute)" stroke-width="1.2"/>`;
+  o += `<line x1="${cx}" y1="8" x2="${cx}" y2="${H - 8}" stroke="var(--mute)" stroke-width="1.2"/>`;
+  o += `<line x1="${X(1)}" y1="8" x2="${X(1)}" y2="${H - 8}" stroke="var(--tan)" stroke-opacity=".45" stroke-width="1.5"/>`;
+  if (as === 'dm') o += `<line x1="${X(-1.1)}" y1="${Y(-1.1)}" x2="${X(1.1)}" y2="${Y(1.1)}" stroke="var(--ass)" stroke-opacity=".5" stroke-dasharray="6 5"/>`;
+  o += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  o += `<polygon points="${cx},${cy} ${X(c)},${cy} ${X(c)},${Y(s)}" fill="var(--cos)" fill-opacity=".08"/>`;
+  // tangente
+  if (Math.abs(c) > 1e-9) {
+    const t = s / c, ty = Math.max(8, Math.min(H - 8, Y(t)));
+    // point de (OM) à la hauteur ty (T lui-même s'il est dans le cadre)
+    const ex = Math.abs(t) < 1e-12 ? X(1) : cx + R * ((cy - ty) / R) / t;
+    o += `<line x1="${c < 0 ? X(c) : cx}" y1="${c < 0 ? Y(s) : cy}" x2="${ex}" y2="${ty}" stroke="var(--tan)" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+    o += `<line x1="${X(1)}" y1="${cy}" x2="${X(1)}" y2="${ty}" stroke="var(--tan)" stroke-width="5" stroke-linecap="round"/>`;
+    if (ty === Y(t)) o += `<circle cx="${X(1)}" cy="${ty}" r="4.5" fill="var(--tan)"/>`;
+    if (Math.abs(t) > 0.12) { const md = (ty - cy) / 2, ly = cy + Math.sign(md) * Math.max(18, Math.min(R * 0.3, Math.abs(md))); o += `<text x="${X(1) - 9}" y="${ly + 4}" text-anchor="end" fill="var(--tan)">tan x</text>`; }
+  }
+  // projections
+  o += `<line x1="${X(c)}" y1="${Y(s)}" x2="${X(c)}" y2="${cy}" stroke="var(--cos)" stroke-dasharray="4 4"/>`;
+  o += `<line x1="${X(c)}" y1="${Y(s)}" x2="${cx}" y2="${Y(s)}" stroke="var(--sin)" stroke-dasharray="4 4"/>`;
+  o += `<line x1="${cx}" y1="${cy}" x2="${X(c)}" y2="${cy}" stroke="var(--cos)" stroke-width="5" stroke-linecap="round"/>`;
+  o += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${Y(s)}" stroke="var(--sin)" stroke-width="5" stroke-linecap="round"/>`;
+  if (Math.abs(c) > 0.18) o += `<text x="${X(c / 2)}" y="${s >= 0 ? cy + 20 : cy - 10}" text-anchor="middle" fill="var(--cos)">cos x</text>`;
+  if (Math.abs(s) > 0.12) o += `<text x="${c >= 0 ? cx - 8 : cx + 8}" y="${Y(s / 2) + 4}" text-anchor="${c >= 0 ? 'end' : 'start'}" fill="var(--sin)">sin x</text>`;
+  // arc de l'angle
+  if (th > 0.5) {
+    const r = R * 0.22, a = th * Math.PI / 180;
+    o += `<path d="M${cx + r} ${cy} A${r} ${r} 0 ${th > 180 ? 1 : 0} 0 ${cx + r * Math.cos(a)} ${cy - r * Math.sin(a)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    if (th > 24) { const h = a / 2; o += `<text x="${cx + r * 0.6 * Math.cos(h)}" y="${cy - r * 0.6 * Math.sin(h) + 4}" text-anchor="middle" fill="var(--ink)">x</text>`; }
+  }
+  // angles usuels
+  for (const u of USU) {
+    const a = u * Math.PI / 180, px = X(Math.cos(a)), py = Y(Math.sin(a));
+    o += `<circle cx="${px}" cy="${py}" r="3.5" fill="var(--mute)"/>`;
+    if (all || u % 90 === 0) {
+      const lr = R + (W < 420 ? 20 : 27), lx = cx + lr * Math.cos(a), ly = cy - lr * Math.sin(a);
+      const on = Math.abs(u - th) < 1e-6;
+      o += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="${on ? 'var(--ink)' : 'var(--mute)'}" font-weight="${on ? 700 : 400}">${unit === 'rad' ? radTxt(u) : u + '°'}</text>`;
+    }
+    o += `<circle class="hit" data-u="${u}" cx="${px}" cy="${py}" r="16" fill="transparent"><title>${radTxt(u)}</title></circle>`;
+  }
+  // angle associé
+  if (as) {
+    const d = norm({ m: -th, pm: 180 - th, pp: 180 + th, dm: 90 - th }[as]), a = d * Math.PI / 180;
+    const qx = X(cl(Math.cos(a))), qy = Y(cl(Math.sin(a)));
+    o += `<line x1="${X(c)}" y1="${Y(s)}" x2="${qx}" y2="${qy}" stroke="var(--ass)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+    o += `<circle cx="${qx}" cy="${qy}" r="6.5" fill="var(--ass)" stroke="var(--bg)" stroke-width="2"/>`;
+    o += `<text x="${cx + (R - 18) * Math.cos(a)}" y="${cy - (R - 18) * Math.sin(a) + 4}" text-anchor="middle" fill="var(--ass)" font-weight="600">M′</text>`;
+  }
+  o += `<line x1="${cx}" y1="${cy}" x2="${X(c)}" y2="${Y(s)}" stroke="var(--ink)" stroke-width="2.2"/>`;
+  o += `<circle cx="${X(c)}" cy="${Y(s)}" r="7.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+  o += `<text x="${cx + (R - 20) * Math.cos(rad)}" y="${cy - (R - 20) * Math.sin(rad) + 4}" text-anchor="middle" fill="var(--ink)" font-weight="700">M</text>`;
+  o += `<text x="${c < 0 ? cx + 8 : cx - 8}" y="${s >= 0 ? cy + 18 : cy - 8}" text-anchor="${c < 0 ? 'start' : 'end'}" fill="var(--ink)">O</text>`;
+  o += `<text x="${X(1) + 7}" y="${cy + 18}" fill="var(--ink)">I</text>`;
+  o += `<text x="${cx + 8}" y="${Y(1) - 8}" fill="var(--ink)">J</text>`;
+  svg.innerHTML = o;
+}
+
+function panel() {
+  const rad = th * Math.PI / 180, c = cl(Math.cos(rad)), s = cl(Math.sin(rad)), u = isU(th);
+  const pr = th > 180 ? th - 360 : th;
+  if (unit === 'rad') {
+    $('ang').innerHTML = u ? 'x = ' + radH(th) : 'x ≈ ' + dec(rad, 2);
+    $('deg').textContent = 'soit ' + Math.round(th) + '°' + (u && th > 180 ? ' ; mesure principale : ' + radTxt(pr) : '');
+  } else {
+    $('ang').textContent = 'x = ' + Math.round(th) + '°';
+    $('deg').textContent = u ? 'soit ' + radTxt(th) + ' rad' + (th > 180 ? ' ; mesure principale : ' + radTxt(pr) : '') : 'soit ' + dec(rad, 2) + ' rad environ';
+  }
+  $('vc').innerHTML = valH(c);
+  $('vs').innerHTML = valH(s);
+  $('vt').innerHTML = Math.abs(c) < 1e-9 ? '<small>non défini (cos x = 0)</small>' : valH(s / c);
+  $('rg').value = Math.round(th) % 360;
+  const f = { m: ['−x', c, -s], pm: ['π − x', -c, s], pp: ['π + x', -c, -s], dm: ['π/2 − x', s, c] }[as];
+  const sg = { m: ['cos x', '−sin x'], pm: ['−cos x', 'sin x'], pp: ['−cos x', '−sin x'], dm: ['sin x', 'cos x'] }[as];
+  $('form').innerHTML = f ? `cos(${f[0]}) = ${sg[0]} = ${valH(f[1])}<br>sin(${f[0]}) = ${sg[1]} = ${valH(f[2])}` : '';
+  let ref = th % 180; ref = Math.min(ref, 180 - ref);
+  for (const td of document.querySelectorAll('#tab [data-d]')) td.classList.toggle('hl', u && +td.dataset.d === Math.round(ref));
+}
+function update() { draw(); panel(); }
+
+// tableau des valeurs
+{
+  const D = [0, 30, 45, 60, 90];
+  const cell = (d, k) => `<td data-d="${d}">${k}</td>`;
+  const row = (name, f) => `<tr><td>${name}</td>${D.map(d => cell(d, f(d))).join('')}</tr>`;
+  $('tab').innerHTML = `<thead><tr><th>x</th>${D.map(d => `<th data-d="${d}">${radH(d)}</th>`).join('')}</tr></thead><tbody>`
+    + row('en degrés', d => d + '°')
+    + row('cos x', d => valH(cl(Math.cos(d * Math.PI / 180))))
+    + row('sin x', d => valH(cl(Math.sin(d * Math.PI / 180))))
+    + row('tan x', d => (d === 90 ? 'non défini' : valH(cl(Math.tan(d * Math.PI / 180))))) + '</tbody>';
+}
+
+const ease = t => (t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
+function goTo(to, dur) {
+  if (reduce || !dur) { th = norm(to); anim = null; update(); return; }
+  anim = { from: th, to, t0: performance.now(), dur };
+  kick();
+}
+function nextU(d, dir) {
+  if (dir > 0) { const n = USU.find(u => u > d + 1e-6); return n === undefined ? 360 : n; }
+  const p = [...USU].reverse().find(u => u < d - 1e-6); return p === undefined ? (d > 1e-6 ? 0 : -30) : p;
+}
+function tick(t) {
+  raf = 0;
+  if (anim) {
+    const k = Math.min(1, (t - anim.t0) / anim.dur);
+    th = anim.from + (anim.to - anim.from) * ease(k);
+    if (k >= 1) { th = norm(anim.to); anim = null; holdUntil = t + 1300; }
+    th = norm(th); update();
+  } else if (playing && t >= holdUntil) {
+    const to = nextU(th, 1); anim = { from: th, to, t0: t, dur: 260 + (to - th) * 14 };
+  }
+  if (anim || playing) raf = requestAnimationFrame(tick);
+}
+function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+function setPlay(p) {
+  playing = p && !reduce;
+  $('play').innerHTML = playing ? '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zm6 0h4v12H9z"/></svg>Pause' : '<svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg>Animer';
+  $('play').classList.toggle('on', playing);
+  if (playing) { holdUntil = 0; kick(); }
+}
+
+$('play').addEventListener('click', () => setPlay(!playing));
+$('next').addEventListener('click', () => { setPlay(false); goTo(nextU(th, 1), 600); });
+$('prev').addEventListener('click', () => { setPlay(false); goTo(nextU(th, -1), 600); });
+$('rg').addEventListener('input', e => {
+  setPlay(false); anim = null; let d = +e.target.value;
+  if ($('snap').checked) { const u = USU.concat(360).find(u => Math.abs(u - d) <= 4); if (u !== undefined) d = u; }
+  th = norm(d); update();
+});
+svg.addEventListener('click', e => {
+  const h = e.target.closest('.hit'); if (!h) return;
+  setPlay(false); let to = +h.dataset.u;
+  if (to - th > 180) to -= 360; else if (th - to > 180) to += 360;
+  goTo(to, 700);
+});
+for (const b of $('unit').querySelectorAll('button')) b.addEventListener('click', () => {
+  unit = b.dataset.u; for (const x of $('unit').querySelectorAll('button')) x.classList.toggle('on', x === b); update();
+});
+for (const b of $('as').querySelectorAll('button')) b.addEventListener('click', () => {
+  as = b.dataset.a; for (const x of $('as').querySelectorAll('button')) x.classList.toggle('on', x === b); update();
+});
+const ro = new ResizeObserver(draw); ro.observe(fig);
+// réglages d'ouverture (animations.json) : ?x=135 (degrés), &as=m|pm|pp|dm (angle associé), &u=deg
+const P = new URLSearchParams(location.search);
+const px = parseFloat(P.get('x'));
+const pa = P.get('as');
+if (pa && ['m', 'pm', 'pp', 'dm'].includes(pa)) { as = pa; for (const x of $('as').querySelectorAll('button')) x.classList.toggle('on', x.dataset.a === pa); }
+if (P.get('u') === 'deg') { unit = 'deg'; for (const x of $('unit').querySelectorAll('button')) x.classList.toggle('on', x.dataset.u === 'deg'); }
+th = Number.isFinite(px) ? norm(px) : 60; update();
+setPlay(!Number.isFinite(px));
+}
+</script>
+</body>
+</html>
