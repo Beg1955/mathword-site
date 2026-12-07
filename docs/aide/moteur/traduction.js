@@ -13062,8 +13062,32 @@
         if (k < 0) return ['une racine carree est positive et ' + T(D) + '<0 : ' + (['=', '<', '<='].includes(o) ? 'aucune solution' : 'toujours vrai'), ['=', '<', '<='].includes(o) ? 'faux' : 'vrai'];
         return ['les deux membres sont positifs : on eleve au carre', [arg(L), o, court(op('^', D, num(2)))]];
       }
+      // équation trigonométrique cos(u)=c, sin(u)=c, tan(u)=c (07/12/2026)
+      if (o === '=' && k !== null && L.k === 'call' && ['sin', 'cos', 'tan'].includes(L.f)) return trigo(L, D, k);
       if (!algebrique(op('-', L, D))) return changement(op('-', L, D), o);
       return null;
+    };
+    // cos(u)=c : u=alpha+2k*pi ou u=-alpha+2k*pi ; sin(u)=c : u=alpha+2k*pi ou u=pi-alpha+2k*pi ; tan(u)=c : u=alpha+k*pi
+    const trigo = (L, D, k) => {
+      const f = L.f;
+      if (f !== 'tan' && Math.abs(k) > 1) return ['un ' + (f === 'cos' ? 'cosinus' : 'sinus') + ' est compris entre -1 et 1 et ' + T(D) + (k > 1 ? '>1' : '<-1') + ' : aucune solution', 'faux'];
+      const K = { k: 'sym', v: v === 'k' ? 'n' : 'k' }, PI = { k: 'sym', v: '%pi' };
+      const al = court(giacA((f === 'cos' ? 'acos' : f === 'sin' ? 'asin' : 'atan') + '(' + G(D) + ')'));
+      const P = f === 'tan' ? PI : op('*', num(2), PI);
+      const entier = x => Math.abs(x - Math.round(x)) < 1e-9;
+      const na = nb(al);
+      const S = f === 'tan' ? [al] : f === 'cos' ? (entier(na / Math.PI) ? [al] : [al, court({ k: 'neg', a: [al] })])
+        : (entier((Math.PI - 2 * na) / (2 * Math.PI)) ? [al] : [al, court(op('-', PI, al))]);
+      const fam = (w, s, p) => w + '=' + (nb(s) === 0 ? T(op('*', p, K)) : T(s) + '+' + T(op('*', p, K)));
+      const u = arg(L), out = [];
+      if (!/a(cos|sin|tan)|arc/.test(JSON.stringify(al))) out.push('on reconnait ' + f + '(' + T(al) + ')=' + T(D) + ' donc ' + T(L) + '=' + f + '(' + T(al) + ')');
+      out.push('equivaut a ' + S.map(s => fam(T(u), s, P)).join(' ou ') + ' avec ' + K.v + ' entier');
+      const l = lineaire(u);
+      if (l && nb(l.a) !== null && !(nb(l.a) === 1 && nb(l.b) === 0)) {
+        const pa = court(op('/', P, giacA('abs(' + G(l.a) + ')')));
+        out.push('soit ' + S.map(s => fam(v, court(op('/', op('-', s, l.b), l.a)), pa)).join(' ou '));
+      }
+      return ['fin', out.map(t => t.replace(/\ba(cos|sin|tan)\(/g, 'arc$1('))];
     };
     // rédaction
     let r = [ctx.R.a[0], ctx.R.o, ctx.R.a[1]];
