@@ -4009,6 +4009,11 @@
       if (t.k === 'sym' && t.v === x) { ex.push(p > 0 ? '1' : '(-1)'); return; }
       if (t.k === 'op' && t.o === '^' && t.a[0].k === 'sym' && t.a[0].v === x && !ggVars(t.a[1]).has(x)) { ex.push((p > 0 ? '(' : '(-(') + versGiac(t.a[1]) + (p > 0 ? ')' : '))')); return; }
       if (!ggVars(t).has(x)) { co.push(p > 0 ? '(' + versGiac(t) + ')' : '(1/(' + versGiac(t) + '))'); return; }
+      // puissance d'un monôme : (-x)^2, que expand de Giac laisse dans (x^5-x-1)^2, ou (2*x)^3 -> c^n*x^(k*n) (07/12/2026)
+      if (t.k === 'op' && t.o === '^' && !ggVars(t.a[1]).has(x)) {
+        const m = plMonome(t.a[0], x), n = versGiac(t.a[1]);
+        if (m) { ex.push((p > 0 ? '(' : '(-(') + `(${m.e})*(${n})` + (p > 0 ? ')' : '))')); co.push(p > 0 ? `((${m.c})^(${n}))` : `(1/((${m.c})^(${n})))`); return; }
+      }
       ok = false;
     };
     walk(e, 1);
