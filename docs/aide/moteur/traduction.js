@@ -264,7 +264,9 @@
     // exponentielles et logarithmes (polynomes.mac)
     'developperexp', 'regrouperexp', 'developperln', 'regrouperln',
     // racines multiples d'un polynôme (polynomes.mac)
-    'racinesmultiples'];
+    'racinesmultiples',
+    // a*cos(u)+b*sin(u) -> R*cos(u-phi) (analyse.mac)
+    'formecosinus'];
   // alias déclarés dans alias.mac
   const ALIAS = {
     valapproch: 'valeurapprochee',
@@ -1686,6 +1688,8 @@
     degre: { mots: [], route: a => polyCalcul('degre', a) },
     // racinesmultiples(P [, x | x=a] [, pgcd]) : racines et ordre de multiplicite, justifies par les derivees ou par PGCD(P,P')
     racinesmultiples: { mots: ['pgcd'], route: (a, o) => rmCalcul(a, o) },
+    // formecosinus(E [, x] [, sinus] [, details]) : a*cos(u)+b*sin(u) ecrit R*cos(u-phi) ou R*sin(u+psi)
+    formecosinus: { mots: ['details', 'sinus'], route: (a, o) => fcsCalcul(a, o) },
     valuation: { mots: [], route: a => polyCalcul('valuation', a) },
     coefficient: { mots: [], route: a => polyCalcul('coefficient', a) },
     matriceendomorphisme: { mots: [], route: a => meCalcul(a) },
@@ -1854,7 +1858,7 @@
     if (JSON.stringify(arbre).includes('"restriction"')) arbre = rsValeurs(arbre);
     // option detail écrite détail, détails, Details… : ramenée à detail (dernier argument d'un appel)
     // D (majuscule) : saisie rapide, seulement pour les macros qui ont l'option detail (D peut être un point ailleurs)
-    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2'];
+    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
     const motDetail = (e, f) => e && e.k === 'sym' && (/^details?$/.test(e.v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) || (e.v === 'D' && AVEC_DETAIL.includes(f)));
     const detailNormal = e => (!e || typeof e !== 'object' ? e : e.k === 'call' && e.a.length && motDetail(e.a[e.a.length - 1], e.f) ? { ...e, a: [...e.a.slice(0, -1).map(detailNormal), { k: 'sym', v: 'detail' }] } : e.a ? { ...e, a: e.a.map(detailNormal) } : e);
     arbre = detailNormal(arbre);
@@ -5947,7 +5951,7 @@
       equation: 'équation', differentielle: 'différentielle', differentiel: 'différentiel', lineaire: 'linéaire', homogene: 'homogène', associee: 'associée',
       caracteristique: 'caractéristique', reelles: 'réelles', conjuguees: 'conjuguées', particuliere: 'particulière', separables: 'séparables',
       integre: 'intègre', integrant: 'intégrant', remplacant: 'remplaçant', evidente: 'évidente', reelle: 'réelle', independantes: 'indépendantes',
-      polynome: 'polynôme', exprimees: 'exprimées', etre: 'être', reecriture: 'réécriture', matricielle: 'matricielle', resoluble: 'résoluble', ecriture: 'écriture',
+      polynome: 'polynôme', depend: 'dépend', exprimees: 'exprimées', etre: 'être', reecriture: 'réécriture', matricielle: 'matricielle', resoluble: 'résoluble', ecriture: 'écriture',
       // TVI
       alpha: 'α', intermediaires: 'intermédiaires', theoreme: 'théorème', apres: 'après', decroissante: 'décroissante', approchee: 'approchée', pres: 'près',
       // resoudreR(…, details)
@@ -10875,6 +10879,94 @@
     s = c === '1' ? s : c === '-1' ? '-' + s : plSomme(c) ? '(' + c + ')*' + s : c + '*' + s;
     E.push({ m: `P(${x})=${s}` });
     return { etapes: E, seul: true };
+  }
+  // ---------- formecosinus(E [, x] [, sinus] [, details]) (analyse.mac, fcs_principal, 07/12/2026)
+  // a*cos(u)+b*sin(u)+c écrit R*cos(u-phi)+c (R=sqrt(a^2+b^2), cos(phi)=a/R, sin(phi)=b/R) ou R*sin(u+psi)+c
+  function fcsCalcul(a, o) {
+    const msg = s => ({ etapes: [etPhrase(s)], seul: true });
+    if (!a.length) return msg('formecosinus(E), formecosinus(E, x), options details et sinus, par exemple formecosinus(cos(x)+sin(x))');
+    let det = o === 'details', sinus = o === 'sinus', x = null, err = false;
+    for (const u of a.slice(1)) {
+      if (u.k === 'sym' && (/^details?$/i.test(u.v) || u.v === 'D')) det = true;
+      else if (u.k === 'sym' && u.v === 'sinus') sinus = true;
+      else if (u.k === 'sym') x = u.v;
+      else err = true;
+    }
+    if (err) return msg('formecosinus : arguments non reconnus');
+    // argument commun u des sinus et cosinus
+    const U = [];
+    const walk = e => { if (!e || typeof e !== 'object') return; if (e.k === 'call' && (e.f === 'sin' || e.f === 'cos')) U.push(e.a[0]); (e.a || []).forEach(walk); };
+    walk(a[0]);
+    if (!U.length) return msg('formecosinus : l expression doit contenir cos(u) ou sin(u)');
+    const uG = '(' + versGiac(U[0]) + ')';
+    if (U.some(w => etM(`normal((${versGiac(w)})-${uG})`) !== '0')) return msg('formecosinus : le sinus et le cosinus doivent avoir le meme argument');
+    const CONST = ['pi', 'e', 'i', 'inf', 'minf'];
+    if (x === null) {
+      const vs = [...ggVars(U[0])].filter(s => !/^%/.test(s) && !CONST.includes(s));
+      if (vs.length !== 1) return msg('formecosinus : preciser la variable, formecosinus(E, x)');
+      x = vs[0];
+    }
+    const u = etM(uG);
+    if (!etVars(u).has(x)) return msg(`formecosinus : l argument ${u} ne depend pas de ${x}`);
+    // E = A*cos(u)+B*sin(u)+C
+    const rempl = e => (!e || typeof e !== 'object' ? e : e.k === 'call' && (e.f === 'sin' || e.f === 'cos') ? { k: 'sym', v: e.f === 'cos' ? 'fcscc' : 'fcsss' } : e.a ? { ...e, a: e.a.map(rempl) } : e);
+    const E2 = '(' + versGiac(rempl(a[0])) + ')';
+    const Ag = `normal(coeff(expand(${E2}),fcscc,1))`, Bg = `normal(coeff(expand(${E2}),fcsss,1))`;
+    const Cm = etM(`normal(expand(${E2})-(${Ag})*fcscc-(${Bg})*fcsss)`), Am = etM(Ag), Bm = etM(Bg);
+    if ([Am, Bm, Cm].some(s => s === 'und' || ['fcscc', 'fcsss', x].some(v => etVars(s).has(v))))
+      return msg(`formecosinus : l expression n est pas de la forme a*cos(u)+b*sin(u) avec u=${u}`);
+    const A = plCoef(etG(Am)), B = plCoef(etG(Bm)), C = plCoef(etG(Cm));
+    // écritures (fcs_v, fcs_fois, fcs_plus, fcs_carre, fcs_comb de analyse.mac)
+    const fl = s => Number(caseval(`evalf(${etG(s)})`));
+    const neg = s => etM(`normal(-(${etG(s)}))`);
+    const V0 = c => {
+      const n = fl(c);
+      if (Number.isFinite(n) && etNum(c) === null) {
+        const r = etNum(etM(`normal((${etG(c)})^2)`));
+        if (r && r[0] > 0n) {
+          const p = r[0], q = r[1], sq = BigInt(Math.round(Math.sqrt(Number(q))));
+          if (sq * sq !== q) return (n < 0 ? '-' : '') + etM(`sqrt(${p * q})`) + '/' + q;
+        }
+      }
+      return plTxt(c);
+    };
+    // -1/2 (et non -(1/2)), arctan comme Maxima
+    const V = c => etNet(V0(c)).replace(/\batan\(/g, 'arctan(');
+    const fois = (c, f) => { const s = V(c); return c === '1' ? f : c === '-1' ? '-' + f : s.startsWith('-') ? '-' + fois(neg(c), f) : plSomme(s) ? '(' + s + ')*' + f : s + '*' + f; };
+    const plus = c => (c === '0' ? '' : V(c).startsWith('-') ? V(c) : '+' + V(c));
+    const carre = c => (/^\d+$/.test(c) || /^[A-Za-z_]\w*$/.test(c) ? c + '^2' : '(' + V(c) + ')^2');
+    const comb = (ca, cb) => {
+      let s = ca === '0' ? '' : fois(ca, `cos(${u})`);
+      if (cb !== '0') { const m = fois(cb, `sin(${u})`); s = s === '' ? m : m.startsWith('-') ? s + m : s + '+' + m; }
+      return s;
+    };
+    const trig = (nom, sgn, ang) => {
+      const g = sgn === '-' ? neg(ang) : ang;
+      if (g === '0') return `${nom}(${u})`;
+      const par = w => (plSomme(w) ? '(' + w + ')' : w);
+      return fl(g) < 0 ? `${nom}(${u}-${par(V(neg(g)))})` : `${nom}(${u}+${par(V(g))})`;
+    };
+    const Rg = `sqrt((${etG(A)})^2+(${etG(B)})^2)`;
+    const R = plCoef(`simplify(${Rg})`);
+    if (R === '0') return msg('formecosinus : a et b sont nuls');
+    const lit = !(Number.isFinite(fl(A)) && Number.isFinite(fl(B)));
+    // a/R ; avec des lettres, écrit a/sqrt(a^2+b^2) (Giac rendrait le dénominateur rationnel)
+    const pq = s => (plSomme(s) || /^-/.test(s) ? '(' + s + ')' : s);
+    const quot = c => (lit ? (c === '0' ? '0' : pq(c) + '/' + pq(R)) : plCoef(`simplify((${etG(c)})/(${Rg}))`));
+    const ca = quot(A), cb = quot(B);
+    const ang = lit ? null : etM(sinus ? `normal(arg((${etG(B)})+i*(${etG(A)})))` : `normal(arg((${etG(A)})+i*(${etG(B)})))`).replace(/\batan\(/g, 'arctan(');
+    const nom = sinus ? 'psi' : 'phi';
+    const E = comb(A, B) + plus(C);
+    const res = lit ? fois(R, sinus ? `sin(${u}+psi)` : `cos(${u}-phi)`) + plus(C) : fois(R, sinus ? trig('sin', '+', ang) : trig('cos', '-', ang)) + plus(C);
+    const cond = sinus ? `sin(psi)=${V(ca)} et cos(psi)=${V(cb)}` : `cos(phi)=${V(ca)} et sin(phi)=${V(cb)}`;
+    if (!det) return { etapes: lit ? [{ m: res }, etPhrase('avec ' + cond)] : [{ m: res }], seul: true };
+    const L = [{ m: `R=sqrt(${carre(A)}+${carre(B)})` + (lit ? '' : '=' + V(R)) },
+      { m: `${E}=${fois(R, '(' + comb(ca, cb) + ')')}${plus(C)}` },
+      etPhrase(`on cherche ${nom} tel que ${cond}`)];
+    if (!lit) L.push({ m: `${nom}=${V(ang)}` });
+    L.push({ m: `${E}=${fois(R, sinus ? `(sin(${u})*cos(psi)+cos(${u})*sin(psi))` : `(cos(phi)*cos(${u})+sin(phi)*sin(${u}))`)}${plus(C)}` });
+    L.push({ m: `${E}=${res}` });
+    return { etapes: L, seul: true };
   }
   // ---------- produittermes(terme, k, debut, fin) (nom court produit) : produit des termes, forme fermée avec des
   // factorielles (suites.mac, fonctions pdt_) : constante c -> c^(nombre de termes), c^e(k) -> c^(somme des e(k)),
