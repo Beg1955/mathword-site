@@ -28,6 +28,7 @@ a.ouvrir-calc:hover { background: #1f6356; }
 .legende-couleurs { font: .9rem system-ui, sans-serif; color: #444; display: flex; flex-wrap: wrap; gap: 6pt 14pt; margin: 4pt 0 10pt; }
 .legende-couleurs span.c { padding: 0 5pt; border-radius: 4px; }
 .feuille img { max-width: 100%; height: auto; }
+.feuille img.tableau-var { display: block; margin: 8pt auto; }
 .feuille table { border-collapse: collapse; margin: 6pt 0; }
 .feuille td, .feuille th { border: 1px solid #c9d1dc; padding: 2pt 6pt; text-align: center; }
 .outils { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; }
@@ -113,40 +114,7 @@ sur
 <details class="corrige"><summary>Corrigé</summary><p>Posons
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup><mo>−</mo><mi>x</mi><mi>.</mi></mrow></semantics></math>
 Cette fonction est dérivable sur
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="double-struck">ℝ</mi><mi mathvariant="double-struck">.</mi></mrow></mrow></semantics></math></p><p><mark>g(x):e^(-x)-x</mark></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></semantics></math></p><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>x</mi><mrow><mo mathvariant="double-struck">∈</mo><mi mathvariant="double-struck">ℝ</mi><mo mathvariant="double-struck">,</mo></mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo><mn>0</mn></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>x</mi><mo>→</mo><mi>+</mi><mi>∞</mi></mrow></munder><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup><mo>−</mo><mi>x</mi></mrow><mo>=</mo><mi>−</mi><mi>∞</mi></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>x</mi><mo>→</mo><mi>−</mi><mi>∞</mi></mrow></munder><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup><mo>−</mo><mi>x</mi></mrow><mo>=</mo><mi>+</mi><mi>∞</mi></mrow></semantics></math></p><p><mark>tableaudevariationsb(g(x))</mark></p><table style="width:24%;">
-<colgroup>
-<col style="width: 6%"/>
-<col style="width: 5%"/>
-<col style="width: 7%"/>
-<col style="width: 5%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>∞</mi></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>∞</mi></mrow></semantics></math></td>
-</tr>
-</tbody>
-</table><p>La fonction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="double-struck">ℝ</mi><mi mathvariant="double-struck">.</mi></mrow></mrow></semantics></math></p><p><mark>g(x):e^(-x)-x</mark></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></semantics></math></p><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>x</mi><mrow><mo mathvariant="double-struck">∈</mo><mi mathvariant="double-struck">ℝ</mi><mo mathvariant="double-struck">,</mo></mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>&lt;</mo><mn>0</mn></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>x</mi><mo>→</mo><mi>+</mi><mi>∞</mi></mrow></munder><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup><mo>−</mo><mi>x</mi></mrow><mo>=</mo><mi>−</mi><mi>∞</mi></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>x</mi><mo>→</mo><mi>−</mi><mi>∞</mi></mrow></munder><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup><mo>−</mo><mi>x</mi></mrow><mo>=</mo><mi>+</mi><mi>∞</mi></mrow></semantics></math></p><p><mark>tableaudevariationsb(g(x))</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="143" loading="lazy" src="fonctions-plusieurs-variables-images/tableau1.png" width="176"/></p><p>La fonction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
 réalise une bijection de
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℝ</mi></mrow></semantics></math>
@@ -227,58 +195,7 @@ et déterminer ses extrema sur ce segment.</p></div>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow></semantics></math>
 est dérivable sur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow></semantics></math>
-comme fonction polynôme.</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>6</mn><mo>⋅</mo><msup><mi>t</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mo>⋅</mo><mi>t</mi></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><mn>2</mn></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow></semantics></math></p><p><mark>tableaudevariationsb(φ(x),-1,1)</mark></p><table style="width:45%;">
-<colgroup>
-<col style="width: 6%"/>
-<col style="width: 4%"/>
-<col style="width: 7%"/>
-<col style="width: 2%"/>
-<col style="width: 7%"/>
-<col style="width: 6%"/>
-<col style="width: 7%"/>
-<col style="width: 2%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>φ</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow></semantics></math></td>
-<td></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow></mrow></semantics></math></td>
-<td></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow></semantics></math></td>
-</tr>
-<tr>
-<td>−2</td>
-<td></td>
-<td>26/27</td>
-<td></td>
-</tr>
-</tbody>
-</table><p>Les extrema sont donc
+comme fonction polynôme.</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>6</mn><mo>⋅</mo><msup><mi>t</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mo>⋅</mo><mi>t</mi></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><mn>2</mn></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow></semantics></math></p><p><mark>tableaudevariationsb(φ(x),-1,1)</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="143" loading="lazy" src="fonctions-plusieurs-variables-images/tableau2.png" width="321"/></p><p>Les extrema sont donc
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow></semantics></math>
 et 2.</p></details>
 <div class="enonce"><p>2. Déterminer l'unique point critique de
@@ -725,49 +642,7 @@ trouvé à la question 3b) ?</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>↦</mo><mi>x</mi><msup><mi>e</mi><mi>x</mi></msup></mrow></semantics></math>
 est dérivable sur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="double-struck">ℝ</mi><mi mathvariant="double-struck">.</mi></mrow></mrow></semantics></math>
-On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mi>o</mi><mi>r</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mrow><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>⋅</mo><msup><mi>e</mi><mi>x</mi></msup><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup><mo>⋅</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p><p><mark>tableaudevariationsa(f(x))</mark></p><table style="width:38%;">
-<colgroup>
-<col style="width: 6%"/>
-<col style="width: 5%"/>
-<col style="width: 7%"/>
-<col style="width: 6%"/>
-<col style="width: 7%"/>
-<col style="width: 5%"/>
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math></th>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>∞</mi></mrow></semantics></math></th>
-<th style="text-align: left;"></th>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow></semantics></math></th>
-<th style="text-align: left;"></th>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr>
-<td rowspan="2" style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td rowspan="2" style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↘</mo></mrow></semantics></math></td>
-<td style="text-align: left;"></td>
-<td rowspan="2" style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↗</mo></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">−1/e</td>
-<td style="text-align: left;"></td>
-</tr>
-</tbody>
-</table><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>x</mi><mrow><mo mathvariant="double-struck">∈</mo><mi mathvariant="double-struck">ℝ</mi><mo mathvariant="double-struck">,</mo></mrow><mi>x</mi><msup><mi>e</mi><mi>x</mi></msup><mo>≥</mo><mi>−</mi><mfrac><mn>1</mn><mi>e</mi></mfrac><mo>=</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p><p>Donc</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>3</mn></msup><mo>,</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>≥</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p><p>Le point
+On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mi>o</mi><mi>r</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mrow><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>⋅</mo><msup><mi>e</mi><mi>x</mi></msup><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mi>x</mi></msup><mo>⋅</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p><p><mark>tableaudevariationsa(f(x))</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="136" loading="lazy" src="fonctions-plusieurs-variables-images/tableau3.png" width="272"/></p><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>x</mi><mrow><mo mathvariant="double-struck">∈</mo><mi mathvariant="double-struck">ℝ</mi><mo mathvariant="double-struck">,</mo></mrow><mi>x</mi><msup><mi>e</mi><mi>x</mi></msup><mo>≥</mo><mi>−</mi><mfrac><mn>1</mn><mi>e</mi></mfrac><mo>=</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p><p>Donc</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>3</mn></msup><mo>,</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>≥</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></p><p>Le point
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow></semantics></math>
 correspond donc à un minimum global.</p></details>
 <div class="enonce"><p>5. On souhaite étudier les extrema de
@@ -784,49 +659,7 @@ présente un minimum global au point (1, 0, 0). Quelle est sa valeur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mspace width="0.222em"></mspace><mo>:</mo></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>s</mi><mi>u</mi><mi>b</mi><mi>s</mi><mi>t</mi><mi>i</mi><mi>t</mi><mi>u</mi><mi>e</mi><mi>r</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>f</mi><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>,</mo><mrow><mo form="prefix" stretchy="true">{</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi><mo>=</mo><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>z</mi><mo>=</mo><mi>−</mi><mi>y</mi></mtd></mtr></mtable></mrow><mspace width="0.222em"></mspace><mo>,</mo><mi>s</mi><mi>i</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>i</mi><mi>f</mi><mi>i</mi><mi>e</mi><mi>r</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mn>2</mn><mo>⋅</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow></msup></mrow></semantics></math></p><p>On pose</p><p><mark>g(y):e^(2*y^2+1)</mark></p><p>La fonction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
 est dérivable sur
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="double-struck">ℝ</mi><mi mathvariant="double-struck">.</mi></mrow></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn><mo>⋅</mo><mi>y</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mn>2</mn><mo>⋅</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow></msup></mrow></semantics></math></p><p>On a le tableau de variations</p><p><mark>tableaudevariationsb(g(y))</mark></p><table style="width:34%;">
-<colgroup>
-<col style="width: 5%"/>
-<col style="width: 5%"/>
-<col style="width: 7%"/>
-<col style="width: 2%"/>
-<col style="width: 7%"/>
-<col style="width: 5%"/>
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow></semantics></math></th>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>∞</mi></mrow></semantics></math></th>
-<th style="text-align: left;"></th>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></th>
-<th style="text-align: left;"></th>
-<th style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr>
-<td rowspan="2" style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-<td rowspan="2" style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow></mrow></semantics></math></td>
-<td style="text-align: left;"></td>
-<td rowspan="2" style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow></mrow></semantics></math></td>
-<td style="text-align: left;"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-</tr>
-<tr>
-<td style="text-align: left;"></td>
-<td style="text-align: left;">e</td>
-<td style="text-align: left;"></td>
-</tr>
-</tbody>
-</table><p>La fonction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="double-struck">ℝ</mi><mi mathvariant="double-struck">.</mi></mrow></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn><mo>⋅</mo><mi>y</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mn>2</mn><mo>⋅</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow></msup></mrow></semantics></math></p><p>On a le tableau de variations</p><p><mark>tableaudevariationsb(g(y))</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="140" loading="lazy" src="fonctions-plusieurs-variables-images/tableau4.png" width="245"/></p><p>La fonction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
 est minimale pour
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn><mi>.</mi></mrow></semantics></math>
@@ -1105,49 +938,7 @@ les extrema de la fonction
 <details class="corrige"><summary>Corrigé</summary><p>La fonction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
 es une fonction polynôme donc elle est dérivable sur
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo><mi>.</mi></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><mo>⋅</mo><mi>y</mi></mrow></semantics></math></p><p>On a</p><p><mark>tableaudevariationsa(g(y),-1,1)</mark></p><table style="width:32%;">
-<colgroup>
-<col style="width: 5%"/>
-<col style="width: 4%"/>
-<col style="width: 7%"/>
-<col style="width: 4%"/>
-<col style="width: 7%"/>
-<col style="width: 2%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↗</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>/</mi><mn>4</mn></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↘</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td>−1</td>
-<td></td>
-<td>1</td>
-</tr>
-</tbody>
-</table></details>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo><mi>.</mi></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mn>2</mn><mo>⋅</mo><mi>y</mi></mrow></semantics></math></p><p>On a</p><p><mark>tableaudevariationsa(g(y),-1,1)</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="136" loading="lazy" src="fonctions-plusieurs-variables-images/tableau5.png" width="230"/></p></details>
 <div class="enonce"><p>10. Déduire de la question précédente l'ensemble des points pour
 lesquels
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow></semantics></math>
@@ -1470,102 +1261,9 @@ et les points de
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow></semantics></math>
 en lesquels ils sont atteints.</p></div>
 <details class="corrige"><summary>Corrigé</summary><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>s</mi><mi>u</mi><mi>b</mi><mi>s</mi><mi>t</mi><mi>i</mi><mi>t</mi><mi>u</mi><mi>e</mi><mi>r</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>−</mi><mi mathvariant="normal">cos</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">sin</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mfrac><msup><mrow><mo form="prefix" stretchy="true">(</mo><mi mathvariant="normal">cos</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi mathvariant="normal">sin</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn></msup><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mo>,</mo><mi mathvariant="normal">cos</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>u</mi><mo>−</mo><mi mathvariant="normal">sin</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mi>−</mi><mi>u</mi><mo>−</mo><mfrac><mrow><mo form="prefix" stretchy="false">(</mo><mi>u</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>3</mn><mn>2</mn></mfrac></mrow></semantics></math></p><p><mark>g(u):(-u-(u)^2/2+3/2)</mark></p><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
-est dérivable comme fonction polynôme.</p><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>f</mi><mi>o</mi><mi>r</mi><mi>m</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>n</mi><mi>u</mi><mi>s</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi mathvariant="normal">cos</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi mathvariant="normal">sin</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>⋅</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>θ</mi><mo>−</mo><mfrac><mi>π</mi><mn>4</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow></mrow></semantics></math></p><p>On a</p><p><mark>h(x):√(2)*cos(x-π/4)</mark></p><p><mark>tableaudevariationsa(h(x),-π,π)</mark></p><table style="width:47%;">
-<colgroup>
-<col style="width: 6%"/>
-<col style="width: 4%"/>
-<col style="width: 7%"/>
-<col style="width: 6%"/>
-<col style="width: 7%"/>
-<col style="width: 4%"/>
-<col style="width: 7%"/>
-<col style="width: 4%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>π</mi></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mrow><mn>3</mn><mi>π</mi></mrow><mn>4</mn></mfrac></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>π</mi><mn>4</mn></mfrac></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>h</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↘</mo></mrow></semantics></math></td>
-<td></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↗</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↘</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msqrt><mn>2</mn></msqrt></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow></semantics></math></td>
-</tr>
-</tbody>
-</table><p>Donc</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>x</mi><mo>∈</mo><mo form="prefix" stretchy="false">[</mo><mi>−</mi><mi>π</mi><mo>,</mo><mi>π</mi><mo form="postfix" stretchy="false">]</mo><mo>,</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo><mrow><mo form="prefix" stretchy="true">[</mo><mi>−</mi><msqrt><mn>2</mn></msqrt><mo>,</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="true">]</mo></mrow></mrow></semantics></math></p><p>On étudie donc la fonction
+est dérivable comme fonction polynôme.</p><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>f</mi><mi>o</mi><mi>r</mi><mi>m</mi><mi>e</mi><mi>c</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>n</mi><mi>u</mi><mi>s</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi mathvariant="normal">cos</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi mathvariant="normal">sin</mi><mo form="prefix" stretchy="false">(</mo><mi>θ</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>⋅</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mi>θ</mi><mo>−</mo><mfrac><mi>π</mi><mn>4</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow></mrow></semantics></math></p><p>On a</p><p><mark>h(x):√(2)*cos(x-π/4)</mark></p><p><mark>tableaudevariationsa(h(x),-π,π)</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="146" loading="lazy" src="fonctions-plusieurs-variables-images/tableau6.png" width="339"/></p><p>Donc</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∀</mo><mi>x</mi><mo>∈</mo><mo form="prefix" stretchy="false">[</mo><mi>−</mi><mi>π</mi><mo>,</mo><mi>π</mi><mo form="postfix" stretchy="false">]</mo><mo>,</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">sin</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo><mrow><mo form="prefix" stretchy="true">[</mo><mi>−</mi><msqrt><mn>2</mn></msqrt><mo>,</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="true">]</mo></mrow></mrow></semantics></math></p><p>On étudie donc la fonction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
-sur cet intervalle.</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><mi>u</mi><mo>−</mo><mn>1</mn></mrow></semantics></math></p><p><mark>tableaudevariationsa(g(u),-√(2),√(2))</mark></p><table style="width:44%;">
-<colgroup>
-<col style="width: 6%"/>
-<col style="width: 9%"/>
-<col style="width: 7%"/>
-<col style="width: 4%"/>
-<col style="width: 7%"/>
-<col style="width: 9%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msqrt><mn>2</mn></msqrt></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↗</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↘</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>2</mn><msqrt><mn>2</mn></msqrt><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>1</mn><mo>−</mo><mn>2</mn><msqrt><mn>2</mn></msqrt></mrow><mn>2</mn></mfrac></mrow></semantics></math></td>
-</tr>
-</tbody>
-</table><p>La fonction
+sur cet intervalle.</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>−</mi><mi>u</mi><mo>−</mo><mn>1</mn></mrow></semantics></math></p><p><mark>tableaudevariationsa(g(u),-√(2),√(2))</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="149" loading="lazy" src="fonctions-plusieurs-variables-images/tableau7.png" width="314"/></p><p>La fonction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
 est maximale pour
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>−</mi><mn>1</mn><mo>,</mo></mrow></semantics></math>
@@ -1692,71 +1390,7 @@ la méthode des multiplicateurs de Lagrange).</p></div>
 <details class="corrige"><summary>Corrigé</summary><p>On étudie
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>.</mi></mrow></semantics></math>
 C’est une fonction dérivable sur
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="double-struck">ℝ</mi><mo>⋆</mo></msup><mi>.</mi></mrow></semantics></math></p><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mo>⋅</mo><msup><mi>x</mi><mn>4</mn></msup><mo>−</mo><mn>8</mn></mrow><msup><mi>x</mi><mn>3</mn></msup></mfrac></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mi>o</mi><mi>r</mi><mi>i</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mo>⋅</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>−</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="true">)</mo></mrow><mo>⋅</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>+</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="true">)</mo></mrow><mo>⋅</mo><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><msup><mi>x</mi><mn>3</mn></msup></mfrac></mrow></semantics></math></p><p>On a donc</p><p><mark>tableaudevariationsa(g(x))</mark></p><table style="width:68%;">
-<colgroup>
-<col style="width: 6%"/>
-<col style="width: 5%"/>
-<col style="width: 7%"/>
-<col style="width: 6%"/>
-<col style="width: 7%"/>
-<col style="width: 5%"/>
-<col style="width: 5%"/>
-<col style="width: 7%"/>
-<col style="width: 4%"/>
-<col style="width: 7%"/>
-<col style="width: 5%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>∞</mi></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msqrt><mn>2</mn></msqrt></mrow></semantics></math></th>
-<th></th>
-<th colspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-<tr>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↘</mo></mrow></semantics></math></td>
-<td></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↗</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↘</mo></mrow></semantics></math></td>
-<td></td>
-<td rowspan="2"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>↗</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></td>
-</tr>
-<tr>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn></mrow></semantics></math></td>
-<td></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn></mrow></semantics></math></td>
-<td></td>
-</tr>
-</tbody>
-</table><p>La fonction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="double-struck">ℝ</mi><mo>⋆</mo></msup><mi>.</mi></mrow></semantics></math></p><p>On a</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mo>⋅</mo><msup><mi>x</mi><mn>4</mn></msup><mo>−</mo><mn>8</mn></mrow><msup><mi>x</mi><mn>3</mn></msup></mfrac></mrow></semantics></math></p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>f</mi><mi>a</mi><mi>c</mi><mi>t</mi><mi>o</mi><mi>r</mi><mi>i</mi><mi>s</mi><mi>e</mi><mi>r</mi></mrow><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>g</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mi>x</mi><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mo>⋅</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>−</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="true">)</mo></mrow><mo>⋅</mo><mrow><mo form="prefix" stretchy="true">(</mo><mi>x</mi><mo>+</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="true">)</mo></mrow><mo>⋅</mo><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><msup><mi>x</mi><mn>3</mn></msup></mfrac></mrow></semantics></math></p><p>On a donc</p><p><mark>tableaudevariationsa(g(x))</mark></p><p><img alt="Tableau de variations" class="tableau-var" height="136" loading="lazy" src="fonctions-plusieurs-variables-images/tableau8.png" width="479"/></p><p>La fonction
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow></semantics></math>
 est minimale en deux points.</p><p>Sous la contrainte
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi><mo>=</mo><mn>1</mn><mo>,</mo></mrow></semantics></math>
