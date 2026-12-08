@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La transformée de Laplace : animation — macros Maxima pour Word</title>
+<meta name="description" content="La transformée de Laplace : f(p) est l'aire sous la courbe de f(t)·e −pt pour t ≥ 0 (l'aire sous l'axe compte négativement). Quand p augmente, e −pt écrase…">
+<style>
+/* VOICE everyday : une leçon de maths, claire et précise
+   IDEA F(p) est une aire : celle sous f(t)·e^(−pt) ; quand p bouge, l'aire change et trace la courbe de F
+   PICTURE en haut f, e^(−pt) et leur produit avec l'aire colorée ; en bas la courbe de F(p) et le point courant
+   COLOUR papier blanc quadrillé ; f bleu, e^(−pt) vert, produit et aire violet, aire négative orange
+   TYPE system-ui, comme les autres animations (marchent hors ligne)
+   LAYOUT ordinateur : figures à gauche, lecture et commandes à droite ; téléphone : titre, figures, valeurs, commandes */
+:root{color-scheme:light;--bg:#ffffff;--grid:#edf0f5;--ink:#222;--mute:#666;--panel:#f6f8fb;--line:#cfd6e2;--f:#2a5db0;--ex:#2a7f6f;--pr:#7b3fa0;--neg:#d9822b;--hors:#eef0f4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,2.4vw,30px) 16px}
+.wrap{max-width:1180px;margin:0 auto}
+.haut{font-size:.9rem;margin:0 0 6px}
+.haut a{color:var(--f);text-decoration:none}
+.haut a:hover{text-decoration:underline}
+h1{color:var(--f);font-size:1.6rem;line-height:1.2;margin:0 0 6px;font-weight:700;border-bottom:2px solid var(--f);padding-bottom:4px}
+h2{color:var(--f);font-size:1.25rem;line-height:1.2;margin:0 0 12px;font-weight:700}
+.sub{margin:0;color:var(--mute);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:20px;align-items:start}
+.figs{display:grid;gap:12px}
+.fig{position:relative;width:100%;border:1px solid var(--line);border-radius:14px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.fig.h1{aspect-ratio:640/330}.fig.h2{aspect-ratio:640/290}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px system-ui,"Segoe UI",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.cap{position:absolute;left:12px;top:8px;font-size:14px;font-weight:600;color:var(--mute)}
+.eq{font-size:clamp(22px,2.4vw,28px);font-weight:700;line-height:1.35;margin:0}
+.eq .f{color:var(--f)}.eq .F{color:var(--pr)}
+.regle{color:var(--mute);margin:6px 0 14px;font-size:15px;min-height:3em}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px}
+.card b{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.card b i{width:10px;height:10px;border-radius:50%;background:currentColor;display:inline-block}
+.card .v{font-size:clamp(20px,2.2vw,26px);font-weight:700;line-height:1.25;white-space:nowrap}
+#cp{color:var(--ink)}#ca{color:var(--pr)}#cf{color:var(--pr)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;margin:0 .1em}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .15em .04em}
+.fr>span:last-child{padding-top:.04em}
+sup{font-size:.62em;line-height:0}
+.ctl{display:grid;gap:12px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px system-ui,"Segoe UI",sans-serif;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--f);color:#fff;border-color:var(--f)}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.seg .btn{padding:0 11px}
+.lab{font-size:14px;color:var(--mute);margin:0 0 2px}
+input[type=range]{width:100%;height:40px;accent-color:var(--f);margin:0}
+:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.alt{background:var(--panel);border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:17px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{font-weight:700}
+tr:last-child td{border-bottom:0}
+tr.hl td{background:color-mix(in srgb,var(--pr) 12%,transparent)}
+.note{color:var(--mute);margin:10px 0 0;font-size:15px}
+ul.lire{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.lire li{display:flex;gap:10px;align-items:baseline}
+ul.lire i{flex:none;width:12px;height:12px;border-radius:50%;display:inline-block;transform:translateY(1px)}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:15px}th,td{padding:8px 6px}.vals{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#cp{grid-column:1/-1}}
+</style>
+<link rel="canonical" href="https://mathword.fr/aide/animations/transformee-laplace.html">
+<meta property="og:title" content="La transformée de Laplace : animation">
+<meta property="og:description" content="La transformée de Laplace : f(p) est l'aire sous la courbe de f(t)·e −pt pour t ≥ 0 (l'aire sous l'axe compte négativement). Quand p augmente, e −pt écrase…">
+<meta property="og:url" content="https://mathword.fr/aide/animations/transformee-laplace.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Des maths dans Word">
+<meta property="og:image" content="https://mathword.fr/assets/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"La transformée de Laplace : animation","description":"La transformée de Laplace : f(p) est l'aire sous la courbe de f(t)·e −pt pour t ≥ 0 (l'aire sous l'axe compte négativement). Quand p augmente, e −pt écrase…","url":"https://mathword.fr/aide/animations/transformee-laplace.html","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Fiche d'aide","isPartOf":{"@type":"WebSite","name":"Des maths dans Word","url":"https://mathword.fr/"}}</script>
+<script data-goatcounter="https://mathword.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+<h1>La transformée de Laplace</h1>
+<p class="sub">F(p) est l'aire sous la courbe de f(t)·e<sup>−pt</sup> pour t ≥ 0 (l'aire sous l'axe compte négativement). Quand p augmente, e<sup>−pt</sup> écrase la courbe, l'aire diminue, et le point de la courbe de F se déplace.</p>
+<div class="top">
+  <div class="figs">
+    <div class="fig h1"><svg id="s1" viewBox="0 0 640 330" role="img" aria-label="Courbes de f(t), de e^(−pt) et de leur produit, avec l'aire sous le produit"></svg></div>
+    <div class="fig h2"><svg id="s2" viewBox="0 0 640 290" role="img" aria-label="Courbe de F(p) et point correspondant à la valeur de p choisie"></svg></div>
+  </div>
+  <div>
+    <p class="eq"><span class="f" id="ef"></span></p>
+    <p class="eq"><span class="F" id="eF"></span></p>
+    <p class="regle" id="regle"></p>
+    <div class="vals">
+      <div class="card" id="cp"><b>p</b><div class="v" id="vp"></div></div>
+      <div class="card" id="ca"><b><i></i>Aire (calcul approché)</b><div class="v" id="va"></div></div>
+      <div class="card" id="cf"><b>F(p) par la formule</b><div class="v" id="vf"></div></div>
+    </div>
+    <div class="ctl">
+      <div>
+        <p class="lab">Fonction f(t)</p>
+        <div class="row seg" id="fn" role="group" aria-label="Fonction"></div>
+      </div>
+      <div>
+        <p class="lab" id="lp">Valeur de p</p>
+        <input type="range" id="rp" min="0" max="1" step="0.01" aria-label="Valeur de p">
+      </div>
+      <div id="bpar">
+        <p class="lab" id="lpar"></p>
+        <input type="range" id="rpar" aria-label="Paramètre de la fonction">
+      </div>
+      <div class="row"><button class="btn" id="play" type="button"></button></div>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+<section class="band alt">
+<div class="wrap cols">
+  <div>
+    <h2>Le formulaire</h2>
+    <div class="scroll"><table id="tab"></table></div>
+    <p class="note">heaviside(t − a) est l'échelon unité : il vaut 0 pour t &lt; a et 1 pour t ≥ a. Dans les macros : transformeelaplace(f) et laplaceinverse(F).</p>
+  </div>
+  <div>
+    <h2>Lire l'animation</h2>
+    <ul class="lire">
+      <li><i style="background:var(--f)"></i><span>La courbe bleue est f(t), pour t ≥ 0.</span></li>
+      <li><i style="background:var(--ex)"></i><span>La courbe verte est e<sup>−pt</sup> : elle vaut 1 en 0 et décroît d'autant plus vite que p est grand.</span></li>
+      <li><i style="background:var(--pr)"></i><span>La courbe violette est le produit f(t)·e<sup>−pt</sup>. Son aire, F(p) = ∫<sub>0</sub><sup>+∞</sup> f(t)e<sup>−pt</sup> dt, est reportée en bas.</span></li>
+      <li><i style="background:var(--neg)"></i><span>Une aire sous l'axe (en orange) compte négativement.</span></li>
+      <li><i style="background:var(--hors)"></i><span>À gauche de la zone grisée de la courbe du bas, l'intégrale diverge : F(p) n'existe que pour p assez grand.</span></li>
+    </ul>
+  </div>
+</div>
+</section>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sup = s => `<sup>${s}</sup>`;
+const nb = x => { const r = Math.round(x * 100) / 100; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };
+const nb4 = x => (Math.abs(x) >= 1000 ? x.toExponential(2).replace('e+', '·10^') : x.toFixed(4)).replace('-', '−').replace('.', ',');
+const co = w => (w === 1 ? '' : nb(w));                 // coefficient devant une lettre
+const pm = a => (a < 0 ? ' + ' + nb(-a) : a > 0 ? ' − ' + nb(a) : '');   // p − a écrit proprement
+const ext = a => (a === 0 ? '' : 'e' + sup((a === 1 ? '' : a === -1 ? '−' : nb(a)) + 't') + '·');
+const fact = n => (n <= 1 ? 1 : n * fact(n - 1));
+const FN = {
+  un:   { bt: '1', par: null, f: () => 1, sig: () => 0, F: p => 1 / p,
+          fx: () => '1', Fx: () => fr('1', 'p'), regle: () => 'L(1) = 1/p, pour p > 0.' },
+  puiss:{ bt: 't<sup>n</sup>', par: { n: 'n', min: 1, max: 3, pas: 1, def: 2 }, f: (t, n) => t ** n, sig: () => 0, F: (p, n) => fact(n) / p ** (n + 1),
+          fx: n => 't' + (n > 1 ? sup(n) : ''), Fx: n => fr(fact(n), 'p' + sup(n + 1)), regle: () => 'L(t<sup>n</sup>) = n!/p<sup>n+1</sup>, pour p > 0.' },
+  exp:  { bt: 'e<sup>at</sup>', par: { n: 'a', min: -2, max: 1.5, pas: 0.5, def: -1 }, f: (t, a) => Math.exp(a * t), sig: a => a, F: (p, a) => 1 / (p - a),
+          fx: a => (a === 0 ? '1' : 'e' + sup((a === 1 ? '' : a === -1 ? '−' : nb(a)) + 't')), Fx: a => fr('1', 'p' + pm(a)), regle: a => `L(e<sup>at</sup>) = 1/(p − a), pour p > a, ici p > ${nb(a)}.` },
+  sin:  { bt: 'sin(ωt)', par: { n: 'ω', min: 0.5, max: 4, pas: 0.5, def: 2 }, f: (t, w) => Math.sin(w * t), sig: () => 0, F: (p, w) => w / (p * p + w * w),
+          fx: w => `sin(${co(w)}t)`, Fx: w => fr(nb(w), 'p' + sup(2) + ' + ' + nb(w * w)), regle: () => 'L(sin(ωt)) = ω/(p² + ω²), pour p > 0.' },
+  cos:  { bt: 'cos(ωt)', par: { n: 'ω', min: 0.5, max: 4, pas: 0.5, def: 2 }, f: (t, w) => Math.cos(w * t), sig: () => 0, F: (p, w) => p / (p * p + w * w),
+          fx: w => `cos(${co(w)}t)`, Fx: w => fr('p', 'p' + sup(2) + ' + ' + nb(w * w)), regle: () => 'L(cos(ωt)) = p/(p² + ω²), pour p > 0.' },
+  amort:{ bt: 'e<sup>at</sup>sin(2t)', par: { n: 'a', min: -2, max: 1, pas: 0.5, def: -0.5 }, f: (t, a) => Math.exp(a * t) * Math.sin(2 * t), sig: a => a, F: (p, a) => 2 / ((p - a) ** 2 + 4),
+          fx: a => ext(a) + 'sin(2t)', Fx: a => fr('2', (a === 0 ? 'p' + sup(2) : '(p' + pm(a) + ')' + sup(2)) + ' + 4'),
+          regle: a => `Théorème du décalage : L(e<sup>at</sup>g(t)) = G(p − a). Ici g(t) = sin(2t), G(p) = 2/(p² + 4), et p est remplacé par p${pm(a) || ' − 0'}.` },
+  ech:  { bt: 'heaviside(t − a)', par: { n: 'a', min: 0, max: 3, pas: 0.5, def: 1 }, f: (t, a) => (t >= a ? 1 : 0), sig: () => 0, F: (p, a) => Math.exp(-a * p) / p, coupe: a => a,
+          fx: a => (a === 0 ? 'heaviside(t)' : `heaviside(t − ${nb(a)})`), Fx: a => fr(a === 0 ? '1' : 'e' + sup('−' + co(a) + 'p'), 'p'),
+          regle: () => 'Théorème du retard : L(heaviside(t − a)·g(t − a)) = e<sup>−ap</sup>G(p). Ici g = 1 et G(p) = 1/p : l’échelon retardé de a donne e<sup>−ap</sup>/p.' },
+};
+const TMAX = 8;
+const st = { k: 'exp', par: { puiss: 2, exp: -1, sin: 2, cos: 2, amort: -0.5, ech: 1 }, p: 1, play: false };
+const fnc = () => FN[st.k], parv = () => st.par[st.k];
+const sigma = () => fnc().sig(parv());
+const pLo = () => sigma() + 0.15, pHi = () => sigma() + 6;
+
+// intégrale de f(t)e^(−pt) sur [0, +∞[ (Simpson, coupée aux discontinuités)
+function aire(p) {
+  const F = fnc(), a = parv(), d = p - sigma(), T = Math.min(200, 40 / d);
+  const morceaux = F.coupe && F.coupe(a) > 0 && F.coupe(a) < T ? [[0, F.coupe(a)], [F.coupe(a), T]] : [[0, T]];
+  let s = 0;
+  for (const [u, v] of morceaux) {
+    const N = 4000, h = (v - u) / N, g = t => F.f(t, a) * Math.exp(-p * t);
+    let r = g(u + 1e-12) + g(v - 1e-12);
+    for (let i = 1; i < N; i++) r += (i % 2 ? 4 : 2) * g(u + i * h);
+    s += r * h / 3;
+  }
+  return s;
+}
+const pas = r => { const e = 10 ** Math.floor(Math.log10(r / 5)), m = r / 5 / e; return e * (m < 1.5 ? 1 : m < 3.5 ? 2 : 5); };
+const NS = 'http://www.w3.org/2000/svg';
+function el(svg, n, at, txt) { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; }
+// repère : renvoie les fonctions X, Y
+function repere(svg, id, x0, x1, y0, y1, box, nx, ny) {
+  svg.innerHTML = '';
+  const [L, T, W, H] = box, X = x => L + (x - x0) / (x1 - x0) * W, Y = y => T + H - (y - y0) / (y1 - y0) * H;
+  const cp = el(svg, 'clipPath', { id }); el(cp, 'rect', { x: L, y: T, width: W, height: H });
+  const sx = pas(x1 - x0), sy = pas(y1 - y0);
+  for (let x = Math.ceil(x0 / sx) * sx; x <= x1 + 1e-9; x += sx) {
+    if (Math.abs(x) < 1e-9) continue;
+    el(svg, 'line', { x1: X(x), x2: X(x), y1: Y(0) - 4, y2: Y(0) + 4, stroke: '#888' });
+    el(svg, 'text', { x: X(x), y: Math.min(T + H + 14, Y(0) + 18), 'text-anchor': 'middle', fill: '#666' }, nb(x));
+  }
+  for (let y = Math.ceil(y0 / sy) * sy; y <= y1 + 1e-9; y += sy) {
+    if (Math.abs(y) < 1e-9) continue;
+    el(svg, 'line', { x1: X(Math.max(0, x0)) - 4, x2: X(Math.max(0, x0)) + 4, y1: Y(y), y2: Y(y), stroke: '#888' });
+    el(svg, 'text', { x: X(Math.max(0, x0)) - 8, y: Y(y) + 4, 'text-anchor': 'end', fill: '#666' }, nb(y));
+  }
+  el(svg, 'line', { x1: L, x2: L + W, y1: Y(0), y2: Y(0), stroke: '#444', 'stroke-width': 1.3 });
+  el(svg, 'line', { x1: X(Math.max(0, x0)), x2: X(Math.max(0, x0)), y1: T, y2: T + H, stroke: '#444', 'stroke-width': 1.3 });
+  el(svg, 'text', { x: L + W - 2, y: Y(0) - 8, 'text-anchor': 'end', fill: '#444', 'font-weight': 600 }, nx);
+  el(svg, 'text', { x: X(Math.max(0, x0)) + 8, y: T + 12, fill: '#444', 'font-weight': 600 }, ny);
+  return { X, Y };
+}
+const chemin = (pts, X, Y) => pts.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
+
+// échelle du graphique du haut : fixée pour la fonction (au plus petit p), pour voir l'aire fondre
+let ech1 = null, ech2 = null;
+function echelles() {
+  const F = fnc(), a = parv(), p0 = sigma() + 0.5;
+  let hi = 1, lo = 0;
+  for (let i = 0; i <= 400; i++) {
+    const t = TMAX * i / 400, v = F.f(t, a), w = v * Math.exp(-p0 * t);
+    hi = Math.max(hi, Math.min(v, 1.6 * Math.max(1, w)), w); lo = Math.min(lo, Math.max(v, -1.6 * Math.max(1, -w)), w);
+  }
+  ech1 = [lo < 0 ? lo * 1.12 : -0.08 * hi, hi * 1.12];
+  let fh = 0, fl = 0;
+  for (let i = 0; i <= 200; i++) { const p = sigma() + 0.5 + (pHi() - sigma() - 0.5) * i / 200, v = F.F(p, a); fh = Math.max(fh, v); fl = Math.min(fl, v); }
+  ech2 = [fl < 0 ? fl * 1.15 : -0.08 * fh, fh * 1.15];
+}
+
+function dessin() {
+  const F = fnc(), a = parv(), p = st.p, s1 = $('s1'), s2 = $('s2');
+  // ---- haut : f, e^(−pt), produit et aire
+  const { X, Y } = repere(s1, 'c1', 0, TMAX, ech1[0], ech1[1], [44, 34, 580, 262], 't', '');
+  const g = el(s1, 'g', { 'clip-path': 'url(#c1)' });
+  const N = 480, pts = [], ex = [], fp = [];
+  for (let i = 0; i <= N; i++) { const t = TMAX * i / N; ex.push([t, Math.exp(-p * t)]); fp.push([t, F.f(t, a)]); pts.push([t, F.f(t, a) * Math.exp(-p * t)]); }
+  const coupe = F.coupe ? F.coupe(a) : null;
+  const zone = sgn => { const q = pts.map(([t, v]) => [t, sgn > 0 ? Math.max(v, 0) : Math.min(v, 0)]); return chemin([[0, 0], ...q, [TMAX, 0]], X, Y) + 'Z'; };
+  el(g, 'path', { d: zone(1), fill: 'color-mix(in srgb, #7b3fa0 26%, transparent)' });
+  el(g, 'path', { d: zone(-1), fill: 'color-mix(in srgb, #d9822b 32%, transparent)' });
+  const courbe = (q, c, w, dash) => {
+    if (coupe === null) return el(g, 'path', { d: chemin(q, X, Y), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-dasharray': dash || '' });
+    el(g, 'path', { d: chemin(q.filter(r => r[0] < coupe), X, Y), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-dasharray': dash || '' });
+    el(g, 'path', { d: chemin(q.filter(r => r[0] >= coupe), X, Y), fill: 'none', stroke: c, 'stroke-width': w, 'stroke-dasharray': dash || '' });
+  };
+  courbe(ex, '#2a7f6f', 2, '6 5');
+  courbe(fp, '#2a5db0', 2.4);
+  courbe(pts, '#7b3fa0', 3);
+  el(s1, 'text', { x: 52, y: 22, fill: '#2a5db0', 'font-weight': 700 }, 'f(t)');
+  el(s1, 'text', { x: 100, y: 22, fill: '#2a7f6f', 'font-weight': 700 }, 'e^(−pt)');
+  el(s1, 'text', { x: 170, y: 22, fill: '#7b3fa0', 'font-weight': 700 }, 'f(t)·e^(−pt)');
+  el(s1, 'text', { x: 290, y: 22, fill: '#7b3fa0' }, 'aire = F(p)');
+  // ---- bas : courbe de F
+  const x0 = Math.min(0, sigma()) - 0.5, x1 = pHi();
+  const R = repere(s2, 'c2', x0, x1, ech2[0], ech2[1], [44, 24, 580, 232], 'p', 'F(p)');
+  const sg = sigma();
+  s2.insertBefore(el(s2, 'rect', { x: R.X(x0), y: 24, width: Math.max(0, R.X(sg) - R.X(x0)), height: 232, fill: 'var(--hors)', opacity: 0.85 }), s2.children[1]);
+  el(s2, 'line', { x1: R.X(sg), x2: R.X(sg), y1: 24, y2: 256, stroke: '#999', 'stroke-dasharray': '5 4' });
+  el(s2, 'text', { x: R.X(sg) - 6, y: 248, 'text-anchor': 'end', fill: '#888' }, 'diverge');
+  const g2 = el(s2, 'g', { 'clip-path': 'url(#c2)' }), cF = [];
+  for (let i = 0; i <= 400; i++) { const q = sg + 0.01 + (x1 - sg - 0.01) * i / 400; cF.push([q, Math.max(ech2[0] * 3, Math.min(ech2[1] * 3, F.F(q, a)))]); }
+  el(g2, 'path', { d: chemin(cF, R.X, R.Y), fill: 'none', stroke: '#222', 'stroke-width': 2.2 });
+  const v = F.F(p, a);
+  el(g2, 'line', { x1: R.X(p), x2: R.X(p), y1: R.Y(0), y2: R.Y(v), stroke: '#7b3fa0', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.55 });
+  el(g2, 'circle', { cx: R.X(p), cy: R.Y(v), r: 7, fill: '#7b3fa0', stroke: '#fff', 'stroke-width': 2 });
+  el(s2, 'text', { x: Math.min(R.X(p) + 10, 600), y: Math.max(40, Math.min(R.Y(v) - 10, 250)), fill: '#7b3fa0', 'font-weight': 700, 'text-anchor': R.X(p) > 520 ? 'end' : 'start' }, `F(${nb(p)}) ≈ ${nb4(v).replace(/0+$/, '').replace(/,$/, '')}`);
+  // ---- textes
+  $('ef').innerHTML = 'f(t) = ' + F.fx(a);
+  $('eF').innerHTML = 'F(p) = ' + F.Fx(a);
+  $('regle').innerHTML = F.regle(a);
+  $('vp').textContent = nb(p);
+  $('va').textContent = nb4(aire(p));
+  $('vf').textContent = nb4(v);
+  $('lp').textContent = `Valeur de p (p > ${nb(sg)})`;
+  [...$('tab').rows].forEach(r => r.classList.toggle('hl', r.dataset.k === st.k));
+}
+
+function reglages() {
+  const F = fnc(), rp = $('rp');
+  rp.min = pLo().toFixed(2); rp.max = pHi().toFixed(2);
+  st.p = Math.min(pHi(), Math.max(pLo(), st.p)); rp.value = st.p;
+  $('bpar').hidden = !F.par;
+  if (F.par) { const r = $('rpar'); r.min = F.par.min; r.max = F.par.max; r.step = F.par.pas; r.value = parv(); $('lpar').textContent = `Paramètre ${F.par.n} = ${nb(parv())}`; }
+  [...$('fn').children].forEach(b => b.classList.toggle('on', b.dataset.k === st.k));
+  echelles(); dessin();
+}
+
+// commandes
+for (const k in FN) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.k = k; b.innerHTML = '<span>' + FN[k].bt + '</span>'; b.onclick = () => { st.k = k; reglages(); }; $('fn').appendChild(b); }
+$('rp').oninput = e => { st.p = +e.target.value; arret(); dessin(); };
+$('rpar').oninput = e => { st.par[st.k] = +e.target.value; reglages(); };
+const ICON = { play: '<svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg>Faire varier p', pause: '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>Pause' };
+let t0 = null, raf = null;
+function boucle(ts) {
+  if (!st.play) return;
+  if (t0 === null) t0 = ts - Math.acos(1 - 2 * (st.p - pLo()) / (pHi() - pLo())) / (2 * Math.PI / 10000);
+  const u = (1 - Math.cos(2 * Math.PI * (ts - t0) / 10000)) / 2;
+  st.p = pLo() + (pHi() - pLo()) * u; $('rp').value = st.p; dessin();
+  raf = requestAnimationFrame(boucle);
+}
+function lance() { st.play = true; t0 = null; $('play').innerHTML = ICON.pause; raf = requestAnimationFrame(boucle); }
+function arret() { st.play = false; if (raf) cancelAnimationFrame(raf); $('play').innerHTML = ICON.play; }
+$('play').onclick = () => (st.play ? arret() : lance());
+
+// formulaire
+$('tab').innerHTML = '<thead><tr><th>f(t)</th><th>F(p)</th><th>pour</th></tr></thead><tbody>' + [
+  ['un', '1', fr('1', 'p'), 'p > 0'], ['puiss', 't' + sup('n'), fr('n!', 'p' + sup('n+1')), 'p > 0'], ['exp', 'e' + sup('at'), fr('1', 'p − a'), 'p > a'],
+  ['sin', 'sin(ωt)', fr('ω', 'p² + ω²'), 'p > 0'], ['cos', 'cos(ωt)', fr('p', 'p² + ω²'), 'p > 0'],
+  ['amort', 'e' + sup('at') + '·g(t)', 'G(p − a)', 'décalage'], ['ech', 'heaviside(t − a)·g(t − a)', 'e' + sup('−ap') + '·G(p)', 'retard'],
+].map(r => `<tr data-k="${r[0]}"><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + '</tbody>';
+
+// réglages d'ouverture : ?f=exp&a=-1&p=2 (sans p : l'animation démarre seule)
+const q = new URLSearchParams(location.search);
+if (FN[q.get('f')]) st.k = q.get('f');
+if (q.has('a') && FN[st.k].par) { const v = parseFloat(q.get('a')), P = FN[st.k].par; if (isFinite(v)) st.par[st.k] = Math.min(P.max, Math.max(P.min, v)); }
+st.p = q.has('p') && isFinite(parseFloat(q.get('p'))) ? parseFloat(q.get('p')) : sigma() + 1;
+reglages();
+$('play').innerHTML = ICON.play;
+if (!q.has('p') && !matchMedia('(prefers-reduced-motion: reduce)').matches) lance();
+}
+</script>
+</body>
+</html>
