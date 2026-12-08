@@ -12689,9 +12689,12 @@
       }
     } catch (x) { /* pas de cette forme */ }
     // solve de Giac
-    try { for (const z of tvZeros(fg, vg)) if (vrai0(z.n)) ajouter(z.n, ecrire(z.g, z.n)); } catch (x) { /* recherche numérique */ }
+    // (chaque solution exacte garde son écriture Giac g, pour rsImage)
+    const ajouterG = z => { const l0 = cand.length; ajouter(z.n, ecrire(z.g, z.n)); if (cand.length > l0) cand[l0].g = z.g; };
+    try { for (const z of tvZeros(fg, vg)) if (vrai0(z.n)) ajouterG(z); } catch (x) { /* recherche numérique */ }
+    const exactes = cand.filter(c => c.g);
     // valeurs interdites et bornes du domaine
-    for (const c of tvCritiques(exact(f))) try { for (const z of tvZeros(versGiac(c), vg)) ajouter(z.n, ecrire(z.g, z.n)); } catch (x) { /* recherche numérique */ }
+    for (const c of tvCritiques(exact(f))) try { for (const z of tvZeros(versGiac(c), vg)) ajouterG(z); } catch (x) { /* recherche numérique */ }
     // recherche numérique : x = sinh(t) (ou l'intervalle [a, b])
     const X = Number.isFinite(A) ? t => A + ((B - A) * (t + 8)) / 16 : t => Math.sinh(t);
     const num = x => { const r = tvIdentifier(x); return { n: x, t: typeof r.g === 'string' && /pi/.test(r.g) ? tvValeur(r.g) : /^-?\d+\/\d+$/.test(String(r.g)) ? etQ(reduire(BigInt(String(r.g).split('/')[0]), BigInt(String(r.g).split('/')[1]))) : String(r.g) }; };
@@ -12713,6 +12716,25 @@
         const r = num((g + d) / 2); ajouter(r.n, r.t);
       }
       x0 = x1; y0 = y1;
+    }
+    // relation trigonométrique : une solution qui vaut ±s+k*pi/m (s solution exacte de solve, m = 1, 2, 3, 4 ou 6) est
+    // écrite exactement (2*%pi-acos(1/3) et non 5.05) ; une solution exacte l'est aussi si l'écriture est plus courte
+    // (rs_image d'equations.mac, 08/12/2026)
+    if (/\b(sin|cos|tan)\(/.test(fg) && exactes.length) {
+      const ss = exactes.slice().sort((p, q) => p.t.length - q.t.length);
+      const image = n => {
+        for (const s of ss) for (const m of [1, 2, 3, 4, 6]) for (const g of [1, -1]) {
+          const k = Math.round(((n - g * s.n) * m) / Math.PI);
+          if (Math.abs(g * s.n + (k * Math.PI) / m - n) < 1e-9 * Math.max(1, Math.abs(n))) return `(${g})*(${s.g})+(${k})*pi/${m}`;
+        }
+        return null;
+      };
+      for (const c of cand) {
+        const ig = image(c.n); if (!ig) continue;
+        let t; try { t = ecrire(ig, c.n); } catch (x) { continue; }
+        // valeur approchée (5.05) remplacée ; écriture exacte remplacée seulement par une plus courte
+        if (!/^-?\d+(\.\d+)?$/.test(t) && (c.g ? t.length < c.t.length : /^-?\d+\.\d+$/.test(c.t))) c.t = t;
+      }
     }
     cand.sort((p, q) => p.n - q.n);
     const pts = (Number.isFinite(A) ? [{ n: A, t: etS(cst(bornes[0])) }] : []).concat(cand, Number.isFinite(B) ? [{ n: B, t: etS(cst(bornes[1])) }] : []);
@@ -13156,7 +13178,7 @@
     const out = E.map(t => (/\s/.test(t) ? etPhrase(t) : { m: t }));
     // conclusion : écriture habituelle de resoudreR dans la chaîne (comme dans Word, qui affiche mal les crochets
     // d'intervalles) ; affichage : S en réunion d'intervalles
-    const fin = (debut + ctx.cond.replace(/%e/g, 'e').replace(/%pi/g, 'pi').replace(/\blog\(/g, 'ln(')).trim();
+    const fin = (debut + ctx.cond.replace(/%e/g, 'e').replace(/%pi/g, 'pi').replace(/\blog\(/g, 'ln(').replace(/\ba(cos|sin|tan)\(/g, 'arc$1(')).trim();
     out.push(Sh ? { t: fin.split(/\s+/).join('.'), h: debut.trim().split(/\s+/).map(w => `<mtext>${echapper(w)}</mtext>`).join('<mspace width="0.3em"/>') + '<mspace width="0.3em"/>' + Sh } : etPhrase(fin));
     if (zt) out.push(etPhrase(zt));
     return out;
