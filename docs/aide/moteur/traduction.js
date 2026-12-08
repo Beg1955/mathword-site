@@ -14178,7 +14178,7 @@
   }
 
   // ----- transformée inverse -----
-  const lpIlt = (G, p, x) => { const r = lpG(`ilaplace(${G},${p},${x})`); if (/ilaplace|laplace/.test(r)) etErreur('laplaceinverse : transformee inverse non calculee'); return /exp/.test(r) ? r : lpCourt(r); };
+  const lpIlt = (G, p, x) => { const r = lpG(`ilaplace(${G},${p},${x})`); if (/ilaplace|laplace/.test(r)) etErreur('laplaceinverse : transformee inverse non calculee'); if (!/exp/.test(r)) return lpCourt(r); const e = lpG(`expand(${r})`); return lpM(e).length < lpM(r).length ? e : r; };
   const lpOrig = (q, p, x) => { const o = lpIlt(q.G, p, x); return q.a === '0' ? o : `Heaviside(${x}-(${q.a}))*(${lpG(`subst(${o},${x}=${x}-(${q.a}))`)})`; };
   const lpInvG = (F, p, x) => lpGroupes(F, p).map(q => lpOrig(q, p, x)).join('+') || '0';
   // texte d'un original : heaviside(t-a)*g(t-a) sans que Giac ne développe
@@ -14213,55 +14213,94 @@
     return E;
   }
 
-  // ----- équation différentielle -----
+  // ----- équations différentielles et systèmes (comme lp_ed d'equadiff.mac, 09/12/2026) -----
+  // une équation ou une liste d'équations linéaires à coefficients constants, d'ordre quelconque ;
+  // conditions en 0 : y(0), y'(0) ou dy(0), y''(0) ou d2y(0)… ; L(y^(k)) = p^k*Y - somme p^(k-1-j)*y^(j)(0)
+  const lpPrime = (f, k) => f + (k === 0 ? '' : k <= 3 ? "'".repeat(k) : `^(${k})`);
+  const lpHnorm = e => (e && e.k === 'call' && (e.f === 'Heaviside' || e.f === 'unit_step') ? { ...e, f: 'heaviside', a: e.a.map(lpHnorm) } : e && e.a ? { ...e, a: e.a.map(lpHnorm) } : e);
+  const lpTderiv = (f, k, p) => {
+    const pk = n => (n === 0 ? '' : n === 1 ? p + '*' : `${p}^${n}*`);
+    return `L(${lpPrime(f, k)})=${pk(k)}${f.toUpperCase()}(${p})` + Array.from({ length: k }, (_, j) => `-${pk(k - 1 - j)}${lpPrime(f, j)}(0)`).join('');
+  };
+  // ordre de la condition : y(0) 0, y'(0) ou dy(0) 1, y''(0) ou d2y(0) 2… ; null sinon
+  const lpOrdreCond = (nom, f) => {
+    if (nom === f) return 0;
+    if (nom === 'd' + f) return 1;
+    let m = /^d(\d+)(.+)$/.exec(nom); if (m && m[2] === f) return Number(m[1]);
+    m = /^(.+?)('+)$/.exec(nom); if (m && m[1] === f) return m[2].length;
+    return null;
+  };
   function lpEd(eq, cs, vs, det) {
-    if (!(eq.k === 'op' && eq.o === '=')) eq = { k: 'op', o: '=', a: [eq, { k: 'num', v: '0' }] };
-    const ds = edDerivees(eq);
-    ED.f = ds[0][0];
+    const sys = eq.k === 'list';
+    const eqs = (sys ? eq.a : [eq]).map(q => (q.k === 'op' && q.o === '=' ? q : { k: 'op', o: '=', a: [q, { k: 'num', v: '0' }] }));
+    const ds = eqs.flatMap(q => edDerivees(q)), fs = [];
+    for (const d of ds) if (!fs.includes(d[0])) fs.push(d[0]);
     const avecVar = ds.find(d => d[1]);
-    ED.x = avecVar ? avecVar[1] : 't';
-    const x = ED.x, f = ED.f, n = Math.max(...ds.map(d => d[2]));
-    if (n > 2) etErreur('transformeelaplace : equation d ordre 1 ou 2');
+    const x = avecVar ? avecVar[1] : 't';
+    ED.x = x; ED.f = fs[0];
+    if (eqs.length !== fs.length) etErreur('transformeelaplace : il faut autant d equations que de fonctions inconnues');
     const p = vs[0] || (x === 'p' ? 's' : 'p');
-    const E = versGiac(edRemplace({ k: 'op', o: '-', a: [eq.a[0], { k: 'par', a: [eq.a[1]] }] }, new Map([[f, [f, 'edy1', 'edy2']]])));
-    const ks = [f, 'edy1', 'edy2'].slice(0, n + 1);
-    const co = ks.map(u => lpG(`ratnormal(diff(${E},${u}))`));
-    if (!co.every(u => lpLibre(u, x) && ks.every(v => lpLibre(u, v)))) etErreur('transformeelaplace : equation lineaire a coefficients constants');
-    const r = lpG(`ratnormal(-subst(${E},[${ks.map(u => u + '=0').join(',')}]))`);
-    const c = ['lpcz', 'lpcu'];
-    for (const q of edConds(cs)) {
-      if (!lpNul(q[0])) etErreur('transformeelaplace : conditions initiales en 0, par exemple y(0)=1, dy(0)=0');
-      if (q[1] < 2) c[q[1]] = q[2];
+    const ord = fs.map(f => Math.max(...ds.filter(d => d[0] === f).map(d => d[2])));
+    const sym = (i, k) => `lpy_${fs[i]}_${k}`, FF = i => `lpF_${fs[i]}`;
+    const noms = new Map(fs.map((f, i) => [f, Array.from({ length: ord[i] + 1 }, (_, k) => sym(i, k))]));
+    const syms = fs.flatMap((f, i) => noms.get(f));
+    const E = eqs.map(q => versGiac(edRemplace({ k: 'op', o: '-', a: [q.a[0], { k: 'par', a: [q.a[1]] }] }, noms)));
+    const a = E.map(Ee => fs.map((f, i) => Array.from({ length: ord[i] + 1 }, (_, k) => lpG(`ratnormal(diff(${Ee},${sym(i, k)}))`))));
+    if (!a.flat(2).every(u => lpLibre(u, x) && syms.every(s => lpLibre(u, s)))) etErreur('transformeelaplace : equation lineaire a coefficients constants');
+    const r = E.map(Ee => lpG(`ratnormal(-subst(${Ee},[${syms.map(u => u + '=0').join(',')}]))`));
+    // conditions initiales en 0
+    const v = fs.map((f, i) => Array.from({ length: Math.max(1, ord[i]) }, (_, j) => `lpc_${f}_${j}`));
+    for (const c of cs) {
+      const g = c.a[0];
+      if (g.k !== 'call' || g.a.length !== 1) continue;
+      fs.forEach((f, i) => {
+        const k = lpOrdreCond(g.f, f);
+        if (k === null) return;
+        if (!lpNul(versGiac(g.a[0]))) etErreur('transformeelaplace : conditions initiales en 0, par exemple y(0)=1, dy(0)=0');
+        if (k < ord[i]) v[i][k] = versGiac(c.a[1]);
+      });
     }
-    const P = co.map((u, k) => `(${u})*${p}^${k}`).join('+');
-    const I = co.map((u, k) => (k === 0 ? '0' : `(${u})*(${Array.from({ length: k }, (_, j) => `${p}^${k - 1 - j}*(${c[j]})`).join('+')})`)).join('+');
-    const R = lpNul(r) ? '0' : lpSimpG(lpDir(etArbre(etM(r)), x, p).F, p);
-    const sol = lpGroupes(`(${R}+${I})/(${P})`, p);
-    const Y = f.toUpperCase() + `(${p})`;
-    const nomsT = s => s.replace(/\blpcu\b/g, f + "'(0)").replace(/\blpcz\b/g, f + '(0)').replace(/\blpY\b/g, Y);
-    if (!det) return `${Y}=${lpEcrit(sol, p, false).replace(/\blpcu\b/g, 'd' + f + '(0)').replace(/\blpcz\b/g, f + '(0)')}`;
-    const L = [edP(`on note ${Y}=L(${f}(${x}))`),
-      edP(`L(${f}')=${p}*${Y}-${f}(0)` + (n === 2 ? ` et L(${f}'')=${p}^2*${Y}-${p}*${f}(0)-${f}'(0)` : ''))];
-    if (!lpNul(r)) L.push(`L(${lpT(r)})=${lpEcrit(lpGroupes(R, p), p, true)}`);
-    const remp = [];
-    for (let k = n; k >= 0; k--) {
-      if (lpNul(co[k])) continue;
-      const m = k === 0 ? 'lpY' : `(${lpT(`${p}^${k}*lpY-(${Array.from({ length: k }, (_, j) => `${p}^${k - 1 - j}*(${c[j]})`).join('+')})`)})`;
-      remp.push(lpNul(`(${co[k]})-1`) ? m : `${lpT(co[k])}*${m}`);
+    const R = r.map(u => (lpNul(u) ? '0' : lpSimpG(lpDir(lpHnorm(etArbre(etM(u))), x, p).F, p)));
+    const ini = (e, i, k) => Array.from({ length: k }, (_, j) => `${p}^${k - 1 - j}*(${v[i][j]})`).join('+') || '0';
+    const T = E.map((_, e) => fs.map((f, i) => a[e][i].map((u, k) => `(${u})*(${p}^${k}*${FF(i)}-(${ini(e, i, k)}))`).join('+')).join('+'));
+    const Fs = fs.map((f, i) => FF(i));
+    const sysG = `[${T.map((t, e) => `${t}=(${R[e]})`).join(',')}]`;
+    const sol = fs.map((f, i) => { const u = lpG(`linsolve(${sysG},[${Fs.join(',')}])[${i}]`); if (/linsolve|\[\]/.test(u) || u === '') etErreur('transformeelaplace : systeme transforme sans solution'); return lpGroupes(`factor(${u})`, p); });
+    // noms : lpF_y -> Y(p), lpc_y_1 -> y'(0) (ou dy(0) sans détail)
+    const nomsT = (s, sansDetail) => s.replace(/\blpF_(\w+?)\b/g, (_, f) => `${f.toUpperCase()}(${p})`)
+      .replace(/\blpc_(\w+)_(\d+)\b/g, (_, f, j) => (sansDetail ? (j === '0' ? f : j === '1' ? 'd' + f : `d${j}${f}`) : lpPrime(f, Number(j))) + '(0)');
+    if (!det) {
+      const res = fs.map((f, i) => `${f.toUpperCase()}(${p})=${nomsT(lpEcrit(sol[i], p, false), true)}`);
+      return sys ? '[' + res.join(',') + ']' : res[0];
     }
-    L.push(edP(`on remplace : ${nomsT(remp.join('+').replace(/\+-/g, '-'))}=${lpEcrit(lpGroupes(R, p), p, true) || '0'}`));
-    L.push(edP(`l equation devient ${nomsT(lpT(`factor(${P})*lpY-(${I})`))}=${lpEcrit(lpGroupes(R, p), p, true) || '0'}`));
-    L.push(nomsT(`lpY=${lpEcrit(sol, p, true)}`));
-    try { L.push(edP(nomsT(`avec laplaceinverse : ${f}(${x})=${lpTorig(sol, p, x, true)}`))); } catch (e) { /* pas d'original */ }
+    const L = [edP(`on note ${fs.map(f => `${f.toUpperCase()}(${p})=L(${f}(${x}))`).join(' et ')}`)];
+    fs.forEach((f, i) => { if (ord[i] >= 1) L.push(edP(Array.from({ length: ord[i] }, (_, k) => lpTderiv(f, k + 1, p)).join(' et '))); });
+    r.forEach((u, e) => { if (!lpNul(u)) L.push(`L(${lpT(u)})=${lpEcrit(lpGroupes(R[e], p), p, true)}`); });
+    const G = E.map((_, e) => fs.map((f, i) => `factor(${a[e][i].map((u, k) => `(${u})*${p}^${k}`).join('+')})*${FF(i)}`).join('+')
+      + '-(' + fs.map((f, i) => a[e][i].map((u, k) => `(${u})*(${ini(e, i, k)})`).join('+')).join('+') + ')');
+    const membre = e => lpEcrit(lpGroupes(R[e], p), p, true) || '0';
+    if (sys) {
+      L.push(edP('le systeme devient'));
+      G.forEach((g, e) => L.push(nomsT(`${lpT(g)}=${membre(e)}`)));
+      L.push(edP('on resout ce systeme lineaire'));
+    } else L.push(edP(`l equation devient ${nomsT(lpT(G[0]))}=${membre(0)}`));
+    fs.forEach((f, i) => L.push(nomsT(`${FF(i)}=${lpEcrit(sol[i], p, true)}`)));
+    fs.forEach((f, i) => { try { L.push(edP(nomsT(`avec laplaceinverse : ${f}(${x})=${lpTorig(sol[i], p, x, true)}`))); } catch (e) { /* pas d'original */ } });
     return L;
   }
-
+  // condition relue depuis Word : d2*y(0) est d2y(0)
+  const lpWordCond = c => {
+    const g = c.a[0];
+    if (g.k === 'op' && g.o === '*' && g.a[0].k === 'sym' && /^d\d*$/.test(g.a[0].v) && g.a[1].k === 'call' && g.a[1].a.length === 1)
+      return { ...c, a: [{ ...g.a[1], f: g.a[0].v + g.a[1].f }, c.a[1]] };
+    return c;
+  };
   function lpDirecte(a, det) {
     if (!a.length) etErreur('transformeelaplace(f, t, p) : il manque la fonction');
     const f = a[0], cs = [], vs = [];
     for (const u of a.slice(1)) {
-      if (u.k === 'list') cs.push(...u.a.filter(y => y.k === 'op' && y.o === '='));
-      else if (u.k === 'op' && u.o === '=') cs.push(u);
+      if (u.k === 'list') cs.push(...u.a.filter(y => y.k === 'op' && y.o === '=').map(lpWordCond));
+      else if (u.k === 'op' && u.o === '=') cs.push(lpWordCond(u));
       else if (u.k === 'sym') vs.push(u.v);
     }
     if (edDerivees(f).length) return lpEd(f, cs, vs, det);

@@ -1166,8 +1166,8 @@ mover.conjugue > mo { visibility: hidden; }
 <details class="fiche" data-sortie="analyse/equations-differentielles/transformee-de-laplace.html" data-cherche="transformee de laplace transformeelaplace">
 <summary>Transformée de Laplace <span class="noms">transformeelaplace</span></summary>
 <div class="contenu">
-<p class="resume">La commande transformeelaplace calcule la transformée de Laplace F(p) d’une fonction f(t), avec l’échelon unité écrit heaviside(t−a). Appliquée à une équation différentielle linéaire à coefficients constants, elle…</p>
-<ul class="syntaxes"><li>transformeelaplace(f), la variable est t (ou x) et la transformée est en p ; transformeelaplace(f, t, s) pour choisir les lettres.</li><li>transformeelaplace(f, details).</li><li>transformeelaplace(équation, y(0)=…, y′(0)=… [, details]). L’équation est linéaire, d’ordre 1 ou 2, à coefficients constants ; les conditions sont données en 0. Avec details, la solution y(t) est retrouvée par la transformée inverse.</li></ul>
+<p class="resume">La commande transformeelaplace calcule la transformée de Laplace F(p) d’une fonction f(t), avec l’échelon unité écrit heaviside(t−a). Appliquée à une équation différentielle linéaire à coefficients constants, d’ordre…</p>
+<ul class="syntaxes"><li>transformeelaplace(f), la variable est t (ou x) et la transformée est en p ; transformeelaplace(f, t, s) pour choisir les lettres.</li><li>transformeelaplace(f, details).</li><li>transformeelaplace(équation, y(0)=…, dy(0)=… [, details]). L’équation est linéaire à coefficients constants ; les conditions sont données en 0. Avec details, la solution y(t) est retrouvée par la transformée inverse.</li><li>transformeelaplace([équation 1, équation 2, …], [conditions] [, details]). Chaque équation est transformée, puis le système linéaire en X(p), Y(p)… est résolu.</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="transformeelaplace" title="Insérer transformeelaplace( ) à l'endroit du curseur, sans effacer la saisie">transformeelaplace( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="transformeelaplace(t^2*e^(-3*t))">transformeelaplace(t^2*e^(-3*t))</button><button type="button" class="ex" data-saisie="transformeelaplace(3*t^2-2*cos(3*t)+e^(2*t))">transformeelaplace(3*t^2-2*cos(3*t)+e^(2*t))</button><button type="button" class="ex" data-saisie="transformeelaplace(e^(-t)*sin(2*t))">transformeelaplace(e^(-t)*sin(2*t))</button><button type="button" class="ex" data-saisie="transformeelaplace(t^2,t,s)">transformeelaplace(t^2,t,s)</button><button type="button" class="ex" data-saisie="transformeelaplace(heaviside(t-1)*(t-1)^2)">transformeelaplace(heaviside(t-1)*(t-1)^2)</button><button type="button" class="ex" data-saisie="transformeelaplace(heaviside(t-2)*t)">transformeelaplace(heaviside(t-2)*t)</button><button type="button" class="ex" data-saisie="transformeelaplace(heaviside(t-1)-heaviside(t-3))">transformeelaplace(heaviside(t-1)-heaviside(t-3))</button><button type="button" class="ex" data-saisie="transformeelaplace(3*t^2-2*cos(3*t)+e^(2*t),details)">transformeelaplace(3*t^2-2*cos(3*t)+e^(2*t),details)</button><button type="button" class="ex" data-saisie="transformeelaplace(t*sin(t),details)">transformeelaplace(t*sin(t),details)</button><button type="button" class="ex" data-saisie="transformeelaplace(heaviside(t-2)*t,details)">transformeelaplace(heaviside(t-2)*t,details)</button></div>
 <p class="lien-video lien-animation"><a href="animations/transformee-laplace.html?f=exp&amp;a=-1">▶ Voir l'animation : La transformée de Laplace, une aire qui dépend de p</a></p>
@@ -3643,7 +3643,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=c8145399c4"></script>
+<script src="moteur/traduction.js?v=e1fbdf79c1"></script>
 <script src="moteur/macros-giac.js?v=b49e7c6e35"></script>
 <script>
 (function () {
@@ -5456,7 +5456,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=5483fc31e3').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=79918cc292').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
