@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture graphique d'une fonction : animation — macros Maxima pour Word</title>
+<meta name="description" content="Lecture graphique d'une fonction : f(x) est l' ordonnée du point de 𝒞 f d'abscisse x. Chaque x de l'ensemble de définition a une seule image.">
+<style>
+/* VOICE everyday : une leçon de maths de seconde-première, claire et précise
+   IDEA une courbe tracée à l'encre sur papier quadrillé, les lectures tracées en pointillés de couleur
+   PICTURE la courbe de f, les traits de construction qui se dessinent, la réponse qui s'écrit
+   COLOUR papier blanc quadrillé ; courbe bleu nuit, lectures orange, solutions rouges, droite de g verte
+   TYPE system-ui, comme les autres animations (marchent hors ligne)
+   LAYOUT cinq fenêtres (onglets) ; ordinateur : courbe à gauche, lecture à droite ; téléphone : l'une sous l'autre */
+:root{color-scheme:light;--bg:#ffffff;--grid:#e6eaf1;--ink:#222;--mute:#666;--panel:#f6f8fb;--line:#cfd6e2;--f:#2a5db0;--lec:#d9822b;--sol:#c0392b;--g:#2a7f6f;--up:#2a7f6f;--down:#c0392b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,2.4vw,30px) 16px}
+.wrap{max-width:1180px;margin:0 auto}
+.haut{font-size:.9rem;margin:0 0 6px}
+.haut a{color:var(--f);text-decoration:none}
+.haut a:hover{text-decoration:underline}
+h1{color:var(--f);font-size:1.6rem;line-height:1.2;margin:0 0 6px;font-weight:700;border-bottom:2px solid var(--f);padding-bottom:4px}
+h2{color:var(--f);font-size:1.25rem;line-height:1.2;margin:0 0 12px;font-weight:700}
+.sub{margin:0;color:var(--mute);max-width:70ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;border-bottom:2px solid var(--line)}
+.tabs button{font:600 15px system-ui,"Segoe UI",sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel);color:var(--ink);cursor:pointer;margin-bottom:-2px}
+.tabs button[aria-selected="true"]{background:var(--bg);color:var(--f);border-color:var(--f);border-bottom:2px solid var(--bg)}
+.tabs button span{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px;text-align:center;margin-right:6px}
+.tabs button[aria-selected="true"] span{background:var(--f);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:20px;align-items:start}
+.fig{position:relative;width:100%;aspect-ratio:5/4;max-height:min(78svh,640px);min-height:300px;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px system-ui,"Segoe UI",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.courbes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.courbes .lab{margin:0 4px 0 0}
+.btn{font:600 15px system-ui,"Segoe UI",sans-serif;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--f);color:#fff;border-color:var(--f)}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.seg .btn{padding:0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-size:14px;color:var(--mute);margin:0 0 4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--f);margin:0}
+:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.pan[hidden]{display:none}
+.pan{display:grid;gap:14px}
+.q{font-size:17px;margin:0}
+.big{font-size:clamp(26px,3.2vw,36px);font-weight:700;line-height:1.25;min-height:1.3em}
+.big .ap{color:var(--mute);font-weight:600}
+.exp{margin:0;min-height:3em}
+.meth{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.meth b{display:block;margin-bottom:4px}
+.meth ol,.meth ul{margin:0;padding-left:1.3em}
+.meth li{margin:2px 0}
+.lec{color:var(--lec);font-weight:600}.sol{color:var(--sol);font-weight:600}.gg{color:var(--g);font-weight:600}.ff{color:var(--f);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* tableau de variations */
+.scroll{overflow-x:auto}
+table.tv{border-collapse:collapse;background:var(--bg);font-size:17px;margin:0 auto}
+table.tv th,table.tv td{border:1px solid var(--ink);padding:4px 7px;text-align:center;white-space:nowrap}
+table.tv th{font-weight:600;background:var(--panel)}
+table.tv td.cel{border-left:0;border-right:0}
+table.tv tr:first-child td.cel{height:2.1em}
+table.tv tr.f td{height:88px;padding:2px 4px}
+table.tv tr.f td.h{vertical-align:top}
+table.tv tr.f td.b{vertical-align:bottom}
+table.tv td.fl svg{width:46px;height:62px;display:block;margin:0 auto}
+table.tv .cache{visibility:hidden}
+table.tv td.on{background:color-mix(in srgb,var(--lec) 16%,transparent)}
+.alt{background:var(--panel);border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px clamp(16px,3vw,32px)}
+.cols div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cols h3{margin:0 0 4px;font-size:16px;color:var(--f)}
+.cols p{margin:0}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.fig{max-height:none}}
+@media(max-width:600px){.tabs button{padding:0 10px;font-size:14px}table.tv{font-size:15px}table.tv td.fl svg{width:44px}}
+</style>
+<link rel="canonical" href="https://mathword.fr/aide/animations/lecture-graphique.html">
+<meta property="og:title" content="Lecture graphique d'une fonction : animation">
+<meta property="og:description" content="Lecture graphique d'une fonction : f(x) est l' ordonnée du point de 𝒞 f d'abscisse x. Chaque x de l'ensemble de définition a une seule image.">
+<meta property="og:url" content="https://mathword.fr/aide/animations/lecture-graphique.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Des maths dans Word">
+<meta property="og:image" content="https://mathword.fr/assets/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Lecture graphique d'une fonction : animation","description":"Lecture graphique d'une fonction : f(x) est l' ordonnée du point de 𝒞 f d'abscisse x. Chaque x de l'ensemble de définition a une seule image.","url":"https://mathword.fr/aide/animations/lecture-graphique.html","inLanguage":"fr","isAccessibleForFree":true,"learningResourceType":"Fiche d'aide","isPartOf":{"@type":"WebSite","name":"Des maths dans Word","url":"https://mathword.fr/"}}</script>
+<script data-goatcounter="https://mathword.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<nav class="haut"><a href="../calculatrice.html">← Calculatrice</a></nav>
+<h1>Lecture graphique d'une fonction</h1>
+<p class="sub">La courbe 𝒞<sub>f</sub> est l'ensemble des points M(x ; f(x)) : l'abscisse d'un point de la courbe est un nombre x, son ordonnée est son image f(x). Chaque fenêtre montre une lecture : choisissez-la, réglez la valeur, ou cliquez sur « Animer ».</p>
+<div class="tabs" role="tablist" id="tabs">
+  <button type="button" role="tab" data-o="image" aria-selected="true"><span>1</span>Image</button>
+  <button type="button" role="tab" data-o="antecedent" aria-selected="false"><span>2</span>Antécédents</button>
+  <button type="button" role="tab" data-o="variations" aria-selected="false"><span>3</span>Variations</button>
+  <button type="button" role="tab" data-o="equation" aria-selected="false"><span>4</span>Équations</button>
+  <button type="button" role="tab" data-o="inequation" aria-selected="false"><span>5</span>Inéquations</button>
+</div>
+<div class="top">
+  <div>
+    <div class="fig" id="fig"><svg id="s" role="img" aria-label="Courbe de la fonction f et lecture graphique"></svg></div>
+    <div class="courbes">
+      <span class="lab">Courbe :</span>
+      <div class="row seg" id="cb" role="group" aria-label="Choix de la courbe">
+        <button class="btn on" type="button" data-c="0">1</button>
+        <button class="btn" type="button" data-c="1">2</button>
+        <button class="btn" type="button" data-c="2">3</button>
+      </div>
+      <button class="btn" id="play" type="button"></button>
+    </div>
+  </div>
+  <div>
+    <!-- 1 Image -->
+    <div class="pan" id="p-image" role="tabpanel">
+      <p class="q">Lire l'image d'un nombre x par f.</p>
+      <div><p class="lab">Choisir x</p><input type="range" id="rx" step="0.5" aria-label="Valeur de x"></div>
+      <div class="big" id="ri"></div>
+      <p class="exp" id="pi"></p>
+      <div class="meth"><b>Méthode</b><ol>
+        <li>Placer <span class="lec">x</span> sur l'axe des abscisses.</li>
+        <li>Monter ou descendre verticalement jusqu'à la courbe : on obtient le point M de 𝒞<sub>f</sub> d'abscisse x.</li>
+        <li>Aller horizontalement jusqu'à l'axe des ordonnées et lire l'ordonnée de M : c'est <span class="lec">f(x)</span>.</li>
+      </ol></div>
+    </div>
+    <!-- 2 Antécédents -->
+    <div class="pan" id="p-antecedent" role="tabpanel" hidden>
+      <p class="q">Lire les antécédents d'un nombre k par f : les x tels que f(x) = k.</p>
+      <div><p class="lab">Choisir k</p><input type="range" id="rk1" step="0.5" aria-label="Valeur de k"></div>
+      <div class="big" id="ra"></div>
+      <p class="exp" id="pa"></p>
+      <div class="meth"><b>Méthode</b><ol>
+        <li>Placer <span class="lec">k</span> sur l'axe des ordonnées et tracer la droite horizontale d'équation y = k.</li>
+        <li>Repérer les points où cette droite coupe 𝒞<sub>f</sub>.</li>
+        <li>Lire les <span class="sol">abscisses</span> de ces points : ce sont les antécédents de k.</li>
+      </ol><p style="margin:6px 0 0">Un nombre x a <b>une seule</b> image ; un nombre k peut avoir zéro, un ou plusieurs antécédents.</p></div>
+    </div>
+    <!-- 3 Variations -->
+    <div class="pan" id="p-variations" role="tabpanel" hidden>
+      <p class="q">Lire les variations de f et dresser son tableau de variations.</p>
+      <div class="scroll"><table class="tv" id="tv"></table></div>
+      <p class="exp" id="pv"></p>
+      <div class="meth"><b>Méthode</b><ul>
+        <li>On parcourt la courbe de gauche à droite.</li>
+        <li>Si elle <span style="color:var(--up);font-weight:600">monte</span>, f est croissante ; si elle <span style="color:var(--down);font-weight:600">descend</span>, f est décroissante.</li>
+        <li>Le tableau donne les abscisses où le sens change, et les ordonnées des points correspondants : les extremums.</li>
+      </ul></div>
+    </div>
+    <!-- 4 Équations -->
+    <div class="pan" id="p-equation" role="tabpanel" hidden>
+      <div class="row seg" id="me" role="group" aria-label="Équation">
+        <button class="btn on" type="button" data-m="k">f(x) = k</button>
+        <button class="btn" type="button" data-m="g">f(x) = g(x)</button>
+      </div>
+      <p class="q" id="qe"></p>
+      <div id="dk2"><p class="lab">Choisir k</p><input type="range" id="rk2" step="0.5" aria-label="Valeur de k"></div>
+      <div class="big" id="re"></div>
+      <p class="exp" id="pe"></p>
+      <div class="meth" id="mte"></div>
+    </div>
+    <!-- 5 Inéquations -->
+    <div class="pan" id="p-inequation" role="tabpanel" hidden>
+      <div class="row seg" id="mi" role="group" aria-label="Comparer f à">
+        <button class="btn on" type="button" data-m="k">f(x) et k</button>
+        <button class="btn" type="button" data-m="g">f(x) et g(x)</button>
+      </div>
+      <div class="row seg" id="op" role="group" aria-label="Signe de l'inéquation">
+        <button class="btn" type="button" data-op="<">&lt;</button>
+        <button class="btn" type="button" data-op="<=">≤</button>
+        <button class="btn on" type="button" data-op=">">&gt;</button>
+        <button class="btn" type="button" data-op=">=">≥</button>
+      </div>
+      <p class="q" id="qq"></p>
+      <div id="dk3"><p class="lab">Choisir k</p><input type="range" id="rk3" step="0.5" aria-label="Valeur de k"></div>
+      <div class="big" id="rq"></div>
+      <p class="exp" id="pq"></p>
+      <div class="meth" id="mtq"></div>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+<section class="band alt">
+<div class="wrap">
+  <h2>À retenir</h2>
+  <div class="cols">
+    <div><h3>Image</h3><p>f(x) est l'<b>ordonnée</b> du point de 𝒞<sub>f</sub> d'abscisse x. Chaque x de l'ensemble de définition a une seule image.</p></div>
+    <div><h3>Antécédents</h3><p>Les antécédents de k sont les <b>abscisses</b> des points d'intersection de 𝒞<sub>f</sub> et de la droite d'équation y = k.</p></div>
+    <div><h3>Variations</h3><p>f est croissante sur un intervalle si sa courbe y monte de gauche à droite, décroissante si elle descend. Le maximum est l'ordonnée du point le plus haut, le minimum celle du point le plus bas.</p></div>
+    <div><h3>Équations</h3><p>Les solutions de f(x) = k sont les abscisses des points d'intersection de 𝒞<sub>f</sub> et de la droite y = k ; celles de f(x) = g(x), les abscisses des points d'intersection de 𝒞<sub>f</sub> et 𝒞<sub>g</sub>.</p></div>
+    <div><h3>Inéquations</h3><p>Les solutions de f(x) &gt; k sont les abscisses des points de 𝒞<sub>f</sub> situés strictement <b>au-dessus</b> de la droite y = k ; pour f(x) ≥ k, on garde aussi les points d'intersection. On écrit l'ensemble des solutions avec des intervalles.</p></div>
+    <div><h3>Une lecture est approchée</h3><p>Sur un graphique, on lit des valeurs approchées (signe ≈), sauf aux points placés sur le quadrillage. Pour une valeur exacte, il faut calculer.</p></div>
+  </div>
+</div>
+</section>
+<script>
+{
+const $ = id => document.getElementById(id);
+// courbes : ordonnées aux abscisses entières a, a+1, … ; interpolation monotone (Fritsch-Carlson) : les
+// extremums sont aux points donnés, et la courbe est monotone entre deux points ; g(x) = p*x + q
+const COURBES = [
+  { a: -4, y: [-3, 0, 2, 3, 2, 0, -2, 0, 3], g: [1, 3] },
+  { a: -2, y: [3, 0, -2, -3, -2, 0, 2, 3, 4], g: [0.5, 0] },
+  { a: -5, y: [-1, 1, 2, 1, -1, -2, -1, 1, 2], g: [0.5, 0] },
+];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let C, M, xa, xb, ymin, ymax;
+function choisir(i) {
+  C = COURBES[i]; const y = C.y, n = y.length, d = [];
+  for (let k = 0; k < n - 1; k++) d.push(y[k + 1] - y[k]);
+  M = new Array(n); M[0] = d[0]; M[n - 1] = d[n - 2];
+  for (let k = 1; k < n - 1; k++) M[k] = d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2;
+  for (let k = 0; k < n - 1; k++) {
+    if (d[k] === 0) { M[k] = M[k + 1] = 0; continue; }
+    const al = M[k] / d[k], be = M[k + 1] / d[k], s = al * al + be * be;
+    if (s > 9) { const t = 3 / Math.sqrt(s); M[k] = t * al * d[k]; M[k + 1] = t * be * d[k]; }
+  }
+  xa = C.a; xb = C.a + n - 1; ymin = Math.min(...y); ymax = Math.max(...y);
+}
+const f = x => {
+  const y = C.y, n = y.length; let k = Math.floor(x - C.a); k = Math.max(0, Math.min(n - 2, k));
+  const t = x - C.a - k, t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * y[k] + (t3 - 2 * t2 + t) * M[k] + (-2 * t3 + 3 * t2) * y[k + 1] + (t3 - t2) * M[k + 1];
+};
+const g = x => C.g[0] * x + C.g[1];
+// nombres : exacts au demi près (points du quadrillage), sinon lus à 0,1 près
+const dec = (v, n = 1) => (Math.abs(v) < 5e-13 ? 0 : v).toFixed(n).replace('.', ',').replace(/,0+$/, '').replace('-', '−');
+const lu = v => { const r = Math.round(v * 2) / 2; return Math.abs(v - r) < 1e-6 ? { t: dec(r), ap: false } : { t: dec(v), ap: true }; };
+const luT = v => { const l = lu(v); return (l.ap ? '≈ ' : '') + l.t; };
+const gTxt = () => { const [p, q] = C.g; const a = p === 1 ? 'x' : p === -1 ? '−x' : dec(p) + 'x'; return a + (q ? (q > 0 ? ' + ' : ' − ') + dec(Math.abs(q)) : ''); };
+// zéros de h sur [xa ; xb] (balayage fin et dichotomie)
+function zeros(h) {
+  const out = [], N = 40, push = x => { if (!out.some(u => Math.abs(u - x) < 1e-6)) out.push(x); };
+  for (let k = 0; k < C.y.length - 1; k++) for (let j = 0; j < N; j++) {
+    const x0 = xa + k + j / N, x1 = xa + k + (j + 1) / N, h0 = h(x0), h1 = h(x1);
+    if (Math.abs(h0) < 1e-9) push(x0);
+    if (Math.abs(h1) < 1e-9 && x1 >= xb - 1e-9) push(xb);
+    if (h0 * h1 < 0 && Math.abs(h0) >= 1e-9 && Math.abs(h1) >= 1e-9) {
+      let p = x0, q = x1, hp = h0;
+      for (let i = 0; i < 60; i++) { const m = (p + q) / 2, hm = h(m); if (hp * hm <= 0) q = m; else { p = m; hp = hm; } }
+      push((p + q) / 2);
+    }
+  }
+  return out.sort((u, v) => u - v);
+}
+// solutions de h(x) op 0 : réunion d'intervalles {L, R, cl, cr} (cl/cr : borne comprise)
+function solutions(h, op) {
+  const strict = op.length === 1, pos = op[0] === '>';
+  const ok = v => strict ? (pos ? v > 1e-9 : v < -1e-9) : (pos ? v > -1e-9 : v < 1e-9);
+  const P = [xa];
+  for (const z of zeros(h)) if (z > P[P.length - 1] + 1e-6) P.push(z);
+  if (xb > P[P.length - 1] + 1e-6) P.push(xb); else P[P.length - 1] = xb;
+  const items = [];
+  P.forEach((p, i) => { items.push({ pt: p, in: ok(h(p)) }); if (i < P.length - 1) items.push({ L: p, R: P[i + 1], in: ok(h((p + P[i + 1]) / 2)) }); });
+  const runs = []; let cur = null;
+  for (const it of items) {
+    if (!it.in) { if (cur) runs.push(cur); cur = null; continue; }
+    if ('pt' in it) { if (!cur) cur = { L: it.pt, cl: true }; cur.R = it.pt; cur.cr = true; }
+    else { if (!cur) cur = { L: it.L, cl: false }; cur.R = it.R; cur.cr = false; }
+  }
+  if (cur) runs.push(cur);
+  return runs;
+}
+function texteSol(runs) {
+  if (!runs.length) return { t: '∅', ap: false };
+  let ap = false;
+  const n = v => { const l = lu(v); ap = ap || l.ap; return l.t; };
+  const t = runs.map(r => Math.abs(r.R - r.L) < 1e-9 ? '{' + n(r.L) + '}' : (r.cl ? '[' : ']') + n(r.L) + ' ; ' + n(r.R) + (r.cr ? ']' : '[')).join(' ∪ ');
+  return { t, ap };
+}
+function liste(xs) { let ap = false; const t = xs.map(x => { const l = lu(x); ap = ap || l.ap; return (l.ap ? '≈ ' : '') + l.t; }); return { t, ap }; }
+// sens de variation : nœuds où le sens change
+function variations() {
+  const y = C.y, n = y.length, K = [0];
+  for (let i = 1; i < n - 1; i++) if ((y[i] - y[i - 1]) * (y[i + 1] - y[i]) < 0) K.push(i);
+  K.push(n - 1);
+  return K.map((k, j) => ({ x: xa + k, y: y[k], up: j < K.length - 1 ? y[K[j + 1]] > y[k] : null }));
+}
+
+// ---------- état
+const ONGLETS = ['image', 'antecedent', 'variations', 'equation', 'inequation'];
+let onglet = 'image', ci = 0, x0 = -1, k1 = 2, k2 = 0, k3 = 1, modeE = 'k', modeI = 'k', op = '>';
+let pr = 1, vp = null, playing = false, anim = null, holdUntil = 0, raf = 0;
+const fig = $('fig'), svg = $('s');
+
+function draw() {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W || !H) return;
+  const X0 = xa - 1, X1 = xb + 1, Y0 = ymin - 1.5, Y1 = ymax + 1.5, pad = 14;
+  const sx = (W - 2 * pad) / (X1 - X0), sy = (H - 2 * pad) / (Y1 - Y0);
+  const X = x => pad + (x - X0) * sx, Y = y => H - pad - (y - Y0) * sy;
+  let o = `<defs><clipPath id="cadre"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--ink)"/></marker></defs>`;
+  // quadrillage
+  for (let x = Math.ceil(X0); x <= X1; x++) o += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="var(--grid)"/>`;
+  for (let y = Math.ceil(Y0); y <= Y1; y++) o += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="var(--grid)"/>`;
+  // axes
+  o += `<line x1="4" y1="${Y(0)}" x2="${W - 4}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#fl)"/>`;
+  o += `<line x1="${X(0)}" y1="${H - 4}" x2="${X(0)}" y2="4" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#fl)"/>`;
+  const pas = sx < 26 ? 2 : 1, pasy = sy < 22 ? 2 : 1;
+  for (let x = Math.ceil(X0); x < X1; x++) if (x && x % pas === 0) o += `<line x1="${X(x)}" y1="${Y(0) - 4}" x2="${X(x)}" y2="${Y(0) + 4}" stroke="var(--ink)"/><text x="${X(x)}" y="${Y(0) + 17}" text-anchor="middle" fill="var(--mute)">${dec(x)}</text>`;
+  for (let y = Math.ceil(Y0); y < Y1; y++) if (y && y % pasy === 0) o += `<line x1="${X(0) - 4}" y1="${Y(y)}" x2="${X(0) + 4}" y2="${Y(y)}" stroke="var(--ink)"/><text x="${X(0) - 8}" y="${Y(y) + 4}" text-anchor="end" fill="var(--mute)">${dec(y)}</text>`;
+  o += `<text x="${X(0) - 8}" y="${Y(0) + 17}" text-anchor="end" fill="var(--ink)">O</text>`;
+  const chemin = (u, v, F = f) => { let d = ''; const N = Math.max(2, Math.round((v - u) * 40)); for (let i = 0; i <= N; i++) { const x = u + (v - u) * i / N; d += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(F(x)).toFixed(1); } return d; };
+  const pt = (x, y, c, r = 5.5, vide = false) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${vide ? 'var(--bg)' : c}" stroke="${vide ? c : 'var(--bg)'}" stroke-width="2"/>`;
+  const seg = (xA, yA, xB, yB, c, w = 1.8, da = '6 5') => `<line x1="${X(xA)}" y1="${Y(yA)}" x2="${X(xB)}" y2="${Y(yB)}" stroke="${c}" stroke-width="${w}" ${da ? `stroke-dasharray="${da}"` : ''}/>`;
+  const etape = (a, b) => Math.max(0, Math.min(1, (pr - a) / (b - a)));
+  let dessus = '';
+  // courbe (en variations : colorée selon le sens, jusqu'au point mobile)
+  if (onglet === 'variations') {
+    const V = variations(), fin = vp === null ? xb : vp;
+    o += `<path d="${chemin(xa, xb)}" fill="none" stroke="var(--f)" stroke-opacity=".25" stroke-width="3"/>`;
+    for (let j = 0; j < V.length - 1; j++) {
+      const u = V[j].x, v = Math.min(V[j + 1].x, fin); if (v <= u) continue;
+      const c = V[j].up ? 'var(--up)' : 'var(--down)';
+      o += `<path d="${chemin(u, v)}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+      if (v >= V[j + 1].x - 1e-9 || v - u > 0.6) {
+        const xm = (u + v) / 2, ym = f(xm); o += `<text x="${X(xm) + (V[j].up ? -10 : 10)}" y="${Y(ym) - 10}" text-anchor="${V[j].up ? 'end' : 'start'}" fill="${c}" font-weight="600">${V[j].up ? 'croissante' : 'décroissante'}</text>`;
+      }
+    }
+    for (const v of V) if (v.x <= fin + 1e-9) { o += seg(v.x, 0, v.x, v.y, 'var(--lec)', 1.3, '4 4') + pt(v.x, v.y, 'var(--lec)', 5); }
+    if (vp !== null) dessus += pt(vp, f(vp), 'var(--ink)', 7);
+  } else o += `<path d="${chemin(xa, xb)}" fill="none" stroke="var(--f)" stroke-width="3" stroke-linecap="round"/>`;
+  o += pt(xa, f(xa), 'var(--f)', 4.5) + pt(xb, f(xb), 'var(--f)', 4.5);
+  { const xl = xb - 0.4, yl = f(xl); o += `<text x="${X(xl) + 12}" y="${Y(yl) + (f(xb) > f(xb - 1) ? 22 : -12)}" fill="var(--f)" font-weight="700" font-size="16">𝒞f</text>`; }
+
+  if (onglet === 'image') {
+    const y = f(x0), a = etape(0, 0.5), b = etape(0.5, 1);
+    o += pt(x0, 0, 'var(--lec)', 5.5);
+    o += `<text x="${X(x0)}" y="${Y(0) + (y >= 0 ? 34 : -22)}" text-anchor="middle" fill="var(--lec)" font-weight="700">x = ${dec(x0)}</text>`;
+    if (a > 0) o += seg(x0, 0, x0, y * a, 'var(--lec)', 2);
+    if (b > 0) { o += seg(x0, y, x0 + (0 - x0) * b, y, 'var(--lec)', 2); dessus += pt(x0, y, 'var(--lec)', 6.5); }
+    if (b >= 1) { o += pt(0, y, 'var(--lec)', 5.5); o += `<text x="${X(0) + (x0 < 0 ? 10 : -10)}" y="${Y(y) - 9}" text-anchor="${x0 < 0 ? 'start' : 'end'}" fill="var(--lec)" font-weight="700">f(x) ${luT(y).startsWith('≈') ? '≈ ' + lu(y).t : '= ' + lu(y).t}</text>`; }
+  }
+  // droite horizontale y = k ou droite de g, intersections, abscisses
+  const lecture = (k, avecG) => {
+    const F = avecG ? g : () => k, a = etape(0, 0.5), b = etape(0.5, 1);
+    const xL = X0, xR = X0 + (X1 - X0) * a;
+    if (a > 0) o += `<line x1="${X(xL)}" y1="${Y(F(xL))}" x2="${X(xR)}" y2="${Y(F(xR))}" stroke="${avecG ? 'var(--g)' : 'var(--lec)'}" stroke-width="2.2" ${avecG ? '' : 'stroke-dasharray="8 5"'}/>`;
+    if (avecG && a >= 1) { const xt = X0 + 0.6, yt = g(xt); o += `<text x="${X(xt)}" y="${Y(yt) - 10}" fill="var(--g)" font-weight="700" font-size="15">𝒞g</text>`; }
+    if (!avecG) o += `<text x="${X(0) + 8}" y="${Y(k) - 8}" fill="var(--lec)" font-weight="700">y = ${dec(k)}</text>`;
+    const zs = zeros(x => f(x) - F(x));
+    for (const z of zs) if (X(z) <= X(xR) + 0.5) {
+      dessus += pt(z, f(z), 'var(--sol)', 6);
+      if (b > 0) o += seg(z, f(z), z, f(z) * (1 - b), 'var(--sol)', 1.8);
+      if (b >= 1) { o += pt(z, 0, 'var(--sol)', 5); o += `<text x="${X(z)}" y="${Y(0) + (f(z) >= 0 ? 34 : -24)}" text-anchor="middle" fill="var(--sol)" font-weight="700">${luT(z)}</text>`; }
+    }
+    return zs;
+  };
+  if (onglet === 'antecedent') lecture(k1, false);
+  if (onglet === 'equation') lecture(k2, modeE === 'g');
+  if (onglet === 'inequation') {
+    const avecG = modeI === 'g', F = avecG ? g : () => k3, a = etape(0, 0.35), c = etape(0.35, 1);
+    if (a > 0) { const xR = X0 + (X1 - X0) * a; o += `<line x1="${X(X0)}" y1="${Y(F(X0))}" x2="${X(xR)}" y2="${Y(F(xR))}" stroke="${avecG ? 'var(--g)' : 'var(--lec)'}" stroke-width="2.2" ${avecG ? '' : 'stroke-dasharray="8 5"'}/>`; }
+    if (avecG && a >= 1) { const xt = X0 + 0.6, yt = g(xt); o += `<text x="${X(xt)}" y="${Y(yt) - 10}" fill="var(--g)" font-weight="700" font-size="15">𝒞g</text>`; }
+    if (!avecG) o += `<text x="${X(0) + 8}" y="${Y(k3) - 8}" fill="var(--lec)" font-weight="700">y = ${dec(k3)}</text>`;
+    if (c > 0) {
+      const cut = xa + (xb - xa) * c, runs = solutions(x => f(x) - F(x), op);
+      for (const r of runs) {
+        const R = Math.min(r.R, cut); if (R < r.L - 1e-9) continue;
+        if (R > r.L + 1e-9) {
+          o += `<path d="${chemin(r.L, R)}" fill="none" stroke="var(--sol)" stroke-width="5.5" stroke-linecap="round"/>`;
+          o += `<line x1="${X(r.L)}" y1="${Y(0)}" x2="${X(R)}" y2="${Y(0)}" stroke="var(--sol)" stroke-width="6" stroke-linecap="butt"/>`;
+          o += seg(r.L, f(r.L), r.L, 0, 'var(--sol)', 1.3, '4 4');
+          if (R >= r.R - 1e-9) o += seg(r.R, f(r.R), r.R, 0, 'var(--sol)', 1.3, '4 4');
+        }
+        dessus += pt(r.L, 0, 'var(--sol)', 5.5, !r.cl);
+        if (R >= r.R - 1e-9) dessus += pt(r.R, 0, 'var(--sol)', 5.5, !r.cr);
+      }
+    }
+  }
+  svg.innerHTML = o + dessus;
+}
+
+function panneau() {
+  for (const p of ONGLETS) $('p-' + p).hidden = p !== onglet;
+  for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-selected', b.dataset.o === onglet ? 'true' : 'false');
+  const fini = pr >= 1, att = '<span class="ap">…</span>';
+  if (onglet === 'image') {
+    const y = f(x0), l = lu(y);
+    $('ri').innerHTML = fini ? `f(${dec(x0)}) ${l.ap ? '≈' : '='} ${l.t}` : att;
+    $('pi').innerHTML = fini ? `Le point de 𝒞<sub>f</sub> d'abscisse <span class="lec">${dec(x0)}</span> a pour ordonnée <span class="lec">${luT(y)}</span> : l'image de ${dec(x0)} par f est ${l.ap ? 'environ ' : ''}${l.t}.` + (l.ap ? ' Ce point n\'est pas sur le quadrillage : la lecture est approchée.' : '') : '';
+  }
+  if (onglet === 'antecedent') {
+    const L = liste(zeros(x => f(x) - k1)), n = L.t.length;
+    $('ra').innerHTML = !fini ? att : n ? `${n === 1 ? 'Antécédent' : 'Antécédents'} de ${dec(k1)} : ${L.t.join(' ; ')}` : `${dec(k1)} n'a pas d'antécédent`;
+    $('pa').innerHTML = !fini ? '' : n ? `La droite d'équation y = ${dec(k1)} coupe 𝒞<sub>f</sub> en ${n === 1 ? 'un point' : n + ' points'} ; ${n === 1 ? 'son abscisse est' : 'leurs abscisses sont'} ${n === 1 ? 'l\'antécédent' : 'les antécédents'} de ${dec(k1)}${L.ap ? ' (lecture approchée)' : ''}.`
+      : `La droite d'équation y = ${dec(k1)} ne coupe pas 𝒞<sub>f</sub> : aucun x de [${dec(xa)} ; ${dec(xb)}] n'a pour image ${dec(k1)}.`;
+  }
+  if (onglet === 'variations') {
+    const V = variations(), fin = vp === null ? xb : vp;
+    let h1 = '<tr><th>x</th>', h2 = '<tr class="f"><th>f(x)</th>';
+    V.forEach((v, j) => {
+      const vu = v.x <= fin + 1e-9, haut = j === 0 ? !V[0].up : j === V.length - 1 ? V[j - 1].up : V[j - 1].up;
+      const ici = vp !== null && Math.abs(v.x - fin) < 0.15;
+      h1 += `<td class="cel${vu ? '' : ' cache'}${ici ? ' on' : ''}">${dec(v.x)}</td>`;
+      h2 += `<td class="cel ${haut ? 'h' : 'b'}${vu ? '' : ' cache'}${ici ? ' on' : ''}">${dec(v.y)}</td>`;
+      if (j < V.length - 1) {
+        const vf = fin > v.x + 1e-9, c = v.up ? 'var(--up)' : 'var(--down)';
+        h1 += `<td class="cel"></td>`;
+        h2 += `<td class="cel fl${vf ? '' : ' cache'}"><svg viewBox="0 0 64 66" aria-label="${v.up ? 'croissante' : 'décroissante'}"><line x1="8" y1="${v.up ? 58 : 8}" x2="54" y2="${v.up ? 10 : 56}" stroke="${c}" stroke-width="2.5"/><path d="${v.up ? 'M56 8 44 10 54 20z' : 'M56 58 44 56 54 46z'}" fill="${c}"/></svg></td>`;
+      }
+    });
+    $('tv').innerHTML = h1 + '</tr>' + h2 + '</tr>';
+    if (vp === null || vp >= xb - 1e-9) {
+      const sens = V.slice(0, -1).map((v, j) => `${v.up ? 'croissante' : 'décroissante'} sur [${dec(v.x)} ; ${dec(V[j + 1].x)}]`);
+      const mx = Math.max(...C.y), mn = Math.min(...C.y), en = val => C.y.map((y, i) => (y === val ? dec(xa + i) : null)).filter(u => u !== null).join(' et en x = ');
+      $('pv').innerHTML = `f est ${sens.join(', ')}.<br>Sur [${dec(xa)} ; ${dec(xb)}], le <b>maximum</b> de f est ${dec(mx)}, atteint en x = ${en(mx)} ; le <b>minimum</b> est ${dec(mn)}, atteint en x = ${en(mn)}.`;
+    } else $('pv').innerHTML = `Le point parcourt 𝒞<sub>f</sub> de gauche à droite : la courbe ${f(vp + 0.01) > f(vp) ? '<span style="color:var(--up);font-weight:600">monte</span>, f est croissante' : '<span style="color:var(--down);font-weight:600">descend</span>, f est décroissante'}.`;
+  }
+  if (onglet === 'equation') {
+    const avecG = modeE === 'g', L = liste(zeros(x => f(x) - (avecG ? g(x) : k2))), n = L.t.length;
+    $('dk2').hidden = avecG;
+    for (const b of $('me').querySelectorAll('button')) b.classList.toggle('on', b.dataset.m === modeE);
+    const eq = avecG ? 'f(x) = g(x)' : `f(x) = ${dec(k2)}`;
+    $('qe').innerHTML = avecG ? `Résoudre graphiquement f(x) = g(x), avec <span class="gg">g(x) = ${gTxt()}</span>, sur [${dec(xa)} ; ${dec(xb)}].` : `Résoudre graphiquement l'équation f(x) = ${dec(k2)} sur [${dec(xa)} ; ${dec(xb)}].`;
+    $('re').innerHTML = !fini ? att : `S = ${n ? '{' + L.t.join(' ; ') + '}' : '∅'}`;
+    $('pe').innerHTML = !fini ? '' : n ? `${avecG ? '𝒞<sub>f</sub> et la droite 𝒞<sub>g</sub>' : '𝒞<sub>f</sub> et la droite d\'équation y = ' + dec(k2)} ont ${n === 1 ? 'un point commun' : n + ' points communs'} : l'équation ${eq} a ${n === 1 ? 'une solution' : n + ' solutions'}, ${n === 1 ? 'son abscisse' : 'leurs abscisses'}${L.ap ? ' (lecture approchée)' : ''}.`
+      : `${avecG ? '𝒞<sub>f</sub> et 𝒞<sub>g</sub>' : '𝒞<sub>f</sub> et la droite d\'équation y = ' + dec(k2)} n'ont aucun point commun : l'équation ${eq} n'a pas de solution.`;
+    $('mte').innerHTML = avecG ? '<b>Méthode</b><ol><li>Tracer la courbe de g (ici une droite).</li><li>Repérer les points d\'intersection de 𝒞<sub>f</sub> et 𝒞<sub>g</sub>.</li><li>Les <span class="sol">abscisses</span> de ces points sont les solutions.</li></ol>'
+      : '<b>Méthode</b><ol><li>Tracer la droite horizontale d\'équation y = k.</li><li>Repérer ses points d\'intersection avec 𝒞<sub>f</sub>.</li><li>Les <span class="sol">abscisses</span> de ces points sont les solutions : ce sont les antécédents de k.</li></ol>';
+  }
+  if (onglet === 'inequation') {
+    const avecG = modeI === 'g', S = texteSol(solutions(x => f(x) - (avecG ? g(x) : k3), op));
+    $('dk3').hidden = avecG;
+    for (const b of $('mi').querySelectorAll('button')) b.classList.toggle('on', b.dataset.m === modeI);
+    for (const b of $('op').querySelectorAll('button')) b.classList.toggle('on', b.dataset.op === op);
+    const so = { '<': '<', '<=': '≤', '>': '>', '>=': '≥' }[op], dr = avecG ? 'g(x)' : dec(k3);
+    $('qq').innerHTML = `Résoudre graphiquement l'inéquation f(x) ${so} ${dr}${avecG ? `, avec <span class="gg">g(x) = ${gTxt()}</span>` : ''}, sur [${dec(xa)} ; ${dec(xb)}].`;
+    $('rq').innerHTML = !fini ? att : `S ${S.ap ? '≈' : '='} ${S.t}`;
+    const pos = op[0] === '>' ? 'au-dessus' : 'au-dessous', strict = op.length === 1, ref = avecG ? 'de 𝒞<sub>g</sub>' : `de la droite d'équation y = ${dec(k3)}`;
+    $('pq').innerHTML = !fini ? '' : `On garde les abscisses des points de 𝒞<sub>f</sub> situés ${strict ? 'strictement ' : ''}${pos} ${ref}${strict ? '' : ', points d\'intersection compris'}. Sur l'axe : ● borne comprise, ○ borne exclue${S.ap ? ' ; bornes lues de façon approchée' : ''}.`;
+    $('mtq').innerHTML = `<b>Méthode</b><ol><li>Tracer ${avecG ? 'la courbe de g' : 'la droite horizontale d\'équation y = k'}.</li><li>Repérer la partie de 𝒞<sub>f</sub> située ${pos} ${avecG ? 'de 𝒞<sub>g</sub>' : 'de la droite'} (en <span class="sol">rouge</span>).</li><li>Lire sur l'axe des abscisses les intervalles correspondants : crochet ${strict ? 'ouvert aux points d\'intersection (inégalité stricte)' : 'fermé aux points d\'intersection (inégalité large)'}, et fermé aux bornes de l'ensemble de définition quand elles conviennent.</li></ol>`;
+  }
+}
+function update() { draw(); panneau(); }
+
+// ---------- curseurs
+function bornes() {
+  $('rx').min = xa; $('rx').max = xb; $('rx').value = x0;
+  for (const id of ['rk1', 'rk2', 'rk3']) { $(id).min = ymin - 1; $(id).max = ymax + 1; }
+  $('rk1').value = k1; $('rk2').value = k2; $('rk3').value = k3;
+}
+// ---------- animation : traits de construction (pr de 0 à 1), puis valeur suivante quand on anime
+function construire(dur = 1300) {
+  if (reduce) { pr = 1; update(); return; }
+  anim = { t0: performance.now(), dur }; pr = 0; update(); kick();
+}
+function suivant() {
+  if (onglet === 'image') { x0 = x0 + 1 > xb ? xa : Math.floor(x0) + 1; $('rx').value = x0; construire(); }
+  else if (onglet === 'antecedent' || (onglet === 'equation' && modeE === 'k')) {
+    const v = onglet === 'antecedent' ? k1 : k2, n = Math.floor(v) + 1 > ymax + 1 ? ymin - 1 : Math.floor(v) + 1;
+    if (onglet === 'antecedent') { k1 = n; $('rk1').value = n; } else { k2 = n; $('rk2').value = n; }
+    construire();
+  } else if (onglet === 'equation') { setPlay(false); }
+  else if (onglet === 'inequation') { const L = ['>', '>=', '<', '<=']; op = L[(L.indexOf(op) + 1) % 4]; construire(); }
+  else if (onglet === 'variations') { vp = xa; anim = { t0: performance.now(), dur: (xb - xa) * 650, vari: true }; }
+}
+function tick(t) {
+  raf = 0;
+  if (anim) {
+    const k = Math.min(1, (t - anim.t0) / anim.dur);
+    if (anim.vari) { vp = xa + (xb - xa) * k; if (k >= 1) { vp = null; anim = null; holdUntil = t + 2600; } }
+    else { pr = k; if (k >= 1) { anim = null; holdUntil = t + 1500; } }
+    update();
+  } else if (playing && t >= holdUntil) suivant();
+  if (anim || playing) raf = requestAnimationFrame(tick);
+}
+function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+function setPlay(p) {
+  playing = p && !reduce;
+  $('play').innerHTML = playing ? '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zm6 0h4v12H9z"/></svg>Pause' : '<svg viewBox="0 0 16 16"><path d="m4 2 10 6-10 6z"/></svg>Animer';
+  $('play').classList.toggle('on', playing);
+  if (playing) { holdUntil = 0; if (!anim) suivant(); kick(); }
+  else if (anim && anim.vari) { anim = null; vp = null; update(); }
+}
+function ouvrir(o) {
+  onglet = o; anim = null; vp = null;
+  if (o === 'variations') { pr = 1; update(); if (playing) { holdUntil = 0; kick(); } }
+  else construire();
+}
+
+$('play').addEventListener('click', () => setPlay(!playing));
+for (const b of $('tabs').querySelectorAll('button')) b.addEventListener('click', () => ouvrir(b.dataset.o));
+$('tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const i = (ONGLETS.indexOf(onglet) + (e.key === 'ArrowRight' ? 1 : 4)) % 5; ouvrir(ONGLETS[i]);
+  $('tabs').querySelector(`[data-o="${ONGLETS[i]}"]`).focus();
+});
+for (const b of $('cb').querySelectorAll('button')) b.addEventListener('click', () => {
+  ci = +b.dataset.c; for (const x of $('cb').querySelectorAll('button')) x.classList.toggle('on', x === b);
+  choisir(ci); x0 = Math.min(xb, Math.max(xa, x0)); bornes(); vp = null; anim = null; construire();
+});
+const curseur = (id, set) => $(id).addEventListener('input', e => { setPlay(false); anim = null; set(+e.target.value); pr = 1; update(); });
+curseur('rx', v => { x0 = v; }); curseur('rk1', v => { k1 = v; }); curseur('rk2', v => { k2 = v; }); curseur('rk3', v => { k3 = v; });
+for (const b of $('me').querySelectorAll('button')) b.addEventListener('click', () => { setPlay(false); modeE = b.dataset.m; construire(); });
+for (const b of $('mi').querySelectorAll('button')) b.addEventListener('click', () => { setPlay(false); modeI = b.dataset.m; construire(); });
+for (const b of $('op').querySelectorAll('button')) b.addEventListener('click', () => { setPlay(false); op = b.dataset.op; construire(); });
+new ResizeObserver(draw).observe(fig);
+
+// réglages d'ouverture (animations.json) : ?o=image|antecedent|variations|equation|inequation, &c=1|2|3,
+// &x= (image), &k= (antécédents, équation, inéquation), &m=g (comparer à g), &op=lt|le|gt|ge
+const P = new URLSearchParams(location.search);
+const pc = parseInt(P.get('c'), 10); ci = pc >= 1 && pc <= 3 ? pc - 1 : 0;
+for (const x of $('cb').querySelectorAll('button')) x.classList.toggle('on', +x.dataset.c === ci);
+choisir(ci);
+const po = P.get('o'); if (ONGLETS.includes(po)) onglet = po;
+const px = parseFloat(P.get('x')); if (Number.isFinite(px)) x0 = Math.min(xb, Math.max(xa, px));
+const pk = parseFloat(P.get('k')); if (Number.isFinite(pk)) k1 = k2 = k3 = pk;
+if (P.get('m') === 'g') modeE = modeI = 'g';
+const pop = { lt: '<', le: '<=', gt: '>', ge: '>=' }[P.get('op')]; if (pop) op = pop;
+bornes();
+setPlay(false);
+ouvrir(onglet);
+}
+</script>
+</body>
+</html>
