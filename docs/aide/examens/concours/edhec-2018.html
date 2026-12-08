@@ -28,6 +28,7 @@ a.ouvrir-calc:hover { background: #1f6356; }
 .legende-couleurs { font: .9rem system-ui, sans-serif; color: #444; display: flex; flex-wrap: wrap; gap: 6pt 14pt; margin: 4pt 0 10pt; }
 .legende-couleurs span.c { padding: 0 5pt; border-radius: 4px; }
 .feuille img { max-width: 100%; height: auto; }
+.feuille img.tableau-var { display: block; margin: 8pt auto; }
 .feuille table { border-collapse: collapse; margin: 6pt 0; }
 .feuille td, .feuille th { border: 1px solid #c9d1dc; padding: 2pt 6pt; text-align: center; }
 .outils { font: .9rem system-ui, sans-serif; margin: 6pt 0 0; }
@@ -53,7 +54,7 @@ math[display="block"] { overflow-x: auto; max-width: 100%; }
 <body>
 <main class="feuille">
 <nav class="haut"><a href="../../index.html">← Toutes les fiches</a><span class="sep">·</span><a href="../../calculatrice.html">Calculatrice</a><span class="sep">·</span><a href="https://mathword.fr/">Accueil de mathword.fr</a></nav>
-<p class="ex-tete">Examens · Baccalauréat</p>
+<p class="ex-tete">Examens · Concours</p>
 <h1>EDHEC 2018 ECE Correction</h1>
 <p class="notions">Sujet et corrigé rédigé avec les macros Maxima. Chaque corrigé est replié : cliquez sur « Corrigé » pour l'ouvrir.</p>
 <p class="legende-couleurs"><span><span class="c calc">commande</span> se calcule avec la calculatrice (bouton ▶ Calculatrice)</span><span><span class="c wordmat">calcul</span> fait dans Word avec WordMat</span></p>
@@ -791,36 +792,7 @@ de<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><
 selon le signe de
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math>.</p>
 </div>
-<details class="corrige"><summary>Corrigé</summary><p><span class="calc"><mark>tableaudesignes(f(x))</mark><a class="ouvrir-calc" href="../../calculatrice.html#feuille=%5B%22tableaudesignes%28f%28x%29%29%22%5D" title="Ouvrir dans la calculatrice : tableaudesignes(f(x))">▶ Calculatrice</a></span></p><table style="width:85%;">
-<colgroup>
-<col style="width: 35%"/>
-<col style="width: 5%"/>
-<col style="width: 8%"/>
-<col style="width: 21%"/>
-<col style="width: 8%"/>
-<col style="width: 5%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>∞</mi></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>90593113408</mn><mi>e</mi><mo>−</mo><mn>12</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn><mi>x</mi><mo>+</mo><mi>x</mi><mo>×</mo><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><mi>a</mi><mi>t</mi><mi>a</mi><mi>n</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-</tbody>
-</table><p>Il faut évidemment interpréter
+<details class="corrige"><summary>Corrigé</summary><p><span class="calc"><mark>tableaudesignes(f(x))</mark><a class="ouvrir-calc" href="../../calculatrice.html#feuille=%5B%22tableaudesignes%28f%28x%29%29%22%5D" title="Ouvrir dans la calculatrice : tableaudesignes(f(x))">▶ Calculatrice</a></span></p><p><img alt="Tableau de signes" class="tableau-var" height="74" loading="lazy" src="edhec-2018-images/tableau1.png" width="594"/></p><p>Il faut évidemment interpréter
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>90593113408</mn><mi>e</mi><mo>−</mo><mn>12</mn></mrow></semantics></math>
 comme égal à 0. Le problème est que la calculatrice sait trouver une
 primitive et la calcule.</p><p>Ce que l’énoncé attendait</p><p>La fonction
@@ -869,36 +841,7 @@ sur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow></semantics></math>
 ).</p>
 </div>
-<details class="corrige"><summary>Corrigé</summary><p><span class="calc"><mark>tableaudesignes(f'(x))</mark><a class="ouvrir-calc" href="../../calculatrice.html#feuille=%5B%22tableaudesignes%28f%27%28x%29%29%22%5D" title="Ouvrir dans la calculatrice : tableaudesignes(f'(x))">▶ Calculatrice</a></span></p><table style="width:42%;">
-<colgroup>
-<col style="width: 12%"/>
-<col style="width: 5%"/>
-<col style="width: 8%"/>
-<col style="width: 2%"/>
-<col style="width: 8%"/>
-<col style="width: 5%"/>
-</colgroup>
-<thead>
-<tr>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow></semantics></math></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>∞</mi></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></th>
-<th></th>
-<th><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>∞</mi></mrow></semantics></math></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow></semantics></math></td>
-<td></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow></semantics></math></td>
-<td><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo></mrow></semantics></math></td>
-<td></td>
-</tr>
-</tbody>
-</table><p>La dérivée de
+<details class="corrige"><summary>Corrigé</summary><p><span class="calc"><mark>tableaudesignes(f'(x))</mark><a class="ouvrir-calc" href="../../calculatrice.html#feuille=%5B%22tableaudesignes%28f%27%28x%29%29%22%5D" title="Ouvrir dans la calculatrice : tableaudesignes(f'(x))">▶ Calculatrice</a></span></p><p><img alt="Tableau de signes" class="tableau-var" height="74" loading="lazy" src="edhec-2018-images/tableau2.png" width="302"/></p><p>La dérivée de
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi></mrow></semantics></math>
 est positive sur
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="double-struck">ℝ</mi><mi mathvariant="double-struck">.</mi></mrow></mrow></semantics></math>
