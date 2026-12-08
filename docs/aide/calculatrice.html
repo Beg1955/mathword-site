@@ -76,7 +76,14 @@ body { padding-bottom: 18rem; }
 .ecriture .outils-encre { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: .35rem; }
 .ecriture .outils-encre button { font: 600 .85rem system-ui, sans-serif; padding: .25rem .7rem; border-radius: 6px; border: 1px solid var(--bord); background: #fff; color: #333; cursor: pointer; }
 .ecriture .outils-encre button.inserer { background: #2a7f6f; border-color: #2a7f6f; color: #fff; }
+.ecriture .outils-encre button.calculer { background: #305496; border-color: #305496; color: #fff; }
 .ecriture .reconnu { font: .9rem system-ui, sans-serif; color: #333; margin: .3rem 0 0; min-height: 1.2em; word-break: break-all; }
+/* aperçu du résultat pendant l'écriture ; vrai (vert) ou faux (rouge) pour une relation sans inconnue */
+.ecriture .apercu-encre { font: .95rem system-ui, sans-serif; color: #333; margin: .2rem 0 0; padding: .15rem 0; overflow-x: auto; overflow-y: hidden; }
+.ecriture .apercu-encre:empty { display: none; }
+.ecriture .apercu-encre math { display: inline-block; vertical-align: middle; }
+.ecriture .apercu-encre .vrai { color: #1d7a3a; font-weight: 700; }
+.ecriture .apercu-encre .faux { color: #b3261e; font-weight: 700; }
 .ecriture .legende { font: .72rem system-ui, sans-serif; color: #666; margin: .25rem 0 0; }
 .touches-math button:hover, .touches-math button:focus-visible { border-color: #305496; }
 .touches-math .large { grid-column: span 2; }
@@ -251,7 +258,7 @@ mover.conjugue > mo { visibility: hidden; }
 <li><b>Raccourcis</b>, comme dans Word ou en LaTeX : tapez <code>\theta</code> puis une espace pour obtenir θ, <code>\Theta</code> pour Θ, <code>\pi</code>, <code>\infty</code>, <code>\sum</code>, <code>\int</code>, <code>\sqrt</code>, <code>\frac</code>, <code>\lim</code>, <code>\leq</code>… Pendant la frappe, une liste propose les noms : <b>Tab</b> (ou ↓ puis Entrée) choisit.</li>
 <li><b>∑</b> (la somme, onglet Analyse) et <b>Σ</b> (la lettre, onglet Grec) sont deux caractères différents : Σ peut servir de nom, comme les autres lettres grecques (<code>R_θ : …</code>, <code>α : 3</code>).</li>
 <li>Une formule LaTeX tapée en entier (<code>\frac{1}{2}+\frac{1}{3}</code>) est laissée telle quelle et traduite au calcul.</li>
-<li><b>✍ Écrire</b> ouvre un cadre où l'on écrit la formule au stylet, au doigt ou à la souris : elle est reconnue au fur et à mesure (« Reconnu : … »), puis <b>Insérer dans la barre</b> l'écrit dans la saisie, à compléter ou à calculer. <b>Annuler</b> retire le dernier trait, <b>Effacer</b> vide le cadre. La reconnaissance est faite par le service MyScript : il faut une connexion à Internet, et les tracés lui sont envoyés.</li>
+<li><b>✍ Écrire</b> ouvre un cadre où l'on écrit la formule au stylet, au doigt ou à la souris : elle est reconnue au fur et à mesure (« Reconnu : … ») et son résultat s'affiche dessous pendant l'écriture. Une égalité ou une inégalité sans inconnue (√8 = 2√2, π &gt; 3,14, cos(π/12) = (√6+√2)/4) est dite <b>vraie</b> ou <b>fausse</b>, en calcul exact. <b>Calculer</b> ajoute le calcul à la feuille et vide le cadre pour le calcul suivant ; <b>Insérer dans la barre</b> l'écrit plutôt dans la saisie, à compléter avant de la calculer. <b>Annuler</b> retire le dernier trait, <b>Effacer</b> vide le cadre. La reconnaissance est faite par le service MyScript : il faut une connexion à Internet, et les tracés lui sont envoyés.</li>
 </ul>
 </details>
 <details class="sous-rubrique"><summary>Les lignes de calcul</summary>
@@ -270,7 +277,7 @@ mover.conjugue > mo { visibility: hidden; }
 <table class="boutons-aide"><tbody>
 <tr><th><code>[ ] ( ) , ^ * / = :</code><br><code>x y z t</code></th><td>Caractères utiles, écrits à l'endroit du curseur (pratique sur téléphone et tablette).</td></tr>
 <tr><th>⌨ Clavier</th><td>Ouvre ou ferme le clavier mathématique (aussi <b>Alt+K</b>) : lettres grecques, ∑, ∏, ∫, lim, ∞, ∂, ∇, fraction, puissance, racines, valeur absolue, matrices, nombres complexes (barre de conjugué, module, argument…), ≤ ≥. Voir « Clavier mathématique et raccourcis ».</td></tr>
-<tr><th>✍ Écrire</th><td>Écrire une formule au stylet, au doigt ou à la souris : elle est reconnue (service MyScript, connexion à Internet nécessaire) et placée dans la barre par <b>Insérer dans la barre</b>.</td></tr>
+<tr><th>✍ Écrire</th><td>Écrire une formule au stylet, au doigt ou à la souris : elle est reconnue (service MyScript, connexion à Internet nécessaire), son résultat s'affiche pendant l'écriture (vrai ou faux pour une égalité ou une inégalité sans inconnue), puis <b>Calculer</b> l'ajoute à la feuille ou <b>Insérer dans la barre</b> la place dans la saisie.</td></tr>
 <tr><th>Calculer</th><td>Calcule la saisie (ou la touche Entrée).</td></tr>
 <tr><th>Tracer</th><td>Trace la saisie dans GeoGebra.</td></tr>
 <tr><th>+ Ligne</th><td>Garde le calcul affiché et en commence un autre.</td></tr>
@@ -3616,18 +3623,20 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
       <button type="button" data-encre="effacer">Effacer</button>
       <button type="button" data-encre="annuler">Annuler</button>
       <button type="button" data-encre="retablir">Rétablir</button>
-      <button type="button" data-encre="inserer" class="inserer" title="Écrire la formule reconnue dans la barre">Insérer dans la barre</button>
+      <button type="button" data-encre="calculer" class="calculer" title="Calculer la formule reconnue : le résultat s'ajoute à la feuille et le cadre est vidé pour le calcul suivant">Calculer</button>
+      <button type="button" data-encre="inserer" class="inserer" title="Écrire la formule reconnue dans la barre, pour la compléter avant de la calculer">Insérer dans la barre</button>
       <button type="button" data-encre="fermer">Fermer</button>
     </div>
     <p id="reconnu" class="reconnu" aria-live="polite"></p>
-    <p class="legende">Écrivez au stylet, au doigt ou à la souris. La reconnaissance est faite par MyScript : il faut une connexion à Internet, et les tracés sont envoyés à MyScript.</p>
+    <p id="apercu-encre" class="apercu-encre" aria-live="polite"></p>
+    <p class="legende">Écrivez au stylet, au doigt ou à la souris : le résultat s'affiche pendant l'écriture, et une égalité ou une inégalité sans inconnue (√8 = 2√2, π &gt; 3,14) est dite vraie ou fausse. La reconnaissance est faite par MyScript (il faut une connexion à Internet, et les tracés sont envoyés à MyScript) ; le calcul est fait par la calculatrice.</p>
   </div>
   <div class="touches" aria-label="Caractères utiles">
     <button type="button">[</button><button type="button">]</button><button type="button">(</button><button type="button">)</button>
     <button type="button">,</button><button type="button">^</button><button type="button">*</button><button type="button">/</button>
     <button type="button">=</button><button type="button">:</button><button type="button">x</button><button type="button">y</button><button type="button">z</button><button type="button">t</button>
     <button type="button" class="action" data-action="clavier" aria-pressed="false" aria-controls="clavier-math" title="Clavier mathématique : lettres grecques, ∑, ∫, ∞, fractions, racines, matrices (Alt+K)">⌨ Clavier</button>
-    <button type="button" class="action" data-action="ecrire" aria-pressed="false" aria-controls="ecriture" title="Écrire une formule au stylet, au doigt ou à la souris : elle est reconnue (MyScript, en ligne) et placée dans la barre">✍ Écrire</button>
+    <button type="button" class="action" data-action="ecrire" aria-pressed="false" aria-controls="ecriture" title="Écrire une formule au stylet, au doigt ou à la souris : elle est reconnue (MyScript, en ligne) et calculée, ou placée dans la barre">✍ Écrire</button>
     <button type="button" class="action" data-action="ardoise" title="Ouvrir l'ardoise dans un nouvel onglet : écrire et dessiner au stylet ou à la souris, sur un quadrillage ou un repère (la fonction en x de la saisie y est tracée)">✎ Ardoise</button>
     <button type="button" class="action" data-action="tableur" title="Ouvrir le tableur dans un nouvel onglet : formules à la française, recopie vers le bas, fonctions de la calculatrice et calcul formel (dérivées, diviseurs…), envoi des colonnes dans la calculatrice">▦ Tableur</button>
     <button type="button" class="action" data-action="bibliotheque" title="Mes programmes : ranger les programmes et les rappeler quand il le faut (aussi sur un autre appareil, par un fichier)">📚 Mes programmes</button>
@@ -5280,15 +5289,62 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   const IINK = 'https://cdn.jsdelivr.net/npm/iink-ts@4.1.0/dist/iink.esm.js';
   const ecritureEl = document.getElementById('ecriture'), zoneEncre = document.getElementById('zone-encre'), reconnuEl = document.getElementById('reconnu');
   const btnEcrire = document.querySelector('.touches button[data-action="ecrire"]');
-  let encre = null, encreTexte = '', encreCharge = false;
+  const apercuEl = document.getElementById('apercu-encre');
+  let encre = null, encreTexte = '', encreCharge = false, dernierCalcul = '', minuteurApercu = 0;
   const encreVide = () => !(encre && encre.model && encre.model.strokes && encre.model.strokes.length);
-  function encreRaz() { encreTexte = ''; reconnuEl.textContent = 'Écrivez une formule dans le cadre.'; }
+  function encreRaz() {
+    encreTexte = ''; clearTimeout(minuteurApercu); apercuEl.textContent = '';
+    reconnuEl.textContent = dernierCalcul || 'Écrivez une formule dans le cadre.';
+  }
   // LaTeX reconnu -> écriture de la calculatrice (le LaTeX lui-même si la traduction échoue : il est traduit au calcul)
   function encreReconnue(latex) {
     if (!latex) { encreRaz(); return; }
     try { const r = MW.depuisLatex(latex); encreTexte = typeof r === 'string' && r ? r : latex; }
     catch (e) { encreTexte = latex; }
+    dernierCalcul = '';
     reconnuEl.textContent = 'Reconnu : ' + encreTexte;
+    apercuEncre();
+  }
+  // égalité ou inégalité sans inconnue (√8=2√2, π>3,14) : vraie ou fausse. Le signe de la différence est
+  // cherché en calcul exact ; s'il reste indécis (cos(π/12)=(√6+√2)/4), en valeur approchée à 40 chiffres.
+  // Renvoie null si la saisie n'est pas une telle relation.
+  const RELATIONS = { '=': s => s === 0, '#': s => s !== 0, '<': s => s < 0, '>': s => s > 0, '<=': s => s <= 0, '>=': s => s >= 0 };
+  function verdictRelation(texte) {
+    let t;
+    try { t = MW.lire(texte); } catch (e) { return null; }
+    if (!t || t.k !== 'op' || !RELATIONS[t.o] || !t.a || t.a.length !== 2) return null;
+    try {
+      const d = '(' + MW.versGiac(t.a[0]) + ')-(' + MW.versGiac(t.a[1]) + ')';
+      if (MW.giac('lname(' + d + ')').replace(/ /g, '') !== '[]') return null;
+      let s = MW.giac('sign(simplify(exact(' + d + ')))').trim(), approche = false;
+      if (!/^-?[01]$/.test(s)) {
+        const v = parseFloat(MW.giac('evalf(' + d + ',40)'));
+        if (!isFinite(v)) return null;
+        approche = true; s = Math.abs(v) < 1e-30 ? '0' : v < 0 ? '-1' : '1';
+      }
+      return { vrai: RELATIONS[t.o](+s), approche: approche && +s === 0 };
+    } catch (e) { return null; }
+  }
+  function texteVerdict(v) { return v.vrai ? 'vrai' + (v.approche ? ' (vérifié en valeur approchée, à 40 chiffres)' : '') : 'faux'; }
+  // aperçu du résultat pendant l'écriture (une demi-seconde après le dernier trait reconnu) ; les définitions
+  // (f(x):=…) et les hypothèses (poser…) ne sont pas calculées d'avance
+  function apercuEncre() {
+    clearTimeout(minuteurApercu); apercuEl.textContent = '';
+    const s0 = encreTexte;
+    if (!s0 || !pret) return;
+    minuteurApercu = setTimeout(() => {
+      if (s0 !== encreTexte) return;
+      try {
+        const s = sansAccents(s0);
+        if (definition(s) || estPoser(s)) return;
+        const sub = remplacer(s, nomsAvant(-1)), v = verdictRelation(sub);
+        if (v) { apercuEl.innerHTML = '<span class="' + (v.vrai ? 'vrai">✔ ' : 'faux">✘ ') + (v.vrai ? 'Vrai' : 'Faux') + '</span>' + (v.approche ? ' (vérifié en valeur approchée, à 40 chiffres)' : ''); return; }
+        const r = MW.calculer(sub);
+        if (s0 !== encreTexte) return;
+        if (r.tableau) apercuEl.textContent = 'Résultat : un tableau de variations (Calculer pour l’afficher).';
+        else if (r.mathml) apercuEl.innerHTML = 'Résultat : ' + r.mathml;
+      } catch (e) { apercuEl.textContent = ''; }
+    }, 500);
   }
   async function chargerEncre() {
     encreCharge = true;
@@ -5320,9 +5376,22 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
     const a = b.dataset.encre;
     if (a === 'fermer') { basculerEcriture(false); champ.focus(); return; }
     if (!encre) return;
-    if (a === 'effacer') { await encre.clear(); encreRaz(); }
+    if (a === 'effacer') { dernierCalcul = ''; await encre.clear(); encreRaz(); }
     else if (a === 'annuler') { await encre.undo(); if (encreVide()) encreRaz(); }
     else if (a === 'retablir') await encre.redo();
+    else if (a === 'calculer') {
+      // la formule reconnue est calculée comme une saisie de la barre (nouvelle ligne de la feuille) ; le cadre
+      // reste ouvert, vidé, pour le calcul suivant
+      if (!encreTexte) { reconnuEl.textContent = 'Rien à calculer : écrivez d’abord une formule.'; return; }
+      const t = encreTexte;
+      let v = null;
+      try { if (pret) v = verdictRelation(remplacer(sansAccents(t), nomsAvant(-1))); } catch (e) { v = null; }
+      nouvelleLigneSiBesoin();
+      champ.value = t;
+      calculer();
+      dernierCalcul = 'Calculé dans la feuille : ' + t + (v ? ' : ' + texteVerdict(v) : '') + '. Écrivez le calcul suivant.';
+      await encre.clear(); encreRaz();
+    }
     else if (a === 'inserer') {
       if (!encreTexte) { reconnuEl.textContent = 'Rien à insérer : écrivez d’abord une formule.'; return; }
       const t = encreTexte;
@@ -5456,7 +5525,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=79918cc292').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=1d94dea1fd').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
