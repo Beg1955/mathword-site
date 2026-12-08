@@ -217,7 +217,7 @@
 
   // Fonctions Maxima -> Giac. Les macros de l'utilisateur sont préfixées mw (définies dans macros-giac.js) ;
   // pas de « _ » dans les noms Giac : Giac lit _l, _m… comme des unités (litre, mètre).
-  const MACROS = ['droite', 'vecteur', 'creerliste', 'bezout', 'courbespe', 'plan', 'testalignement', 'PGCD', 'PPCM',
+  const MACROS = ['transformeelaplace', 'laplaceinverse', 'droite', 'vecteur', 'creerliste', 'bezout', 'courbespe', 'plan', 'testalignement', 'PGCD', 'PPCM',
     // géométrie
     'vecteurnormal', 'vecteurdirecteur', 'pente', 'pointsur', 'projeteorthogonal', 'distance', 'milieu', 'barycentre',
     'centregravite', 'angle', 'norme', 'prodscal', 'prodvect', 'perpendiculaire', 'parallele', 'mediatrice',
@@ -283,7 +283,7 @@
     formealgebrique: 'rectform', formeexponentielle: 'polarform', formuleeuler: 'exponentialize', euler: 'exponentialize', moivre: 'demoivre',
   };
   const FONCTIONS = {
-    sqrt: 'sqrt', abs: 'abs', exp: 'exp', log: 'ln', ln: 'ln', sin: 'sin', cos: 'cos', tan: 'tan',
+    sqrt: 'sqrt', abs: 'abs', exp: 'exp', heaviside: 'Heaviside', unit_step: 'Heaviside', sinh: 'sinh', cosh: 'cosh', tanh: 'tanh', log: 'ln', ln: 'ln', sin: 'sin', cos: 'cos', tan: 'tan',
     asin: 'asin', acos: 'acos', atan: 'atan', floor: 'floor', ceiling: 'ceil', expand: 'expand',
     factor: 'mwfactor', ratsimp: 'normal', fullratsimp: 'normal', gcd: 'gcd', lcm: 'lcm', length: 'size',
     matrix: 'mwmatrix', makelist: 'mwmakelist', create_list: 'mwcreatelist', gcdex: 'mwgcdex',
@@ -1790,6 +1790,9 @@
     TVI: { mots: ['details'], route: (a, o) => tviRoute(a, o) },
     valeursintermediaires: { mots: ['details'], route: (a, o) => tviRoute(a, o) },
     equadiff: { mots: ['details'], route: (a, o) => (o ? { etapes: edPrincipal(a, true), seul: true } : { etapes: [edPrincipal(a, false)] }) },
+    // transformée de Laplace (equadiff.mac) : sans option, le résultat seul
+    transformeelaplace: { mots: ['details'], route: (a, o) => ({ etapes: lpMorceaux(o ? lpDirecte(a, true) : [lpDirecte(a, false)]), seul: !!o }) },
+    laplaceinverse: { mots: ['details'], route: (a, o) => ({ etapes: lpMorceaux(o ? lpInverse(a, true) : [lpInverse(a, false)]), seul: !!o }) },
     testdroites: { mots: ['details'], route: (a, o) => (o ? { etapes: tdDetail(a), seul: true } : { arbre: { k: 'call', f: 'testdroites', a, direct: true } }) },
     testcoplanarite: { mots: ['details'], route: (a, o) => {
       // deux droites de l'espace (listes de deux équations, droite(…)) : testcoplanarite(d1, d2[, details])
@@ -1858,7 +1861,7 @@
     if (JSON.stringify(arbre).includes('"restriction"')) arbre = rsValeurs(arbre);
     // option detail écrite détail, détails, Details… : ramenée à detail (dernier argument d'un appel)
     // D (majuscule) : saisie rapide, seulement pour les macros qui ont l'option detail (D peut être un point ailleurs)
-    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
+    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
     const motDetail = (e, f) => e && e.k === 'sym' && (/^details?$/.test(e.v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) || (e.v === 'D' && AVEC_DETAIL.includes(f)));
     const detailNormal = e => (!e || typeof e !== 'object' ? e : e.k === 'call' && e.a.length && motDetail(e.a[e.a.length - 1], e.f) ? { ...e, a: [...e.a.slice(0, -1).map(detailNormal), { k: 'sym', v: 'detail' }] } : e.a ? { ...e, a: e.a.map(detailNormal) } : e);
     arbre = detailNormal(arbre);
@@ -14062,6 +14065,220 @@
     return [lst, P.map(r => edSimpExp(`(${r[0]})*(${y1})+(${r[1]})*(${y2})`, t))];
   }
   ETAPES.equadiff = a => edPrincipal(a, true);
+
+  /* ----- transformée de Laplace (equadiff.mac, 08/12/2026) : transformeelaplace(f [, t, p] [, details]),
+     transformeelaplace(équation différentielle [, conditions] [, details]), laplaceinverse(F [, p, t] [, details]).
+     Échelon unité heaviside(t-a) ; les retards sont traités ici (Giac ne transforme pas heaviside).
+     Mêmes étapes que la macro Maxima ; les calculs sont faits par Giac (laplace, ilaplace, partfrac). ----- */
+  const lpG = g => { const r = caseval(g); if (/GIAC_ERROR|Error:/.test(r)) etErreur('laplace : calcul impossible'); return sansApproche(r.trim()).trim(); };
+  const lpNul = g => lpG(`simplify(${g})`) === '0';
+  const lpLibre = (g, x) => lpNul(`diff(${g},${x})`);
+  // texte Maxima (non détaillé) et texte des étapes (e, pi, heaviside)
+  const lpM = g => { const s = etM(g); if (s === 'und') etErreur('laplace : calcul impossible'); return s.replace(/\bHeaviside\b/g, 'heaviside').replace(/\s+/g, '').replace(/([\w\])])\/%e\^\(([^()\-][^()]*)\)/g, '$1*%e^(-($2))').replace(/%e\^\(-\(([^()]+)\)\)/g, '%e^(-$1)'); };
+  const lpT = g => lpM(g).replace(/%e\b/g, 'e').replace(/%pi\b/g, 'pi');
+  const lpNom = (s, x, p) => s.replace(/#t/g, x).replace(/#p/g, p);
+  const lpCourt = g => { const a = lpG(`factor(ratnormal(${g}))`), b = lpG(`ratnormal(${g})`); return lpM(b).length + 4 < lpM(a).length ? b : a; };
+  const lpVar = (e, pref) => { const v = new Set(); ggVars(e, v); const l = [...v].filter(s => !s.startsWith('%') && s !== 'e' && s !== 'heaviside'); return pref.find(u => l.includes(u)) || l[0] || pref[0]; };
+  const lpHeav = e => JSON.stringify(e).includes('"heaviside"');
+  // terme -> { c, g, a } : f = somme de c*heaviside(t-a)*g(t) (a = null sans échelon)
+  function lpSep(t, x) {
+    const mo = monome(t.e);
+    let c = `${t.s < 0 ? '-' : ''}${mo.coef[0]}/${mo.coef[1]}`, g = '1', a = null;
+    for (const f of mo.reste) {
+      if (f.k === 'call' && f.f === 'heaviside') {
+        const w = versGiac(f.a[0]);
+        if (a !== null || lpG(`simplify(diff(${w},${x}))`) !== '1') etErreur('transformeelaplace : echelon heaviside(t-a) attendu');
+        a = lpG(`simplify(-subst(${w},${x}=0))`);
+      } else if (lpLibre(versGiac(f), x)) c = `(${c})*(${versGiac(f)})`;
+      else g = `(${g})*(${versGiac(f)})`;
+    }
+    for (const f of mo.den) { if (lpLibre(versGiac(f), x)) c = `(${c})/(${versGiac(f)})`; else g = `(${g})/(${versGiac(f)})`; }
+    return { c: lpG(`simplify(${c})`), g: lpG(`simplify(${g})`), a };
+  }
+  function lpTermes(f, x) {
+    const ts = termes(f), h = ts.filter(t => lpHeav(t.e)), s = ts.filter(t => !lpHeav(t.e)), r = [];
+    if (s.length) {
+      const g = lpG(`expand(${s.map(t => (t.s < 0 ? '-' : '+') + '(' + versGiac(t.e) + ')').join('')})`);
+      if (g !== '0') for (const t of termes(etArbre(tvMaxima(g)))) r.push(lpSep(t, x));
+    }
+    for (const t of h) r.push(lpSep(t, x));
+    return r;
+  }
+  const lpL = (g, x, p) => { const r = lpG(`laplace(${g},${x},${p})`); if (/laplace/.test(r)) etErreur('transformeelaplace : transformee non calculee'); return r; };
+  const lpDecale = (m, x) => lpG(`expand(subst(${m.g},${x}=${x}+(${m.a})))`);
+  const lpUn = (m, x, p) => (m.a === null ? `(${m.c})*(${lpL(m.g, x, p)})` : `(${m.c})*exp(-(${m.a})*${p})*(${lpL(lpDecale(m, x), x, p)})`);
+  // regroupement par retard : [{ a, G }] (G factorisé), a croissants
+  function lpGroupes(F, p) {
+    const gs = edGroupesExp(F, p).map(q => {
+      if (!lpNul(`diff(${q.m},${p},2)`) || !lpNul(`subst(${q.m},${p}=0)`)) etErreur('laplace : exponentielle non reconnue');
+      return { a: lpG(`simplify(-diff(${q.m},${p}))`), G: lpCourt(q.c) };
+    });
+    return gs.filter(q => q.G !== '0').sort((u, v) => Number(lpG(`evalf(${u.a})`)) - Number(lpG(`evalf(${v.a})`)));
+  }
+  const lpRetard = (a, p) => (a === '0' ? '' : `%e^-(${lpM(`(${a})*${p}`)})*`).replace(/%e\^-\(([\w.]+)\)\*/, '%e^-$1*');
+  // somme de termes Giac écrits un par un : a-b et non a+-(b)
+  const lpJoint = (l, ecr) => l.map((g, i) => { const t = ecr(g); if (!i || !t.startsWith('-')) return (i ? '+' : '') + t; const n = ecr(`-(${g})`); return n.startsWith('-') ? '+' + t : '-' + n; }).join('').replace(/\+-/g, '-');
+  const lpEcrit = (gs, p, txt) => {
+    const s = lpJoint(gs.map(q => (q.a === '0' ? q.G : `exp(-(${q.a})*${p})*(${q.G})`)), lpM);
+    return txt ? s.replace(/%e\b/g, 'e').replace(/%pi\b/g, 'pi') : s;
+  };
+  const lpSimpG = (F, p) => lpGroupes(F, p).map(q => (q.a === '0' ? `(${q.G})` : `exp(-(${q.a})*${p})*(${q.G})`)).join('+') || '0';
+  function lpDir(f, x, p) { const ms = lpTermes(f, x); return { ms, F: ms.map(m => lpUn(m, x, p)).join('+') || '0' }; }
+
+  // forme d'une fonction g(t) (comme lp_motif)
+  function lpMotif(g, x) {
+    if (g === '1') return { k: 'puiss', n: 0 };
+    const lin0 = u => (lpNul(`diff(${u},${x},2)`) && lpNul(`subst(${u},${x}=0)`) ? lpG(`simplify(diff(${u},${x}))`) : null);
+    const mo = monome(etArbre(etM(g)));
+    if (mo.coef[0] !== 1n || mo.coef[1] !== 1n) return null;
+    let E = '0', n = 0; const T = [];
+    for (const f of mo.den) {
+      if (f.k === 'op' && f.o === '^' && f.a[0].k === 'sym' && f.a[0].v === '%e' && lin0(versGiac(f.a[1])) !== null) E = `(${E})-(${lin0(versGiac(f.a[1]))})`;
+      else return null;
+    }
+    for (const f of mo.reste) {
+      if (f.k === 'sym' && f.v === x) n++;
+      else if (f.k === 'op' && f.o === '^' && f.a[0].k === 'sym' && f.a[0].v === x && f.a[1].k === 'num' && /^\d+$/.test(f.a[1].v)) n += Number(f.a[1].v);
+      else if (f.k === 'op' && f.o === '^' && f.a[0].k === 'sym' && f.a[0].v === '%e' && lin0(versGiac(f.a[1])) !== null) E = `(${E})+(${lin0(versGiac(f.a[1]))})`;
+      else if (f.k === 'call' && ['sin', 'cos', 'sinh', 'cosh'].includes(f.f) && lin0(versGiac(f.a[0])) !== null) T.push(f);
+      else return null;
+    }
+    if (T.length > 1) return null;
+    if (!lpNul(E)) { const e = lpG(`simplify(${E})`); return { k: 'decal', a: e, h: lpG(`simplify((${g})*exp(-(${e})*${x}))`) }; }
+    if (!T.length) return { k: 'puiss', n };
+    if (!n) return { k: 'trig', f: T[0].f };
+    return { k: 'mult', n, h: versGiac(T[0]) };
+  }
+  const LP_FORMULES = { puiss: 'L(#t^n)=n!/#p^(n+1)', sin: 'L(sin(w*#t))=w/(#p^2+w^2)', cos: 'L(cos(w*#t))=#p/(#p^2+w^2)', sinh: 'L(sinh(w*#t))=w/(#p^2-w^2)', cosh: 'L(cosh(w*#t))=#p/(#p^2-w^2)' };
+  function lpJustif(g, x, p) {
+    const m = lpMotif(g, x), ligne = `L(${lpT(g)})=${lpT(lpCourt(lpL(g, x, p)))}`;
+    if (!m) return ligne;
+    if (m.k === 'decal' && m.h === '1') return edP(`${lpNom('L(e^(a*#t))=1/(#p-a)', x, p)} : ${ligne}`);
+    if (m.k === 'puiss') return edP(`${lpNom(LP_FORMULES.puiss, x, p)} : ${ligne}`);
+    if (m.k === 'trig') return edP(`${lpNom(LP_FORMULES[m.f], x, p)} : ${ligne}`);
+    const H = `L(${lpT(m.h)})=${lpT(lpCourt(lpL(m.h, x, p)))}`;
+    if (m.k === 'decal') return edP(`${lpNom('theoreme du decalage L(e^(a*#t)*g(#t))=G(#p-a) :', x, p)} ${H} donc ${ligne}`);
+    return edP(`${lpNom('multiplication par #t^n : L(#t^n*g(#t))=(-1)^n*G^(n)(#p) :', x, p)} ${H} donc ${ligne}`);
+  }
+  const lpHg = (m, x) => (m.a === null ? m.g : `heaviside(${x}-(${m.a}))*(${m.g})`);
+  function lpEtapesDir(f, x, p) {
+    const { ms, F } = lpDir(f, x, p), gs = lpGroupes(F, p);
+    const E = [`f(${x})=${lpT(versGiac(f))}`];
+    if (ms.length > 1 || ms[0].c !== '1')
+      E.push(edP('par linearite : L(f)=' + ms.map(m => (m.c === '1' ? '' : m.c === '-1' ? '-' : lpT(m.c) + '*') + `L(${lpT(lpHg(m, x))})`).join('+').replace(/\+-/g, '-')));
+    for (const m of ms) {
+      if (m.a === null) { E.push(lpJustif(m.g, x, p)); continue; }
+      const h = lpDecale(m, x);
+      E.push(edP(`${lpNom('theoreme du retard : L(heaviside(#t-a)*g(#t-a))=e^(-a*#p)*G(#p) ici', x, p)} ${lpT(lpHg(m, x))}=heaviside(${lpT(`${x}-(${m.a})`)})*g(${lpT(`${x}-(${m.a})`)}) avec g(${x})=${lpT(h)}`));
+      if (h !== '0') E.push(lpJustif(h, x, p));
+      E.push(`L(${lpT(lpHg(m, x))})=${lpEcrit([{ a: m.a, G: lpCourt(lpL(h, x, p)) }], p, true)}`);
+    }
+    E.push(edP(`donc F(${p})=${lpEcrit(gs, p, true)}`));
+    return E;
+  }
+
+  // ----- transformée inverse -----
+  const lpIlt = (G, p, x) => { const r = lpG(`ilaplace(${G},${p},${x})`); if (/ilaplace|laplace/.test(r)) etErreur('laplaceinverse : transformee inverse non calculee'); return /exp/.test(r) ? r : lpCourt(r); };
+  const lpOrig = (q, p, x) => { const o = lpIlt(q.G, p, x); return q.a === '0' ? o : `Heaviside(${x}-(${q.a}))*(${lpG(`subst(${o},${x}=${x}-(${q.a}))`)})`; };
+  const lpInvG = (F, p, x) => lpGroupes(F, p).map(q => lpOrig(q, p, x)).join('+') || '0';
+  // texte d'un original : heaviside(t-a)*g(t-a) sans que Giac ne développe
+  const lpTorig = (gs, p, x, txt) => gs.map(q => { const o = lpIlt(q.G, p, x); if (q.a === '0') return lpM(o); const d = lpM(`subst(${o},${x}=${x}-(${q.a}))`); const h = `heaviside(${lpM(`${x}-(${q.a})`)})`; return d === '1' ? h : d === '-1' ? '-' + h : h + '*' + (/^[\w.]+$/.test(d) ? d : '(' + d + ')'); })
+    .map((t, i) => (i && !t.startsWith('-') ? '+' + t : t)).join('').replace(/%e\b/g, txt ? 'e' : '%e').replace(/%pi\b/g, txt ? 'pi' : '%pi');
+  function lpJustInv(u, p, x) {
+    const ligne = `L^(-1)(${lpT(u)})=${lpT(lpIlt(u, p, x))}`;
+    const d = lpG(`factor(denom(ratnormal(${u})))`);
+    const D = Number(lpG(`degree(${d},${p})`));
+    if (!D) return ligne;
+    const k = D - Number(lpG(`degree(gcd(${d},diff(${d},${p})),${p})`)), n = D / k;
+    if (k === 1) return edP(lpNom(n === 1 ? 'L^(-1)(1/(#p-a))=e^(a*#t) :' : 'L^(-1)(1/(#p-a)^n)=#t^(n-1)*e^(a*#t)/(n-1)! :', x, p) + ' ' + ligne);
+    if (k === 2 && n === 1) {
+      const q = lpG(`expand(${d})`), a = lpG(`coeff(${q},${p},2)`), b = lpG(`coeff(${q},${p},1)`), c = lpG(`coeff(${q},${p},0)`);
+      if (lpNul(b)) return edP(lpNom('L^(-1)(#p/(#p^2+w^2))=cos(w*#t) et L^(-1)(w/(#p^2+w^2))=sin(w*#t) :', x, p) + ' ' + ligne);
+      const al = `(${b})/(2*(${a}))`, w2 = lpG(`ratnormal((${c})/(${a})-(${al})^2)`), un = a === '1';
+      return edP(`forme canonique ${lpT(q)}=${un ? '' : lpT(a) + '*('}(${lpT(`${p}+${al}`)})^2+${lpT(w2)}${un ? '' : ')'} et ` +
+        lpNom('L^(-1)((#p+a)/((#p+a)^2+w^2))=e^(-a*#t)*cos(w*#t) et L^(-1)(w/((#p+a)^2+w^2))=e^(-a*#t)*sin(w*#t) :', x, p) + ' ' + ligne);
+    }
+    return ligne;
+  }
+  function lpEtapesInv(F, p, x) {
+    const gs = lpGroupes(F, p), E = [`F(${p})=${lpT(F)}`];
+    for (const q of gs) {
+      if (q.a !== '0') E.push(edP(`${lpNom('theoreme du retard : e^(-a*#p)*G(#p) a pour original heaviside(#t-a)*g(#t-a) ici a=', x, p)}${lpT(q.a)} et G(${p})=${lpT(q.G)}`));
+      const D = lpG(`partfrac(${q.G},${p})`), us = termes(etArbre(tvMaxima(D)));
+      if (us.length > 1) E.push(edP(`decomposition en elements simples : ${lpT(q.G)}=${lpT(D)}`));
+      for (const u of us) E.push(lpJustInv(`${u.s < 0 ? '-' : ''}(${versGiac(u.e)})`, p, x));
+      if (q.a !== '0') E.push(`L^(-1)(${lpEcrit([q], p, true)})=${lpTorig([q], p, x, true)}`);
+    }
+    E.push(edP(`donc f(${x})=${lpTorig(gs, p, x, true)}`));
+    return E;
+  }
+
+  // ----- équation différentielle -----
+  function lpEd(eq, cs, vs, det) {
+    if (!(eq.k === 'op' && eq.o === '=')) eq = { k: 'op', o: '=', a: [eq, { k: 'num', v: '0' }] };
+    const ds = edDerivees(eq);
+    ED.f = ds[0][0];
+    const avecVar = ds.find(d => d[1]);
+    ED.x = avecVar ? avecVar[1] : 't';
+    const x = ED.x, f = ED.f, n = Math.max(...ds.map(d => d[2]));
+    if (n > 2) etErreur('transformeelaplace : equation d ordre 1 ou 2');
+    const p = vs[0] || (x === 'p' ? 's' : 'p');
+    const E = versGiac(edRemplace({ k: 'op', o: '-', a: [eq.a[0], { k: 'par', a: [eq.a[1]] }] }, new Map([[f, [f, 'edy1', 'edy2']]])));
+    const ks = [f, 'edy1', 'edy2'].slice(0, n + 1);
+    const co = ks.map(u => lpG(`ratnormal(diff(${E},${u}))`));
+    if (!co.every(u => lpLibre(u, x) && ks.every(v => lpLibre(u, v)))) etErreur('transformeelaplace : equation lineaire a coefficients constants');
+    const r = lpG(`ratnormal(-subst(${E},[${ks.map(u => u + '=0').join(',')}]))`);
+    const c = ['lpcz', 'lpcu'];
+    for (const q of edConds(cs)) {
+      if (!lpNul(q[0])) etErreur('transformeelaplace : conditions initiales en 0, par exemple y(0)=1, dy(0)=0');
+      if (q[1] < 2) c[q[1]] = q[2];
+    }
+    const P = co.map((u, k) => `(${u})*${p}^${k}`).join('+');
+    const I = co.map((u, k) => (k === 0 ? '0' : `(${u})*(${Array.from({ length: k }, (_, j) => `${p}^${k - 1 - j}*(${c[j]})`).join('+')})`)).join('+');
+    const R = lpNul(r) ? '0' : lpSimpG(lpDir(etArbre(etM(r)), x, p).F, p);
+    const sol = lpGroupes(`(${R}+${I})/(${P})`, p);
+    const Y = f.toUpperCase() + `(${p})`;
+    const nomsT = s => s.replace(/\blpcu\b/g, f + "'(0)").replace(/\blpcz\b/g, f + '(0)').replace(/\blpY\b/g, Y);
+    if (!det) return `${Y}=${lpEcrit(sol, p, false).replace(/\blpcu\b/g, 'd' + f + '(0)').replace(/\blpcz\b/g, f + '(0)')}`;
+    const L = [edP(`on note ${Y}=L(${f}(${x}))`),
+      edP(`L(${f}')=${p}*${Y}-${f}(0)` + (n === 2 ? ` et L(${f}'')=${p}^2*${Y}-${p}*${f}(0)-${f}'(0)` : ''))];
+    if (!lpNul(r)) L.push(`L(${lpT(r)})=${lpEcrit(lpGroupes(R, p), p, true)}`);
+    const remp = [];
+    for (let k = n; k >= 0; k--) {
+      if (lpNul(co[k])) continue;
+      const m = k === 0 ? 'lpY' : `(${lpT(`${p}^${k}*lpY-(${Array.from({ length: k }, (_, j) => `${p}^${k - 1 - j}*(${c[j]})`).join('+')})`)})`;
+      remp.push(lpNul(`(${co[k]})-1`) ? m : `${lpT(co[k])}*${m}`);
+    }
+    L.push(edP(`on remplace : ${nomsT(remp.join('+').replace(/\+-/g, '-'))}=${lpEcrit(lpGroupes(R, p), p, true) || '0'}`));
+    L.push(edP(`l equation devient ${nomsT(lpT(`factor(${P})*lpY-(${I})`))}=${lpEcrit(lpGroupes(R, p), p, true) || '0'}`));
+    L.push(nomsT(`lpY=${lpEcrit(sol, p, true)}`));
+    try { L.push(edP(nomsT(`avec laplaceinverse : ${f}(${x})=${lpTorig(sol, p, x, true)}`))); } catch (e) { /* pas d'original */ }
+    return L;
+  }
+
+  function lpDirecte(a, det) {
+    if (!a.length) etErreur('transformeelaplace(f, t, p) : il manque la fonction');
+    const f = a[0], cs = [], vs = [];
+    for (const u of a.slice(1)) {
+      if (u.k === 'list') cs.push(...u.a.filter(y => y.k === 'op' && y.o === '='));
+      else if (u.k === 'op' && u.o === '=') cs.push(u);
+      else if (u.k === 'sym') vs.push(u.v);
+    }
+    if (edDerivees(f).length) return lpEd(f, cs, vs, det);
+    const x = vs[0] || lpVar(f, ['t', 'x']), p = vs[1] || (x === 'p' ? 's' : 'p');
+    if (det) return lpEtapesDir(f, x, p);
+    return lpEcrit(lpGroupes(lpDir(f, x, p).F, p), p, false);
+  }
+  function lpInverse(a, det) {
+    if (!a.length) etErreur('laplaceinverse(F, p, t) : il manque la transformee');
+    const vs = a.slice(1).filter(u => u.k === 'sym').map(u => u.v);
+    const F = versGiac(a[0]), p = vs[0] || lpVar(a[0], ['p', 's']), x = vs[1] || (p === 't' ? 'x' : 't');
+    if (det) return lpEtapesInv(F, p, x);
+    return lpTorig(lpGroupes(F, p), p, x, false);
+  }
+  const lpMorceaux = l => l.map(x => (typeof x === 'string' ? { m: x } : x));
+  ETAPES.transformeelaplace = a => lpMorceaux(lpDirecte(a, true));
+  ETAPES.laplaceinverse = a => lpMorceaux(lpInverse(a, true));
   // tracés (bouton Tracer) : courbeintegrale, champdepentes, champdevecteurs (comme ed_trace d'equadiff.mac)
   function edGg(t) {
     const exp = e => (e.k === 'op' && e.o === '^' && e.a[0].k === 'sym' && e.a[0].v === '%e' ? { k: 'call', f: 'exp', a: [exp(e.a[1])] } : e.a ? { ...e, a: e.a.map(exp) } : e);
