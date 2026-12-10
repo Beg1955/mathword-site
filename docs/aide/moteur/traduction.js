@@ -7147,7 +7147,9 @@
     // premier terme écrit avec ou sans crochets : u[0]=4 ou [u[0]=4]
     const I = I0.k === 'list' && I0.a.length === 1 ? I0.a[0] : I0;
     const estInd = e => e && e.k === 'call' && e.f === '_indice' && e.a[0].k === 'sym' && e.a.length === 2;
-    if (!(R.k === 'op' && R.o === '=' && estInd(R.a[0]))) etErreur('recurrence : le 2e argument est la relation u[n+1]=...');
+    // relation u[n+1]=... ou inégalité u[n+1]>=..., u[n+1]<=... (minoration, majoration : rcMinor)
+    if (!(R.k === 'op' && ['=', '<', '<=', '>', '>='].includes(R.o) && estInd(R.a[0]))) etErreur('recurrence : le 2e argument est la relation u[n+1]=...');
+    const rop = R.o;
     const nom = R.a[0].a[0].v;
     const vs = [...ggVars(R.a[0].a[1])];
     if (vs.length !== 1) etErreur('recurrence : la relation s ecrit u[n+1]=...');
@@ -7172,6 +7174,7 @@
     // 1. formule explicite u[n] = g(n)
     if (P.k === 'op' && P.o === '=') {
       if (dec(P.a[0]) !== 0 || JSON.stringify(P.a[1]).includes('"_indice"')) etErreur('recurrence : la formule s ecrit u[n]=... (en fonction de n)');
+      if (rop !== '=') etErreur('recurrence : pour une formule u[n]=..., la relation s ecrit u[n+1]=...');
       const g = P.a[1], gg = versGiac(g), gt = etBrut(g);
       e.push({ m: un + '=' + gt });
       const v = etCourt(`subst(${gg},${kg}=${n0})`);
@@ -7200,6 +7203,108 @@
     if (op.every(o => o === '>' || o === '>=')) { inv = true; el.reverse(); op.reverse(); op.forEach((o, i) => { op[i] = o === '>' ? '<' : '<='; }); }
     else if (!op.every(o => o === '<' || o === '<=')) etErreur('recurrence : les inegalites de la propriete doivent aller dans le meme sens');
     const D = el.map(dec);
+    // relation inégalité, ou propriété qui dépend de n : minoration / majoration de u[n]
+    if (rop !== '=' || el.some((xx, i) => D[i] === null && ggVars(xx).has(k))) return rcMinor();
+    /* 4. minoration / majoration de u[n] par g(n) (rc_minor de suites.mac) : recurrence(u[n]>=n+1, u[n+1]>=u[n]+1, u[0]=1)
+       u[n+1] >= F(u[n]) >= F(g(n)) (F croissante en u[n]), puis F(g(n)) >= g(n+1) */
+    function rcMinor() {
+      if (el.length !== 2 || !D.includes(0) || !D.includes(null) || JSON.stringify(el[D[0] === null ? 0 : 1]).includes('"_indice"'))
+        etErreur('recurrence : avec une relation inegalite ou une propriete qui depend de n, la propriete compare u[n] a une expression en n, par exemple u[n]>=n+1');
+      const bas = D[0] === null, gA = bas ? el[0] : el[1], gg = versGiac(gA), gt = etBrut(gA), st = op[0] === '<', u1 = ind(k + '+1');
+      if ((bas && (rop === '<' || rop === '<=')) || (!bas && (rop === '>' || rop === '>=')))
+        etErreur(`recurrence : pour ${bas ? 'minorer' : 'majorer'} ${un}, la relation doit s ecrire ${u1}${bas ? '>=' : '<='}... ou ${u1}=...`);
+      const Rr = rop === '=' ? '=' : rop === '<' || rop === '>' ? '<' : '<=';
+      const jetons = j => (inv ? [...j].reverse().map(t => (t === '<' ? '>' : t === '<=' ? '>=' : t)) : j).join('');
+      const ecrire = (xs, os) => jetons(xs.flatMap((t, i) => (i ? [os[i - 1], t] : [t])));
+      const par = t => (/[+-]/.test(t) ? '(' + t + ')' : t);
+      // valeur numérique réelle (NaN pour un complexe ou une expression non calculée)
+      const num = g => { const r = etM(`evalf(${g})`).replace(/\s/g, ''); return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(r) ? parseFloat(r) : NaN; };
+      // signe d'une expression en n pour n0 <= n <= n0+100 : 'pos', 'pz' ou null
+      const signeN = g => {
+        let nul = false;
+        for (let m = n0; m <= n0 + 100; m++) {
+          const v = num(`subst(${g},${kg}=${m})`);
+          if (!Number.isFinite(v) || v < -1e-12) return null;
+          if (v < 1e-12) nul = true;
+        }
+        return nul ? 'pz' : 'pos';
+      };
+      // croissance de x -> F(x, n) : partout (x de -50 à 50), sinon seulement du côté de g(n)
+      const x = ggVars(Fa).has('x') ? 't' : 'x', fg = Fg.replace(/\bmwX\b/g, x), dep = ggVars(Fa).has('mwX');
+      let cr = 'const', glob = true, hors = false, d = '';
+      if (dep) {
+        d = etDerivee(fg, x);
+        // essai local : les points hors du domaine de F (sqrt d'un négatif) sont ignorés
+        const essai = (pts, local) => {
+          let ok = true, strict = true, vus = 0;
+          for (const [xv, m] of pts) {
+            const v = num(`subst(subst(${d},${x}=(${xv})),${kg}=${m})`);
+            if (!Number.isFinite(v)) { if (local) { hors = true; continue; } ok = false; break; }
+            vus++;
+            if (v < -1e-12) { ok = false; break; }
+            if (v < 1e-12) strict = false;
+          }
+          return ok && vus > 10 ? (strict ? 'strict' : 'large') : null;
+        };
+        const ns = [n0, n0 + 1, n0 + 5, n0 + 20], P1 = [], P2 = [];
+        for (const m of ns) for (let xv = -50; xv <= 50; xv += 2) P1.push([xv, m]);
+        cr = essai(P1);
+        if (!cr) {
+          glob = false;
+          for (let m = n0; m <= n0 + 10; m++) { const gm = num(`subst(${gg},${kg}=${m})`); for (let t = 0; t <= 20; t++) P2.push([gm + (bas ? t : -t) / 2, m]); }
+          cr = essai(P2, true);
+        }
+        if (!cr) etErreur(`recurrence : ${Ftxt} n est pas une fonction croissante de ${un} (ou cela n a pas pu etre verifie) : la methode ne s applique pas`);
+      }
+      const ts = el.map((xx, i) => (D[i] === null ? gt : un));
+      e.push({ m: ecrire(ts, op) });
+      // initialisation
+      const v = etCourt(`subst(${gg},${kg}=${n0})`), gb = etRemplacer(gt, k, n0 < 0 ? '(' + n0 + ')' : String(n0));
+      e.push(etPhrase('Initialisation :'), { m: ind(n0) + '=' + cs });
+      if (ggVars(gA).has(k) && gb !== v) e.push({ m: gb + '=' + v });
+      const vals = bas ? [v, cs] : [cs, v], s0 = signe(`(${etG(vals[1])})-(${etG(vals[0])})`);
+      e.push({ m: ecrire(vals, op) }, { m: ecrire(el.map((xx, i) => (D[i] === null ? v : ind(n0))), op) });
+      if (s0 === null || (st ? s0 !== 1 : s0 < 0)) { e.push(etPhrase(`donc P(${n0}) est fausse`)); return e; }
+      e.push(etPhrase(`donc P(${n0}) est vraie`));
+      // hérédité
+      e.push(etPhrase(`Heredite : supposons P(n) vraie pour un entier n>=${n0} :`), { m: ecrire(ts, op) });
+      const R1 = st && cr === 'strict' ? '<' : '<=';
+      // Giac écrit sqrt(n^2+2*n+1)=abs(n+1) : valeur absolue retirée si son contenu est positif pour n >= n0
+      let s = etCourt(dep ? `subst(${Fg},mwX=(${gg}))` : Fg);
+      s = s.replace(/abs\(([^()]*)\)/g, (m, a) => (signeN(etG(a)) ? (/^[\w.^]+$/.test(a) ? a : '(' + a + ')') : m));
+      if (/^\((.*)\)$/.test(s) && !/[()]/.test(s.slice(1, -1))) s = s.slice(1, -1);
+      const L = [u1, Rr, Ftxt];
+      if (dep) {
+        const Fgt = avec(Ftxt, etFacteur(gt)), der = cr === 'strict' ? '>0' : '>=0';
+        if (!new RegExp('\\b' + x + '\\b').test(d)) {
+          // F affine en u[n] : a*u[n]+b
+          const b = etCourt(`(${fg})-(${d})*${x}`);
+          if (!zero(`(${d})-1`)) e.push(etPhrase(`on multiplie les deux membres par ${d}${der}${b !== '0' ? ' et on ajoute ' + b : ''} :`));
+          else if (b !== '0') e.push(etPhrase(`on ajoute ${b} aux deux membres :`));
+        } else {
+          const It = glob ? '' : hors ? ' sur son ensemble de definition' : bas ? ` sur [${gt},+∞[` : ` sur ]−∞,${gt}]`;
+          e.push(etPhrase(`la fonction ${x} -> ${etM(fg)} est ${cr === 'strict' ? 'strictement ' : ''}croissante${It} car sa derivee verifie`), { m: d + der },
+            etPhrase('on l applique aux deux membres de P(n) :'));
+        }
+        e.push({ m: jetons(bas ? [Fgt, R1, Ftxt] : [Ftxt, R1, Fgt]) });
+        L.push(R1, Fgt);
+      }
+      if (s !== L[L.length - 1]) L.push('=', s);
+      // comparaison de F(g(n)) à g(n+1)
+      const g1g = `subst(${gg},${kg}=${kg}+1)`, brut1 = etRemplacer(gt, k, '(' + k + '+1)'), fac = etM(`factor(${g1g})`);
+      const g1t = fac !== 'und' && fac.length < brut1.length ? fac : brut1;
+      const dd = bas ? `(${etG(s)})-(${g1g})` : `(${g1g})-(${etG(s)})`;
+      const sd = zero(dd) ? 'zero' : signeN(dd);
+      if (sd === 'zero' && g1t !== L[L.length - 1]) L.push('=', g1t);
+      e.push(etPhrase('d apres la relation de recurrence :'), { m: jetons(bas ? [...L].reverse() : L) });
+      if (sd === null) { e.push(etPhrase(`on ne peut pas conclure : ${s}${bas ? '>=' : '<='}${g1t} n a pas pu etre verifie pour tout entier n>=${n0}`)); return e; }
+      if (sd !== 'zero') e.push(etPhrase(`or, pour tout entier n>=${n0} :`), { m: (bas ? s : g1t) + '-' + par(bas ? g1t : s) + '=' + etCourt(dd) + (sd === 'pos' ? '>0' : '>=0') });
+      // inégalité obtenue stricte si l'une des étapes l'est
+      if (st && !(Rr === '<' || (dep && R1 === '<') || sd === 'pos')) { e.push(etPhrase('l inegalite stricte ne se conserve pas : la propriete n est pas hereditaire par cette methode')); return e; }
+      e.push(etPhrase('donc'), { m: jetons(bas ? [g1t, op[0], u1] : [u1, op[0], g1t]) }, etPhrase('donc P(n+1) est vraie'),
+        etPhrase(`Conclusion : pour tout entier n>=${n0} :`), { m: ecrire(ts, op) });
+      return e;
+    }
     if (el.some((x, i) => (D[i] === null ? JSON.stringify(x).includes('"_indice"') || ggVars(x).has(k) : D[i] < 0 || D[i] > 1)))
       etErreur('recurrence : la propriete ne doit contenir que u[n], u[n+1] et des nombres');
     if (D.every(d => d === null)) etErreur('recurrence : la propriete doit contenir u[n]');
