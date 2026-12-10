@@ -5719,6 +5719,24 @@
     const maxima = 'parmorceaux(' + morceaux.join(',') + ')';
     return { maxima, mathml: versMathML(maxima) };
   }
+  // a^(k*n) (a nombre positif, fraction ou lettre, k entier >= 2, n une lettre) : [(a^n)^k=(a^k)^n=b^n], sinon null
+  function puissanceChaine(arbre) {
+    const P = sansPar(arbre);
+    if (!(P.k === 'op' && P.o === '^')) return null;
+    const B = sansPar(P.a[0]), X = sansPar(P.a[1]);
+    const nombre = B.k === 'num' && /^\d+$/.test(B.v) && !['0', '1'].includes(B.v);
+    const fraction = B.k === 'op' && B.o === '/' && B.a.every(t => sansPar(t).k === 'num' && /^\d+$/.test(sansPar(t).v));
+    const lettre = B.k === 'sym' && !['e', 'i', 'pi', '%e', '%i', '%pi'].includes(B.v);
+    if (!(nombre || fraction || lettre)) return null;
+    if (!(X.k === 'op' && X.o === '*' && X.a.length === 2)) return null;
+    const [x0, x1] = X.a.map(sansPar);
+    const kN = x0.k === 'num' ? x0 : x1.k === 'num' ? x1 : null, vS = x0.k === 'sym' ? x0 : x1.k === 'sym' ? x1 : null;
+    if (!kN || !vS || !/^\d+$/.test(kN.v) || Number(kN.v) < 2 || vS.v === B.v) return null;
+    const k = kN.v, v = vS.v, at = etBrut(B), ab = /^\w+$/.test(at) ? at : '(' + at + ')';
+    let m = `(${ab}^${v})^${k}=(${ab}^${k})^${v}`;
+    if (!lettre) { const b = etM(`(${versGiac(B)})^${k}`); if (b !== 'und') m += '=' + (/^\d+$/.test(b) ? b : '(' + b + ')') + '^' + v; }
+    return [{ m }];
+  }
   function calculerArbre(arbre) {
     // fonction définie (h(x) := …) : la calculatrice écrit mwnomf(h, expression) ; les étapes écrivent h au lieu de f
     // (02/12/2026, Bernard : equationtangente et les autres macros avec f) ; la commande affichée reste celle tapée
@@ -5810,6 +5828,16 @@
       if (nomF) T.nom = nomF;
       return { maxima: '', mathml: '', tableau: T, html: tableauVariationsHTML(T), htmlWord: tableauVariationsHTML(T, true) };
     }
+    // a^(k*n) seule : Giac écrit (a^n)^k ; l'égalité est complétée par (a^k)^n et la valeur de a^k, au choix de l'utilisateur
+    // (3^(2n)=(3^n)^2=(3^2)^n=9^n, 10/12/2026) ; la valeur gardée pour un nom est la dernière écriture
+    {
+      const pc = puissanceChaine(arbre);
+      if (pc) {
+        let gauche = '';
+        try { mlSysteme = true; gauche = ml(lire(etBrut(arbre), { giac: true, parentheses: true })); } catch (x) { gauche = ''; } finally { mlSysteme = false; }
+        return { maxima: etChaine(pc), mathml: etMathML(pc), etapes: pc, gauche, seul: false };
+      }
+    }
     iEstVariable = iVariableDans(arbre);
     const ecrite = x => x.k === 'call' && ['matrix', 'matrice', 'transpose'].includes(x.f);
     const enMatrice = x => (ecrite(x) ? 'mwenmatriceforcee(' : 'mwenmatrice(') + versGiac(x) + ')';
@@ -5840,7 +5868,7 @@
   // d'où sont tirés la chaîne au format Maxima (comparée à la fiche) et l'affichage.
   const ETAPES = {};
   // macros à étapes dont le résultat est affiché seul (sans la saisie à gauche) : rédaction longue
-  const ETAPES_SEULS = ['recurrence', 'tchebychev', 'bienaymetchebychev', 'markov', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre'];
+  const ETAPES_SEULS = ['recurrence', 'puissancemoinsun', 'tchebychev', 'bienaymetchebychev', 'markov', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre'];
   const etErreur = m => erreur(m);
   // Giac -> texte Maxima ; 'und' si le calcul échoue ou n'est pas défini
   // écriture nette : -1/4 (et non -(1/4)), 30 (et non 30.0), 0.8*u (et non u*0.8)
@@ -7134,6 +7162,76 @@
     const [l, v] = morceau(A, B);
     return [{ m: l }, ...fin(v)];
   }
+  /* ----- puissancemoinsun (nombres.mac) : (-1)^m = 1 si m est pair, -1 si m est impair
+     puissancemoinsun(m) ; puissancemoinsun((-1)^(2*n+1)) ; puissancemoinsun((-3)^(2*n)) -> (-3)^(2*n)=…=3^(2*n)=(3^2)^n=9^n ----- */
+  ETAPES.puissancemoinsun = a => {
+    const usage = 'puissancemoinsun : la base doit etre negative, par exemple puissancemoinsun((-3)^(2*n)) ou puissancemoinsun(m) pour (-1)^m';
+    if (a.length !== 1) etErreur('puissancemoinsun(m), puissancemoinsun((-1)^(2*n+1)) ou puissancemoinsun((-3)^(2*n))');
+    let E = sansPar(a[0]), R = null;
+    const estMoinsUn = f => { f = sansPar(f); if (!(f.k === 'op' && f.o === '^')) return false; const b = sansPar(f.a[0]); return (b.k === 'neg' && sansPar(b.a[0]).k === 'num' && sansPar(b.a[0]).v === '1') || (b.k === 'num' && b.v === '-1'); };
+    // produit (-1)^e*R : seul le facteur (-1)^e est étudié
+    if (E.k === 'op' && E.o === '*') {
+      const fs = [];
+      const plat = f => { f = sansPar(f); if (f.k === 'op' && f.o === '*') { plat(f.a[0]); plat(f.a[1]); } else fs.push(f); };
+      plat(E);
+      const i = fs.findIndex(estMoinsUn);
+      if (i >= 0) { R = fs.filter((f, j) => j !== i); E = fs[i]; }
+    }
+    // (-a)^e ; sinon l'argument est l'exposant m de (-1)^m
+    let X, A;
+    if (E.k === 'op' && E.o === '^') {
+      const B = sansPar(E.a[0]); X = E.a[1];
+      if (B.k === 'neg') A = sansPar(B.a[0]);
+      else if (B.k === 'num' && B.v.startsWith('-')) A = { k: 'num', v: B.v.slice(1) };
+      // (-1/3) lu (-1)/3
+      else if (B.k === 'op' && B.o === '/' && sansPar(B.a[0]).k === 'neg') A = { ...B, a: [sansPar(B.a[0]).a[0], B.a[1]] };
+      else etErreur(usage);
+    } else { X = E; A = { k: 'num', v: '1' }; }
+    const un = A.k === 'num' && A.v === '1';
+    const simple = t => /^\w+$/.test(t), par = t => (simple(t) ? t : '(' + t + ')');
+    const at = etBrut(A), ab = par(at), bt = un ? '(-1)' : /[+-]/.test(at) ? '(-(' + at + '))' : '(-' + at + ')';
+    const es = etBrut(X), ep = par(es), xg = versGiac(X);
+    const vs = [...ggVars(X)], vg = vs.map(v => versGiac({ k: 'sym', v }));
+    const sub = c => (vs.length ? `subst(${xg},[${vg.join(',')}],[${vg.map(() => c).join(',')}])` : xg);
+    // parité : polynôme à coefficients entiers, tous pairs sauf la constante
+    let p = null;
+    const r = etM(`expand(${sub(0)})`);
+    if (/^-?\d+$/.test(r)) {
+      p = ((Number(r) % 2) + 2) % 2;
+      const q2 = etM(`expand(((${xg})-(${r}))/2)`);
+      if (q2 === 'und' || /[/.]/.test(q2) || /\w\(/.test(q2) || /\^[^\d]/.test(q2)) p = null;
+    }
+    const e = [];
+    if (p === null) {
+      if (!un) e.push({ m: `${bt}^${ep}=(-1)^${ep}*${ab}^${ep}` });
+      e.push(etPhrase(`si ${es} est pair :`), { m: `${bt}^${ep}=` + (un ? '1' : `${ab}^${ep}`) },
+        etPhrase(`si ${es} est impair :`), { m: `${bt}^${ep}=` + (un ? '-1' : `-${ab}^${ep}`) });
+      return e;
+    }
+    // exposant écrit 2*q ou 2*q+1
+    const q = etM(`factor(((${xg})-${p})/2)`), cible = `2*${par(q)}` + (p ? '+1' : '');
+    e.push(etPhrase(`${es}${!vs.length || es === cible ? '' : '=' + cible} est ${p ? 'impair' : 'pair'} donc :`), { m: `(-1)^${ep}=${p ? '-1' : '1'}` });
+    const sg = p ? '-' : '';
+    if (R) {
+      const Rt = R.map(f => { const t = etBrut(f); return /[+-]/.test(t) ? '(' + t + ')' : t; }).join('*');
+      e.push(etPhrase('donc :'), { m: `${etBrut(a[0])}=${sg}${Rt}` });
+      return e;
+    }
+    if (!un) {
+      let ch = `${bt}^${ep}=(-1)^${ep}*${ab}^${ep}=${sg}${ab}^${ep}`;
+      // exposant k*n+c (k>=2) : a^c*(a^k)^n, puis la valeur de a^k
+      if (vs.length === 1 && etM(`degree(${xg},${vg[0]})`) === '1') {
+        const k = etM(`coeff(${xg},${vg[0]},1)`), c = etM(`coeff(${xg},${vg[0]},0)`), v = vs[0];
+        if (/^\d+$/.test(k) && Number(k) >= 2 && /^\d+$/.test(c)) {
+          const C = Number(c), f = C === 0 ? '' : C === 1 ? ab + '*' : ab + '^' + c + '*';
+          ch += `=${sg}${f}(${ab}^${k})^${v}`;
+          if (/^\d+(\/\d+)?$/.test(at)) ch += `=${sg}${C === 0 ? '' : par(etM(`(${at})^${c}`)) + '*'}${par(etM(`(${at})^${k}`))}^${v}`;
+        }
+      }
+      e.push(etPhrase('donc :'), { m: ch });
+    }
+    return e;
+  };
   /* ----- recurrence (suites.mac) : raisonnement par récurrence
      recurrence(u[n]=3*2^n-1, u[n+1]=2*u[n]+1, u[0]=2)          formule explicite
      recurrence(2<=u[n+1]<=u[n]<=4, u[n+1]=4-4/u[n], u[0]=4)    encadrement avec f croissante ----- */
