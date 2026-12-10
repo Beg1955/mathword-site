@@ -5868,7 +5868,7 @@
   // d'où sont tirés la chaîne au format Maxima (comparée à la fiche) et l'affichage.
   const ETAPES = {};
   // macros à étapes dont le résultat est affiché seul (sans la saisie à gauche) : rédaction longue
-  const ETAPES_SEULS = ['recurrence', 'puissancemoinsun', 'tchebychev', 'bienaymetchebychev', 'markov', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre'];
+  const ETAPES_SEULS = ['recurrence', 'puissancemoinsun', 'ajoutermembres', 'retranchermembres', 'multipliermembres', 'divisermembres','tchebychev', 'bienaymetchebychev', 'markov', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre'];
   const etErreur = m => erreur(m);
   // Giac -> texte Maxima ; 'und' si le calcul échoue ou n'est pas défini
   // écriture nette : -1/4 (et non -(1/4)), 30 (et non 30.0), 0.8*u (et non u*0.8)
@@ -12226,6 +12226,67 @@
     e.push(fin);
     return e;
   }
+  /* ----- ajoutermembres, retranchermembres, multipliermembres, divisermembres (analyse.mac, 10/12/2026) : opérations
+     sur les membres d'une inégalité ou d'un encadrement ; pour multiplier ou diviser, signe du facteur comme dans signe
+     (nombre, carré, hypothèses de poser) ----- */
+  function sgCodeDe(g) {
+    const fs = [], L = depuisGiac(caseval(`factors(${g})`));
+    if (L.k === 'list') for (let j = 0; j + 1 < L.a.length; j += 2) fs.push([versGiac(L.a[j]), +caseval(versGiac(L.a[j + 1]))]);
+    else fs.push([g, 1]);
+    let c = 'pos';
+    fs.forEach(([b, k]) => { c = sgProd(c, sgPuiss(sgBase(b), k)); });
+    const c2 = sgBase(g), inter = SG_ENS[c].filter(u => SG_ENS[c2].includes(u));
+    return inter.length ? sgCode(inter) : c;
+  }
+  function imOperation(nom, a, quoi) {
+    const exemple = `${nom}(2<x-3<5, 3)`;
+    if (a.length !== 2) etErreur(`${nom}(inegalite, terme), par exemple ${exemple}`);
+    const RELS = ['<', '<=', '>', '>=', '='], el = [], ops = [];
+    let y = a[0];
+    while (y.k === 'op' && RELS.includes(y.o)) { ops.unshift(y.o); el.unshift(y.a[1]); y = y.a[0]; }
+    el.unshift(y);
+    if (!ops.length) return [etPhrase(`${nom}(inegalite, terme) : le premier argument est une inegalite ou un encadrement, par exemple ${exemple}`)];
+    const T = s => etM(s).replace(/ /g, ''), kg = versGiac(a[1]), kt = T(kg), eg = el.map(versGiac), et = eg.map(T);
+    const par = (s, div) => (/[+-]/.test(s) || (div && /[*/]/.test(s)) ? '(' + s + ')' : s);
+    const ecrire = (l, o) => l.reduce((s, m, i) => (i ? s + o[i - 1] + m : m), '');
+    const un = ops.length === 1;
+    let brut, res, nops, L;
+    if (quoi === '+' || quoi === '-') {
+      brut = et.map(m => m + (quoi === '-' ? '-' + par(kt) : kt.startsWith('-') ? kt : '+' + kt));
+      res = eg.map(m => T(`normal((${m})${quoi}(${kg}))`));
+      nops = ops;
+      L = [etPhrase(`${quoi === '+' ? 'on ajoute ' : 'on retranche '}${kt} ${un ? 'aux deux membres' : 'a chaque membre'} :`)];
+    } else {
+      const verbe = quoi === '*' ? 'multiplier' : 'diviser', c = sgCodeDe(kg), rel = { pos: '>0', neg: '<0', pz: '>=0', nz: '<=0', pn: '#0' };
+      if (c === 'zero') return [etPhrase(`${nom} : ${kt}=0, on ne peut pas ${verbe} par 0`)];
+      if (c === 'pnz' || c === 'pn') {
+        const vs = sgVars(kg);
+        const inc = etPhrase(!vs.length ? `le signe de ${kt} n est pas determine`
+          : vs.some(v => HYP.has(v) && HYP.get(v).length) ? `le signe de ${kt} n est pas determine par les hypotheses posees`
+            : `le signe de ${kt} n est pas determine : il depend de ${vs.join(' et ')} ; preciser avec poser, par exemple poser(${vs[0]}>0)`);
+        return [c === 'pn' ? { m: kt + '#0' } : inc, etPhrase(`on ne peut pas ${verbe} les membres par ${kt} sans connaitre son signe`)];
+      }
+      if (quoi === '/' && (c === 'pz' || c === 'nz')) return [{ m: kt + rel[c] }, etPhrase(`${kt} peut etre nul : on ne peut pas diviser par ${kt}`)];
+      const garde = c === 'pos' || c === 'pz', large = c === 'pz' || c === 'nz';
+      const inv = { '<': '>', '<=': '>=', '>': '<', '>=': '<=', '=': '=' }, lg = { '<': '<=', '>': '>=' };
+      nops = ops.map(o => (garde ? o : inv[o])).map(o => (large ? lg[o] || o : o));
+      let sens = '';
+      if (!(un && ops[0] === '=')) {
+        sens = ` : le sens ${un ? 'de l inegalite' : 'des inegalites'} ${garde ? 'ne change pas' : 'change'}`;
+        if (large) sens += ' et les inegalites strictes deviennent larges';
+      }
+      brut = et.map(m => par(m) + quoi + par(kt, true));
+      res = eg.map(m => T(`normal((${m})${quoi}(${kg}))`));
+      L = [{ m: kt + rel[c] }, etPhrase(`${quoi === '*' ? 'on multiplie ' : 'on divise '}${un ? 'les deux membres' : 'chaque membre'} par ${kt}${sens} :`)];
+    }
+    L.push({ m: ecrire(brut, nops) });
+    if (res.join() !== brut.join()) L.push({ m: ecrire(res, nops) });
+    return L;
+  }
+  ETAPES.ajoutermembres = a => imOperation('ajoutermembres', a, '+');
+  ETAPES.retranchermembres = a => imOperation('retranchermembres', a, '-');
+  ETAPES.multipliermembres = a => imOperation('multipliermembres', a, '*');
+  ETAPES.divisermembres = a => imOperation('divisermembres', a, '/');
   // calculatrice : avant de recalculer toute la feuille, les hypothèses posées sont retirées
   function oublierHypotheses() { for (const v of HYP.keys()) caseval('purge(' + v + ')'); HYP.clear(); HYPC.clear(); LIMC.length = 0; RELP.length = 0; }
 

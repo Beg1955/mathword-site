@@ -399,7 +399,7 @@ mover.conjugue > mo { visibility: hidden; }
 <input id="filtre" type="search" placeholder="Chercher une fonction (droite, pgcd, rotation…)" aria-label="Chercher une fonction" autocomplete="off">
 <nav id="menu" aria-label="Menu des fonctions">
 <details class="theme">
-<summary>Algèbre <span class="nb">(26)</span></summary>
+<summary>Algèbre <span class="nb">(27)</span></summary>
 <div class="categorie">
 <h3>Equations</h3>
 <details class="fiche" data-sortie="algebre/equations/eliminer.html" data-cherche="eliminer eliminer">
@@ -487,6 +487,16 @@ mover.conjugue > mo { visibility: hidden; }
 <div class="inserer"><button type="button" class="ins" data-nom="factoriser" title="Insérer factoriser( ) à l'endroit du curseur, sans effacer la saisie">factoriser( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="factoriser(x^2-4)">factoriser(x^2-4)</button><button type="button" class="ex" data-saisie="factoriser(x^2+x-1)">factoriser(x^2+x-1)</button><button type="button" class="ex" data-saisie="factoriser(x^4+1)">factoriser(x^4+1)</button><button type="button" class="ex" data-saisie="factoriser(y^5-1,y)">factoriser(y^5-1,y)</button><button type="button" class="ex" data-saisie="factoriser(y^5-1)">factoriser(y^5-1)</button><button type="button" class="ex" data-saisie="factoriser(x^3-3*x+1)">factoriser(x^3-3*x+1)</button><button type="button" class="ex" data-saisie="factoriser(a*(x+1)^2+2*a^2*x+2*a^2,x)">factoriser(a*(x+1)^2+2*a^2*x+2*a^2,x)</button><button type="button" class="ex" data-saisie="factoriser(x^5-5*x^3+5*x-1)">factoriser(x^5-5*x^3+5*x-1)</button><button type="button" class="ex" data-saisie="factoriser(x^5+x^4-4*x^3-3*x^2+3*x+1)">factoriser(x^5+x^4-4*x^3-3*x^2+3*x+1)</button></div>
 <p class="lien"><a href="algebre/outils/factoriser.html">Ouvrir la fiche d'aide ›</a></p>
+</div>
+</details>
+<details class="fiche" data-sortie="algebre/outils/operations-sur-une-inegalite.html" data-cherche="operations sur une inegalite ajoutermembres retranchermembres multipliermembres divisermembres poser">
+<summary>Opérations sur une inégalité <span class="noms">ajoutermembres, retranchermembres, multipliermembres, divisermembres, poser</span></summary>
+<div class="contenu">
+<p class="resume">Les commandes ajoutermembres, retranchermembres, multipliermembres et divisermembres appliquent la même opération à chaque membre d’une inégalité ou d’un encadrement, puis écrivent le résultat simplifié. Pour…</p>
+<ul class="syntaxes"><li>ajoutermembres(inégalité, terme) ou retranchermembres(inégalité, terme) — l’inégalité peut être simple (x+4 ≥ 1) ou un encadrement (2 &lt; x−3 &lt; 5) ; le terme peut contenir des lettres.</li><li>multipliermembres(inégalité, terme) ou divisermembres(inégalité, terme) — le signe du terme est trouvé comme avec la commande signe : nombre, carré, somme de carrés, ou hypothèse posée avec poser(a&gt;0), poser(b≤0)…</li></ul>
+<div class="inserer"><button type="button" class="ins" data-nom="ajoutermembres" title="Insérer ajoutermembres( ) à l'endroit du curseur, sans effacer la saisie">ajoutermembres( )</button><button type="button" class="ins" data-nom="retranchermembres" title="Insérer retranchermembres( ) à l'endroit du curseur, sans effacer la saisie">retranchermembres( )</button><button type="button" class="ins" data-nom="multipliermembres" title="Insérer multipliermembres( ) à l'endroit du curseur, sans effacer la saisie">multipliermembres( )</button><button type="button" class="ins" data-nom="divisermembres" title="Insérer divisermembres( ) à l'endroit du curseur, sans effacer la saisie">divisermembres( )</button><button type="button" class="ins" data-nom="poser" title="Insérer poser( ) à l'endroit du curseur, sans effacer la saisie">poser( )</button></div>
+<div class="exemples"><button type="button" class="ex" data-saisie="ajoutermembres(2&lt;x-3&lt;5,3)">ajoutermembres(2&lt;x-3&lt;5,3)</button><button type="button" class="ex" data-saisie="retranchermembres(x+4&gt;=1,4)">retranchermembres(x+4&gt;=1,4)</button><button type="button" class="ex" data-saisie="retranchermembres(0&lt;=x+y&lt;=1,x)">retranchermembres(0&lt;=x+y&lt;=1,x)</button><button type="button" class="ex" data-saisie="multipliermembres(-1&lt;x&lt;2,-2)">multipliermembres(-1&lt;x&lt;2,-2)</button><button type="button" class="ex" data-saisie="divisermembres(6&lt;2*x+4&lt;10,2)">divisermembres(6&lt;2*x+4&lt;10,2)</button><button type="button" class="ex" data-saisie="multipliermembres(1&lt;x&lt;2,y^2+1)">multipliermembres(1&lt;x&lt;2,y^2+1)</button><button type="button" class="ex" data-saisie="multipliermembres(1&lt;x&lt;2,y^2)">multipliermembres(1&lt;x&lt;2,y^2)</button><button type="button" class="ex" data-saisie="divisermembres(1&lt;x&lt;2,y^2)">divisermembres(1&lt;x&lt;2,y^2)</button><button type="button" class="ex" data-saisie="poser(a&gt;0)">poser(a&gt;0)</button><button type="button" class="ex" data-saisie="divisermembres(a*x&lt;a^2,a)">divisermembres(a*x&lt;a^2,a)</button><button type="button" class="ex" data-saisie="poser(b&lt;=0)">poser(b&lt;=0)</button><button type="button" class="ex" data-saisie="multipliermembres(1&lt;x&lt;=2,b)">multipliermembres(1&lt;x&lt;=2,b)</button></div>
+<p class="lien"><a href="algebre/outils/operations-sur-une-inegalite.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
 <details class="fiche" data-sortie="algebre/outils/signe.html" data-cherche="signe signe poser">
@@ -3669,7 +3679,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=f5fc848758"></script>
+<script src="moteur/traduction.js?v=3bb23c2dbd"></script>
 <script src="moteur/macros-giac.js?v=b49e7c6e35"></script>
 <script>
 (function () {
@@ -5542,7 +5552,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=dddafa9126').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=3528b9c57e').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
