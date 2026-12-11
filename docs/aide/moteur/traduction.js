@@ -1848,7 +1848,7 @@
       try { return calculer0('mwdirect()'); } finally { PROGRAMMES.delete('mwdirect'); }
     }
     // poser(n entier) : « n entier » écrit avec une espace -> n*entier
-    let s2 = /^\s*poser\s*\(/.test(s) ? s.replace(/([A-Za-z]\w*)\s+(entiers?|naturels?|positifs?|n[ée]gatifs?)(?![\w(])/g, '$1*$2') : s;
+    let s2 = /^\s*poser\s*\(/.test(s) ? s.replace(/([A-Za-z]\w*)\s+(entiers?|naturels?|positifs?|n[ée]gatifs?|pairs?|impairs?)(?![\w(])/g, '$1*$2') : s;
     // matrice(triangulaire sup, …) : les deux mots réunis
     s2 = s2.replace(/\b(triangulaire)\s*[_ ]?\s*(sup|inf)\b/g, '$1$2');
     // un vecteur écrit [matrix(...)] dans Word est une simple matrice colonne pour WordMat
@@ -5745,6 +5745,8 @@
       NOMF = arbre.a[0].a[0].v; ARBRE_TAPE = arbre;
       try { return calculerArbre({ ...arbre, a: [arbre.a[0].a[1], ...arbre.a.slice(1)] }); } finally { [NOMF, ARBRE_TAPE] = ancien; }
     }
+    // lettres posées paires ou impaires : (-1)^n, cos(n*pi)… simplifiés (comme Maxima avec declare(n, even))
+    if (PARITE.size && !(arbre.k === 'call' && ['poser', 'oublier', 'hypotheses', 'puissancemoinsun'].includes(arbre.f))) arbre = pariteReecrire(arbre);
     // resoudre d'un système (ou d'une égalité de vecteurs : gradient(f)=vecteur(0,0,0)) : facteurs exponentiels retirés de
     // chaque équation (le solve de Giac ne trouvait rien avec e^(…) en facteur), 03/12/2026
     if (arbre.k === 'call' && ['resoudre', 'solve'].includes(arbre.f) && arbre.a.length && !arbre.mwSansExp) {
@@ -7201,6 +7203,12 @@
       const q2 = etM(`expand(((${xg})-(${r}))/2)`);
       if (q2 === 'und' || /[/.]/.test(q2) || /\w\(/.test(q2) || /\^[^\d]/.test(q2)) p = null;
     }
+    // lettres posées paires ou impaires (poser(n pair)) : n = 2*w ou 2*w+1
+    let car = '';
+    if (p === null && vs.some(v => PARITE.has(v))) {
+      const P = pariteDe(X, true);
+      if (P) { p = P.p; car = sansPar(X).k === 'sym' ? ' (hypothese)' : ' car ' + P.vs.map(v => v + ' est ' + (PARITE.get(v) ? 'impair' : 'pair')).join(' et '); }
+    }
     const e = [];
     if (p === null) {
       if (!un) e.push({ m: `${bt}^${ep}=(-1)^${ep}*${ab}^${ep}` });
@@ -7210,7 +7218,7 @@
     }
     // exposant écrit 2*q ou 2*q+1
     const q = etM(`factor(((${xg})-${p})/2)`), cible = `2*${par(q)}` + (p ? '+1' : '');
-    e.push(etPhrase(`${es}${!vs.length || es === cible ? '' : '=' + cible} est ${p ? 'impair' : 'pair'} donc :`), { m: `(-1)^${ep}=${p ? '-1' : '1'}` });
+    e.push(etPhrase(`${es}${!vs.length || es === cible || car ? '' : '=' + cible} est ${p ? 'impair' : 'pair'}${car} donc :`), { m: `(-1)^${ep}=${p ? '-1' : '1'}` });
     const sg = p ? '-' : '';
     if (R) {
       const Rt = R.map(f => { const t = etBrut(f); return /[+-]/.test(t) ? '(' + t + ')' : t; }).join('*');
@@ -12050,7 +12058,53 @@
   const HYP = new Map();   // variable -> textes des hypothèses (affichage de hypotheses())
   const HYPC = new Map();  // variable -> conditions Giac (n>0, n,integer) : valeurs d'essai des tableaux de variations
   const RELP = [];         // équations posées { v, rel } : poser(x_0-exp(-x_0)=0) (constante définie par une équation)
-  const POSER_MOTS = { entier: 'entier', entiers: 'entier', naturel: 'naturel', naturels: 'naturel', positif: 'positif', positifs: 'positif', negatif: 'negatif', negatifs: 'negatif' };
+  const POSER_MOTS = { entier: 'entier', entiers: 'entier', naturel: 'naturel', naturels: 'naturel', positif: 'positif', positifs: 'positif', negatif: 'negatif', negatifs: 'negatif', pair: 'pair', pairs: 'pair', impair: 'impair', impairs: 'impair' };
+  /* poser(n pair), poser(n impair) (11/12/2026, comme declare(n, even) de Maxima) : variable -> 0 ou 1 ; Giac ne connaît pas
+     la parité : (-1)^E, (-a)^E, cos(E*pi), sin(E*pi) sont réécrits avant le calcul quand la parité de E est connue */
+  const PARITE = new Map();
+  // parité de E (arbre) d'après les lettres déclarées paires, impaires ou entières : { p: 0 | 1, vs: lettres de parité } ou null
+  // libre : les autres lettres sont admises (coefficient pair exigé, comme pmu_parite de puissancemoinsun)
+  function pariteDe(X, libre) {
+    const vs = [...ggVars(X)].filter(s => !s.startsWith('%'));
+    const entiere = v => PARITE.has(v) || (HYPC.get(v) || []).some(c => c === v + ',integer');
+    if (!libre && !vs.every(entiere)) return null;
+    const dp = vs.filter(v => PARITE.has(v));
+    let g = versGiac(X);
+    if (dp.length) g = `subst(${g},[${dp.join(',')}],[${dp.map(v => `2*mwpw_${v}+${PARITE.get(v)}`).join(',')}])`;
+    const ws = [...vs.filter(v => !PARITE.has(v)), ...dp.map(v => 'mwpw_' + v)];
+    const r = etM(ws.length ? `expand(subst(${g},[${ws.join(',')}],[${ws.map(() => 0).join(',')}]))` : `expand(${g})`);
+    if (!/^-?\d+$/.test(r)) return null;
+    const q2 = etM(`expand(((${g})-(${r}))/2)`);
+    if (q2 === 'und' || /[/.]/.test(q2) || /\w\(/.test(q2) || /\^[^\d]/.test(q2)) return null;
+    return { p: ((Number(r) % 2) + 2) % 2, vs: dp };
+  }
+  function pariteReecrire(e) {
+    if (!e || typeof e !== 'object') return e;
+    if (Array.isArray(e.a)) e = { ...e, a: e.a.map(pariteReecrire) };
+    const un = n => ({ k: 'num', v: String(n) });
+    if (e.k === 'op' && e.o === '^') {
+      const B = sansPar(e.a[0]);
+      let A = null;
+      if ((B.k === 'neg' && sansPar(B.a[0]).k === 'num') || (B.k === 'num' && B.v.startsWith('-'))) A = B.k === 'neg' ? sansPar(B.a[0]) : un(B.v.slice(1));
+      else if (B.k === 'neg') A = { k: 'par', a: [B.a[0]] };
+      if (A) {
+        const P = pariteDe(e.a[1]);
+        if (P) {
+          const pos = A.k === 'num' && A.v === '1' ? un(1) : { k: 'op', o: '^', a: [A, e.a[1]] };
+          return P.p ? { k: 'par', a: [{ k: 'neg', a: [pos] }] } : pos;
+        }
+      }
+    }
+    if (e.k === 'call' && ['cos', 'sin', 'tan'].includes(e.f) && e.a.length === 1) {
+      const q = etM(`normal((${versGiac(e.a[0])})/pi)`);
+      if (!/pi|und/.test(q)) {
+        let Q = null; try { Q = depuisGiac(q); } catch (x) { Q = null; }
+        const P = Q && pariteDe(Q);
+        if (P) return e.f === 'cos' ? (P.p ? { k: 'par', a: [{ k: 'neg', a: [un(1)] }] } : un(1)) : un(0);
+      }
+    }
+    return e;
+  }
   const REL = ['<', '<=', '>', '>=', '#'];
   function poserConditions(a) {
     const out = [];   // { v: variable, c: commande Giac (sans assume), t: texte }
@@ -12058,6 +12112,7 @@
     const motCond = (v, m) => {
       if (m === 'entier') return [{ v, c: v + ',integer', t: v + ' entier', mot: true }];
       if (m === 'naturel') return [{ v, c: v + ',integer', t: v + ' entier naturel', mot: true }, { v, c: v + '>=0', t: null }];
+      if (m === 'pair' || m === 'impair') return [{ v, c: v + ',integer', t: v + ' entier ' + m, mot: true, par: m === 'pair' ? 0 : 1 }];
       if (m === 'positif') return [{ v, c: v + '>0', t: v + '>0' }];
       return [{ v, c: v + '<0', t: v + '<0' }];
     };
@@ -12136,7 +12191,7 @@
     const cs = poserConditions(a);
     const vus = new Set(), assumees = new Set();
     for (const { v, c } of cs) {
-      if (!vus.has(v)) { caseval('purge(' + v + ')'); HYP.set(v, []); for (let j = RELP.length - 1; j >= 0; j--) if (RELP[j].v === v) RELP.splice(j, 1); }
+      if (!vus.has(v)) { caseval('purge(' + v + ')'); HYP.set(v, []); PARITE.delete(v);for (let j = RELP.length - 1; j >= 0; j--) if (RELP[j].v === v) RELP.splice(j, 1); }
       vus.add(v);
       if (c === null) continue;   // équation qui définit v : pas d'assume
       // la première condition sur une variable : assume ; les suivantes : additionally (sinon assume les remplacerait)
@@ -12146,13 +12201,14 @@
     }
     for (const { v, t } of cs) if (t) HYP.get(v).push(t);
     for (const { v, rel } of cs) if (rel) RELP.push({ v, rel });
+    for (const { v, par } of cs) if (par !== undefined) PARITE.set(v, par);
     for (const { v, c } of cs) { if (c === null) continue; if (!HYPC.has(v) || !HYPC.get(v).poser) HYPC.set(v, Object.assign([], { poser: true })); HYPC.get(v).push(c); }
     for (const l of HYPC.values()) delete l.poser;
     return sortieLim.concat(cs.filter(x => x.t).map(x => (x.mot ? etPhrase(x.t) : { m: x.t })));
   };
   ETAPES.oublier = a => {
     const vs = a.length ? a.map(x => (x.k === 'sym' ? x.v : etErreur('oublier() ou oublier(x)'))) : [...HYP.keys()];
-    vs.forEach(v => { caseval('purge(' + v + ')'); HYP.delete(v); HYPC.delete(v); });
+    vs.forEach(v => { caseval('purge(' + v + ')'); HYP.delete(v); HYPC.delete(v); PARITE.delete(v); });
     for (let j = RELP.length - 1; j >= 0; j--) if (!a.length || vs.includes(RELP[j].v)) RELP.splice(j, 1);
     if (!a.length) LIMC.length = 0; else for (let j = LIMC.length - 1; j >= 0; j--) if (vs.includes(LIMC[j].X)) LIMC.splice(j, 1);
     return [etPhrase(a.length ? 'hypotheses sur ' + vs.join(' ') + ' oubliees' : 'toutes les hypotheses sont oubliees')];
@@ -12288,7 +12344,7 @@
   ETAPES.multipliermembres = a => imOperation('multipliermembres', a, '*');
   ETAPES.divisermembres = a => imOperation('divisermembres', a, '/');
   // calculatrice : avant de recalculer toute la feuille, les hypothèses posées sont retirées
-  function oublierHypotheses() { for (const v of HYP.keys()) caseval('purge(' + v + ')'); HYP.clear(); HYPC.clear(); LIMC.length = 0; RELP.length = 0; }
+  function oublierHypotheses() { for (const v of HYP.keys()) caseval('purge(' + v + ')'); HYP.clear(); HYPC.clear(); PARITE.clear(); LIMC.length = 0; RELP.length = 0; }
 
   /* ----- produitscalaire(u, v, details) (geometrie.mac) : détail du calcul, 1*4+2*(-5)+3*6=4-10+18=12 ----- */
   // composantes d'un vecteur (matrice colonne ou ligne, liste), en arbres
