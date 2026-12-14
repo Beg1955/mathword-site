@@ -12955,6 +12955,23 @@
         const r = ggNombre(lire(`(${s})/(${g0})`), { [v]: 0.37 });
         if (Number.isFinite(r) && r !== 0) f = r > 0 ? lire(g0) : { k: 'neg', a: [{ k: 'par', a: [lire(g0)] }] };
       } }
+    // termes égaux dans les deux membres, définis partout, retirés avant l'étude numérique : x^2+e^x=e^x+4 donnait
+    // en plus 44.56<=x<=297.93 (e^x-e^x arrondi pour x grand), 14/12/2026 ; un terme en ln ou en racine est gardé
+    // (il fixe l'ensemble de définition)
+    { const ts = [];
+      (function plat(e, s) { if (e.k === 'par') plat(e.a[0], s); else if (e.k === 'op' && (e.o === '+' || e.o === '-')) { plat(e.a[0], s); plat(e.a[1], e.o === '-' ? -s : s); } else if (e.k === 'neg') plat(e.a[0], -s); else ts.push({ s, e }); })(f, 1);
+      const partout = e => (e.k === 'call' ? ['exp', 'sin', 'cos', 'abs'].includes(e.f) && e.a.every(partout)
+        : e.k === 'op' && e.o === '/' ? partout(e.a[0]) && !ggVars(e.a[1]).has(v)
+          : e.k === 'op' && e.o === '^' ? partout(e.a[0]) && partout(e.a[1]) && (!ggVars(e.a[1]).has(v) ? (e.a[0].k === 'sym' && e.a[0].v === '%e') || (e.a[1].k === 'num' && /^\d+$/.test(e.a[1].v)) || !ggVars(e.a[0]).has(v) : !ggVars(e.a[0]).has(v) && !(e.a[0].k === 'num' && e.a[0].v.startsWith('-')))
+            : (e.a || []).every(partout));
+      const cle = t => JSON.stringify(t.e), reste = [...ts]; let retire = false;
+      for (let i = 0; i < reste.length; i++) {
+        if (!ggVars(reste[i].e).has(v) || !partout(reste[i].e)) continue;
+        const j = reste.findIndex((t, k) => k !== i && t.s === -reste[i].s && cle(t) === cle(reste[i]));
+        if (j >= 0) { reste.splice(Math.max(i, j), 1); reste.splice(Math.min(i, j), 1); retire = true; i = -1; }
+      }
+      if (retire) f = reste.reduce((acc, t) => (acc === null ? (t.s < 0 ? { k: 'neg', a: [t.e] } : t.e) : { k: 'op', o: t.s < 0 ? '-' : '+', a: [acc, t.e] }), null) || { k: 'num', v: '0' };
+    }
     const dec = JSON.stringify(R).includes('.');
     // décimaux -> fractions exactes pour Giac
     const exact = e => { const d = lbDecimal(e); if (d) return { k: 'op', o: '/', a: [{ k: 'num', v: String(d[0] < 0n ? -d[0] : d[0]) }, { k: 'num', v: String(d[1]) }] }; return e.a ? { ...e, a: e.a.map(exact) } : e; };
@@ -13014,7 +13031,10 @@
     // solve de Giac
     // (chaque solution exacte garde son écriture Giac g, pour rsImage)
     const ajouterG = z => { const l0 = cand.length; ajouter(z.n, ecrire(z.g, z.n)); if (cand.length > l0) cand[l0].g = z.g; };
-    try { for (const z of tvZeros(fg, vg)) if (vrai0(z.n)) ajouterG(z); } catch (x) { /* recherche numérique */ }
+    // g-d nul pour tout x (x+1=x+1) : ni zéros ni recherche numérique (chaque point était pris pour un zéro et la
+    // réponse devenait -297.93<=x<=297.93), 14/12/2026 ; les bornes du domaine restent cherchées
+    let nul = false; try { nul = caseval('normal(' + fg + ')').trim() === '0'; } catch (x) { nul = false; }
+    if (!nul) try { for (const z of tvZeros(fg, vg)) if (vrai0(z.n)) ajouterG(z); } catch (x) { /* recherche numérique */ }
     const exactes = cand.filter(c => c.g);
     // valeurs interdites et bornes du domaine
     for (const c of tvCritiques(exact(f))) try { for (const z of tvZeros(versGiac(c), vg)) ajouterG(z); } catch (x) { /* recherche numérique */ }
@@ -13022,7 +13042,7 @@
     const X = Number.isFinite(A) ? t => A + ((B - A) * (t + 8)) / 16 : t => Math.sinh(t);
     const num = x => { const r = tvIdentifier(x); return { n: x, t: typeof r.g === 'string' && /pi/.test(r.g) ? tvValeur(r.g) : /^-?\d+\/\d+$/.test(String(r.g)) ? etQ(reduire(BigInt(String(r.g).split('/')[0]), BigInt(String(r.g).split('/')[1]))) : String(r.g) }; };
     let x0 = X(-8), y0 = val(x0);
-    for (let k = 1; k <= 1600; k++) {
+    for (let k = 1; k <= (nul ? 0 : 1600); k++) {
       const x1 = X(-8 + (16 * k) / 1600);
       let y1 = val(x1);
       // dépassement de capacité (e^(2x) pour x grand : Infinity-Infinity) : signe du point précédent
@@ -13333,6 +13353,15 @@
     const regle = ([L, o, D]) => {
       if (algebrique(op('-', L, D)) && !/rdln/.test(JSON.stringify([L, D]))) return null;
       if (!aV(L) && aV(D)) return [null, [D, rdOps[o], L]];
+      // termes en v communs aux deux membres (x-ln(x/4)=x) : retranchés (equations.mac, rd_regle)
+      {
+        const cle = t => t.s + JSON.stringify(t.e), tl = termes(L), td = termes(D);
+        const com = tl.filter(t => aV(t.e) && td.some(u => cle(u) === cle(t)));
+        if (com.length) {
+          const sauf = ts => { const r = [...ts]; for (const c of com) { const i = r.findIndex(t => cle(t) === cle(c)); if (i >= 0) r.splice(i, 1); } return r; };
+          return ['on retranche ' + T(somme(com)) + ' aux deux membres', [somme(sauf(tl)), o, somme(sauf(td))]];
+        }
+      }
       if (aV(D)) {
         // k*ln(a) = ln(a^k)
         const kln = e => (e.k === 'op' && e.o === '*' && e.a[0].k === 'num' && /^\d+$/.test(e.a[0].v) && e.a[0].v !== '1' && estLn(e.a[1]) ? [e.a[0], arg(e.a[1])] : null);
