@@ -1147,14 +1147,54 @@
   /* ============================== 7. Calcul complet ============================== */
 
   let caseval = null;
+  // Giac/wasm : ilaplace (laplace) abîme parfois la table des variables (VARS() montre des noms vides) et des
+  // macros déjà définies deviennent introuvables (mwCb, mwPGCD, mwPPCM, mwaddcol…, selon l'état de la mémoire ;
+  // constaté le 14/12/2026, aussi avec l'ancien moteur). Les redéfinir ne suffit pas : après chaque calcul
+  // de Laplace, un seul appel type(...) repère la perte (2 ms) ; alors restart (table neuve), puis on remet
+  // les macros, les programmes, les hypothèses de poser et les variables de l'utilisateur encore lisibles.
   function installer(fonctionCaseval, sourceMacros) {
-    caseval = fonctionCaseval;
+    const brut = fonctionCaseval;
+    const defs = [];
     for (const def of sourceMacros.split(/^\/\/-+.*$/m).map(s => s.trim()).filter(Boolean)) {
-      const r = caseval(def);
+      const r = brut(def);
       if (/GIAC_ERROR|Error:/.test(r)) throw new Error('Définition Giac refusée : ' + def.slice(0, 60) + ' -> ' + r);
+      const m = /^\s*([A-Za-z_]\w*)\s*(?:\(|:=)/m.exec(def.replace(/^\s*\/\/.*$/gm, ''));
+      if (m) defs.push([m[1], def]);
     }
+    const noms = [...new Set(defs.map(d => d[0]))];
+    const sonde = '[' + noms.map(n => 'type(' + n + ')').join(',') + ']';
+    const nomsMacros = new Set(noms);
+    const graine = () => brut('srand(' + (Date.now() % 2147483647) + ')');
+    const reparer = () => {
+      const t = brut(sonde).replace(/^\[|\]$/g, '').split(',');
+      if (t.length !== noms.length || !t.some(x => x.trim() === 'identifier')) return false;
+      // variables de l'utilisateur encore lisibles (les programmes et les hypothèses sont gardés à part)
+      const progs = new Set([...PROGRAMMES.keys()].map(p => 'mwp' + p));
+      const garder = [];
+      for (const n of brut('VARS()').replace(/^\[|\]$/g, '').split(',').map(s => s.trim())) {
+        if (!/^[A-Za-z_]\w*$/.test(n) || nomsMacros.has(n) || progs.has(n) || HYPC.has(n)) continue;
+        const v = brut(n);
+        if (v.trim() !== n && !/GIAC_ERROR|Error:/.test(v)) garder.push(n + ':=' + v);
+      }
+      brut('restart');
+      for (const [, def] of defs) brut(def);
+      for (const p of PROGRAMMES.values()) if (p.giac) brut(p.giac);
+      for (const [, cs] of HYPC) cs.forEach((c, i) => brut((i ? 'additionally(' : 'assume(') + c + ')'));
+      for (const a of garder) brut(a);
+      graine();
+      return true;
+    };
+    // après un calcul de Laplace, ou quand une macro revient non évaluée (la perte peut se montrer plus tard) :
+    // on vérifie, on répare et on refait le calcul
+    const nonEvaluee = /\bmw[A-Za-z]\w*\(/;
+    caseval = s => {
+      const r = brut(s);
+      if (/laplace/i.test(s)) reparer();
+      else if (nonEvaluee.test(r) && reparer()) return brut(s);
+      return r;
+    };
     // random : tirages différents à chaque ouverture de la page (sans cela, Giac redonne toujours la même suite)
-    caseval('srand(' + (Date.now() % 2147483647) + ')');
+    graine();
   }
   // Giac ne distingue pas une matrice d'une liste de listes : le résultat est affiché en matrice
   // quand la saisie en produit une (matrix, transpose, macro qui renvoie une matrice, calcul avec une matrice)
