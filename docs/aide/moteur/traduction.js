@@ -1790,6 +1790,10 @@
       if (m) return { arbre: { k: 'call', f: m, a: [lire(calculerArbre({ k: 'call', f: 'substituer', a: a.slice(0, -1) }).maxima)] } };
       return ciSubstituer(a) || { arbre: { k: 'call', f: 'substituer', a, direct: true } };
     } },
+    // factor(E, A), factoriser(E, A) avec A une expression (4^n, x^2, e^x) : mise en facteur de A dans chaque somme
+    // (au numérateur et au dénominateur d'un quotient), puis simplification ; factoriser(P, x) inchangé (15/12/2026)
+    factor: { mots: [], route: a => (a.length === 2 && mfExpr(a[1]) ? mfCalcul(a[0], a[1]) : { arbre: { k: 'call', f: 'factor', a, direct: true } }) },
+    factoriser: { mots: [], route: a => (a.length === 2 && mfExpr(a[1]) ? mfCalcul(a[0], a[1]) : { arbre: { k: 'call', f: 'factoriser', a, direct: true } }) },
     // simplifier(E, A [, méthode]), simplifier(E, A=B [, méthode]), simplifier(E, méthode) : partie de l'expression (polynomes.mac)
     simplifier: { mots: [], route: a => spCalcul(a) || spRelations(a) || { arbre: { k: 'call', f: 'simplifier', a, direct: true } } },
     produit: { mots: [], route: a => pdtCalcul(a) },
@@ -11886,6 +11890,40 @@
     if ((r === null || /[A-Za-z]\.[A-Za-z]/.test(r)) && SP_NATIF[f]) r = calculerArbre({ k: 'call', f: SP_NATIF[f], a: [x] }).maxima;
     return r;
   };
+  /* ---------- mise en facteur d'une expression A (factoriser(E, A), factor(E, A)), polynomes.mac mf_* ----------
+     chaque somme de E devient A*(somme des termes divisés par A) ; un quotient N/D : A mis en facteur en haut et en bas,
+     puis simplifié : 1.5*4^n/(1+0.5*4^n) = (4^n*1.5)/(4^n*(1/4^n+0.5)) = 1.5/(1/4^n+0.5) */
+  const mfExpr = A => { A = sansPar(A); return !(A.k === 'sym' || A.k === 'num' || A.k === 'list') && ggVars(A).size > 0; };
+  function mfCalcul(E, A) {
+    A = sansPar(A); E = sansPar(E);
+    const kA = spCle(A);
+    // 4^(-n) -> 1/4^n
+    const inv = x => { if (!x || typeof x !== 'object') return x; const y = Array.isArray(x.a) ? { ...x, a: x.a.map(inv) } : x;
+      if (y.k === 'op' && y.o === '^') { const e = sansPar(y.a[1]); if (e.k === 'neg') return { k: 'op', o: '/', a: [{ k: 'num', v: '1' }, { k: 'op', o: '^', a: [y.a[0], e.a[0]] }] }; }
+      return y; };
+    // terme divisé par A : facteur A retiré s'il est écrit, sinon calcul (Giac)
+    const quot = t => {
+      const fs = spFacteurs(t, 1, []), i = fs.findIndex(f => f.s > 0 && spCle(f.e) === kA);
+      if (i >= 0) { const r = fs.filter((_, j) => j !== i); return r.length ? spProduit(r) : { k: 'num', v: '1' }; }
+      return inv(lire(etM(`simplify((${versGiac(t)})/(${versGiac(A)}))`)));
+    };
+    const somme = S => { const ts = spTermes(S, 1, []); return ts.length < 2 ? null : spSomme(ts.map(({ s, e }) => ({ s, e: quot(e) }))); };
+    const pp = q => (spEstSomme(q) ? spPar(q) : q);
+    const fois = q => ({ k: 'op', o: '*', a: [A, pp(q)] });
+    // e de la saisie gardé (Giac rend %e)
+    const ecr = x => { const t = vmx(x).replace(/ /g, ''); return /"v":"e"/.test(JSON.stringify(E)) ? t.replace(/%e\b/g, 'e') : t; };
+    if (!ggVars(E).size || !JSON.stringify(E).includes(JSON.stringify(A).slice(1, -1)) && !versMaxima(E).replace(/ /g, '').includes(kA))
+      return { etapes: [etPhrase(`factoriser : ${ecr(A)} n apparait pas dans l expression`)], seul: true };
+    if (E.k === 'op' && E.o === '/') {
+      const N = sansPar(E.a[0]), D = sansPar(E.a[1]);
+      const qN = spEstSomme(N) ? somme(N) : quot(N), qD = spEstSomme(D) ? somme(D) : quot(D);
+      const mise = { k: 'op', o: '/', a: [fois(qN), fois(qD)] }, fin = { k: 'op', o: '/', a: [pp(qN), pp(qD)] };
+      return { etapes: [{ m: `${ecr(E)}=${ecr(mise)}=${ecr(fin)}` }] };
+    }
+    const q = spEstSomme(E) ? somme(E) : null;
+    if (!q) return { etapes: [etPhrase(`factoriser(E, ${ecr(A)}) : E doit etre une somme ou un quotient`)], seul: true };
+    return { etapes: [{ m: `${ecr(E)}=${ecr(fois(q))}` }] };
+  }
   // racine carrée : sqrt(u) ou u^(1/2)
   const spEstRac = e => { e = sansPar(e); return (e.k === 'call' && e.f === 'sqrt' && e.a.length === 1) || (e.k === 'op' && e.o === '^' && versMaxima(sansPar(e.a[1])).replace(/ /g, '') === '1/2'); };
   // sqrt(P) -> produit des racines des facteurs de P (factorisation de Giac) ; null si P ne se factorise pas ou a un
