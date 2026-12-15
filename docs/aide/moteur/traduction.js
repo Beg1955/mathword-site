@@ -7283,7 +7283,276 @@
   /* ----- recurrence (suites.mac) : raisonnement par récurrence
      recurrence(u[n]=3*2^n-1, u[n+1]=2*u[n]+1, u[0]=2)          formule explicite
      recurrence(2<=u[n+1]<=u[n]<=4, u[n+1]=4-4/u[n], u[0]=4)    encadrement avec f croissante ----- */
+  /* ----- recurrence sur une propriété de n, sans suite (rc_propriete de suites.mac, 15/12/2026) :
+     recurrence(sum(2*k-1,k,1,n)=n^2), recurrence(product(1+1/k,k,1,n)=n+1), recurrence(diff(x*exp(x),x,n)=(x+n)*exp(x)),
+     recurrence(divise(6,7^n-1)) ou recurrence(mod(7^n-1,6)=0), recurrence(2^n>=n+1), recurrence(2^n>n^2, 5) ----- */
+  function rcPropriete(P, n0g) {
+    const muets = new Set();
+    const marque = e => { if (e.k === 'call' && ['sum', 'product', 'diff'].includes(e.f) && e.a.length >= 3 && e.a[1].k === 'sym') muets.add(e.a[1].v); (e.a || []).forEach(marque); };
+    marque(P);
+    const vs = [...ggVars(P)].filter(v => !muets.has(v) && !v.startsWith('%') && !['e', 'pi', 'i'].includes(v));
+    const n = vs.includes('n') ? 'n' : vs.length === 1 ? vs[0] : null;
+    if (!n) return [etPhrase('recurrence : la propriete doit dependre de n, par exemple recurrence(sum(2*k-1,k,1,n)=n^2)')];
+    const G = versGiac, T = g => etM(g), ng = G({ k: 'sym', v: n });
+    const sub = (g, v) => `subst(${g},${ng}=${v})`;
+    const nul = g => ['simplify', 'normal', 'expand'].some(f => T(`${f}(${g})`) === '0') || T(`simplify(expand(${g}))`) === '0';
+    const court = g => etCourt(g, ['', 'normal', 'simplify', 'factor']);
+    const brut = (s, v, w) => etRemplacer(s, v, /^\d+$/.test(String(w)) ? String(w) : '(' + w + ')');
+    const pa = s => (s.startsWith('-') ? '(' + s + ')' : s);
+    const pe = s => (s.startsWith('-') || etSomme(s) ? '(' + s + ')' : s);
+    const p2 = s => (/[+-]/.test(s) ? '(' + s + ')' : s);
+    const suiv = (gt, gg) => { const b = brut(gt, n, n + '+1'), f = T(`factor(${sub(gg, ng + '+1')})`); return f !== 'und' && !/sqrt/.test(f) && f.length < b.length ? f : b; };
+    const debut = m => [etPhrase('Soit P(n) la propriete :'), m];
+    const hyp = (n0, t) => [etPhrase(`Heredite : supposons P(n) vraie pour un entier n>=${n0} :`), { m: t }];
+    const fin = (e, n0, m) => { e.push(etPhrase(`Conclusion : pour tout entier n>=${n0} :`), m); return e; };
+    const fausse = (e, n0) => { e.push(etPhrase(`donc P(${n0}) est fausse`)); return e; };
+    const estS = e => e && e.k === 'call' && (e.f === 'sum' || e.f === 'product') && e.a.length === 4 && e.a[1].k === 'sym';
+    const estD = e => e && e.k === 'call' && e.f === 'diff' && e.a.length === 3 && e.a[1].k === 'sym';
+    const entier = e => { try { const r = rationnel(e); return r && r[1] === 1n ? Number(r[0]) : null; } catch (x) { return null; } };
+    // puissances b^(c*n+d) (b entier > 0) écrites b^d*mwPB, où mwPB vaut B^n (B=b^c) : Giac les développe et les factorise mal
+    const PW = new Map();
+    const retour = s => s.replace(/mwP\d+/g, x => PW.get(x) || x);
+    function expo(e, dec) {
+      if (e.k === 'op' && e.o === '^' && ggVars(e.a[1]).has(n) && (entier(e.a[0]) || 0) > 0) {
+        const p = `subst(${G(e.a[1])},${ng}=${ng}+${dec})`, c = T(`diff(${p},${ng})`), d = T(`expand(subst(${p},${ng}=0))`);
+        if (/^\d+$/.test(c) && c !== '0' && /^-?\d+$/.test(d)) {
+          const b = String(entier(e.a[0])), B = T(`${b}^${c}`), s = 'mwP' + B;
+          if (!PW.has(s)) PW.set(s, c === '1' ? `${b}^${n}` : `${b}^(${c}*${n})`);
+          return { k: 'op', o: '*', a: [{ k: 'op', o: '^', a: [{ k: 'num', v: b }, lire(d)] }, { k: 'sym', v: s }] };
+        }
+      }
+      if (e.k === 'sym' && e.v === n && dec) return { k: 'par', a: [lire(`${n}+${dec}`)] };
+      return e.a ? { ...e, a: e.a.map(x => expo(x, dec)) } : e;
+    }
+    // signe d'une expression pour tout entier n >= m : pos, pz, neg, nz, zero ou false (rc_sgn)
+    function sgf(b, m) {
+      if (/^mw(P\d+|Fa)$/.test(b.trim())) return 'pos';
+      const vb = sgVars(b);
+      if (!vb.includes(n)) {
+        if (!vb.length) { const v = parseFloat(caseval(`evalf(${b})`)); return isFinite(v) ? (Math.abs(v) < 1e-12 ? 'zero' : v > 0 ? 'pos' : 'neg') : false; }
+        if (vb.some(v => /^mw/.test(v))) return false;
+        const s = sgBase(b); return ['pos', 'neg', 'zero', 'pz', 'nz'].includes(s) ? s : false;
+      }
+      // polynôme en n : n = m + j, coefficients de même signe
+      const p = `expand(subst(${b},${ng}=${m}+mwj))`, deg = Number(T(`degree(${p},mwj)`));
+      if (!Number.isInteger(deg) || deg < 0 || deg > 12) return false;
+      const cs = []; for (let i = 0; i <= deg; i++) cs.push(caseval(`coeff(${p},mwj,${i})`).trim());
+      if (cs.some(c => /GIAC_ERROR|Error/.test(c) || sgVars(c).includes(n) || sgVars(c).includes('mwj')) || !nul(`${p}-(${cs.map((c, i) => `(${c})*mwj^${i}`).join('+')})`)) return false;
+      const sc = cs.map(c => sgf(c, 0));
+      if (sc.includes(false)) return false;
+      if (sc.every(s => s === 'zero')) return 'zero';
+      if (sc.every(s => ['pos', 'pz', 'zero'].includes(s))) return sc[0] === 'pos' ? 'pos' : 'pz';
+      if (sc.every(s => ['neg', 'nz', 'zero'].includes(s))) return sc[0] === 'neg' ? 'neg' : 'nz';
+      return false;
+    }
+    function sgn(g, m) {
+      const tg = T(g);
+      if (tg === 'und' || etMal(tg)) return false;
+      if (nul(g)) return 'zero';
+      let ast; try { ast = etArbre(tg); } catch (x) { return false; }
+      const fac = e => (e.k === 'call' && e.f === 'factorial' && ggVars(e).has(n) ? { k: 'sym', v: 'mwFa' } : e.a ? { ...e, a: e.a.map(fac) } : e);
+      const L = depuisGiac(caseval(`factors(${G(expo(fac(ast), 0))})`));
+      if (L.k !== 'list') return false;
+      let c = 'pos';
+      for (let j = 0; j + 1 < L.a.length; j += 2) {
+        const b = G(L.a[j]), k = Number(caseval(G(L.a[j + 1])));
+        let s = sgf(b, m);
+        if (!Number.isInteger(k)) return false;
+        if (!s) { if (k > 0 && k % 2 === 0) s = 'pz'; else return false; }
+        if (k < 0 && !['pos', 'neg'].includes(s)) return false;
+        c = sgProd(c, sgPuiss(s, k));
+      }
+      return ['pos', 'pz', 'neg', 'nz', 'zero'].includes(c) ? c : false;
+    }
+    // facteurs écrits lisiblement (puissances n-ièmes comprises)
+    const factTexte = g => { try { const f = T(`factor(${G(expo(etArbre(T(g)), 0))})`); if (f !== 'und' && !/sqrt/.test(f)) return retour(f); } catch (x) { /* écriture simple */ } return court(g); };
+
+    // somme ou produit : S(n) = g(n)
+    function somme(S, g) {
+      const mul = S.f === 'product', nom = S.f, op = mul ? '*' : '+';
+      const [t, K, a0, b] = S.a, k = K.v, kg = G(K);
+      if (ggVars(t).has(n) || ggVars(a0).has(n)) return [etPhrase('recurrence : le terme general et le premier indice ne doivent pas dependre de n')];
+      const tg = G(t), tt = T(tg), A = entier(a0), bg = G(b);
+      const nb = Number(T(`expand(${sub(bg, ng + '+1')}-(${bg}))`));
+      if (A === null || !Number.isInteger(nb) || nb < 1) return [etPhrase('recurrence : la borne de la somme doit augmenter avec n, par exemple n ou 2*n')];
+      const bn = m => Number(T(sub(bg, m)));
+      let n0 = n0g; if (n0 === null) { n0 = 0; while (n0 < 100 && !(bn(n0) >= A)) n0++; }
+      const St = m => `${nom}(${tt},${k},${A},${T(`expand(${sub(bg, m)})`)})`;
+      const gg = G(g), gt = T(gg);
+      const e = debut({ m: St(ng) + '=' + gt });
+      const bb = bn(n0), l = [];
+      for (let j = A; j <= Math.min(bb, A + 3); j++) l.push(brut(tt, k, j));
+      const vg = `${nom}(${tg},${kg},${A},${bb})`, v = court(vg);
+      let s = St(n0) + '=';
+      if (bb >= A) { if (bb - A + 1 > 4) s += l.join(op) + op + '...' + op + brut(tt, k, bb) + '='; else if (!(l.length === 1 && l[0] === v)) s += l.join(op) + '='; }
+      e.push(etPhrase('Initialisation :'), { m: s + v }, { m: brut(gt, n, n0) + '=' + court(sub(gg, n0)) });
+      if (!nul(`(${vg})-(${sub(gg, n0)})`)) return fausse(e, n0);
+      e.push(etPhrase(`donc P(${n0}) est vraie`), ...hyp(n0, St(ng) + '=' + gt));
+      const aj = [], w = [];
+      for (let i = 1; i <= nb; i++) {
+        aj.push(`(subst(${tg},${kg}=(${bg})+${i}))`);
+        const x = brut(tt, k, T(`expand(${bg}+${i})`));
+        w.push(mul ? pe(x) : pa(x));
+      }
+      const h = `(${gg})${op}${aj.join(op)}`;
+      if (!nul(`${h}-(${sub(gg, ng + '+1')})`)) { e.push(etPhrase('l heredite ne se verifie pas : la formule ne convient pas')); return e; }
+      const wt = w.join(op), c = court(h), g1 = suiv(gt, gg);
+      let s2 = St(ng + '+1') + '=' + St(ng) + op + wt + '=' + (mul ? pe(gt) : gt) + op + wt;
+      if (c !== g1) s2 += '=' + c;
+      e.push({ m: s2 + '=' + g1 }, etPhrase('donc P(n+1) est vraie'));
+      return fin(e, n0, { m: St(ng) + '=' + gt });
+    }
+    // dérivée n-ième : diff(F, x, n) = g(n, x)
+    function derivee(D, g) {
+      const [F, X, M] = D.a, x = X.v, xg = G(X), mg = G(M);
+      if (T(`expand(${sub(mg, ng + '+1')}-(${mg}))`) !== '1') return [etPhrase('recurrence : l ordre de derivation s ecrit n')];
+      const n0 = n0g === null ? 1 : n0g, Fg = G(F);
+      // fonction définie par l'utilisateur, appelée f(x) : son nom
+      let nm = 'f';
+      if (F.k === 'call' && F.a.length === 1 && F.a[0].k === 'sym' && F.a[0].v === x && !['exp', 'ln', 'log', 'sin', 'cos', 'tan', 'sqrt', 'abs', 'atan', 'asin', 'acos', 'sinh', 'cosh', 'tanh'].includes(F.f)
+          && T(Fg) !== `${F.f}(${x})`) nm = F.f;
+      const Ft = m => `diff(${nm}(${x}),${x},${m})`, gg = G(g), gt = T(gg);
+      const e = [etPhrase(`Soit ${nm} la fonction definie par ${nm}(${x})=`), { m: T(Fg) }, etPhrase('et P(n) la propriete :'), { m: Ft(n) + '=' + gt }];
+      let dg = Fg; for (let i = 0; i < n0; i++) dg = `diff(${dg},${xg})`;
+      const v = court(dg), bt = brut(gt, n, n0), vt = court(sub(gg, n0));
+      e.push(etPhrase('Initialisation :'), { m: Ft(n0) + '=' + v });
+      if (bt !== v) e.push({ m: bt === vt ? bt : bt + '=' + vt });
+      if (!nul(`(${dg})-(${sub(gg, n0)})`)) return fausse(e, n0);
+      e.push(etPhrase(`donc P(${n0}) est vraie`), ...hyp(n0, Ft(n) + '=' + gt));
+      const d = `diff(${gg},${xg})`;
+      if (!nul(`(${d})-(${sub(gg, ng + '+1')})`)) { e.push(etPhrase('l heredite ne se verifie pas : la formule ne convient pas')); return e; }
+      // dérivée telle que Giac la donne, sauf si elle est bien plus longue que sa forme simplifiée
+      // (écriture trop longue de Giac, puissances (1-x)^n/(1-x)^(2*n+2) non simplifiées : directement la formule au rang n+1)
+      const g1 = suiv(gt, gg), etapes = [T(d), court(d)].filter(x => x !== 'und' && x.length <= g1.length + 14);
+      let s = Ft(n + '+1');
+      [...new Set(etapes)].forEach(x => { if (x !== g1) s += '=' + x; });
+      s += '=' + g1;
+      e.push(etPhrase('on derive l egalite de P(n) :'), { m: s }, etPhrase('donc P(n+1) est vraie'));
+      return fin(e, n0, { m: Ft(n) + '=' + gt });
+    }
+    // divisibilité : d divise E(n) ; E(n+1) = a*E(n) + d*Q avec Q à coefficients entiers
+    function divise(dA, E) {
+      const d = entier(dA);
+      if (!d) return [etPhrase('recurrence : divise(d, expression) avec d entier, par exemple divise(6, 7^n-1)')];
+      const n0 = n0g === null ? 0 : n0g, q = ggVars(E).has('q') ? 'm' : 'q';
+      const Eg = G(E), Et = etBrut(E), Pm = t => etPhrase(`${d} divise ${t}`);
+      const e = debut(Pm(Et));
+      const v = T(`expand(${sub(Eg, n0)})`), vn = /^-?\d+$/.test(v) ? Number(v) : null;
+      const ok = vn !== null && vn % d === 0;
+      e.push(etPhrase('Initialisation :'), { m: brut(Et, n, n0) + '=' + v + (ok ? '=' + d + '*' + p2(String(vn / d)) : '') });
+      if (!ok) return fausse(e, n0);
+      e.push(etPhrase(`donc P(${n0}) est vraie`), etPhrase(`Heredite : supposons P(n) vraie pour un entier n>=${n0} : il existe un entier ${q} tel que`), { m: `${Et}=${d}*${q}` });
+      const E0 = G(expo(E, 0)), E1 = G(expo(E, 1));
+      const cands = [...new Set([...PW.keys()].map(s => Number(s.slice(3))))].sort((x, y) => x - y).map(String).concat(['1']);
+      let A = null, r, Qg;
+      for (const c of cands) {
+        r = `expand(${E1}-(${c})*(${E0}))`; Qg = `expand((${r})/${d})`;
+        const Qt = T(Qg);
+        if (Qt !== 'und' && !/[/.]|sqrt/.test(Qt)) { A = c; break; }
+      }
+      if (A === null) { e.push(etPhrase('recurrence : pas de methode trouvee (e(n+1)=a*e(n)+multiple de d)')); return e; }
+      const rt = retour(T(r)), Qt = retour(T(Qg)), at = A === '1' ? '' : A + '*';
+      const fin2 = retour(T(`expand(${A}*mwq+(${Qg}))`)).replace(/mwq/g, q);
+      let s = brut(Et, n, n + '+1') + '=' + at + (A === '1' ? Et : p2(Et)) + (rt === '0' ? '' : rt.startsWith('-') ? rt : '+' + rt);
+      s += '=' + at + d + '*' + q + (rt === '0' ? '' : Qt === '1' ? '+' + d : Qt === '-1' ? '-' + d : '+' + d + '*' + p2(Qt)) + '=' + d + '*' + p2(fin2);
+      e.push({ m: s }, etPhrase(`${fin2} est un entier donc P(n+1) est vraie`));
+      return fin(e, n0, Pm(Et));
+    }
+    // inégalité A(n) R B(n) : A(n+1) = c*A(n) (c>0) ou A(n)+t, puis c*B(n) R B(n+1)
+    function inegalite(I) {
+      let [A, B] = I.a, R = I.o;
+      const expn = e => (e.k === 'op' && e.o === '^' && ggVars(e.a[1]).has(n)) || (e.k === 'call' && e.f === 'factorial' && ggVars(e).has(n)) || estS(e) || (e.a || []).some(expn);
+      const inv = !expn(A) && expn(B);
+      if (inv) { [A, B] = [B, A]; R = { '<': '>', '<=': '>=', '>': '<', '>=': '<=' }[R]; }
+      if (!expn(A)) return [etPhrase('recurrence : un des membres doit contenir une puissance n-ieme, une factorielle, une somme ou un produit')];
+      const gr = R === '>' || R === '>=', Bg = G(B), Bt = T(Bg);
+      let At, A1t, mode = '*', cg, tg = null, t = null, St = null, val;
+      if (estS(A)) {
+        const [tt, K, a0, b] = A.a, bg = G(b);
+        if (T(`expand(${sub(bg, ng + '+1')}-(${bg}))`) !== '1' || ggVars(tt).has(n)) return [etPhrase('recurrence : la somme doit aller jusqu a n')];
+        mode = A.f === 'sum' ? '+' : '*';
+        const ts = T(G(tt)), as = T(G(a0));
+        tg = `subst(${G(tt)},${G(K)}=(${bg})+1)`; t = court(tg);
+        St = m => `${A.f}(${ts},${K.v},${as},${T(`expand(${sub(bg, m)})`)})`;
+        At = St(ng); A1t = St(ng + '+1');
+        cg = mode === '*' ? tg : '1';
+        val = m => `${A.f}(${G(tt)},${G(K)},${G(a0)},${sub(bg, m)})`;
+      } else {
+        const Ag = G(A);
+        At = T(Ag); A1t = brut(At, n, n + '+1');
+        cg = `simplify((${sub(Ag, ng + '+1')})/(${Ag}))`;
+        val = m => sub(Ag, m);
+      }
+      const ct = court(cg);
+      if (ct === 'und' || expn(etArbre(ct))) return [etPhrase('recurrence : pas de methode trouvee (A(n+1)/A(n) se simplifie mal)')];
+      cg = etG(ct);
+      const Pt = inv ? Bt + I.o + At : At + I.o + Bt;
+      const B1g = sub(Bg, ng + '+1');
+      let Dg = mode === '+' ? `(${Bg})+(${tg})-(${B1g})` : `(${cg})*(${Bg})-(${B1g})`;
+      if (!gr) Dg = `-(${Dg})`;
+      let m = n0g === null ? 0 : n0g, ok = false, ds = false;
+      while (!ok && m <= 40) {
+        const cs = mode === '*' ? sgn(cg, m) : 'pos';
+        ds = sgn(Dg, m);
+        if (cs === 'pos' && ['pos', 'pz', 'zero'].includes(ds)) ok = true; else if (n0g !== null) m = 99; else m++;
+      }
+      const e = debut({ m: Pt });
+      if (!ok) { e.push(etPhrase(n0g !== null ? `recurrence : l heredite n a pas pu etre demontree a partir de n=${n0g}` : 'recurrence : l heredite n a pas pu etre demontree')); return e; }
+      const vrai = c => (R === '>=' ? ['pos', 'pz', 'zero'] : R === '>' ? ['pos'] : R === '<=' ? ['neg', 'nz', 'zero'] : ['neg']).includes(c);
+      let n0 = m;
+      if (n0g === null) while (n0 < m + 30 && !vrai(sgn(`(${val(n0)})-(${sub(Bg, n0)})`, 0))) n0++;
+      e.push(etPhrase('Initialisation :'), { m: (St ? St(n0) : brut(At, n, n0)) + '=' + court(val(n0)) }, { m: brut(Bt, n, n0) + '=' + court(sub(Bg, n0)) });
+      if (!vrai(sgn(`(${val(n0)})-(${sub(Bg, n0)})`, 0))) return fausse(e, n0);
+      e.push(etPhrase(`donc P(${n0}) est vraie`), ...hyp(n0, Pt));
+      const B1 = suiv(Bt, Bg), large = { '>': '>=', '>=': '>=', '<': '<=', '<=': '<=' }[R];
+      let cB, A1;
+      if (mode === '+') {
+        cB = Bt + '+' + pa(t); A1 = At + '+' + pa(t);
+        e.push({ m: A1t + '=' + A1 }, etPhrase('avec l hypothese de recurrence :'), { m: A1 + R + cB });
+      } else {
+        cB = pe(ct) + '*' + pe(Bt); A1 = pe(ct) + '*' + pe(At);
+        e.push({ m: A1t + '=' + A1 }, { m: ct + '>0' });
+        if (ggVars(etArbre(ct)).has(n)) e.push(etPhrase(`car n>=${n0}`));
+        e.push(etPhrase('donc, avec l hypothese de recurrence :'), { m: A1 + R + cB });
+      }
+      const str = ds === 'pos', Dt = factTexte(Dg);
+      e.push({ m: (gr ? `${cB}-${pe(B1)}` : `${B1}-(${cB})`) + '=' + Dt + (str ? '>0' : '>=0') });
+      if (sgVars(Dg).includes(n)) e.push(etPhrase(`car n>=${n0}`));
+      e.push(etPhrase('donc :'), { m: A1t + '=' + A1 + R + cB + (str ? (gr ? '>' : '<') : large) + B1 }, { m: A1t + R + B1 }, etPhrase('donc P(n+1) est vraie'));
+      return fin(e, n0, { m: Pt });
+    }
+
+    if (P.k === 'call' && P.f === 'divise' && P.a.length === 2) return divise(P.a[0], P.a[1]);
+    if (P.k === 'op' && P.o === '=') {
+      const [L, R] = P.a;
+      if (L.k === 'call' && L.f === 'mod' && L.a.length === 2 && entier(R) === 0) return divise(L.a[1], L.a[0]);
+      if (estS(L)) return somme(L, R);
+      if (estS(R)) return somme(R, L);
+      if (estD(L)) return derivee(L, R);
+      if (estD(R)) return derivee(R, L);
+    }
+    if (P.k === 'op' && ['<', '<=', '>', '>='].includes(P.o)) return inegalite(P);
+    return [etPhrase('recurrence : propriete du type sum(...)=..., product(...)=..., diff(f(x),x,n)=..., divise(d, expression) ou inegalite')];
+  }
   ETAPES.recurrence = a => {
+    // propriété seule, avec ou sans premier rang : recurrence(2^n>n^2, 5) ou recurrence(2^n>n^2, n>=5)
+    const rang = e => { try { const r = rationnel(e); return r && r[1] === 1n ? Number(r[0]) : null; } catch (x) { return null; } };
+    // n!=... se lirait « n différent de » : (1!)=1, ((n+1)!)=(n+1)*n! (rc_bang)
+    const bang = s => {
+      let i = s.indexOf('!=');
+      while (i >= 0) {
+        let j = i - 1;
+        if (s[j] === ')') { let d = 1; j--; while (d > 0 && j >= 0) { if (s[j] === ')') d++; else if (s[j] === '(') d--; if (d > 0) j--; } }
+        else while (j > 0 && /[\w]/.test(s[j - 1])) j--;
+        s = s.slice(0, j) + '(' + s.slice(j, i + 1) + ')' + s.slice(i + 1);
+        i = s.indexOf('!=', i + 3);
+      }
+      return s;
+    };
+    const avecBang = l => l.map(x => (typeof x.m === 'string' ? { ...x, m: bang(x.m) } : x));
+    if (a.length === 1) return avecBang(rcPropriete(a[0], null));
+    if (a.length === 2 && (rang(a[1]) !== null || (a[1].k === 'op' && a[1].o === '>=' && rang(a[1].a[1]) !== null)))
+      return avecBang(rcPropriete(a[0], rang(a[1]) !== null ? rang(a[1]) : rang(a[1].a[1])));
     const usage = 'recurrence(propriete, u[n+1]=..., u[0]=...), par exemple recurrence(u[n]=3*2^n-1, u[n+1]=2*u[n]+1, u[0]=2)';
     // 4e argument facultatif : nom de la fonction de la relation (u[n+1]=h(u[n]) avec h définie : la calculatrice l'ajoute)
     let fn = 'f';
