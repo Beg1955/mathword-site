@@ -1951,6 +1951,19 @@
           return x.a ? { ...x, a: x.a.map(indices) } : x;
         };
         if (ixs.length) ex = indices(ex);
+        // u_0 et u[0] (u_n après n=0) sont le même terme : substituer(…, u_0=1) remplace aussi u[0] (15/12/2026)
+        const nomsIx = new Set();
+        const atome = y => y.k === 'num' || y.k === 'sym';
+        for (const s of subs) {
+          const g = s.a[0];
+          if (g.k === 'sym' && /^[A-Za-z]\w*?_\w+$/.test(g.v)) nomsIx.add(g.v);
+          if (g.k === 'call' && g.f === '_indice' && g.a[0].k === 'sym' && atome(g.a[1])) nomsIx.add(g.a[0].v + '_' + g.a[1].v);
+        }
+        const versIx = x => {
+          if (x.k === 'sym' && nomsIx.has(x.v)) { const m = /^([A-Za-z]\w*?)_(\w+)$/.exec(x.v); return { k: 'call', f: '_indice', a: [{ k: 'sym', v: m[1] }, /^\d+$/.test(m[2]) ? { k: 'num', v: m[2] } : { k: 'sym', v: m[2] }] }; }
+          return x.a ? { ...x, a: x.a.map(versIx) } : x;
+        };
+        if (nomsIx.size) return { ...e, a: [substN(versIx(ex)), { k: 'list', a: subs.map(s => ({ ...s, a: [versIx(s.a[0]), s.a[1]] })) }] };
         return { ...e, a: [substN(ex), { k: 'list', a: subs }] };
       }
       return e.a ? { ...e, a: e.a.map(substN) } : e;
