@@ -11886,6 +11886,66 @@
     if ((r === null || /[A-Za-z]\.[A-Za-z]/.test(r)) && SP_NATIF[f]) r = calculerArbre({ k: 'call', f: SP_NATIF[f], a: [x] }).maxima;
     return r;
   };
+  // racine carrée : sqrt(u) ou u^(1/2)
+  const spEstRac = e => { e = sansPar(e); return (e.k === 'call' && e.f === 'sqrt' && e.a.length === 1) || (e.k === 'op' && e.o === '^' && versMaxima(sansPar(e.a[1])).replace(/ /g, '') === '1/2'); };
+  // sqrt(P) -> produit des racines des facteurs de P (factorisation de Giac) ; null si P ne se factorise pas ou a un
+  // facteur numérique négatif
+  function spRacineFactorisee(R) {
+    R = sansPar(R);
+    const P = R.k === 'call' ? R.a[0] : R.a[0];
+    let F; try { F = lire(spCalc('factor', P)); } catch (x) { return null; }
+    const fs = spFacteurs(F, 1, []);
+    if (fs.length < 2) return null;
+    const out = [];
+    for (const { s, e } of fs) {
+      const x = sansPar(e);
+      if (x.k === 'neg') return null;
+      if (!ggVars(x).size) {
+        const v = Number(caseval(`evalf(${versGiac(x)})`));
+        if (!(v > 0)) return null;
+        out.push({ s, e: lire(spCalc('simplifier', { k: 'call', f: 'sqrt', a: [x] })) });
+      } else if (x.k === 'op' && x.o === '^' && /^\d+$/.test(versMaxima(sansPar(x.a[1]))) && +versMaxima(sansPar(x.a[1])) % 2 === 0) {
+        // sqrt(a^2k) = abs(a)^k : laissé tel quel (pas de valeur absolue implicite)
+        out.push({ s, e: { k: 'call', f: 'sqrt', a: [x] } });
+      } else out.push({ s, e: { k: 'call', f: 'sqrt', a: [x] } });
+    }
+    return spProduit(out);
+  }
+  // produits et quotients : facteurs de même base regroupés (sqrt(b)*sqrt(b)... sqrt(b)/b -> 1/sqrt(b))
+  function spFusion(E) {
+    const base = x => { x = sansPar(x);
+      if (x.k === 'call' && x.f === 'sqrt' && x.a.length === 1) return [x.a[0], [1n, 2n]];
+      if (x.k === 'op' && x.o === '^') { const q = rationnel(sansPar(x.a[1])); if (q) return [x.a[0], [q[0], q[1]]]; }
+      return [x, [1n, 1n]]; };
+    const w = e => {
+      if (!e || typeof e !== 'object') return e;
+      const s = sansPar(e);
+      if (s.k === 'op' && (s.o === '*' || s.o === '/')) {
+        const fs = spFacteurs(s, 1, []).map(f => ({ s: f.s, e: w(f.e) }));
+        const groupes = new Map();
+        for (const f of fs) {
+          const [b, [p, q]] = base(f.e), k = spCle(b);
+          const g = groupes.get(k) || { b, p: 0n, q: 1n, n: 0 };
+          const P = f.s < 0 ? -p : p;
+          [g.p, g.q] = reduire(g.p * q + P * g.q, g.q * q); g.n++;
+          groupes.set(k, g);
+        }
+        if (![...groupes.values()].some(g => g.n > 1)) return { ...e, a: e.a.map(w) };
+        const L = [];
+        for (const g of groupes.values()) {
+          if (g.p === 0n) continue;
+          const sg = g.p < 0n ? -1 : 1, p = g.p < 0n ? -g.p : g.p;
+          const bP = spEstSomme(g.b) || (sansPar(g.b).k === 'op') ? spPar(g.b) : g.b;
+          const t = p === 1n && g.q === 1n ? g.b : p === 1n && g.q === 2n ? { k: 'call', f: 'sqrt', a: [g.b] }
+            : { k: 'op', o: '^', a: [bP, g.q === 1n ? { k: 'num', v: String(p) } : spPar({ k: 'op', o: '/', a: [{ k: 'num', v: String(p) }, { k: 'num', v: String(g.q) }] })] };
+          L.push({ s: sg, e: t });
+        }
+        return L.length ? spProduit(L) : { k: 'num', v: '1' };
+      }
+      return Array.isArray(e.a) ? { ...e, a: e.a.map(w) } : e;
+    };
+    return w(E);
+  }
   function spCalcul(a) {
     if (a.length < 2 || a.length > 3) return null;
     let m = null;
@@ -11927,6 +11987,12 @@
       const r = remplacer(A, B);
       if (r === null) return absent(A);
       return { etapes: [{ m: m ? spCalc(m, lire(r)) : r }] };
+    }
+    // racine factorisée (factoriser ou radcan) : sqrt(v^2+v) -> sqrt(v)*sqrt(v+1), puis les racines de E se
+    // regroupent avec les mêmes bases (sqrt(v+1)/(v+1) -> 1/sqrt(v+1)), comme radcan de Maxima (15/12/2026)
+    if ((m === 'factoriser' || m === 'radcan') && spEstRac(R)) {
+      const Bs = spRacineFactorisee(R);
+      if (Bs) { const r = remplacer(R, Bs); return r === null ? absent(R) : { etapes: [{ m: vmx(spFusion(lire(r))) }] }; }
     }
     const B = lire(spCalc(m || 'simplifier', R));
     const r = remplacer(R, B);
