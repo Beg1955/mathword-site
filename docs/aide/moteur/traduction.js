@@ -12353,7 +12353,33 @@
       nops = ops;
       L = [etPhrase(`${quoi === '+' ? 'on ajoute ' : 'on retranche '}${kt} ${un ? 'aux deux membres' : 'a chaque membre'} :`)];
     } else {
-      const verbe = quoi === '*' ? 'multiplier' : 'diviser', c = sgCodeDe(kg), rel = { pos: '>0', neg: '<0', pz: '>=0', nz: '<=0', pn: '#0' };
+      const verbe = quoi === '*' ? 'multiplier' : 'diviser', rel = { pos: '>0', neg: '<0', pz: '>=0', nz: '<=0', pn: '#0' };
+      let c = sgCodeDe(kg), preuve = null;
+      // signe pas connu (ou seulement large) : l'inégalité elle-même peut le donner quand le facteur en est un membre
+      // (divisermembres(L_n>=sqrt(11), L_n) : L_n>=sqrt(11)>0), comme im_parlui d'analyse.mac (15/12/2026)
+      if (!['pos', 'neg', 'zero'].includes(c)) {
+        const i = eg.findIndex(m => caseval(`normal((${m})-(${kg}))`).trim() === '0');
+        if (i >= 0) {
+          const bs = [];   // [borne, stricte, inférieure ?]
+          const ajoute = (o, b, aGauche) => {
+            // aGauche : b o k ; sinon k o b
+            const bas = aGauche ? ['<', '<='].includes(o) : ['>', '>='].includes(o), haut = aGauche ? ['>', '>='].includes(o) : ['<', '<='].includes(o);
+            if (bas) bs.push([b, o.length === 1, true]); else if (haut) bs.push([b, o.length === 1, false]);
+            else if (o === '=') bs.push([b, false, true], [b, false, false]);
+          };
+          if (i > 0) ajoute(ops[i - 1], eg[i - 1], true);
+          if (i < eg.length - 1) ajoute(ops[i], eg[i + 1], false);
+          let r = null;
+          for (const [b, st, bas] of bs) {
+            const cb = sgCodeDe(b), s = bas ? (st ? '>' : '>=') : (st ? '<' : '<='), bt = T(b);
+            const q = cb === 'zero' ? [st ? (bas ? 'pos' : 'neg') : (bas ? 'pz' : 'nz'), kt + s + '0']
+              : bas && cb === 'pos' ? ['pos', kt + s + bt + '>0'] : bas && cb === 'pz' ? [st ? 'pos' : 'pz', kt + s + bt + '>=0']
+                : !bas && cb === 'neg' ? ['neg', kt + s + bt + '<0'] : !bas && cb === 'nz' ? [st ? 'neg' : 'nz', kt + s + bt + '<=0'] : null;
+            if (q && (!r || (['pos', 'neg'].includes(q[0]) && !['pos', 'neg'].includes(r[0])))) r = q;
+          }
+          if (r && (['pos', 'neg'].includes(r[0]) || ['pnz', 'pn'].includes(c))) { c = r[0]; preuve = r[1]; }
+        }
+      }
       if (c === 'zero') return [etPhrase(`${nom} : ${kt}=0, on ne peut pas ${verbe} par 0`)];
       if (c === 'pnz' || c === 'pn') {
         const vs = sgVars(kg);
@@ -12373,7 +12399,7 @@
       }
       brut = et.map(m => par(m) + quoi + par(kt, true));
       res = eg.map(m => T(`normal((${m})${quoi}(${kg}))`));
-      L = [{ m: kt + rel[c] }, etPhrase(`${quoi === '*' ? 'on multiplie ' : 'on divise '}${un ? 'les deux membres' : 'chaque membre'} par ${kt}${sens} :`)];
+      L = [...(preuve ? [etPhrase('d apres l inegalite :'), { m: preuve }] : [{ m: kt + rel[c] }]), etPhrase(`${quoi === '*' ? 'on multiplie ' : 'on divise '}${un ? 'les deux membres' : 'chaque membre'} par ${kt}${sens} :`)];
     }
     L.push({ m: ecrire(brut, nops) });
     if (res.join() !== brut.join()) L.push({ m: ecrire(res, nops) });
