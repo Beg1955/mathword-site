@@ -1944,6 +1944,13 @@
         if (e.a.length === 2 && estEg(e.a[0]) && !estEg(e.a[1]) && e.a[1].k !== 'list') { ex = e.a[1]; rs = [e.a[0]]; }
         const subs = rs.flatMap(x => (x.k === 'list' ? x.a : [x]));
         if (!subs.every(estEg)) erreur('substituer(expression, x=a) ou substituer(expression, [x=a, y=b])');
+        // u_n est lu comme un seul nom : pour substituer(…, n=n+1), u_n devient u_(n) pour que l'indice soit remplacé (15/12/2026)
+        const ixs = subs.filter(s => s.a[0].k === 'sym').map(s => s.a[0].v);
+        const indices = x => {
+          if (x.k === 'sym') { const m = /^([A-Za-z]\w*?)_(\w+)$/.exec(x.v); if (m && ixs.includes(m[2])) return { k: 'call', f: '_indice', a: [{ k: 'sym', v: m[1] }, { k: 'sym', v: m[2] }] }; }
+          return x.a ? { ...x, a: x.a.map(indices) } : x;
+        };
+        if (ixs.length) ex = indices(ex);
         return { ...e, a: [substN(ex), { k: 'list', a: subs }] };
       }
       return e.a ? { ...e, a: e.a.map(substN) } : e;
