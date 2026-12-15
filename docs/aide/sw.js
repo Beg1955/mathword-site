@@ -1,5 +1,5 @@
 // Fabriqué par generer.bat (calculatrice.cjs) : ne pas modifier.
-const VERSION = 'mathword-pages-mxoin8g0';
+const VERSION = 'mathword-pages-mxosmf5c';
 const MOTEUR = 'mathword-moteur';
 const BASE = ['calculatrice.html', 'manifest.json', 'icones/icone-192.png', 'icones/icone-512.png', 'moteur/fiche.js', 'moteur/fiche.css'];
 

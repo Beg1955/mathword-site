@@ -13876,6 +13876,96 @@
       }
       return ['fin', out.map(t => t.replace(/\ba(cos|sin|tan)\(/g, 'arc$1('))];
     };
+    /* racines carrées sans règle directe (2*x/sqrt(1+x^2)=x, x=2*sqrt(x+1)), 15/12/2026 :
+       1) un seul terme contient une racine : on l'isole (puis on divise et on élève au carré, règles ci-dessus) ;
+       2) sinon on passe tout à gauche et on factorise (Giac) : quotient par une racine (positive) d'un seul facteur
+          -> on multiplie par la racine ; produit -> chaque facteur (a*sqrt(u)+b=0 <=> sqrt(u)=-b/a, on élève au carré) */
+    const aRac = e => estRac(e) || (e.a || []).some(aRac);
+    const mTexte = Mm => Mm.map(m => ecrit(!m[0] && !m[2] ? 'tout reel ' + v : m[0] && m[2] && m[0].n === m[2].n ? v + '=' + m[0].t
+      : !m[0] ? v + (m[3] ? '<=' : '<') + m[2].t : !m[2] ? v + (m[1] ? '>=' : '>') + m[0].t
+        : m[0].t + (m[1] ? '<=' : '<') + v + (m[3] ? '<=' : '<') + m[2].t)).join(' ou ');
+    const morc = (F, o2) => ETAPES.resoudreR([op(o2, F, num(0)), V, { k: 'sym', v: 'rs_morceaux' }]);
+    // un facteur : où il s'annule (et son signe pour une inéquation)
+    const unFacteur = (F, ineg) => {
+      const out = [];
+      if (algebrique(F)) {
+        // 1er degré : « x-1 s annule en 1 » suffit (et le signe pour une inéquation)
+        if (+caseval('degree(' + G(F) + ',' + v + ')') === 1) {
+          out.push(...zeros(F, v));
+          if (ineg) { const P = morc(F, '>'); out.push(T(F) + '>0 pour ' + mTexte(P)); }
+          return out;
+        }
+        out.push(rel(F, '=', num(0)), ...algebre([F, '=', num(0)], v));
+      } else {
+        // a*sqrt(u)+b avec a constant
+        const rs = []; (function cherche(x) { if (estRac(x)) { if (!rs.some(y => T(y) === T(x))) rs.push(x); } else (x.a || []).forEach(cherche); })(F);
+        if (rs.length === 1) {
+          const R0 = rs[0], u = arg(R0), Rs = { k: 'sym', v: 'mwRc' };
+          const sub = x => (estRac(x) && T(x) === T(R0) ? Rs : x.a ? { ...x, a: x.a.map(sub) } : x);
+          const H = G(sub(F)), a = court(giacA('diff(' + H + ',mwRc)')), b = court(giacA('subst(' + H + ',mwRc=0)'));
+          if (!aV(a) && !ggVars(a).has('mwRc') && !ggVars(b).has('mwRc') && nb(a) !== null && nb(a) !== 0) {
+            const c = court(op('/', { k: 'neg', a: [b] }, a)), Rr = { k: 'call', f: 'sqrt', a: [u] };
+            if (!aV(c) && nb(c) < 0) out.push(rel(F, '=', num(0)) + ' equivaut a ' + rel(Rr, '=', c) + ' : impossible, une racine carree est positive');
+            else {
+              const c2 = court(giacA('expand((' + G(c) + ')^2)'));
+              out.push(rel(F, '=', num(0)) + ' equivaut a ' + rel(Rr, '=', c) + (aV(c) ? ' : il faut ' + T(c) + '>=0 et on eleve au carre' : ' : on eleve au carre'), rel(u, '=', c2));
+              try { out.push(...algebre([u, '=', c2], v)); } catch (x) { /* */ }
+            }
+          }
+        }
+      }
+      const Z = morc(F, '=');
+      out.push(Z.length ? T(F) + ' s annule pour ' + mTexte(Z) : T(F) + ' ne s annule pas');
+      if (ineg) { const P = morc(F, '>'); out.push(P.length ? T(F) + '>0 pour ' + mTexte(P) : T(F) + ' n est jamais strictement positif'); }
+      return out;
+    };
+    const racine = ([L, o, D]) => {
+      const F = op('-', L, D);
+      if (!aRac(F)) return null;
+      // 1) isoler l'unique terme qui contient une racine
+      const ts = [...termes(L), ...termes(D).map(t => ({ s: -t.s, e: t.e }))].filter(t => !(t.e.k === 'num' && t.e.v === '0'));
+      const tr = ts.filter(t => aRac(t.e)), ta = ts.filter(t => !aRac(t.e));
+      // (seulement pour un terme sqrt(u) ou c*sqrt(u) : x/sqrt(x+1) ou x*sqrt(x) passent par la factorisation)
+      const pr0 = tr.length === 1 ? (estRac(tr[0].e) ? null : produit(tr[0].e)) : null;
+      if (tr.length === 1 && ta.every(t => algebrique(t.e)) && (estRac(tr[0].e) || (pr0 && estRac(pr0.T) && nb(pr0.c) !== null))
+        && !(termes(L).length === 1 && estRac(L) && algebrique(D))) {
+        // s*e + reste o 0 : e o' -s*reste (o' = o si s>0, sinon o retourné), puis division par la constante de e
+        const Lr = tr[0].e, o2 = tr[0].s < 0 ? rdOps[o] : o;
+        const Dr = court(tr[0].s < 0 ? somme(ta) : { k: 'neg', a: [somme(ta)] });
+        const pr = pr0;
+        if (pr && nb(pr.c) !== null && nb(pr.c) !== 0 && estRac(pr.T)) {
+          // c*sqrt(u) o' A : écrit, puis divisé par c (le sens change si c<0 pour une inéquation)
+          const nc = nb(pr.c);
+          if (T(L) !== T(Lr) || T(D) !== T(Dr)) E.push('on isole ' + T(Lr), rel(Lr, o2, Dr));
+          return ['on divise par ' + T(pr.c) + (o2 !== '=' && nc < 0 ? ' qui est negatif : le sens change' : ''), [pr.T, nc < 0 ? rdOps[o2] : o2, court(op('/', Dr, pr.c))]];
+        }
+        return ['on isole ' + T(Lr), [Lr, o2, Dr]];
+      }
+      // 2) factorisation
+      const Q = giacA('factor(' + G(F) + ')'), Nf = [], Df = [];
+      (function plat(x, inv) {
+        if (x.k === 'op' && x.o === '*') { plat(x.a[0], inv); plat(x.a[1], inv); }
+        else if (x.k === 'op' && x.o === '/') { plat(x.a[0], inv); plat(x.a[1], !inv); }
+        else if (x.k === 'neg' || x.k === 'par') plat(x.a[0], inv);
+        else if (aV(x)) (inv ? Df : Nf).push(x);
+      })(Q, false);
+      const pos = x => estRac(x) || (x.k === 'op' && x.o === '^' && x.a[1].k === 'num' && +x.a[1].v % 2 === 0);
+      const posD = Df.filter(pos), autD = Df.filter(x => !pos(x));
+      const mul = l => l.reduce((acc, x) => (acc === null ? x : op('*', acc, x)), null);
+      const etape = 'on passe tout dans le membre de gauche et on factorise : ' + rel(Q, o, num(0));
+      if (Nf.length + autD.length === 1 && posD.length) {
+        const P = mul(posD);
+        return [etape + ' ; ' + T(P) + '>0 : on multiplie par ' + T(P), [Nf.length ? Nf[0] : op('/', num(1), autD[0]), o, num(0)]];
+      }
+      if (Nf.length + autD.length < 2) return null;
+      const out = [etape];
+      if (posD.length) out.push(T(mul(posD)) + '>0');
+      out.push(o === '=' ? 'un produit est nul si l un de ses facteurs est nul' : 'signe de chaque facteur');
+      // facteurs sans racine d'abord (x, puis 2-sqrt(x^2+1))
+      for (const f of [...Nf, ...autD].sort((p, q) => aRac(p) - aRac(q))) out.push(...unFacteur(f, o !== '='));
+      if (o !== '=') out.push('on en deduit le signe du produit (regle des signes)');
+      return ['fin', out];
+    };
     // rédaction
     let r = [ctx.R.a[0], ctx.R.o, ctx.R.a[1]];
     scan(op('-', r[0], r[2]));
@@ -13886,6 +13976,7 @@
     for (let k = 0; k < 10; k++) {
       let st;
       try { st = regle(r); } catch (x) { st = null; }
+      if (!st && !algebrique(op('-', r[0], r[2]))) { try { st = racine(r); } catch (x) { st = null; } }
       if (!st) break;
       if (st[0] === 'fin') { E.push(...st[1]); mode = 'subst'; break; }
       if (st[1] === 'vrai' || st[1] === 'faux') { E.push(st[0]); mode = st[1]; break; }
@@ -13904,7 +13995,11 @@
     let St, Sh;
     if (!M.length) { St = 'S=vide'; Sh = '<mi>S</mi><mo>=</mo><mi mathvariant="normal">∅</mi>'; }
     else if (M.length > 10) { St = 'S est une reunion de plus de 10 intervalles : preciser un intervalle, par exemple resoudreR(sin(x)>0,x,0,2*pi)'; Sh = null; }
-    else {
+    else if (M.every(pt)) {
+      // valeurs isolées : un seul ensemble {a ; b ; c} (et non {a} U {b} U {c})
+      St = ecrit('S={' + M.map(m => m[0].t).join(';') + '}');
+      Sh = '<mi>S</mi><mo>=</mo><mrow><mo>{</mo>' + M.map(m => mlT(m[0].t)).join('<mo>;</mo>') + '<mo>}</mo></mrow>';
+    } else {
       St = ecrit('S=' + M.map(m => (pt(m) ? '{' + m[0].t + '}' : (m[0] ? (m[1] ? '[' : ']') + m[0].t : ']-inf') + ',' + (m[2] ? m[2].t + (m[3] ? ']' : '[') : '+inf['))).join('U'));
       const borneH = (p, cote) => (p ? mlT(p.t) : `<mrow><mo>${cote < 0 ? '−' : '+'}</mo><mi>∞</mi></mrow>`);
       Sh = '<mi>S</mi><mo>=</mo>' + M.map(m => (pt(m) ? `<mrow><mo>{</mo>${mlT(m[0].t)}<mo>}</mo></mrow>`
