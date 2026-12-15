@@ -12969,7 +12969,52 @@
   /* ----- resoudreR (equations.mac) : équations et inéquations dans R ----- */
   // Même méthode que la macro Maxima : solutions exactes (solve de Giac, forme a+c*b^x), complétées et contrôlées
   // par une recherche numérique ; signe de f = gauche - droite entre ces points ; valeurs interdites et domaine.
+  /* resoudreR avec des hypothèses posées sur l'inconnue (poser(x>=sqrt(11)), 15/12/2026) : avant, Giac les appliquait à moitié
+     (solve perdait -sqrt(11), mais l'étude numérique la retrouvait en -3.32 et la gardait). Le calcul se fait sans hypothèse,
+     puis les solutions sont gardées dans l'ensemble défini par les hypothèses (intersection de morceaux) ; elles sont remises après. */
+  let RS_HYP = null;
+  const rsEps = n => 1e-9 * Math.max(1, Math.abs(n));
+  const rsMeilleur = (p, q) => { const dp = /^-?\d+\.\d+$/.test(p.t), dq = /^-?\d+\.\d+$/.test(q.t); return dp !== dq ? (dp ? q : p) : (p.t.length <= q.t.length ? p : q); };
+  function rsInter(P, Q) {
+    const R = [];
+    for (const p of P) for (const q of Q) {
+      let l, li, h, hi;
+      if (!p[0]) { l = q[0]; li = q[1]; } else if (!q[0]) { l = p[0]; li = p[1]; }
+      else if (p[0].n > q[0].n + rsEps(q[0].n)) { l = p[0]; li = p[1]; } else if (q[0].n > p[0].n + rsEps(p[0].n)) { l = q[0]; li = q[1]; }
+      else { l = rsMeilleur(p[0], q[0]); li = p[1] && q[1]; }
+      if (!p[2]) { h = q[2]; hi = q[3]; } else if (!q[2]) { h = p[2]; hi = p[3]; }
+      else if (p[2].n < q[2].n - rsEps(q[2].n)) { h = p[2]; hi = p[3]; } else if (q[2].n < p[2].n - rsEps(p[2].n)) { h = q[2]; hi = q[3]; }
+      else { h = rsMeilleur(p[2], q[2]); hi = p[3] && q[3]; }
+      if (l && h && Math.abs(l.n - h.n) <= rsEps(l.n)) { if (li && hi) { const x = rsMeilleur(l, h); R.push([x, true, x, true]); } continue; }
+      if (l && h && l.n > h.n) continue;
+      R.push([l || null, li, h || null, hi]);
+    }
+    return R.sort((x, y) => (x[0] ? x[0].n : -Infinity) - (y[0] ? y[0].n : -Infinity));
+  }
   ETAPES.resoudreR = a => {
+    if (!a.length || a[0].k !== 'op' || a.some(x => x.k === 'sym' && x.v === 'rs_morceaux')) return rsResoudre0(a);
+    const syms = a.slice(1).filter(x => x.k === 'sym' && !/^(details?|D|entier)$/.test(x.v));
+    let v = syms.length ? syms[0].v : null;
+    if (!v) { const l = [...ggVars(a[0])].filter(s => !s.startsWith('%') && s !== 'e' && s !== 'pi'); v = l.includes('x') || !l.length ? 'x' : l.includes('n') ? 'n' : l[0]; }
+    const tout = (HYPC.get(v) || []).slice(), cs = tout.filter(c => /[<>]/.test(c));
+    if (!cs.length) return rsResoudre0(a);
+    const V = { k: 'sym', v }, vg = versGiac(V), mx = { k: 'sym', v: 'rs_morceaux' };
+    caseval('purge(' + vg + ')');
+    try {
+      let hm = null;
+      for (const c of cs) {
+        const ne = /^(.*)<>(.*)$/.exec(c);
+        const m = rsResoudre0([lire(ne ? '(' + ne[1] + '-(' + ne[2] + '))^2>0' : c, { giac: true }), V, mx]);
+        hm = hm ? rsInter(hm, m) : m;
+      }
+      RS_HYP = { M: hm, t: (HYP.get(v) || []).join(' et ') || cs.join(' et ') };
+      return rsResoudre0(a);
+    } finally {
+      RS_HYP = null;
+      tout.forEach((c, i) => caseval((i ? 'additionally(' : 'assume(') + c + ')'));
+    }
+  };
+  const rsResoudre0 = a => {
     const REL = ['=', '<', '<=', '>', '>='];
     // équation matricielle (A*X=B, (A-2*I)*X=0, X inconnu) : système
     { const N = mxNorm(a);
@@ -13135,7 +13180,7 @@
       // (en un point, une valeur infinie est une valeur interdite : 1/(x-2) en 2)
       if (k < pts.length) { const y = val(pts[k].n); seq.push({ i: false, ok: ok(stX(pts[k].n, Number.isFinite(y) ? y : null)), p: pts[k] }); }
     }
-    const M = [];
+    let M = [];
     let cur = null, prec = Number.isFinite(A) ? false : null, precOk = false;
     for (const s of seq) {
       if (s.i) {
@@ -13150,6 +13195,8 @@
     }
     if (cur) M.push(seq[seq.length - 1].i ? [cur[0], cur[1], null, false] : [cur[0], cur[1], prec, precOk]);
     if (morceaux) return M;
+    // hypothèses de poser sur la variable (poser(x>=sqrt(11))) : solutions gardées dans l'ensemble qu'elles définissent (15/12/2026)
+    if (RS_HYP) M = rsInter(M, RS_HYP.M);
     // écriture : conditions (chaîne de la macro) et ensemble des solutions (affichage)
     const mlT = s => { try { return ml(lire(s, { giac: true, parentheses: true })); } catch (x) { return `<mtext>${echapper(s)}</mtext>`; } };
     const zEntier = () => {
@@ -13167,7 +13214,7 @@
         : !m[0] ? `${v}${m[3] ? '<=' : '<'}${m[2].t}`
           : !m[2] ? `${v}${m[1] ? '>=' : '>'}${m[0].t}`
             : `${m[0].t}${m[1] ? '<=' : '<'}${v}${m[3] ? '<=' : '<'}${m[2].t}`)).join(' ou ') : 'pas de solution');
-    if (det) return rdRedaction({ R: cst(R), v, M, A, B, bornes: bornes.map(cst), dec, zt: zEntier(), mlT, cond: condTexte() });
+    if (det) return rdRedaction({ R: cst(R), v, M, A, B, bornes: bornes.map(cst), dec, zt: zEntier(), mlT, cond: condTexte(), hyp: RS_HYP && RS_HYP.t });
     if (!M.length) return [etPhrase('pas de solution'), { h: '<mi>S</mi><mo>=</mo><mi mathvariant="normal">∅</mi>', vue: true }];
     const cond = M.map(m => (!m[0] && !m[2] ? 'tout reel ' + v
       : m[0] && m[2] && m[0].n === m[2].n ? `${v}=${m[0].t}`
@@ -13555,8 +13602,9 @@
       else E.push('pas de methode algebrique : solutions cherchees par le calcul approche, puis signe entre ces valeurs');
     }
     if (garde.length) E.push('on ne garde que les valeurs telles que ' + garde.join(' et '));
+    if (ctx.hyp) E.push('on ne garde que les valeurs telles que ' + ctx.hyp + ' (hypothese)');
     // S : réunion d'intervalles
-    const debut = C.length || Number.isFinite(A) || Number.isFinite(B) ? 'avec les conditions : ' : 'donc ';
+    const debut = C.length || Number.isFinite(A) || Number.isFinite(B) || ctx.hyp ? 'avec les conditions : ' : 'donc ';
     const pt = m => m[0] && m[2] && m[0].n === m[2].n;
     let St, Sh;
     if (!M.length) { St = 'S=vide'; Sh = '<mi>S</mi><mo>=</mo><mi mathvariant="normal">∅</mi>'; }
