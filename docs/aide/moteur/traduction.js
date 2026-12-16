@@ -11917,23 +11917,39 @@
       if (i >= 0) { const r = fs.filter((_, j) => j !== i); return r.length ? spProduit(r) : { k: 'num', v: '1' }; }
       return inv(lire(etM(`simplify((${versGiac(t)})/(${versGiac(A)}))`)));
     };
-    const somme = S => { const ts = spTermes(S, 1, []); return ts.length < 2 ? null : spSomme(ts.map(({ s, e }) => ({ s, e: quot(e) }))); };
+    // A somme polynomiale en une lettre (x+1) : division euclidienne S = A*Q + R, donc S = A*(Q + R/A) (16/12/2026)
+    const vA = [...ggVars(A)].filter(v => !v.startsWith('%'));
+    const divise = S => {
+      if (!spEstSomme(A) || vA.length !== 1) return null;
+      const v = versGiac({ k: 'sym', v: vA[0] }), gS = versGiac(S), gA = versGiac(A);
+      const poly = g => /^(true|1)$/.test(etM(`is_polynomial(${g},${v})`).trim());
+      if (!poly(gS) || !poly(gA)) return null;
+      const Q = etM(`quo(expand(${gS}),expand(${gA}),${v})`), R = etM(`rem(expand(${gS}),expand(${gA}),${v})`);
+      if (Q === 'und' || R === 'und') return null;
+      if (R === '0') return lire(Q);
+      const fr = { k: 'op', o: '/', a: [lire(R), spPar(A)] };
+      return Q === '0' ? fr : { k: 'op', o: '+', a: [lire(Q), fr] };
+    };
+    const somme = S => { const d = divise(S); if (d) return d; const ts = spTermes(S, 1, []); return ts.length < 2 ? null : spSomme(ts.map(({ s, e }) => ({ s, e: quot(e) }))); };
     const pp = q => (spEstSomme(q) ? spPar(q) : q);
     const fois = q => ({ k: 'op', o: '*', a: [A, pp(q)] });
     // e de la saisie gardé (Giac rend %e)
     const ecr = x => { const t = vmx(x).replace(/ /g, ''); return /"v":"e"/.test(JSON.stringify(E)) ? t.replace(/%e\b/g, 'e') : t; };
+    // A*(q) écrit A d'abord (l'écriture Maxima remettrait (q)*A)
+    const fs = q => { const a = spEstSomme(A) ? `(${ecr(A)})` : ecr(A), t = ecr(q);
+      return t === '1' ? a : `${a}*${spEstSomme(q) ? `(${t})` : t}`; };
     // A peut ne pas apparaître (x+1 = x^2*(1/x+1/x^2)) : il suffit qu'il porte sur une lettre de E (16/12/2026)
     if (![...ggVars(A)].some(v => ggVars(E).has(v)))
       return { etapes: [etPhrase(`factoriser : ${ecr(A)} ne depend d aucune lettre de l expression`)], seul: true };
     if (E.k === 'op' && E.o === '/') {
       const N = sansPar(E.a[0]), D = sansPar(E.a[1]);
       const qN = spEstSomme(N) ? somme(N) : quot(N), qD = spEstSomme(D) ? somme(D) : quot(D);
-      const mise = { k: 'op', o: '/', a: [fois(qN), fois(qD)] }, fin = { k: 'op', o: '/', a: [pp(qN), pp(qD)] };
-      return { etapes: [{ m: `${ecr(E)}=${ecr(mise)}=${ecr(fin)}` }] };
+      const fin = { k: 'op', o: '/', a: [pp(qN), pp(qD)] };
+      return { etapes: [{ m: `${ecr(E)}=(${fs(qN)})/(${fs(qD)})=${ecr(fin)}` }] };
     }
     const q = spEstSomme(E) ? somme(E) : null;
     if (!q) return { etapes: [etPhrase(`factoriser(E, ${ecr(A)}) : E doit etre une somme ou un quotient`)], seul: true };
-    return { etapes: [{ m: `${ecr(E)}=${ecr(fois(q))}` }] };
+    return { etapes: [{ m: `${ecr(E)}=${fs(q)}` }] };
   }
   // racine carrée : sqrt(u) ou u^(1/2)
   const spEstRac = e => { e = sansPar(e); return (e.k === 'call' && e.f === 'sqrt' && e.a.length === 1) || (e.k === 'op' && e.o === '^' && versMaxima(sansPar(e.a[1])).replace(/ /g, '') === '1/2'); };
