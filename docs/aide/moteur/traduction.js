@@ -1793,7 +1793,17 @@
     // factor(E, A), factoriser(E, A) avec A une expression (4^n, x^2, e^x) : mise en facteur de A dans chaque somme
     // (au numérateur et au dénominateur d'un quotient), puis simplification ; factoriser(P, x) inchangé (15/12/2026)
     factor: { mots: [], route: a => (a.length === 2 && mfExpr(a[1]) ? mfCalcul(a[0], a[1]) : { arbre: { k: 'call', f: 'factor', a, direct: true } }) },
-    factoriser: { mots: [], route: a => (a.length === 2 && mfExpr(a[1]) ? mfCalcul(a[0], a[1]) : { arbre: { k: 'call', f: 'factoriser', a, direct: true } }) },
+    // factoriser(P, x) qui ne factorise rien (x+1 irréductible) : mise en facteur de x, x*(1+1/x) (16/12/2026)
+    factoriser: { mots: [], route: a => {
+      if (a.length === 2 && mfExpr(a[1])) return mfCalcul(a[0], a[1]);
+      if (a.length === 2 && sansPar(a[1]).k === 'sym' && spEstSomme(a[0]) && ggVars(a[0]).has(sansPar(a[1]).v)) {
+        let r = null, e0 = null;
+        try { r = calculerArbre({ k: 'call', f: 'factoriser', a, direct: true }).maxima; e0 = calculerArbre({ k: 'call', f: 'expand', a: [a[0]] }).maxima; } catch (x) { r = null; }
+        const pl = t => String(t).replace(/[ ()]/g, '');
+        if (r !== null && !/[A-Za-z]\.[A-Za-z]/.test(r) && pl(r) === pl(e0)) return mfCalcul(a[0], a[1]);
+      }
+      return { arbre: { k: 'call', f: 'factoriser', a, direct: true } };
+    } },
     // simplifier(E, A [, méthode]), simplifier(E, A=B [, méthode]), simplifier(E, méthode) : partie de l'expression (polynomes.mac)
     simplifier: { mots: [], route: a => spCalcul(a) || spRelations(a) || { arbre: { k: 'call', f: 'simplifier', a, direct: true } } },
     produit: { mots: [], route: a => pdtCalcul(a) },
@@ -11912,8 +11922,9 @@
     const fois = q => ({ k: 'op', o: '*', a: [A, pp(q)] });
     // e de la saisie gardé (Giac rend %e)
     const ecr = x => { const t = vmx(x).replace(/ /g, ''); return /"v":"e"/.test(JSON.stringify(E)) ? t.replace(/%e\b/g, 'e') : t; };
-    if (!ggVars(E).size || !JSON.stringify(E).includes(JSON.stringify(A).slice(1, -1)) && !versMaxima(E).replace(/ /g, '').includes(kA))
-      return { etapes: [etPhrase(`factoriser : ${ecr(A)} n apparait pas dans l expression`)], seul: true };
+    // A peut ne pas apparaître (x+1 = x^2*(1/x+1/x^2)) : il suffit qu'il porte sur une lettre de E (16/12/2026)
+    if (![...ggVars(A)].some(v => ggVars(E).has(v)))
+      return { etapes: [etPhrase(`factoriser : ${ecr(A)} ne depend d aucune lettre de l expression`)], seul: true };
     if (E.k === 'op' && E.o === '/') {
       const N = sansPar(E.a[0]), D = sansPar(E.a[1]);
       const qN = spEstSomme(N) ? somme(N) : quot(N), qD = spEstSomme(D) ? somme(D) : quot(D);
