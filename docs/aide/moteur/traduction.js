@@ -1802,6 +1802,14 @@
         const pl = t => String(t).replace(/[ ()]/g, '');
         if (r !== null && !/[A-Za-z]\.[A-Za-z]/.test(r) && pl(r) === pl(e0)) return mfCalcul(a[0], a[1]);
       }
+      // factoriser(N/D, x) avec N et D sans factorisation : mise en facteur de x en haut et en bas,
+      // a_n/(a_n-1) = 1/(1-1/a_n) (16/12/2026)
+      const q0 = a.length === 2 ? sansPar(a[0]) : null;
+      if (q0 && sansPar(a[1]).k === 'sym' && q0.k === 'op' && q0.o === '/' && ggVars(q0).has(sansPar(a[1]).v)) {
+        const pl = t => String(t).replace(/[ ()]/g, '');
+        const triv = P => { const g = versGiac(P); return pl(etM(`factor(${g})`)) === pl(etM(`expand(${g})`)); };
+        if (triv(sansPar(q0.a[0])) && triv(sansPar(q0.a[1]))) return mfCalcul(a[0], a[1]);
+      }
       return { arbre: { k: 'call', f: 'factoriser', a, direct: true } };
     } },
     // simplifier(E, A [, méthode]), simplifier(E, A=B [, méthode]), simplifier(E, méthode) : partie de l'expression (polynomes.mac)
