@@ -12872,6 +12872,60 @@
   };
   /* ----- limite (analyse.mac) : limite(f(x), x, a [, x>a | x<a]) ; lim(...) : même commande ----- */
   // chaîne (comme la macro Maxima) : 'limit(f,x,a^+)=valeur ; affichage : lim, sous lequel x→a (et x>a ou x<a)
+  /* limite avec des limites posées (16/12/2026, comme lm_lim_connues d'analyse.mac) : chaque terme connu devient une
+     lettre t qui tend vers L (u_n -> +inf : 1/u_n+2 -> limite de 1/t+2 quand t -> +inf ; w_n -> 0 : sin(w_n)/w_n -> 1).
+     Si n reste (x -> +inf seulement) ou s'il y a plusieurs suites : t remplacé par plusieurs suites de limite L
+     (n, n^3, sqrt(n), ln(n), e^n ; L+1/n...) ; même limite chaque fois -> résultat, sinon 'nc' (u_n-n).
+     undefined : aucune limite posée dans f ; null : pas de limite ; sinon la valeur (inf, minf, expression) */
+  function lmConnues(f, x, cle, versPlusInf) {
+    const rs = LIMC.filter(r => r.i === x && r.pt === cle);
+    if (!rs.length) return undefined;
+    const T = [];
+    let g = f;
+    rs.forEach((r, k) => {
+      const t = 'lmt' + k;
+      let vu = false;
+      const w = e => {
+        if (r.u ? limTerme(e, r.u, x) : vmx(e) === r.X) { vu = true; return { k: 'sym', v: t }; }
+        return e && Array.isArray(e.a) ? { ...e, a: e.a.map(w) } : e;
+      };
+      const g2 = w(g);
+      if (vu) { T.push({ t, L: r.L }); g = g2; }
+    });
+    if (!T.length) return undefined;
+    const gl = L => { const c = limCle(L); return c === 'inf' ? '+infinity' : c === 'minf' ? '-infinity' : versGiac(L); };
+    const limG = (e, v, p) => {
+      let r;
+      try { r = caseval(`limit(${e},${v},${p})`); } catch (z) { return 'echec'; }
+      if (/GIAC_ERROR|Error/.test(r) || /\blimit\(/.test(r)) return 'echec';
+      if (/undef|bounded_function|^infinity$/.test(r)) return null;
+      if (r === '+infinity') return 'inf';
+      if (r === '-infinity') return 'minf';
+      const m = etNet(tvMaxima(r.split('=')[0]));
+      return /%i|\bi\b/.test(m) ? null : m;
+    };
+    const gG = versGiac(g);
+    if (!ggVars(g).has(x) && (T.length === 1 || !versPlusInf)) {
+      let r = gG;
+      for (const { t, L } of T) {
+        const v = limG(r, t, gl(L));
+        if (v === null || v === 'echec') return v;
+        r = v === 'inf' ? '+infinity' : v === 'minf' ? '-infinity' : versGiac(lire(v));
+      }
+      return limG(r, 'lmt_z', '0');
+    }
+    if (!versPlusInf) return undefined;
+    const ch = (L, j) => {
+      const c = limCle(L), b = [x, `${x}^3`, `sqrt(${x})`, `ln(${x})`, `exp(${x})`][j];
+      if (c === 'inf') return b;
+      if (c === 'minf') return `-(${b})`;
+      return `(${versGiac(L)})+${['1/', '-1/', '1/', '-1/', '1/'][j]}(${[x, x, `${x}^3`, `sqrt(${x})`, `ln(${x})`][j]})`;
+    };
+    const V = [];
+    for (let j = 0; j < 5; j++) for (let s = 0; s <= (T.length > 1 ? 1 : 0); s++)
+      V.push(limG(`subst(${gG},[${T.map(o => o.t).join(',')}],[${T.map((o, i) => ch(o.L, (j + s * (i + 1)) % 5)).join(',')}])`, x, '+infinity'));
+    return V[0] !== null && V[0] !== 'echec' && V.every(v => v === V[0]) ? V[0] : 'nc';
+  }
   function lmLimite(a) {
     const usage = 'limite(f(x), x, a) ou limite(f(x), x, a, x>a)';
     if (a.length < 3 || a.length > 4 || a[1].k !== 'sym') etErreur(usage);
@@ -12961,6 +13015,15 @@
     };
     const lim = (s, v) => '<munder><mo movablelimits="false">lim</mo><mstyle scriptlevel="1">' + sous(s) + '</mstyle></munder>' + mo('&#x2061;') + mlT(fs) + (v === undefined ? '' : mo('=') + mlV(v));
     if (oscille) return [{ t: texte(d), h: lim(d) }, etPhrase("n'existe pas")];
+    // limites posées : chaque terme connu devient une lettre t qui tend vers L (lm_lim_connues d'analyse.mac)
+    if (LIMC.length) {
+      const K = lmConnues(f, x, inf ? (inf > 0 ? 'inf' : 'minf') : etS(A), inf > 0);
+      if (K !== undefined) {
+        if (K === 'nc') return [{ t: texte(0), h: lim(0) }, etPhrase('les limites posees ne permettent pas de conclure (forme indeterminee)')];
+        if (K === null || K === 'echec') return [{ t: texte(0), h: lim(0) }, etPhrase("n'existe pas")];
+        return [{ t: texte(0) + '=' + val(K), h: lim(0, K) }];
+      }
+    }
     const L = calcul(d ? String(d) : '');
     if (L !== null && L !== 'echec') return [{ t: texte(d) + '=' + val(L), h: lim(d, L) }];
     let echec = L === 'echec';
