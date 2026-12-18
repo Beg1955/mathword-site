@@ -1812,6 +1812,19 @@
       }
       return { arbre: { k: 'call', f: 'factoriser', a, direct: true } };
     } },
+    // perpendiculaire(plan, A [, parametrique] [, [x,y,z]]) dans l'espace : droite passant par A orthogonale au plan
+    // (vecteur normal du plan), équations cartésiennes ou représentation paramétrique (geometrie.mac, 18/12/2026)
+    perpendiculaire: { mots: [], route: a => {
+      const P = a.length >= 2 ? sansPar(a[0]) : null, A = a.length >= 2 ? sansPar(a[1]) : null;
+      if (P && A && P.k !== 'list' && !(P.k === 'call' && P.f !== 'plan') && A.k === 'list' && A.a.length === 3) {
+        const reste = a.slice(2).map(sansPar);
+        const param = reste.some(x => x.k === 'sym' && /^parametriques?$/.test(x.v));
+        const vars = reste.find(x => x.k === 'list') || lire('[x,y,z]');
+        const n = lire(calculerArbre({ k: 'call', f: 'vecteurnormal', a: [P, vars] }).maxima);
+        return { arbre: { k: 'call', f: param ? 'parametrique' : 'droite', a: [A, n] } };
+      }
+      return { arbre: { k: 'call', f: 'perpendiculaire', a, direct: true } };
+    } },
     // simplifier(E, A [, méthode]), simplifier(E, A=B [, méthode]), simplifier(E, méthode) : partie de l'expression (polynomes.mac)
     simplifier: { mots: [], route: a => spCalcul(a) || spRelations(a) || { arbre: { k: 'call', f: 'simplifier', a, direct: true } } },
     produit: { mots: [], route: a => pdtCalcul(a) },

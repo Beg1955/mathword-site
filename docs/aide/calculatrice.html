@@ -2010,10 +2010,10 @@ mover.conjugue > mo { visibility: hidden; }
 <details class="fiche" data-sortie="geometrie/droites/perpendiculaire.html" data-cherche="perpendiculaire perpendiculaire">
 <summary>Perpendiculaire <span class="noms">perpendiculaire</span></summary>
 <div class="contenu">
-<p class="resume">La commande perpendiculaire permet d’obtenir la droite perpendiculaire à une droite du plan passant par un point donné, ou le plan perpendiculaire à une droite de l’espace.</p>
-<ul class="syntaxes"><li>perpendiculaire(droite,point)</li></ul>
+<p class="resume">La commande perpendiculaire permet d’obtenir la droite perpendiculaire à une droite du plan passant par un point donné, le plan perpendiculaire à une droite de l’espace, ou la droite de l’espace orthogonale à un plan…</p>
+<ul class="syntaxes"><li>perpendiculaire(droite,point)</li><li>perpendiculaire(plan,point) donne deux équations cartésiennes ; perpendiculaire(plan,point,parametrique) donne une représentation paramétrique (paramètre t).</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="perpendiculaire" title="Insérer perpendiculaire( ) à l'endroit du curseur, sans effacer la saisie">perpendiculaire( )</button></div>
-<div class="exemples"><button type="button" class="ex" data-saisie="perpendiculaire(2*x+5*y=4,[3,1])">perpendiculaire(2*x+5*y=4,[3,1])</button><button type="button" class="ex" data-saisie="perpendiculaire(x-1=0,[2,3])">perpendiculaire(x-1=0,[2,3])</button><button type="button" class="ex" data-saisie="perpendiculaire(y=3,[5,6])">perpendiculaire(y=3,[5,6])</button><button type="button" class="ex" data-saisie="perpendiculaire(droite([1,2],vecteur(2,7)),[-1,3])">perpendiculaire(droite([1,2],vecteur(2,7)),[-1,3])</button><button type="button" class="ex" data-saisie="perpendiculaire(droite([1,2],[-1,4]),[0,0])">perpendiculaire(droite([1,2],[-1,4]),[0,0])</button><button type="button" class="ex" data-saisie="perpendiculaire([x+4*y+z-1=0,x+y+2*z=4],[1,-1,5])">perpendiculaire([x+4*y+z-1=0,x+y+2*z=4],[1,-1,5])</button><button type="button" class="ex" data-saisie="perpendiculaire(droite([-1,2,-3],vecteur(3,5,-2)),[4,1,6])">perpendiculaire(droite([-1,2,-3],vecteur(3,5,-2)),[4,1,6])</button></div>
+<div class="exemples"><button type="button" class="ex" data-saisie="perpendiculaire(2*x+5*y=4,[3,1])">perpendiculaire(2*x+5*y=4,[3,1])</button><button type="button" class="ex" data-saisie="perpendiculaire(x-1=0,[2,3])">perpendiculaire(x-1=0,[2,3])</button><button type="button" class="ex" data-saisie="perpendiculaire(y=3,[5,6])">perpendiculaire(y=3,[5,6])</button><button type="button" class="ex" data-saisie="perpendiculaire(droite([1,2],vecteur(2,7)),[-1,3])">perpendiculaire(droite([1,2],vecteur(2,7)),[-1,3])</button><button type="button" class="ex" data-saisie="perpendiculaire(droite([1,2],[-1,4]),[0,0])">perpendiculaire(droite([1,2],[-1,4]),[0,0])</button><button type="button" class="ex" data-saisie="perpendiculaire([x+4*y+z-1=0,x+y+2*z=4],[1,-1,5])">perpendiculaire([x+4*y+z-1=0,x+y+2*z=4],[1,-1,5])</button><button type="button" class="ex" data-saisie="perpendiculaire(droite([-1,2,-3],vecteur(3,5,-2)),[4,1,6])">perpendiculaire(droite([-1,2,-3],vecteur(3,5,-2)),[4,1,6])</button><button type="button" class="ex" data-saisie="perpendiculaire(2*x-y+3*z-5=0,[1,2,-1])">perpendiculaire(2*x-y+3*z-5=0,[1,2,-1])</button><button type="button" class="ex" data-saisie="perpendiculaire(2*x-y+3*z-5=0,[1,2,-1],parametrique)">perpendiculaire(2*x-y+3*z-5=0,[1,2,-1],parametrique)</button><button type="button" class="ex" data-saisie="perpendiculaire(z=3,[1,2,0],parametrique)">perpendiculaire(z=3,[1,2,0],parametrique)</button><button type="button" class="ex" data-saisie="perpendiculaire(plan([1,0,0],[0,2,0],[0,0,3]),[0,0,0],parametrique)">perpendiculaire(plan([1,0,0],[0,2,0],[0,0,3]),[0,0,0],parametrique)</button></div>
 <p class="lien"><a href="geometrie/droites/perpendiculaire.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
@@ -3680,7 +3680,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=7fd11153fd"></script>
+<script src="moteur/traduction.js?v=db1edd9f4f"></script>
 <script src="moteur/macros-giac.js?v=b49e7c6e35"></script>
 <script>
 (function () {
@@ -5574,7 +5574,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=fa98d6bc1b').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=7c93b54f00').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
