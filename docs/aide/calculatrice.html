@@ -245,6 +245,7 @@ mover.conjugue > mo { visibility: hidden; }
 <li><b>La barre de saisie</b> : tapez une commande puis <b>Entrée</b> (ou <b>Calculer</b>). Les flèches <b>↑</b> et <b>↓</b> font défiler les saisies précédentes.</li>
 <li><b>Le bouton en pointillés <code>nom( )</code></b> d'une fiche insère seulement la fonction à l'endroit du curseur, sans effacer la saisie ; si une partie de la saisie est sélectionnée, elle devient l'argument : pratique pour emboîter deux fonctions.</li>
 <li><b>Tracer</b> envoie la saisie dans GeoGebra (courbe, droite, cercle, plan, figure, graphique statistique…) ; les exemples marqués 📈 se tracent directement.</li>
+<li><b>figure(nom)</b> ouvre dans GeoGebra une figure enregistrée, par exemple <code>figure(pave-OABC)</code> ; <code>figure()</code> donne la liste des figures.</li>
 <li><b>La recherche</b>, au-dessus du menu, filtre les fiches par leur titre ou le nom de leurs fonctions (droite, pgcd, rotation…).</li>
 <li>Les fonctions de Maxima (<code>diff</code>, <code>integrate</code>, <code>factor</code>, <code>eigenvalues</code>…) sont aussi utilisables : voir le thème <a href="#fonctions-maxima" class="ouvrir-rubrique">Fonctions Maxima</a>, en bas du menu, et le <a href="fonctions-maxima.html">tableau des fonctions Maxima</a>. La recherche les trouve aussi.</li>
 </ul>
@@ -5032,10 +5033,30 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
     champ.value = historique < 0 ? brouillon : h[historique];
     const p = champ.value.length; try { champ.setSelectionRange(p, p); } catch (e) { /* */ }
   }
+  // figure(nom) : figure GeoGebra enregistrée (Aide\geogebra\figures\nom.ggb), ouverte dans un nouvel onglet ;
+  // figure() : liste des figures (18/12/2026)
+  const FIGURES = ["pave-OABC"];
+  function ouvrirFigure(s) {
+    const m = /^\s*figures?\s*\(\s*["']?([A-Za-z0-9_\-]*)["']?\s*\)\s*$/i.exec(s);
+    if (!m) return false;
+    const nom = m[1];
+    const liste = FIGURES.length ? 'Figures disponibles : ' + FIGURES.join(', ') + '.' : 'Aucune figure enregistrée.';
+    if (!nom) { message('figure(nom) ouvre une figure GeoGebra enregistrée. ' + liste); return true; }
+    const trouve = FIGURES.find(f => f.toLowerCase() === nom.toLowerCase());
+    if (!trouve) { message('Figure « ' + nom + ' » introuvable. ' + liste, 'erreur'); return true; }
+    const url = new URL('geogebra/tracer.html?figure=' + encodeURIComponent(trouve), location.href).href;
+    let w = null;
+    try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+    sortie.className = 'resultat';
+    sortie.innerHTML = '<div class="trace">' + (w ? 'GeoGebra s’ouvre dans un nouvel onglet' : 'Le navigateur a bloqué le nouvel onglet') +
+      ' : <a href="' + url + '" target="_blank" rel="noopener">ouvrir la figure ' + trouve + '</a>. Pour la mettre dans Word : bouton « Copier pour Word » en haut de la page GeoGebra, puis Ctrl+V dans Word.</div>';
+    return true;
+  }
   function calculer() {
     historique = -1;
     const s = champ.value.trim();
     if (!s) { message('Tapez une commande, ou choisissez un exemple dans le menu.'); return; }
+    if (ouvrirFigure(s)) return;
     if (!pret) { enAttente = true; modeAttente = 'calculer'; message('Le moteur de calcul se charge, le résultat arrive…'); return; }
     enAttente = false;
     // oublier() ou oublier(x) : retire les hypothèses (poser…) des données
@@ -5089,6 +5110,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   function tracer() {
     const s = champ.value.trim();
     if (!s) { message('Tapez ce qu\'il faut tracer, ou choisissez un exemple 📈 dans le menu.'); return; }
+    if (ouvrirFigure(s)) return;
     if (!pret) { enAttente = true; modeAttente = 'tracer'; message('Le moteur de calcul se charge, le tracé arrive…'); return; }
     enAttente = false;
     const d = definition(sansAccents(s));
@@ -5552,7 +5574,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=7abf61719a').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=fa98d6bc1b').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

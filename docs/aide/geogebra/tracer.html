@@ -53,6 +53,9 @@ var p = new URLSearchParams(location.search);
 var dossier = p.get("ggb") || "";
 if (dossier && dossier.slice(-1) != "/") dossier += "/";
 var appli = p.get("app") == "3d" ? "3d" : "graphing";
+/* figure=nom : fichier GeoGebra figures/nom.ggb (commande figure(nom) de la calculatrice, 18/12/2026) */
+var figure = (p.get("figure") || "").replace(/[^A-Za-z0-9_\-]/g, "");
+var fichierGgb = "";
 var commandes = [];
 var api = null, dejaTrace = false, adresse = "", etatInitial = "";
 
@@ -199,6 +202,14 @@ function demarrer(codebase) {
       api = a;
       if (dejaTrace) return;
       dejaTrace = true;
+      /* figure enregistree (fichier .ggb) : vue 3D si le fichier en a une ; liens « Copier » dans le meme etat */
+      if (fichierGgb) {
+        try { if (/<euclidianView3D>/.test(api.getXML())) appli = "3d"; } catch (e) {}
+        ["copier", "lien", "enregistrer"].forEach(function (b) { document.getElementById(b).disabled = false; });
+        preparerAdresse();
+        message("Figure \u00ab " + figure + " \u00bb ouverte.");
+        return;
+      }
       var erreurs = 0;
       try { api.setErrorDialogsActive(false); } catch (e) {}
       /* figure enregistree dans un lien : rouverte telle quelle */
@@ -211,6 +222,7 @@ function demarrer(codebase) {
       message(erreurs ? erreurs + " commande(s) non comprise(s) par GeoGebra." : "Figure pr\u00eate.", erreurs ? "erreur" : "");
     }
   };
+  if (fichierGgb) { parametres.ggbBase64 = fichierGgb; delete parametres.perspective; }
   var applet = new GGBApplet(parametres, true);
   if (codebase) applet.setHTML5Codebase(codebase);
   applet.inject("ggb");
@@ -222,8 +234,22 @@ function chargerScript(src, ok, echec) {
   document.head.appendChild(s);
 }
 
+/* fichier figures/nom.ggb lu en base64 (rien si figure= est absent) */
+function lireFigure() {
+  if (!figure) return Promise.resolve();
+  return fetch("figures/" + figure + ".ggb").then(function (r) {
+    if (!r.ok) throw new Error();
+    return r.arrayBuffer();
+  }).then(function (b) {
+    var o = new Uint8Array(b), s = "";
+    for (var i = 0; i < o.length; i++) s += String.fromCharCode(o[i]);
+    fichierGgb = btoa(s);
+    document.title = figure + " - Figure GeoGebra - MathWord";
+  }).catch(function () { figure = ""; message("Figure introuvable : " + (p.get("figure") || "") + ".", "erreur"); });
+}
+
 function charger() {
-  lireCommandes().then(function (texte) {
+  lireFigure().then(lireCommandes).then(function (texte) {
     if (texte.slice(0, 2) == "X:") etatInitial = texte.slice(2);
     else commandes = texte.split(";").filter(function (c) { return c.trim() != ""; });
   }).then(function () {
