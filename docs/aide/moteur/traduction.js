@@ -13540,6 +13540,17 @@
         return N.inc ? [etPhrase(`inconnue ${N.inc.X} de composantes ${N.inc.vs.join(', ')}`), ...r] : r;
       } }
     if (a.length && a[0].k === 'list') return rsSysteme(a.filter(x => !(x.k === 'sym' && /^(details?|D)$/.test(x.v))));
+    // inconnue terme de suite u[n] (resoudreR(v[n]=u[n]^2/(3-u[n]^2), u[n])) : résolue comme la lettre u_n (18/12/2026)
+    { const ix = a.slice(1).find(x => x.k === 'call' && x.f === '_indice' && x.a.length === 2 && x.a[0].k === 'sym' && ['sym', 'num'].includes(sansPar(x.a[1]).k));
+      if (ix) {
+        // tous les termes X[n] (même indice simple) deviennent X_n : v[n] paramètre -> v_n
+        const rep = e => {
+          if (e && e.k === 'call' && e.f === '_indice' && e.a.length === 2 && e.a[0].k === 'sym' && ['sym', 'num'].includes(sansPar(e.a[1]).k))
+            return { k: 'sym', v: e.a[0].v + '_' + sansPar(e.a[1]).v };
+          return e && Array.isArray(e.a) ? { ...e, a: e.a.map(rep) } : e;
+        };
+        return rsResoudre0(a.map(rep));
+      } }
     if (!a.length || !(a[0].k === 'op' && REL.includes(a[0].o))) etErreur('resoudreR : une equation ou une inequation, par exemple resoudreR(x^2-x-6>=0)');
     const R = a[0], o = R.o;
     let v = null, entier = false, det = false, morceaux = false; const bornes = [];
