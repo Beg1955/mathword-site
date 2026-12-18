@@ -5835,6 +5835,23 @@
     return [{ m }];
   }
   function calculerArbre(arbre) {
+    // égalité de deux vecteurs (vecteur(A,B)=t*vecteur(A,C)) : liste des égalités des coordonnées, dans le plan ou
+    // dans l'espace, si une lettre y figure (geometrie.mac, règle ve_egalite, 18/12/2026)
+    if (arbre.k === 'op' && arbre.o === '=' && !arbre.veFait) {
+      const r = calculerArbre({ ...arbre, veFait: true });
+      const m = r && typeof r.maxima === 'string' && /^matri(?:x|ce)\((\[[^\[\]]*\](?:,\[[^\[\]]*\]){1,2})\)$/.exec(r.maxima.trim());
+      if (m) {
+        const lignes = m[1].slice(1, -1).split('],[');
+        if (lignes.every(l => (l.match(/=/g) || []).length === 1 && !/,/.test(l)) && /[A-Za-z]/.test(m[1])) {
+          // écrit en système (accolade), après l'égalité tapée
+          const ms = pmSysteme([{ m: '[' + lignes.map(l => l.replace(/ = /g, '=')).join(',') + ']' }]);
+          let gauche = '';
+          try { mlSysteme = true; gauche = ml(lire(etBrut(ARBRE_TAPE || arbre), { giac: true, parentheses: true })); } catch (x) { gauche = ''; } finally { mlSysteme = false; }
+          return { maxima: etChaine(ms), mathml: etMathML(ms), etapes: ms, gauche, seul: false };
+        }
+      }
+      return r;
+    }
     // fonction définie (h(x) := …) : la calculatrice écrit mwnomf(h, expression) ; les étapes écrivent h au lieu de f
     // (02/12/2026, Bernard : equationtangente et les autres macros avec f) ; la commande affichée reste celle tapée
     if (arbre.k === 'call' && NOMF_MACROS.includes(arbre.f) && arbre.a[0] && arbre.a[0].k === 'call' && arbre.a[0].f === 'mwnomf' && arbre.a[0].a.length === 2 && arbre.a[0].a[0].k === 'sym') {

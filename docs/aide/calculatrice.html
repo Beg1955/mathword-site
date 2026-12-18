@@ -2466,13 +2466,13 @@ mover.conjugue > mo { visibility: hidden; }
 </div>
 <div class="categorie">
 <h3>Vecteur</h3>
-<details class="fiche" data-sortie="geometrie/vecteur/vecteur.html" data-cherche="vecteur vecteur">
-<summary>Vecteur <span class="noms">vecteur</span></summary>
+<details class="fiche" data-sortie="geometrie/vecteur/vecteur.html" data-cherche="vecteur vecteur resoudre">
+<summary>Vecteur <span class="noms">vecteur, resoudre</span></summary>
 <div class="contenu">
 <p class="resume">La commande pente permet d’obtenir la pente d’une droite du plan</p>
-<ul class="syntaxes"><li>vecteur(n1,…,nm)</li></ul>
-<div class="inserer"><button type="button" class="ins" data-nom="vecteur" title="Insérer vecteur( ) à l'endroit du curseur, sans effacer la saisie">vecteur( )</button></div>
-<div class="exemples"><button type="button" class="ex" data-saisie="vecteur([a,b],[c,d])">vecteur([a,b],[c,d])</button><button type="button" class="ex" data-saisie="vecteur([a,b,c],[x,y,z])">vecteur([a,b,c],[x,y,z])</button><button type="button" class="ex" data-saisie="vecteur(a,b)">vecteur(a,b)</button><button type="button" class="ex" data-saisie="vecteur(a,b,c)">vecteur(a,b,c)</button><button type="button" class="ex" data-saisie="vecteur(a,b,c,d,e)">vecteur(a,b,c,d,e)</button></div>
+<ul class="syntaxes"><li>vecteur(n1,…,nm)</li><li>vecteur(A,B)=t*vecteur(A,C) donne l’égalité des coordonnées, une équation par coordonnée ; à utiliser aussi dans resoudre.</li></ul>
+<div class="inserer"><button type="button" class="ins" data-nom="vecteur" title="Insérer vecteur( ) à l'endroit du curseur, sans effacer la saisie">vecteur( )</button><button type="button" class="ins" data-nom="resoudre" title="Insérer resoudre( ) à l'endroit du curseur, sans effacer la saisie">resoudre( )</button></div>
+<div class="exemples"><button type="button" class="ex" data-saisie="vecteur([a,b],[c,d])">vecteur([a,b],[c,d])</button><button type="button" class="ex" data-saisie="vecteur([a,b,c],[x,y,z])">vecteur([a,b,c],[x,y,z])</button><button type="button" class="ex" data-saisie="vecteur(a,b)">vecteur(a,b)</button><button type="button" class="ex" data-saisie="vecteur(a,b,c)">vecteur(a,b,c)</button><button type="button" class="ex" data-saisie="vecteur(a,b,c,d,e)">vecteur(a,b,c,d,e)</button><button type="button" class="ex" data-saisie="(vecteur([1,2],[3,5])=t*vecteur([1,2],[0,4]))">(vecteur([1,2],[3,5])=t*vecteur([1,2],[0,4]))</button><button type="button" class="ex" data-saisie="(vecteur([1,2,0],[3,5,1])=t*vecteur([1,2,0],[x,y,z]))">(vecteur([1,2,0],[3,5,1])=t*vecteur([1,2,0],[x,y,z]))</button><button type="button" class="ex" data-saisie="resoudre(vecteur([1,2],[3,5])=t*vecteur([1,2],[0,a]),[t,a])">resoudre(vecteur([1,2],[3,5])=t*vecteur([1,2],[0,a]),[t,a])</button></div>
 <p class="lien"><a href="geometrie/vecteur/vecteur.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
@@ -3680,7 +3680,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=36fcf10335"></script>
+<script src="moteur/traduction.js?v=97ad3eae87"></script>
 <script src="moteur/macros-giac.js?v=b49e7c6e35"></script>
 <script>
 (function () {
@@ -5574,7 +5574,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=530c0532e7').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=0f94da8383').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
