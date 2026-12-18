@@ -223,7 +223,7 @@
     'centregravite', 'angle', 'norme', 'prodscal', 'prodvect', 'perpendiculaire', 'parallele', 'mediatrice',
     'planmediateur', 'droitemediane', 'hauteur', 'orthocentre', 'centrecerclecirconscrit', 'centrecercleinscrit',
     'cercle', 'sphere', 'centresphere', 'rayonsphere', 'plantangent', 'cerclecirconscrit', 'cercleinscrit', 'tangente',
-    'testcolinearite', 'testliberte', 'testconcourance', 'testcoplanarite', 'testdroites', 'parametrique', 'airepolygone', 'volumepolyedre', 'vptetras', 'integrer', 'intprim', 'valeurapprochee', 'vaun',
+    'testcolinearite', 'testliberte', 'testconcourance', 'testcoplanarite', 'testdroites', 'parametrique', 'intersection', 'airepolygone', 'volumepolyedre', 'vptetras', 'integrer', 'intprim', 'valeurapprochee', 'vaun',
     'centrecercle', 'rayoncercle', 'symetriecentrale', 'symetrieorthogonale', 'formecanonique',
     // nombres réels, listes
     'padic', 'sommeL', 'produitL',
@@ -1861,6 +1861,8 @@
     // parametrique(A, B), (A, u), (A, n, plan), (A, u, v), (A, B, C), (equation), ([eq1, eq2]) ; options droite, plan, details
     // angle(…, cos | tan | degre, details) : une seule valeur (cos par défaut)
     angle: { mots: [], route: a => { const e = anAngle(a); return { etapes: e, seul: e.length > 2 }; } },
+    // intersection de droites et de plans (geometrie.mac, ig_geometrie) ; des ensembles : inter
+    intersection: { mots: [], route: a => (!a.length || a.some(x => sansPar(x).k === 'set') ? { arbre: { k: 'call', f: 'inter', a } } : { etapes: pmSysteme(igCalcul(a)) }) },
     parametrique: { mots: [], route: a => { const e = pmSysteme(pmParametrique(a)); return { etapes: e, seul: e.length > 2 }; } },
     airepolygone: { mots: ['details'], route: (a, o) => (o ? { etapes: apDetail(a) } : { arbre: { k: 'call', f: 'airepolygone', a, direct: true } }) },
     // équations différentielles : sans option, la solution seule
@@ -5835,6 +5837,7 @@
     return [{ m }];
   }
   function calculerArbre(arbre) {
+    if (!(arbre.k === 'call' && arbre.f === 'intersection') && igDedans(arbre)) arbre = igRemplacer(arbre);
     // vecteurdirecteur(parametrique(…)) : parametrique est calculé par la calculatrice (pas une macro Giac), d'abord (18/12/2026)
     if (arbre.k === 'call' && arbre.f === 'vecteurdirecteur' && arbre.a[0] && sansPar(arbre.a[0]).k === 'call' && sansPar(arbre.a[0]).f === 'parametrique') {
       const p = calculerArbre(sansPar(arbre.a[0]));
@@ -7035,6 +7038,93 @@
     l.push(etPhrase(p === '0' ? 'AB et n sont orthogonaux donc B est dans le plan passant par A dirige par u et v : les droites sont coplanaires'
       : 'AB et n ne sont pas orthogonaux donc B n est pas dans le plan passant par A dirige par u et v : les droites ne sont pas coplanaires'));
     return [l, p === '0'];
+  }
+  /* ----- intersection(d1, d2), (d, P), (P1, P2), (P1, P2, P3)… (geometrie.mac, ig_objet, ig_geometrie, 18/12/2026) -----
+     objet : macro (droite, plan, parametrique…), équation, deux équations [eq1, eq2], représentation paramétrique */
+  const igPlans = ['plan', 'planmediateur', 'plantangent', 'planbissecteur'];
+  // objet -> { type, dim, lignes } ; lignes [a, b, c, d] (a*x+b*y+c*z+d=0) ; dim 0 : une équation sans z ; null : non reconnu
+  function igObjet(o0) {
+    let o = sansPar(o0);
+    const estPlan = o.k === 'call' && igPlans.includes(o.f);
+    if (o.k === 'call' && !['vecteur', 'matrix', 'matrice'].includes(o.f)) { try { o = sansPar(lire(calculerArbre(o).maxima.replace(/ = /g, '='))); } catch (e) { return null; } }
+    if (o.k === 'list' && o.a.length === 1) o = o.a[0];
+    const estEq = e => e.k === 'op' && e.o === '=';
+    const ligne = q => { const c = pmLineaire(q); return c && !pmNul(c.slice(0, 3)) ? c : null; };
+    if (estEq(o)) { const c = ligne(o); return !c ? null : c[2] === '0' && !estPlan ? { type: 'droite', dim: 0, lignes: [c] } : { type: 'plan', dim: 3, lignes: [c] }; }
+    if (o.k !== 'list' || ![2, 3].includes(o.a.length) || !o.a.every(estEq)) return null;
+    const n = o.a.length, droits = o.a.map(q => versGiac(q.a[1]));
+    const vars = [...new Set(o.a.flatMap(q => [...ggVars(q.a[1])]))].filter(v => !v.startsWith('%') && v !== 'e' && v !== 'pi');
+    // représentation paramétrique : x=…, y=… (, z=…) sans x, y, z à droite
+    if (o.a.every((q, i) => sansPar(q.a[0]).k === 'sym' && sansPar(q.a[0]).v === pmV[i]) && vars.length && !vars.some(v => pmV.includes(v))) {
+      const der = p => droits.map(g => pmN(`diff(${g},${p})`));
+      const contient = (l, p) => l.some(c => etVars(c).has(p));
+      const croix = (u, v) => [[1, 2], [2, 0], [0, 1]].map(([i, j]) => pmN(`(${etG(u[i])})*(${etG(v[j])})-(${etG(u[j])})*(${etG(v[i])})`));
+      const deux = n === 3 && [['t1', 't2'], ['s', 't']].find(l => l.every(p => vars.includes(p)));
+      if (deux) {
+        const u = der(deux[0]), v = der(deux[1]);
+        if (deux.some(p => contient([...u, ...v], p))) return null;
+        const A = droits.map(g => `subst(${g},[${deux.join(',')}],[0,0])`), N = croix(u, v);
+        if (pmNul(N)) return null;
+        return { type: 'plan', dim: 3, lignes: [[...N, pmN('-(' + N.map((c, i) => `(${etG(c)})*(${A[i]})`).join('+') + ')')]] };
+      }
+      let p = vars.includes('t') ? 't' : vars.length === 1 ? vars[0] : null;
+      if (!p) { // la lettre présente dans le plus d'équations
+        const nb = vars.map(v => o.a.filter(q => ggVars(q.a[1]).has(v)).length), m = Math.max(...nb);
+        if (nb.filter(k => k === m).length !== 1) return null;
+        p = vars[nb.indexOf(m)];
+      }
+      const u = der(p);
+      if (contient(u, p) || pmNul(u)) return null;
+      const A = droits.map(g => `subst(${g},${p},0)`), opp = c => pmN(`-(${etG(c)})`);
+      const eq = (i, j) => { const l = ['0', '0', '0', pmN(`-((${etG(u[j])})*(${A[i]})-(${etG(u[i])})*(${A[j]}))`)]; l[i] = u[j]; l[j] = opp(u[i]); return l; };
+      const lignes = (n === 2 ? [eq(0, 1)] : [eq(0, 1), eq(1, 2), eq(0, 2)]).filter(l => !pmNul(l.slice(0, 3)));
+      return { type: 'droite', dim: n, lignes };
+    }
+    if (n !== 2) return null;
+    const lignes = o.a.map(ligne);
+    return lignes.includes(null) || igRang(lignes.map(l => l.slice(0, 3))) !== 2 ? null : { type: 'droite', dim: 3, lignes };
+  }
+  const igRang = l => Number(etM(`rank(normal(exact([${l.map(r => '[' + r.map(etG).join(',') + ']').join(',')}])))`));
+  function igCalcul(a0) {
+    const a = [...a0];
+    let espace = false;
+    while (a.length && a[a.length - 1].k === 'sym' && ['plan', 'espace'].includes(a[a.length - 1].v)) { a.pop(); espace = true; }
+    if (a.length < 2) return [etPhrase('intersection(d1,d2) ou intersection(d,P) ou intersection(P1,P2) : droites ou plans donnes par leur nom ou par leurs equations')];
+    const O = a.map(igObjet), k = O.indexOf(null);
+    if (k >= 0) return [etPhrase(`intersection : l argument ${k + 1} n est ni une droite ni un plan`)];
+    const dim = espace || O.some(o => o.dim === 3) ? 3 : 2;
+    if (dim === 3) {
+      if (O.some(o => o.dim === 2)) return [etPhrase('intersection : un objet est dans le plan et un autre dans l espace')];
+      O.forEach(o => { if (o.dim === 0) o.type = 'plan'; });
+    }
+    const L = O.flatMap(o => o.lignes), T = O.map(o => o.type), plans = T.filter(x => x === 'plan').length;
+    const ra = igRang(L), rm = igRang(L.map(l => l.slice(0, 3)));
+    const membre = l => `exact((${etG(l[0])})*x+(${etG(l[1])})*y+(${etG(l[2])})*z+(${etG(l[3])}))`;
+    if (ra === rm && rm === dim) {
+      const V = pmV.slice(0, dim).join(',');
+      const r = depuisGiac(caseval(`normal(linsolve([${L.map(l => membre(l) + '=0').join(',')}],[${V}]))`));
+      return [{ m: '[' + r.a.map(x => etNet(vmx(x))).join(',') + ']' }];
+    }
+    if (ra > rm) return [etPhrase(T.length > 2 ? 'il n y a pas de point commun'
+      : plans === 2 ? 'les plans sont strictement paralleles : pas de point commun'
+      : plans === 1 ? 'la droite est strictement parallele au plan : pas de point commun'
+      : rm === 3 ? 'les droites ne sont pas coplanaires : pas de point commun' : 'les droites sont strictement paralleles : pas de point commun')];
+    if (dim === 3 && rm === 2 && plans === T.length) {
+      const autre = L.find((l, i) => i && igRang([L[0].slice(0, 3), l.slice(0, 3)]) === 2);
+      return pmParametrique([{ k: 'list', a: [L[0], autre].map(l => lire(pmMembre(membre(l), {}) + '=0')) }]);
+    }
+    return [etPhrase(plans === T.length ? 'les plans sont confondus' : plans ? 'la droite est contenue dans le plan' : 'les droites sont confondues')];
+  }
+  // intersection(…) à l'intérieur d'une autre commande (distance(A, intersection(d, P))) : calculée d'abord
+  const igDedans = e => !!e && typeof e === 'object' && Array.isArray(e.a) && e.a.some(x => (x && x.k === 'call' && x.f === 'intersection') || igDedans(x));
+  function igRemplacer(e) {
+    if (!e || !Array.isArray(e.a)) return e;
+    return { ...e, a: e.a.map(x => {
+      if (!(x && x.k === 'call' && x.f === 'intersection')) return igRemplacer(x);
+      const tape = ARBRE_TAPE, r = calculerArbre(x).maxima; ARBRE_TAPE = tape;
+      if (!/^[[{]/.test(r)) erreur('intersection : pas de point à utiliser dans ce calcul (calculez ' + versMaxima(x) + ' seul pour voir pourquoi)');
+      return lire(r.replace(/ = /g, '='));
+    }) };
   }
   // testcoplanarite(d1, d2) et testcoplanarite(d1, d2, details) pour deux droites de l'espace
   const tcEstDroite = e => e && e.k === 'list' && e.a.length === 2 && e.a.every(q => q.k === 'op' && q.o === '=');

@@ -1866,7 +1866,7 @@ mover.conjugue > mo { visibility: hidden; }
 </div>
 </details>
 <details class="theme">
-<summary>Géométrie <span class="nb">(55)</span></summary>
+<summary>Géométrie <span class="nb">(56)</span></summary>
 <div class="categorie">
 <h3>Cercles</h3>
 <details class="fiche" data-sortie="geometrie/cercles/centre-d-un-cercle.html" data-cherche="centre d'un cercle centrecercle sphere cercle projeteorthogonal subst plantangent">
@@ -2120,6 +2120,16 @@ mover.conjugue > mo { visibility: hidden; }
 </div>
 <div class="categorie">
 <h3>Outils</h3>
+<details class="fiche" data-sortie="geometrie/outils/intersection-de-droites-et-de-plans.html" data-cherche="intersection de droites et de plans intersection distance">
+<summary>Intersection de droites et de plans <span class="noms">intersection, distance</span></summary>
+<div class="contenu">
+<p class="resume">La commande intersection donne directement l’intersection de deux droites (du plan ou de l’espace), d’une droite et d’un plan, de deux plans ou plus.</p>
+<ul class="syntaxes"><li>intersection(d1,d2), chaque droite étant donnée par droite(…), par une équation cartésienne ou par une représentation paramétrique (la lettre t peut servir pour les deux).</li><li>intersection(d,P) ou intersection(P,d). Une droite de l’espace s’écrit aussi avec deux équations, par exemple [x-y=0,z=1].</li><li>intersection(d1,d2)</li><li>intersection(P1,P2) ou intersection(P1,P2,P3). Si aucune équation ne contient z, ajouter plan à la fin ; sinon x=1 et y=2 sont lues comme deux droites du plan.</li></ul>
+<div class="inserer"><button type="button" class="ins" data-nom="intersection" title="Insérer intersection( ) à l'endroit du curseur, sans effacer la saisie">intersection( )</button><button type="button" class="ins" data-nom="distance" title="Insérer distance( ) à l'endroit du curseur, sans effacer la saisie">distance( )</button></div>
+<div class="exemples"><button type="button" class="ex" data-saisie="intersection(x+y=3,x-y=1)">intersection(x+y=3,x-y=1)</button><button type="button" class="ex" data-saisie="intersection(droite([1,2],[3,5]),y=2*x+1)">intersection(droite([1,2],[3,5]),y=2*x+1)</button><button type="button" class="ex" data-saisie="intersection([x=1+t,y=2-t],[x=2*t,y=1+t])">intersection([x=1+t,y=2-t],[x=2*t,y=1+t])</button><button type="button" class="ex" data-saisie="intersection(plan([1,0,0],[0,1,0],[0,0,1]),droite([0,0,0],[1,1,1]))">intersection(plan([1,0,0],[0,1,0],[0,0,1]),droite([0,0,0],[1,1,1]))</button><button type="button" class="ex" data-saisie="intersection([x=1+t,y=2-t,z=3*t],x+y+z=6)">intersection([x=1+t,y=2-t,z=3*t],x+y+z=6)</button><button type="button" class="ex" data-saisie="intersection([x=1+t,y=2-t,z=3*t],[x=2+t,y=1+t,z=3-t])">intersection([x=1+t,y=2-t,z=3*t],[x=2+t,y=1+t,z=3-t])</button><button type="button" class="ex" data-saisie="intersection([x-y=0,z=1],droite([0,0,0],[2,2,2]))">intersection([x-y=0,z=1],droite([0,0,0],[2,2,2]))</button><button type="button" class="ex" data-saisie="intersection(x+y+z=1,x-y=0)">intersection(x+y+z=1,x-y=0)</button><button type="button" class="ex" data-saisie="intersection(x=1,y=2,plan)">intersection(x=1,y=2,plan)</button><button type="button" class="ex" data-saisie="intersection(x+y+z=6,x-y=0,z=2)">intersection(x+y+z=6,x-y=0,z=2)</button><button type="button" class="ex" data-saisie="distance([0,0,0],intersection(x+y+z=6,[x=t,y=t,z=t]))">distance([0,0,0],intersection(x+y+z=6,[x=t,y=t,z=t]))</button></div>
+<p class="lien"><a href="geometrie/outils/intersection-de-droites-et-de-plans.html">Ouvrir la fiche d'aide ›</a></p>
+</div>
+</details>
 <details class="fiche" data-sortie="geometrie/outils/point-sur.html" data-cherche="point sur pointsur">
 <summary>Point sur <span class="noms">pointsur</span></summary>
 <div class="contenu">
@@ -3680,7 +3690,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=daf1a38038"></script>
+<script src="moteur/traduction.js?v=971e528310"></script>
 <script src="moteur/macros-giac.js?v=165f9e58f1"></script>
 <script>
 (function () {
@@ -5574,7 +5584,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=bd969036ad').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=b98d30375f').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
