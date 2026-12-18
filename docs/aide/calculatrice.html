@@ -2030,10 +2030,10 @@ mover.conjugue > mo { visibility: hidden; }
 <details class="fiche" data-sortie="geometrie/droites/vecteur-directeur.html" data-cherche="vecteur directeur vecteurdirecteur">
 <summary>Vecteur directeur <span class="noms">vecteurdirecteur</span></summary>
 <div class="contenu">
-<p class="resume">La commande vecteurdirecteur permet d’obtenir la droite perpendiculaire à une droite du plan passant par un point donné, ou le plan perpendiculaire à une l’espace.</p>
-<ul class="syntaxes"><li>vecteurdirecteur(droite)</li></ul>
+<p class="resume">La commande vecteurdirecteur donne un vecteur directeur d’une droite du plan ou de l’espace, donnée par une équation cartésienne, par deux équations cartésiennes, par droite(…) ou par une représentation paramétrique.</p>
+<ul class="syntaxes"><li>vecteurdirecteur(droite)</li><li>vecteurdirecteur([x=…,y=…]) ou vecteurdirecteur([x=…,y=…,z=…]) : le vecteur est lu sur les coefficients du paramètre (t s’il figure, sinon la lettre présente dans le plus d’équations) ; vecteurdirecteur([x=…,y=…], s) pour préciser le paramètre.</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="vecteurdirecteur" title="Insérer vecteurdirecteur( ) à l'endroit du curseur, sans effacer la saisie">vecteurdirecteur( )</button></div>
-<div class="exemples"><button type="button" class="ex" data-saisie="vecteurdirecteur(2*x+5*y=4)">vecteurdirecteur(2*x+5*y=4)</button><button type="button" class="ex" data-saisie="vecteurdirecteur(droite([a,b],[c,d]))">vecteurdirecteur(droite([a,b],[c,d]))</button><button type="button" class="ex" data-saisie="vecteurdirecteur(droite([a,b],vecteur(u,v)))">vecteurdirecteur(droite([a,b],vecteur(u,v)))</button><button type="button" class="ex" data-saisie="vecteurdirecteur(y=9)">vecteurdirecteur(y=9)</button><button type="button" class="ex" data-saisie="vecteurdirecteur(x-1=0)">vecteurdirecteur(x-1=0)</button><button type="button" class="ex" data-saisie="vecteurdirecteur([x+4*y+z-1=0,x+y+2*z=4])">vecteurdirecteur([x+4*y+z-1=0,x+y+2*z=4])</button><button type="button" class="ex" data-saisie="vecteurdirecteur(droite([1,2,3],[6,8,9]))">vecteurdirecteur(droite([1,2,3],[6,8,9]))</button></div>
+<div class="exemples"><button type="button" class="ex" data-saisie="vecteurdirecteur(2*x+5*y=4)">vecteurdirecteur(2*x+5*y=4)</button><button type="button" class="ex" data-saisie="vecteurdirecteur(droite([a,b],[c,d]))">vecteurdirecteur(droite([a,b],[c,d]))</button><button type="button" class="ex" data-saisie="vecteurdirecteur(droite([a,b],vecteur(u,v)))">vecteurdirecteur(droite([a,b],vecteur(u,v)))</button><button type="button" class="ex" data-saisie="vecteurdirecteur(y=9)">vecteurdirecteur(y=9)</button><button type="button" class="ex" data-saisie="vecteurdirecteur(x-1=0)">vecteurdirecteur(x-1=0)</button><button type="button" class="ex" data-saisie="vecteurdirecteur([x+4*y+z-1=0,x+y+2*z=4])">vecteurdirecteur([x+4*y+z-1=0,x+y+2*z=4])</button><button type="button" class="ex" data-saisie="vecteurdirecteur(droite([1,2,3],[6,8,9]))">vecteurdirecteur(droite([1,2,3],[6,8,9]))</button><button type="button" class="ex" data-saisie="vecteurdirecteur([x=1+2*t,y=3-t])">vecteurdirecteur([x=1+2*t,y=3-t])</button><button type="button" class="ex" data-saisie="vecteurdirecteur([x=1+2*t,y=2-t,z=-1+3*t])">vecteurdirecteur([x=1+2*t,y=2-t,z=-1+3*t])</button><button type="button" class="ex" data-saisie="vecteurdirecteur([x=a+k,y=2,z=-k])">vecteurdirecteur([x=a+k,y=2,z=-k])</button><button type="button" class="ex" data-saisie="vecteurdirecteur(parametrique([1,2,-1],[2,-1,3]))">vecteurdirecteur(parametrique([1,2,-1],[2,-1,3]))</button></div>
 <p class="lien"><a href="geometrie/droites/vecteur-directeur.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
@@ -3680,8 +3680,8 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=97ad3eae87"></script>
-<script src="moteur/macros-giac.js?v=b49e7c6e35"></script>
+<script src="moteur/traduction.js?v=daf1a38038"></script>
+<script src="moteur/macros-giac.js?v=165f9e58f1"></script>
 <script>
 (function () {
   'use strict';
@@ -5574,7 +5574,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=0f94da8383').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=bd969036ad').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

@@ -5835,6 +5835,11 @@
     return [{ m }];
   }
   function calculerArbre(arbre) {
+    // vecteurdirecteur(parametrique(…)) : parametrique est calculé par la calculatrice (pas une macro Giac), d'abord (18/12/2026)
+    if (arbre.k === 'call' && arbre.f === 'vecteurdirecteur' && arbre.a[0] && sansPar(arbre.a[0]).k === 'call' && sansPar(arbre.a[0]).f === 'parametrique') {
+      const p = calculerArbre(sansPar(arbre.a[0]));
+      return calculerArbre({ ...arbre, a: [lire(p.maxima.replace(/ = /g, '=')), ...arbre.a.slice(1)] });
+    }
     // égalité de deux vecteurs (vecteur(A,B)=t*vecteur(A,C)) : liste des égalités des coordonnées, dans le plan ou
     // dans l'espace, si une lettre y figure (geometrie.mac, règle ve_egalite, 18/12/2026)
     if (arbre.k === 'op' && arbre.o === '=' && !arbre.veFait) {

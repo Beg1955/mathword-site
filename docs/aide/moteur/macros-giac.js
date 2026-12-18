@@ -316,9 +316,38 @@ mwsimplifiervecteur(mwv):={ local mwg,mwp,mwe,mwr;
   mwr:=[]; for mwe in mwv do mwr:=append(mwr,[normal(mwe[0]/mwg)]); od;
   return mwr;
 }
+//---- vd_parametrique (geometrie.mac, 18/12/2026) : [x=x0+a*t, y=y0+b*t (, z=z0+c*t)] est-elle une representation parametrique ?
+mwvdparam(mwe):={ local mwi,mwr,mwl;
+  if (type(mwe)!=vector or (size(mwe)!=2 and size(mwe)!=3)) { return false; }
+  for (mwi:=0;mwi<size(mwe);mwi++) {
+    if (not(mwesteq(mwe[mwi]))) { return false; }
+    if (string(left(mwe[mwi]))!=string([x,y,z][mwi])) { return false; }
+  }
+  mwr:=map(mwe,right); mwl:=lname(mwr);
+  if (contains(mwl,x) or contains(mwl,y) or contains(mwl,z)) { return false; }
+  return size(mwl)>0;
+}
+//---- vd_directeur (geometrie.mac) : vecteur directeur (a, b (, c)) lu sur la representation parametrique
+mwvddirecteur:=proc() local mwA,mwe,mwvs,mwp,mwu,mwi,mwj,mwn,mwm,mwnb,mwk;
+  mwA:=tail(args); mwe:=mwA[0]; mwvs:=lname(map(mwe,right));
+  if (size(mwA)>=2 and type(mwA[1])==identifier) { mwp:=mwA[1]; }
+  else { if (contains(mwvs,t)) { mwp:=t; } else { if (size(mwvs)==1) { mwp:=mwvs[0]; } else {
+    mwm:=-1; mwnb:=0; mwk:=0;
+    for (mwi:=0;mwi<size(mwvs);mwi++) {
+      mwn:=0; for (mwj:=0;mwj<size(mwe);mwj++) { if (contains(lname(right(mwe[mwj])),mwvs[mwi])) { mwn:=mwn+1; } }
+      if (mwn>mwm) { mwm:=mwn; mwnb:=1; mwk:=mwi; } else { if (mwn==mwm) { mwnb:=mwnb+1; } }
+    }
+    if (mwnb!=1) { error("vecteurdirecteur : preciser le parametre, par exemple vecteurdirecteur([x=1+2*s,y=a-s], s)"); }
+    mwp:=mwvs[mwk];
+  } } }
+  mwu:=map(mwe,mwq->normal(diff(right(mwq),mwp)));
+  if (contains(lname(mwu),mwp) or size(select(mwc->mwc!=0,mwu))==0) { error("vecteurdirecteur : ce n'est pas une representation parametrique de droite (x, y, z affines en le parametre)"); }
+  return map(mwu,mwc->[mwc]);
+end
 //---- vecteurdirecteur (geometrie.mac)
 mwvecteurdirecteur:=proc() local mwA,mwe1,mwe2,mwvars,mwn,mwn1,mwn2;
   mwA:=tail(args);
+  if (mwvdparam(mwA[0])) { return mwvddirecteur(op(mwA)); }
   if (mwestdroite3D(mwA[0]) or (size(mwA)==2 and type(mwA[1])!=vector) or size(mwA)==3) {
     if (mwestdroite3D(mwA[0])) { mwe1:=mwA[0][0]; mwe2:=mwA[0][1]; if (size(mwA)>=2) { mwvars:=mwA[1]; } else { mwvars:=[x,y,z]; } }
     else { mwe1:=mwA[0]; mwe2:=mwA[1]; if (size(mwA)>=3) { mwvars:=mwA[2]; } else { mwvars:=[x,y,z]; } }
