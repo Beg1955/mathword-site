@@ -1862,7 +1862,7 @@
     // angle(…, cos | tan | degre, details) : une seule valeur (cos par défaut)
     angle: { mots: [], route: a => { const e = anAngle(a); return { etapes: e, seul: e.length > 2 }; } },
     // intersection de droites et de plans (geometrie.mac, ig_geometrie) ; des ensembles : inter
-    intersection: { mots: [], route: a => (!a.length || a.some(x => sansPar(x).k === 'set') ? { arbre: { k: 'call', f: 'inter', a } } : { etapes: pmSysteme(igCalcul(a)) }) },
+    intersection: { mots: [], route: a => (!a.length || a.some(x => sansPar(x).k === 'set') ? { arbre: { k: 'call', f: 'inter', a } } : { etapes: pmSysteme(igEstDetail(a[a.length - 1]) || igEstDetail(a[a.length - 2]) ? igDetail(a) : igCalcul(a)) }) },
     parametrique: { mots: [], route: a => { const e = pmSysteme(pmParametrique(a)); return { etapes: e, seul: e.length > 2 }; } },
     airepolygone: { mots: ['details'], route: (a, o) => (o ? { etapes: apDetail(a) } : { arbre: { k: 'call', f: 'airepolygone', a, direct: true } }) },
     // équations différentielles : sans option, la solution seule
@@ -7042,6 +7042,7 @@
   /* ----- intersection(d1, d2), (d, P), (P1, P2), (P1, P2, P3)… (geometrie.mac, ig_objet, ig_geometrie, 18/12/2026) -----
      objet : macro (droite, plan, parametrique…), équation, deux équations [eq1, eq2], représentation paramétrique */
   const igPlans = ['plan', 'planmediateur', 'plantangent', 'planbissecteur'];
+  // (param : [point, vecteur directeur] d'une droite donnée par une représentation paramétrique ; eqs : équations, pour detail)
   // objet -> { type, dim, lignes } ; lignes [a, b, c, d] (a*x+b*y+c*z+d=0) ; dim 0 : une équation sans z ; null : non reconnu
   function igObjet(o0) {
     let o = sansPar(o0);
@@ -7050,7 +7051,7 @@
     if (o.k === 'list' && o.a.length === 1) o = o.a[0];
     const estEq = e => e.k === 'op' && e.o === '=';
     const ligne = q => { const c = pmLineaire(q); return c && !pmNul(c.slice(0, 3)) ? c : null; };
-    if (estEq(o)) { const c = ligne(o); return !c ? null : c[2] === '0' && !estPlan ? { type: 'droite', dim: 0, lignes: [c] } : { type: 'plan', dim: 3, lignes: [c] }; }
+    if (estEq(o)) { const c = ligne(o); return !c ? null : c[2] === '0' && !estPlan ? { type: 'droite', dim: 0, lignes: [c], eqs: [o] } : { type: 'plan', dim: 3, lignes: [c], eqs: [o] }; }
     if (o.k !== 'list' || ![2, 3].includes(o.a.length) || !o.a.every(estEq)) return null;
     const n = o.a.length, droits = o.a.map(q => versGiac(q.a[1]));
     const vars = [...new Set(o.a.flatMap(q => [...ggVars(q.a[1])]))].filter(v => !v.startsWith('%') && v !== 'e' && v !== 'pi');
@@ -7065,7 +7066,7 @@
         if (deux.some(p => contient([...u, ...v], p))) return null;
         const A = droits.map(g => `subst(${g},[${deux.join(',')}],[0,0])`), N = croix(u, v);
         if (pmNul(N)) return null;
-        return { type: 'plan', dim: 3, lignes: [[...N, pmN('-(' + N.map((c, i) => `(${etG(c)})*(${A[i]})`).join('+') + ')')]] };
+        return { type: 'plan', dim: 3, lignes: [[...N, pmN('-(' + N.map((c, i) => `(${etG(c)})*(${A[i]})`).join('+') + ')')]], get eqs() { return this.lignes.map(igEquation); } };
       }
       let p = vars.includes('t') ? 't' : vars.length === 1 ? vars[0] : null;
       if (!p) { // la lettre présente dans le plus d'équations
@@ -7078,12 +7079,13 @@
       const A = droits.map(g => `subst(${g},${p},0)`), opp = c => pmN(`-(${etG(c)})`);
       const eq = (i, j) => { const l = ['0', '0', '0', pmN(`-((${etG(u[j])})*(${A[i]})-(${etG(u[i])})*(${A[j]}))`)]; l[i] = u[j]; l[j] = opp(u[i]); return l; };
       const lignes = (n === 2 ? [eq(0, 1)] : [eq(0, 1), eq(1, 2), eq(0, 2)]).filter(l => !pmNul(l.slice(0, 3)));
-      return { type: 'droite', dim: n, lignes };
+      return { type: 'droite', dim: n, lignes, eqs: lignes.map(igEquation), param: [A.map(pmN), u] };
     }
     if (n !== 2) return null;
     const lignes = o.a.map(ligne);
-    return lignes.includes(null) || igRang(lignes.map(l => l.slice(0, 3))) !== 2 ? null : { type: 'droite', dim: 3, lignes };
+    return lignes.includes(null) || igRang(lignes.map(l => l.slice(0, 3))) !== 2 ? null : { type: 'droite', dim: 3, lignes, eqs: o.a };
   }
+  const igEquation = l => lire(pmMembre(`exact((${etG(l[0])})*x+(${etG(l[1])})*y+(${etG(l[2])})*z+(${etG(l[3])}))`, {}) + '=0');
   const igRang = l => Number(etM(`rank(normal(exact([${l.map(r => '[' + r.map(etG).join(',') + ']').join(',')}])))`));
   function igCalcul(a0) {
     const a = [...a0];
@@ -7114,6 +7116,100 @@
       return pmParametrique([{ k: 'list', a: [L[0], autre].map(l => lire(pmMembre(membre(l), {}) + '=0')) }]);
     }
     return [etPhrase(plans === T.length ? 'les plans sont confondus' : plans ? 'la droite est contenue dans le plan' : 'les droites sont confondues')];
+  }
+  /* ----- intersection(…, detail) (ig_detail de geometrie.mac, mêmes lignes) ----- */
+  const igEstDetail = x => !!x && x.k === 'sym' && /^d[eé]tails?$/i.test(x.v);
+  const igPar = t => (/^\w+$/.test(t) ? t : '(' + t + ')');
+  const igExpr = (P, t) => P[0].map((x, i) => pmEcr(`(${etG(x)})+(${etG(P[1][i])})*${t}`, [t]));
+  const igNet = g => pmN(g);
+  const igXyz = l => ({ m: '[' + l.map((x, i) => pmV[i] + '=' + x).join(',') + ']' });
+  const igEg = (q, w) => pmMembre(`exact(${etG(etS(q.a[0]))})`, w) + '=' + pmMembre(`exact(${etG(etS(q.a[1]))})`, w);
+  const igEqns = l => ({ m: '[' + l.map(q => igEg(q, {})).join(',') + ']' });
+  // droite de l'espace donnée par deux équations : [point, vecteur directeur]
+  const igCalculee = eqs => igObjet(lire(pmParametrique([{ k: 'list', a: eqs }])[0].m)).param;
+  const igValeurs = (P, r) => P[0].map((x, i) => igNet(`(${etG(x)})+(${etG(P[1][i])})*(${etG(r)})`));
+  function igRemplace(P, q, t) {
+    const w = {}; igExpr(P, t).forEach((x, i) => { w[pmV[i]] = igPar(x); });
+    const c = pmLineaire(q).map(x => igNet(`exact(${etG(x)})`));
+    const som = l => l.map((x, i) => `(${etG(c[i])})*(${etG(x)})`).join('+');
+    const b = igNet(som(P[1])), d = igNet(`-(${som(P[0])}+(${etG(c[3])}))`);
+    const l = [{ m: igEg(q, w) }, { m: (b === '0' ? '0*' : pmCoef(b, false)) + t + '=' + d }];
+    if (b === '0') return [...l, etPhrase((d === '0' ? 'egalite vraie pour toute valeur de ' : 'aucune valeur ne convient pour ') + t)];
+    const r = igNet(`(${etG(d)})/(${etG(b)})`);
+    if (b !== '1') l.push({ m: t + '=' + r });
+    return [...l, etPhrase(`on remplace ${t} par sa valeur`), igXyz(igValeurs(P, r))];
+  }
+  function igDeuxEq(q1, q2) {
+    const Q = [q1, q2], C = Q.map(pmLineaire).map(l => l.map(x => igNet(`exact(${etG(x)})`)));
+    let k = null;
+    for (const i of [0, 1]) for (const j of [1, 0]) if (!k && /^-?1$/.test(C[i][j])) k = [i, j];
+    if (!k) k = C[0][1] !== '0' ? [0, 1] : [0, 0];
+    const v = k[1], w = 1 - v, c = C[k[0]], div = x => igNet(`-(${etG(x)})/(${etG(c[v])})`), e = [div(c[3]), div(c[w])];
+    const P = v === 1 ? [['0', e[0]], ['1', e[1]]] : [[e[0], '0'], [e[1], '1']];
+    return [etPhrase('on resout le systeme'), igEqns(Q), etPhrase(`on exprime ${pmV[v]} avec la ${k[0] ? 'deuxieme' : 'premiere'} equation`),
+      { m: pmV[v] + '=' + igExpr(P, pmV[w])[v] }, etPhrase(`on remplace ${pmV[v]} dans l autre equation`), ...igRemplace(P, Q[1 - k[0]], pmV[w])];
+  }
+  // coefficient k tel que v = k*u, sinon null
+  function igCoef(u, v) {
+    const i = u.findIndex(x => !pmNul([x])), k = igNet(`(${etG(v[i])})/(${etG(u[i])})`);
+    return pmNul(v.map((x, j) => igNet(`(${etG(x)})-(${etG(k)})*(${etG(u[j])})`))) ? k : null;
+  }
+  const igFois = (k, nom) => (k === '0' ? '0' : pmCoef(k, false) + nom);
+  function igDeuxPar(P, Q) {
+    const n = P[0].length, [A, u] = P, [B, v] = Q, G = x => `(${etG(x)})`, e = igExpr(P, 't'), f = igExpr(Q, 's');
+    const l = [etPhrase('representation parametrique de la premiere droite'), igXyz(e), etPhrase('representation parametrique de la deuxieme droite avec un autre parametre s'), igXyz(f),
+      etPhrase('vecteurs directeurs'), { m: 'u=' + pmEcrit(u) }, { m: 'v=' + pmEcrit(v) }];
+    const k = igCoef(u, v);
+    if (k !== null) return [...l, { m: 'v=' + igFois(k, 'u') }, etPhrase('les vecteurs directeurs sont colineaires donc les droites sont paralleles ou confondues'), { m: 'A=[' + A.join(',') + ']' },
+      etPhrase(igCoef(v, A.map((x, i) => igNet(`${G(x)}-${G(B[i])}`))) !== null ? 'le point A de la premiere droite est aussi sur la deuxieme' : 'le point A de la premiere droite n est pas sur la deuxieme')];
+    const det = (i, j) => `(${G(u[i])}*${G(v[j])}-${G(u[j])}*${G(v[i])})`;
+    const [i, j, r] = n === 2 || igNet(det(0, 1)) !== '0' ? [0, 1, 2] : igNet(det(0, 2)) !== '0' ? [0, 2, 1] : [1, 2, 0];
+    const kr = w => igNet(`((${G(B[i])}-${G(A[i])})*${G(w[j])}-(${G(B[j])}-${G(A[j])})*${G(w[i])})/${det(i, j)}`), t0 = kr(v), s0 = kr(u);
+    l.push(etPhrase('les vecteurs directeurs ne sont pas colineaires : on egale les coordonnees'), { m: '[' + e.map((x, q) => x + '=' + f[q]).join(',') + ']' },
+      etPhrase(n === 2 ? 'on resout ce systeme' : `les equations ${i + 1} et ${j + 1} donnent`), { m: `[t=${t0},s=${s0}]` });
+    if (n === 3) {
+      const g = igValeurs(P, t0)[r], h = igValeurs(Q, s0)[r], ok = pmNul([igNet(`${G(g)}-${G(h)}`)]);
+      l.push(etPhrase(`on remplace dans l equation ${r + 1}`), { m: g + (ok ? '=' : '#') + h }, etPhrase(ok ? 'l equation est verifiee' : 'l equation n est pas verifiee'));
+      if (!ok) return l;
+    }
+    return [...l, etPhrase('on remplace t dans la premiere representation'), igXyz(igValeurs(P, t0))];
+  }
+  function igDeuxPlans(q1, q2) {
+    const [c1, c2] = [q1, q2].map(pmLineaire).map(l => l.map(x => igNet(`exact(${etG(x)})`))), k = igCoef(c1.slice(0, 3), c2.slice(0, 3));
+    const l = [etPhrase('equations des plans'), igEqns([q1, q2]), etPhrase('vecteurs normaux'), { m: 'n_1=' + pmEcrit(c1.slice(0, 3)) }, { m: 'n_2=' + pmEcrit(c2.slice(0, 3)) }];
+    if (k === null) return [[...l, etPhrase('les vecteurs normaux ne sont pas colineaires donc les plans sont secants suivant une droite'),
+      ...pmParametrique([{ k: 'list', a: [q1, q2].map(q => lire(igEg(q, {}))) }, { k: 'sym', v: 'detail' }])], true];
+    return [[...l, { m: 'n_2=' + igFois(k, 'n_1') }, etPhrase('les vecteurs normaux sont colineaires donc les plans sont paralleles ou confondus'),
+      etPhrase(pmNul([igNet(`(${etG(c2[3])})-(${etG(k)})*(${etG(c1[3])})`)]) ? 'les deux equations sont proportionnelles' : 'les deux equations ne sont pas proportionnelles')], false];
+  }
+  function igDetail(a0) {
+    const a = [...a0]; let espace = false;
+    while (a.length && a[a.length - 1].k === 'sym' && (igEstDetail(a[a.length - 1]) || ['plan', 'espace'].includes(a[a.length - 1].v))) if (!igEstDetail(a.pop())) espace = true;
+    const r = igCalcul(espace ? [...a, { k: 'sym', v: 'espace' }] : a);
+    if (a.length < 2) return r;
+    const O = a.map(igObjet);
+    if (O.includes(null)) return r;
+    const d3 = espace || O.some(o => o.dim === 3);
+    if (d3 && O.some(o => o.dim === 2)) return r;
+    const T = O.map(o => (d3 && o.dim === 0 ? 'plan' : o.type)), plans = T.filter(x => x === 'plan').length;
+    const eq = o => o.eqs[0], par = o => o.param || igCalculee(o.eqs);
+    let l;
+    if (a.length === 2) {
+      if (plans === 2) l = igDeuxPlans(eq(O[0]), eq(O[1]))[0];
+      else if (d3 && !plans) l = igDeuxPar(par(O[0]), par(O[1]));
+      else if (!d3 && O[0].param && O[1].param) l = igDeuxPar(O[0].param, O[1].param);
+      else if (!d3 && !O[0].param && !O[1].param) l = igDeuxEq(eq(O[0]), eq(O[1]));
+      else {
+        const i = d3 ? T.indexOf('droite') : O[0].param ? 0 : 1, q = eq(O[1 - i]), P = par(O[i]);
+        l = [etPhrase('representation parametrique de la droite'), igXyz(igExpr(P, 't')), etPhrase(d3 ? 'equation du plan' : 'equation de l autre droite'), { m: igEg(q, {}) },
+          etPhrase(d3 ? 'on remplace x y et z dans l equation du plan' : 'on remplace x et y dans cette equation'), ...igRemplace(P, q, 't')];
+      }
+    } else if (a.length === 3 && plans === 3) {
+      const [m, ok] = igDeuxPlans(eq(O[0]), eq(O[1]));
+      l = ok ? [...m, etPhrase('equation du troisieme plan'), { m: igEg(eq(O[2]), {}) }, etPhrase('on remplace x y et z dans cette equation'), ...igRemplace(igCalculee([eq(O[0]), eq(O[1])]), eq(O[2]), 't')] : m;
+    } else l = [etPhrase('on resout le systeme'), igEqns(O.flatMap(o => o.eqs))];
+    if (r.length === 1 && r[0].m && !/=/.test(r[0].m)) l = [...l, etPhrase('point d intersection'), ...r]; else l = [...l, ...r];
+    return l.filter((x, i) => !i || x.m === undefined || x.m !== l[i - 1].m);
   }
   // intersection(…) à l'intérieur d'une autre commande (distance(A, intersection(d, P))) : calculée d'abord
   const igDedans = e => !!e && typeof e === 'object' && Array.isArray(e.a) && e.a.some(x => (x && x.k === 'call' && x.f === 'intersection') || igDedans(x));
@@ -13480,6 +13576,57 @@
   }
   /* ----- resoudreR([eq1, eq2], [a, b]) : système d'équations (rs_systeme d'equations.mac) ;
      solve, puis passage aux logarithmes pour y = b*a^x (inconnues > 0) ----- */
+  /* système ramené à une équation à une inconnue (rs_substitution d'equations.mac, 18/12/2026) : une inconnue qui figure
+     au premier degré avec un coefficient numérique est remplacée dans les autres équations, puis l'équation restante est
+     résolue par resoudreR (recherche numérique comprise). solve échouait et l'on répondait « pas de solution réelle » à
+     y=exp(x), y=x+2. Renvoie les lignes du résultat, null (méthode impossible) ou 'trop' (fonction périodique). */
+  // valeur approchée : 2 décimales, mais 4 si l'arrondi serait un entier (-1.9954 et non -2) ; rs_approche d'equations.mac
+  const rsApproche = n => { const a = Math.round(100 * n) / 100; return String(Number.isInteger(a) && Math.abs(a - n) > 1e-9 ? Math.round(1e4 * n) / 1e4 : a); };
+  function rsSubstitution(eqs, vs) {
+    const libre = g => { const l = ggVars(depuisGiac(g)); return !vs.some(v => l.has(v)); };
+    if (eqs.some(q => [...ggVars(q)].some(w => !w.startsWith('%') && w !== 'e' && w !== 'pi' && !vs.includes(w)))) return null;
+    const V = v => versGiac({ k: 'sym', v });
+    let L = eqs.map(q => `exact((${versGiac(q.a[0])})-(${versGiac(q.a[1])}))`), reste = [...vs];
+    const rempl = [];
+    while (L.length > 1) {
+      let m = null;
+      L.forEach((g, i) => [...reste].reverse().forEach(v => {
+        const c = caseval(`normal(diff(${g},${V(v)}))`);
+        if (/undef|GIAC/.test(c) || !libre(c) || pmNul([c])) return;
+        const e = caseval(`simplify(-(subst(${g},${V(v)}=0))/(${c}))`);
+        if (/undef|GIAC/.test(e)) return;
+        if (!m || e.length < m.e.length) m = { i, v, e };
+      }));
+      if (!m) return null;
+      L = L.filter((g, i) => i !== m.i).map(g => `subst(${g},${V(m.v)}=(${m.e}))`);
+      reste = reste.filter(v => v !== m.v); rempl.unshift(m);
+    }
+    if (reste.length !== 1) return null;
+    const x = reste[0], g1 = caseval(L[0]);
+    if (/undef|GIAC/.test(g1) || !ggVars(depuisGiac(g1)).has(x)) return null;
+    let M; try { M = rsResoudre0([{ k: 'op', o: '=', a: [depuisGiac(g1), { k: 'num', v: '0' }] }, { k: 'sym', v: x }, { k: 'sym', v: 'rs_morceaux' }]); } catch (e) { return null; }
+    if (!Array.isArray(M) || M.some(m => !m[0] || !m[2] || m[0].n !== m[2].n)) return null;
+    if (M.length > 20) return 'trop';
+    const approche = t => /\d\.\d|\de-?\d/.test(t), out = [];
+    for (const m of M) {
+      const n = Math.abs(m[0].n) < 1e-12 ? 0 : m[0].n, exa = n === 0 || (!approche(m[0].t) && Math.abs(ggNombre(lire(m[0].t)) - n) < 1e-8 * Math.max(1, Math.abs(n))), tx = n === 0 ? '0' : exa ? m[0].t : rsApproche(n);
+      const val = { [x]: n }, ecr = { [x]: tx }, ex = { [x]: exa ? versGiac(lire(tx)) : null };
+      let ok = true;
+      for (const r of rempl) {
+        const y = ggNombre(depuisGiac(r.e), val);
+        if (!Number.isFinite(y)) { ok = false; break; }
+        const de = [...ggVars(depuisGiac(r.e))].filter(w => vs.includes(w));
+        let g = null;
+        if (de.every(w => ex[w])) { try { g = caseval(`simplify(${de.reduce((u, w) => `subst(${u},${V(w)}=(${ex[w]}))`, '(' + r.e + ')')})`); } catch (e) { g = null; } }
+        let ty = null; if (g && !/undef|GIAC/.test(g)) { try { ty = tvValeur(g); } catch (e) { ty = null; } }
+        if (!ty || ty === 'und' || approche(ty)) { ty = rsApproche(y); g = null; }
+        val[r.v] = y; ecr[r.v] = ty; ex[r.v] = g;
+      }
+      if (ok) out.push(vs.map(v => v + '=' + ecr[v]));
+    }
+    if (!out.length) return [etPhrase('pas de solution reelle')];
+    return out.map(p => ({ t: p.join(','), h: p.map(q => { try { return ml(lire(q, { giac: true, parentheses: true })); } catch (e) { return `<mtext>${echapper(q)}</mtext>`; } }).join(mo(',') + '<mspace width="0.6em"/>') }));
+  }
   function rsSysteme(a) {
     // équations données par des macros : [plan(A,B,C), parametrique(E,n)] (une représentation paramétrique est une liste)
     const eqs = [];
@@ -13512,7 +13659,7 @@
       const s = vmx({ k: 'op', o: '-', a: [q.a[0], { k: 'par', a: [q.a[1]] }] }), d = pvSansExp(s);
       return d !== s ? 'exact(' + etG(d) + ')=0' : 'exact(' + versGiac(q.a[0]) + ')=exact(' + versGiac(q.a[1]) + ')';
     });
-    const lire2 = r => { try { const l = depuisGiac(caseval(r)); return l.k === 'list' ? l.a : null; } catch (e) { return null; } };
+    const lire2 = r => { try { const b = caseval(r); if (/rootof/.test(b)) return null; const l = depuisGiac(b); return l.k === 'list' ? l.a : null; } catch (e) { return null; } };
     let sols = null;
     const texte = x => etNet(vmx(x));
     const flottant = l => l.some(w => w.a.some(x => /\d\.\d|e[-+]?\d/.test(versGiac(x))));
@@ -13521,13 +13668,14 @@
     // logarithmes : c1*ln(A1)+...+K = 0 devient exp(...) = 1, équation sans ln ; on garde les solutions
     // où tous les arguments des ln sont > 0 (06/12/2026, ln(x)=ln(1-x-y), ln(y)=ln(1-x-y)). Essayé avant solve,
     // comme rs_systeme (Maxima), pour que les deux moteurs suivent le même chemin.
-    let parExp = false, nonDefini = false;
+    let parExp = false, nonDefini = false, transcendant = false, trop = false;
     {
       const dep = e => vs.some(v => ggVars(e).has(v));
       const argsLn = e => !e || typeof e !== 'object' ? [] : (e.k === 'call' && (e.f === 'ln' || e.f === 'log') && dep(e.a[0]) ? [e.a[0]] : (e.a || []).flatMap(argsLn));
       const transc = e => !e || typeof e !== 'object' ? false
         : e.k === 'call' && e.f !== 'sqrt' && (e.a || []).some(x => x && typeof x === 'object' && dep(x)) ? true
         : e.k === 'op' && e.o === '^' && dep(e.a[1]) ? true : (e.a || []).some(transc);
+      transcendant = eqs.some(transc);
       const args = [];
       const G2 = eqs.map(q => {
         const al = argsLn(q);
@@ -13554,7 +13702,10 @@
       }
     }
     if (nonDefini) return [etPhrase('pas de solution : logarithmes non definis')];
+    const parSubst = () => { let r = null; try { r = rsSubstitution(eqs, vs); } catch (e) { r = null; } if (r === 'trop') { trop = true; return null; } return r; };
+    if (!parExp && transcendant) { const r = parSubst(); if (r) return r; }
     if (!parExp) sols = lire2(`solve([${G.join(',')}],[${vs.join(',')}])`);
+    if (!parExp && !transcendant && (!valide(sols) || flottant(sols))) { const r = parSubst(); if (r) return r; }
     if (!parExp && (!valide(sols) || flottant(sols))) {
       const L = vs.map((v, i) => 'mwln' + (i + 1));
       const sub = g => vs.reduce((t, v, i) => `subst(${t},${v}=exp(${L[i]}))`, g);
@@ -13592,11 +13743,11 @@
       const lineaire = eqs.every(q => vs.every(v => vs.every(w => etM(`normal(diff(diff((${versGiac(q.a[0])})-(${versGiac(q.a[1])}),${v}),${w}))`) === '0')));
       if (lineaire && (!sols || !sols.length)) return [etPhrase('le systeme n a pas de solution (equations incompatibles)')];
       let c = null; try { c = depuisGiac(caseval(`cSolve([${G.join(',')}],[${vs.join(',')}])`)); } catch (e) { }
-      return [etPhrase(c && c.k === 'list' && c.a.length ? 'pas de solution reelle' : 'resoudreR : systeme non resolu')];
+      return [etPhrase(!transcendant && c && c.k === 'list' && c.a.length ? 'pas de solution reelle' : 'resoudreR : systeme non resolu')];
     }
     // solutions réelles seulement
     sols = sols.filter(w => w.a.every(x => { const g = versGiac(x); if (!/\bi\b/.test(g)) return true; const n = caseval('evalf(im(' + g + '))'); return Math.abs(parseFloat(n)) < 1e-12; }));
-    if (!sols.length) return [etPhrase('pas de solution reelle')];
+    if (!sols.length) return [etPhrase(transcendant ? 'resoudreR : systeme non resolu' : 'pas de solution reelle')];
     if (!log) sols = sols.map(w => ({ k: 'list', a: w.a.map(x => { const g = versGiac(x); if (/[a-zA-Z]/.test(g.replace(/sqrt/g, ''))) return x; try { const r = depuisGiac(caseval('simplify(' + g + ')')); return versGiac(r).length < g.length ? r : x; } catch (e) { return x; } }) }));
     const e = [];
     if (log) e.push(etPhrase(`avec ${vs.join('>0 et ')}>0 : passage aux logarithmes`));
@@ -13607,6 +13758,7 @@
       w.a.forEach((x, i) => { const t = texte(x); if (t === vs[i]) libres.add(vs[i]); else parts.push(vs[i] + '=' + t); });
       e.push(parts.length > 1 ? { t: parts.join(','), h: parts.map(q => { try { return ml(lire(q, { giac: true, parentheses: true })); } catch (x) { return `<mtext>${echapper(q)}</mtext>`; } }).join(mo(',') + '<mspace width="0.6em"/>') } : { m: parts.join(',') });
     }
+    if (trop) e.push(etPhrase('d autres solutions existent (fonction periodique)'));
     if (libres.size) e.push(etPhrase(`une infinite de solutions : ${[...libres].join(' et ')} quelconque`));
     return e;
   }
@@ -13780,7 +13932,7 @@
     for (const c of tvCritiques(exact(f))) try { for (const z of tvZeros(versGiac(c), vg)) ajouterG(z); } catch (x) { /* recherche numérique */ }
     // recherche numérique : x = sinh(t) (ou l'intervalle [a, b])
     const X = Number.isFinite(A) ? t => A + ((B - A) * (t + 8)) / 16 : t => Math.sinh(t);
-    const num = x => { const r = tvIdentifier(x); return { n: x, t: typeof r.g === 'string' && /pi/.test(r.g) ? tvValeur(r.g) : /^-?\d+\/\d+$/.test(String(r.g)) ? etQ(reduire(BigInt(String(r.g).split('/')[0]), BigInt(String(r.g).split('/')[1]))) : String(r.g) }; };
+    const num = x => { const r = tvIdentifier(x); if (/^-?\d+(\.\d+)?$/.test(String(r.g))) r.g = rsApproche(x); return { n: x, t: typeof r.g === 'string' && /pi/.test(r.g) ? tvValeur(r.g) : /^-?\d+\/\d+$/.test(String(r.g)) ? etQ(reduire(BigInt(String(r.g).split('/')[0]), BigInt(String(r.g).split('/')[1]))) : String(r.g) }; };
     let x0 = X(-8), y0 = val(x0);
     for (let k = 1; k <= (nul ? 0 : 1600); k++) {
       const x1 = X(-8 + (16 * k) / 1600);
