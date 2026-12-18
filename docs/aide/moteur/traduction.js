@@ -1872,8 +1872,10 @@
     // transformée de Laplace (equadiff.mac) : sans option, le résultat seul
     transformeelaplace: { mots: ['details'], route: (a, o) => ({ etapes: lpMorceaux(o ? lpDirecte(a, true) : [lpDirecte(a, false)]), seul: !!o }) },
     laplaceinverse: { mots: ['details'], route: (a, o) => ({ etapes: lpMorceaux(o ? lpInverse(a, true) : [lpInverse(a, false)]), seul: !!o }) },
-    testdroites: { mots: ['details'], route: (a, o) => (o ? { etapes: tdDetail(a), seul: true } : { arbre: { k: 'call', f: 'testdroites', a, direct: true } }) },
-    testcoplanarite: { mots: ['details'], route: (a, o) => {
+    testdroites: { mots: ['details'], route: (a, o) => (o ? { etapes: tdDetail(a), seul: true } : { arbre: { k: 'call', f: 'testdroites', a: tdConvertir(a), direct: true } }) },
+    testconcourance: { mots: [], route: a => ({ arbre: { k: 'call', f: 'testconcourance', a: tdConvertir(a), direct: true } }) },
+    testcoplanarite: { mots: ['details'], route: (a0, o) => {
+      const a = a0.length === 2 ? tdConvertir(a0) : a0;
       // deux droites de l'espace (listes de deux équations, droite(…)) : testcoplanarite(d1, d2[, details])
       const ev = a.map(geoEval);
       if (a.length === 2 && ev.every(tcEstDroite)) return { etapes: tcDroites(a, !!o), seul: !!o };
@@ -6665,7 +6667,7 @@
     }
     const i = u.findIndex(x => etM(`normal(${etG(x)})`) !== '0');
     const k = etM(`normal((${etG(v[i])})/(${etG(u[i])}))`);
-    const e = [etPhrase(`si ${nv}=k*${nu} alors k=${tgPar(v[i])}/${tgPar(u[i])}=${k}`)];
+    const e = [etPhrase(`si ${nv}=k*${nu} alors k=${tgPar(v[i])}/${/\//.test(u[i]) && !tgPar(u[i]).startsWith('(') ? '(' + u[i] + ')' : tgPar(u[i])}=${k}`)];
     let ok = true;
     for (let j = 0; j < u.length; j++) {
       const p = etM(`normal((${etG(k)})*(${etG(u[j])}))`);
@@ -7240,8 +7242,66 @@
       etPhrase('methode 1 : point commun'), ...li, etPhrase(pt ? 'donc les droites sont secantes donc coplanaires' : 'donc les droites ne sont pas coplanaires'),
       etPhrase('methode 2 : vecteur normal et produit scalaire'), ...ln];
   }
+  /* ----- droites données par une représentation paramétrique (geometrie.mac, td_param…) : testdroites, testconcourance, testcoplanarite ----- */
+  // [x=…, y=…, z=…] ou, dans le plan, [x=…, y=…] avec t, s, k ou lambda (sinon [x=1, y=a] est une droite de l'espace) -> objet de igObjet ou null
+  function tdParam(e0) {
+    let e = sansPar(e0);
+    if (e.k === 'call' && e.f === 'parametrique') { const o = igObjet(e); return o && o.param ? o : null; }
+    if (e.k !== 'list' || !e.a.every(q => q.k === 'op' && q.o === '=')) return null;
+    if (e.a.length === 2) { const v = new Set(e.a.flatMap(q => [...ggVars(q.a[1])])); if (!['t', 's', 'k', 'lambda', '%lambda', 'λ'].some(p => v.has(p))) return null; }
+    const o = e.a.length === 2 || e.a.length === 3 ? igObjet(e) : null;
+    if (o && o.param) return o;
+    if (e.a.length !== 2) etErreur('une liste de trois equations doit etre la representation parametrique d une droite : [x=1+t,y=2-t,z=3*t]');
+    return null;
+  }
+  // équations cartésiennes : une dans le plan, deux dans l'espace (coefficients divisés par leur pgcd)
+  function tdCartesien(o) {
+    const L = o.lignes, l = L.length < 2 ? L : [L[0], L.find((x, i) => i && igRang([L[0].slice(0, 3), x.slice(0, 3)]) === 2)];
+    const signe = c => (c.slice(0, 3).find(x => x !== '0').startsWith('-') ? c.map(x => pmN(`-(${etG(x)})`)) : c);
+    const q = l.map(pmReduit).map(signe).map(c => lire(pmMembre(`(${etG(c[0])})*x+(${etG(c[1])})*y+(${etG(c[2])})*z`, {}) + '=' + pmN(`-(${etG(c[3])})`)));
+    return o.dim === 2 ? q[0] : { k: 'list', a: q };
+  }
+  const tdConvertir = a => a.map(e => { const o = tdParam(e); return o ? tdCartesien(o) : e; });
+  function tdParametrees(a, P) {
+    const O = a.map((e, i) => P[i] || igObjet(geoEval(e)));
+    if (O.includes(null) || O.some(o => o.type !== 'droite') || (O[0].dim === 3) !== (O[1].dim === 3)) etErreur('testdroites(d1,d2) : deux droites de meme dimension');
+    const dim3 = O[0].dim === 3, mixte = !dim3 && !(P[0] && P[1]);
+    const dir = o => { if (o.param) return o; const c = o.lignes[0]; return { param: [null, pmReduit([c[1], pmN(`-(${etG(c[0])})`)])] }; };
+    const R = O.map(o => (dim3 && !o.param ? igCalculee(o.eqs) : dir(o).param)), [u, v] = [R[0][1], R[1][1]];
+    const i = P[0] ? 0 : 1, eq = mixte ? O[1 - i].eqs[0] : null, dp = mixte ? null : igDeuxPar(R[0], R[1]);
+    const l = mixte ? [etPhrase(`representation parametrique de la ${i ? 'deuxieme' : 'premiere'} droite`), igXyz(igExpr(R[i], 't')), etPhrase('equation de l autre droite'), { m: igEg(eq, {}) }] : dp.slice(0, 4);
+    l.push(etPhrase('vecteur directeur de la premiere droite'), { m: 'u=' + pmEcrit(u) }, etPhrase('vecteur directeur de la deuxieme droite'), { m: 'v=' + pmEcrit(v) });
+    const [lc, col] = tgColin2('u', u, 'v', v);
+    l.push(...lc);
+    const rempl = () => [etPhrase('on remplace x et y dans l equation de l autre droite'), ...igRemplace(R[i], eq, 't')];
+    if (col) {
+      l.push(etPhrase('donc les droites sont paralleles ou confondues'));
+      let ok;
+      if (mixte) {
+        const m = rempl(); l.push(...m); ok = /^0\*t=0$/.test(m[2].m);
+        return [...l, etPhrase(ok ? 'donc les droites sont confondues' : 'donc les droites sont strictement paralleles')];
+      }
+      const [A, B] = [R[0][0], R[1][0]], AB = B.map((b, j) => pmN(`(${etG(b)})-(${etG(A[j])})`));
+      l.push(etPhrase('un point de chaque droite'), { m: 'A=[' + A.join(',') + ']' }, { m: 'B=[' + B.join(',') + ']' }, { m: 'AB=' + pmEcrit(AB) });
+      const [lb, c2] = tgColin2('u', u, 'AB', AB);
+      return [...l, ...lb, etPhrase(c2 ? 'B est sur la premiere droite donc les droites sont confondues' : 'B n est pas sur la premiere droite donc les droites sont strictement paralleles')];
+    }
+    l.push(etPhrase(dim3 ? 'donc les droites sont secantes ou non coplanaires' : 'donc les droites sont secantes'));
+    if (mixte) l.push(...rempl()); else l.push(etPhrase('point commun : on egale les coordonnees'), ...dp.slice(8));
+    const fin = l[l.length - 1].m, pt = fin && fin.startsWith('[x=') ? fin.replace(/([[,])[xyz]=/g, '$1') : null;
+    l.push(etPhrase('produit scalaire des vecteurs directeurs'), tcPs('u', u, 'v', v));
+    const nul = pmN(u.map((c, j) => `(${etG(c)})*(${etG(v[j])})`).join('+')) === '0';
+    if (!pt) {
+      l.push(etPhrase('les droites ne sont ni paralleles ni secantes donc elles ne sont pas coplanaires'));
+      if (nul) l.push(etPhrase('le produit scalaire est nul donc les droites sont orthogonales'));
+      return l;
+    }
+    return [...l, etPhrase((nul ? 'le produit scalaire est nul donc les droites sont perpendiculaires et secantes au point ' : 'le produit scalaire n est pas nul donc les droites sont secantes au point ') + pt)];
+  }
   /* ----- testdroites(d1, d2, details) (geometrie.mac, td_detail) ----- */
   function tdDetail(a) {
+    const P = a.map(tdParam);
+    if (a.length === 2 && (P[0] || P[1])) return tdParametrees(a, P);
     const [d1, d2] = a.map(geoEval), dim3 = d1.k === 'list';
     const V = dim3 ? ['x', 'y', 'z'] : ['x', 'y'], vars = '[' + V.join(',') + ']';
     const eqsDe = d => (d.k === 'list' ? d.a : [d]);
