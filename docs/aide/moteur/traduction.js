@@ -1821,7 +1821,9 @@
         const param = reste.some(x => x.k === 'sym' && /^parametriques?$/.test(x.v));
         const vars = reste.find(x => x.k === 'list') || lire('[x,y,z]');
         const n = lire(calculerArbre({ k: 'call', f: 'vecteurnormal', a: [P, vars] }).maxima);
-        return { arbre: { k: 'call', f: param ? 'parametrique' : 'droite', a: [A, n] } };
+        // résultat seul, affiché après la commande tapée (et non parametrique(A, n))
+        const res = calculerArbre({ k: 'call', f: param ? 'parametrique' : 'droite', a: [A, n] }).maxima.replace(/ = /g, '=');
+        return { etapes: pmSysteme([{ m: res }]) };
       }
       return { arbre: { k: 'call', f: 'perpendiculaire', a, direct: true } };
     } },
