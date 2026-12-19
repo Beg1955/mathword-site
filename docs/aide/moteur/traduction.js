@@ -1910,6 +1910,7 @@
   }
   function calculer0(saisie) {
     if (!caseval) erreur('le moteur de calcul n\'est pas encore chargé');
+    saisie = sansCercles(saisie);
     // formule MathML arrivée telle quelle (Word, MathJax, reconnaissance d'écriture) : traduite d'abord
     if (ML_MARQUE.test(saisie)) { const r = formuleCollee(saisie); if (r && r.langage === 'MathML') { if (r.erreur) erreur('MathML : ' + r.erreur); saisie = r.texte; } }
     // matrice Word en écriture linéaire (■(a&b@c&d)) arrivée telle quelle : matrix([a,b],[c,d])
@@ -18718,7 +18719,11 @@
   }
   const ML_MARQUE = /<\s*(?:[A-Za-z]+:)?math[\s>]/;
   // langage d'un texte collé : LaTeX (commandes \frac, \sqrt…, ou $…$), LibreOffice (over, cdot, sqrt{…}, %pi…), ou null
+  // lettres entourées que Word glisse dans une formule copiée (1ⓜ,2ⓜ) : marques de mise en forme, supprimées
+  // (les autres lettres entourées suivies d'une parenthèse ouvrent une matrice de Word : gardées)
+  const sansCercles = s => String(s).replace(/ⓜ|[\u24b6-\u24e9](?!\s*\()/g, '');
   function formuleCollee(t) {
+    t = sansCercles(t);
     const s = String(t || '').trim();
     if (!s) return null;
     // MathML (Word, MathJax, reconnaissance d'écriture) : peut être long et sur plusieurs lignes
@@ -18739,6 +18744,18 @@
     return null;
   }
 
-  const MW = { depuisLatex, depuisStarMath, depuisWord, depuisMathML, formuleCollee, versPython, oublierHypotheses, programme, estProgramme, oublierProgrammes, texteProgramme, lire, versGiac, depuisGiac, versMaxima, versMathML, resultatMaxima, installer, calculer, comparer, ErreurMW, nomsMacros, fonctionsConnues, tracer, adresseTrace, ouvrirTrace, tableauVariations, tableauVariationsHTML, pvFonctions, giac: t => caseval(t) };
+  const MW = { sansCercles, depuisLatex, depuisStarMath, depuisWord, depuisMathML, formuleCollee, versPython, oublierHypotheses, programme, estProgramme, oublierProgrammes, texteProgramme, lire, versGiac, depuisGiac, versMaxima, versMathML, resultatMaxima, installer, calculer, comparer, ErreurMW, nomsMacros, fonctionsConnues, tracer, adresseTrace, ouvrirTrace, tableauVariations, tableauVariationsHTML, pvFonctions, giac: t => caseval(t) };
   if (typeof module === 'object' && module.exports) module.exports = MW; else racine.MW = MW;
+  // barres de saisie des pages : les lettres entourées disparaissent dès le collage (le curseur reste à sa place)
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    const nettoyer = c => {
+      if (!c || typeof c.value !== 'string' || !/^(INPUT|TEXTAREA)$/.test(c.tagName) || !/[\u24b6-\u24e9]/.test(c.value)) return;
+      const k = c.selectionStart, v = c.value, n = sansCercles(v);
+      if (n === v) return;
+      c.value = n;
+      if (k !== null) { const j = sansCercles(v.slice(0, k)).length; c.setSelectionRange(j, j); }
+    };
+    document.addEventListener('input', e => nettoyer(e.target), true);
+    document.addEventListener('paste', e => { const c = e.target; setTimeout(() => nettoyer(c), 0); }, true);
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
