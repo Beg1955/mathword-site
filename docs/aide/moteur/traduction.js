@@ -18482,11 +18482,21 @@
   // @ sépare les lignes, & les éléments ; seuls ceux du niveau de la matrice comptent (√(3&x) reste
   // une racine 3e). La matrice la plus intérieure est traitée d'abord. La calculatrice convertit déjà
   // au collage ; ceci sert quand la saisie arrive telle quelle (tapée, rappelée, page d'exercices).
+  // système de Word rangé en colonnes (x | = | 0) : les cellules d'une même équation sont recollées (x=0).
+  // Une ligne est une équation si l'une de ses cellules commence ou finit par =, <, >, ≤, ≥ ou ≠.
+  const ligneWord = l => (l.length > 1 && l.some(c => /^\s*[=<>≤≥≠]|[=<>≤≥≠]\s*$/.test(c)) ? [l.map(c => c.trim()).join('')] : l);
+  // lignes -> matrix([…],[…]), ou liste [éq1,éq2,…] quand elles viennent d'être recollées
+  function tableauWord(lignes) {
+    const L = lignes.map(ligneWord);
+    return L.some((l, i) => l !== lignes[i]) && L.every(l => l.length === 1) ? '[' + L.map(l => l[0]).join(',') + ']' : 'matrix(' + L.map(l => '[' + l.join(',') + ']').join(',') + ')';
+  }
+  // accolade ouvrante d'un système devant une liste ou une colonne d'équations : retirée
+  const accoladeWord = s => s.replace(/\{\s*(matrix\(((?:\[[^\[\]]*\],?)+)\)|\[[^\[\]]*\])\s*(?:[}┤]|(?=$|[,;)]))/g, (m, a, l) => (l === undefined ? (/[=<>≤≥]/.test(a) ? a : m) : /[=<>≤≥]/.test(l) ? '[' + l.slice(1, -1).split('],[').join(',') + ']' : m));
   function matricesWord(s) {
     for (let garde = 0; garde < 50; garde++) {
       let k = -1;
       for (const m of s.matchAll(/[■█]\s*\(/g)) k = m.index;
-      if (k < 0) return s;
+      if (k < 0) return accoladeWord(s);
       const ouv = s.indexOf('(', k);
       const lignes = [];
       let elems = [], debut = ouv + 1, p = 0, j = ouv;
@@ -18502,7 +18512,7 @@
       if (j >= s.length) erreur('matrice de Word : parenthèse fermante manquante');
       elems.push(s.slice(debut, j).trim()); lignes.push(elems);
       if (lignes.some(l => l.length !== lignes[0].length)) erreur('matrice de Word : les lignes n\'ont pas toutes le même nombre d\'éléments');
-      s = s.slice(0, k) + 'matrix(' + lignes.map(l => '[' + l.join(',') + ']').join(',') + ')' + s.slice(j + 1);
+      s = s.slice(0, k) + tableauWord(lignes) + s.slice(j + 1);
     }
     return s;
   }
@@ -18704,7 +18714,7 @@
         const o = e.att.open !== undefined ? e.att.open : '(', f = e.att.close !== undefined ? e.att.close : ')';
         return o + k.map(mlVers).join(',') + f;
       }
-      case 'mtable': return 'matrix(' + k.filter(x => x.n === 'mtr' || x.n === 'mlabeledtr').map(r => '[' + mlElements(r).map(c => mlSuite(mlElements(c))).join(',') + ']').join(',') + ')';
+      case 'mtable': return tableauWord(k.filter(x => x.n === 'mtr' || x.n === 'mlabeledtr').map(r => mlElements(r).map(c => mlSuite(mlElements(c)))));
       default: return mlSuite(k);
     }
   }
@@ -18712,7 +18722,7 @@
     const arbre = mlArbre(String(source));
     const math = (function cherche(e) { if (e.n === 'math') return e; for (const x of e.c || []) { const r = x.n && cherche(x); if (r) return r; } return null; })(arbre);
     if (!math) fcErr('balise <math> introuvable');
-    let s = mlSuite(mlElements(math)).replace(/[{}]/g, m => (m === '{' ? '(' : ')'));
+    let s = accoladeWord(mlSuite(mlElements(math))).replace(/[{}]/g, m => (m === '{' ? '(' : ')'));
     if (!s.trim()) fcErr('formule vide');
     // la suite est écrite comme une équation Word : depuisWord fait le reste (∫…▒, √, e, produits implicites)
     return depuisWord(s);
@@ -18744,7 +18754,7 @@
     return null;
   }
 
-  const MW = { sansCercles, depuisLatex, depuisStarMath, depuisWord, depuisMathML, formuleCollee, versPython, oublierHypotheses, programme, estProgramme, oublierProgrammes, texteProgramme, lire, versGiac, depuisGiac, versMaxima, versMathML, resultatMaxima, installer, calculer, comparer, ErreurMW, nomsMacros, fonctionsConnues, tracer, adresseTrace, ouvrirTrace, tableauVariations, tableauVariationsHTML, pvFonctions, giac: t => caseval(t) };
+  const MW = { sansCercles, ligneWord, depuisLatex, depuisStarMath, depuisWord, depuisMathML, formuleCollee, versPython, oublierHypotheses, programme, estProgramme, oublierProgrammes, texteProgramme, lire, versGiac, depuisGiac, versMaxima, versMathML, resultatMaxima, installer, calculer, comparer, ErreurMW, nomsMacros, fonctionsConnues, tracer, adresseTrace, ouvrirTrace, tableauVariations, tableauVariationsHTML, pvFonctions, giac: t => caseval(t) };
   if (typeof module === 'object' && module.exports) module.exports = MW; else racine.MW = MW;
   // barres de saisie des pages : les lettres entourées disparaissent dès le collage (le curseur reste à sa place)
   if (typeof document !== 'undefined' && document.addEventListener) {

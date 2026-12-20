@@ -3690,7 +3690,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=c5778bdc07"></script>
+<script src="moteur/traduction.js?v=c6e9f16ddf"></script>
 <script src="moteur/macros-giac.js?v=165f9e58f1"></script>
 <script>
 (function () {
@@ -4238,7 +4238,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
         const texte = n => {
           if (n.nodeType === 3) return n.textContent;
           if (n.localName === 'mfenced' && n.getAttribute('open') === '{') return '{' + [...n.childNodes].map(texte).join('');
-          if (n.localName === 'mtable') return 'matrice(' + [...n.querySelectorAll(':scope > mtr')].map(r => '[' + [...r.querySelectorAll(':scope > mtd')].map(d => net(texte(d))).join(',') + ']').join(',') + ')';
+          if (n.localName === 'mtable') return 'matrice(' + [...n.querySelectorAll(':scope > mtr')].map(r => '[' + MW.ligneWord([...r.querySelectorAll(':scope > mtd')].map(d => net(texte(d)))).join(',') + ']').join(',') + ')';
           if (n.localName === 'mfrac') { const [a, b] = [...n.children]; return '(' + texte(a) + ')/(' + texte(b) + ')'; }
           if (n.localName === 'msqrt') return 'sqrt(' + [...n.childNodes].map(texte).join('') + ')';
           if (n.localName === 'msup') { const [a, b] = [...n.children]; return texte(a) + '^(' + texte(b) + ')'; }
@@ -4258,7 +4258,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
       let p = 0, j = k + 1;
       for (; j < s.length; j++) { if (s[j] === '(') p++; else if (s[j] === ')') { p--; if (p === 0) break; } }
       if (j >= s.length) return null;
-      const lignes = s.slice(k + 2, j).split('@').map(l => '[' + l.split('&').map(net).join(',') + ']');
+      const lignes = s.slice(k + 2, j).split('@').map(l => '[' + MW.ligneWord(l.split('&').map(net)).join(',') + ']');
       s = s.slice(0, k) + 'matrice(' + lignes.join(',') + ')' + s.slice(j + 1);
     }
     s = net(s);
@@ -4266,7 +4266,9 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // système copié dans Word ({ suivie d'une colonne d'équations) -> liste [éq1, éq2, ...]
   function systemeCollage(s) {
-    return s.replace(/\{matrice\(((?:\[[^\[\]]*\],?)+)\)[}┤]?/g, (m, l) => '[' + l.slice(1, -1).split('],[').join(',') + ']').replace(/┤/g, '');
+    return s.replace(/\{matrice\(((?:\[[^\[\]]*\],?)+)\)[}┤]?/g, (m, l) => '[' + l.slice(1, -1).split('],[').join(',') + ']').replace(/┤/g, '')
+      // colonne d'équations sans accolade
+      .replace(/matrice\(((?:\[[^\[\],]*=[^\[\],]*\],?)+)\)/g, (m, l) => '[' + l.slice(1, -1).split('],[').join(',') + ']');
   }
   // calcule une ligne (ou une donnée) ; les noms qu'elle définit sont ajoutés à noms
   // % : résultat de la ligne précédente ; %2 : résultat de la ligne 2 (pour continuer un calcul, comme dans Maxima)
@@ -5584,7 +5586,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=5dc41666ff').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=d7bdce43a6').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
