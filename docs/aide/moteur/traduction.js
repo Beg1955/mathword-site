@@ -1743,6 +1743,8 @@
     // leibniz(u*v,x,n) : derivee n-ieme d'un produit (analyse.mac, lz_*)
     leibniz: { mots: [], route: a => lzCalcul(a) },
     matricegram: { mots: [], route: a => mgCalcul(a) },
+    // distance(M, objet) : la valeur ; detail : le calcul (geometrie.mac, di_detail)
+    distance: { mots: ['details'], route: (a, o) => (o ? { etapes: diDetail(a), seul: true } : { arbre: { k: 'call', f: 'distance', a, direct: true } }) },
     // projeteorthogonal : produit scalaire intégral ou matrice A (analyse.mac, pr_*) ; sinon forme géométrique (macro Giac)
     projeteorthogonal: { mots: [], route: a => {
       let I = a[0]; while (I && I.k === 'par') I = I.a[0];
@@ -1943,7 +1945,7 @@
     if (JSON.stringify(arbre).includes('"restriction"')) arbre = rsValeurs(arbre);
     // option detail écrite détail, détails, Details… : ramenée à detail (dernier argument d'un appel)
     // D (majuscule) : saisie rapide, seulement pour les macros qui ont l'option detail (D peut être un point ailleurs)
-    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
+    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'distance', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
     const motDetail = (e, f) => e && e.k === 'sym' && (/^details?$/.test(e.v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) || (e.v === 'D' && AVEC_DETAIL.includes(f)));
     const detailNormal = e => (!e || typeof e !== 'object' ? e : e.k === 'call' && e.a.length && motDetail(e.a[e.a.length - 1], e.f) ? { ...e, a: [...e.a.slice(0, -1).map(detailNormal), { k: 'sym', v: 'detail' }] } : e.a ? { ...e, a: e.a.map(detailNormal) } : e);
     arbre = detailNormal(arbre);
@@ -5840,6 +5842,7 @@
     return [{ m }];
   }
   function calculerArbre(arbre) {
+    if (diDedans(arbre)) arbre = diConvertir(arbre);
     if (!(arbre.k === 'call' && arbre.f === 'intersection') && igDedans(arbre)) arbre = igRemplacer(arbre);
     // vecteurdirecteur(parametrique(…)) : parametrique est calculé par la calculatrice (pas une macro Giac), d'abord (18/12/2026)
     if (arbre.k === 'call' && arbre.f === 'vecteurdirecteur' && arbre.a[0] && sansPar(arbre.a[0]).k === 'call' && sansPar(arbre.a[0]).f === 'parametrique') {
@@ -7298,6 +7301,111 @@
       return l;
     }
     return [...l, etPhrase((nul ? 'le produit scalaire est nul donc les droites sont perpendiculaires et secantes au point ' : 'le produit scalaire n est pas nul donc les droites sont secantes au point ') + pt)];
+  }
+  /* ----- distance(M, objet, detail) (geometrie.mac, di_detail, mêmes lignes) ----- */
+  // distance et projeteorthogonal : droite donnée par une représentation paramétrique -> équation(s) cartésienne(s), même à l'intérieur d'un calcul
+  const diOption = x => !!x && x.k === 'sym' && (x.v === 'D' || /^d[eé]tails?$/i.test(x.v));
+  const diEqs = e => { const l = sansPar(e); return (l.k === 'list' && l.a.length > 1 && l.a.every(q => q.k === 'op' && q.o === '=')) || (l.k === 'call' && l.f === 'parametrique'); };
+  const diCible = e => !!e && e.k === 'call' && (e.f === 'distance' || e.f === 'projeteorthogonal') && e.a.length >= 2 && !diOption(e.a[e.a.length - 1]) && diEqs(e.a[1]) && !!tdParam(e.a[1]);
+  const diDedans = e => !!e && typeof e === 'object' && Array.isArray(e.a) && (diCible(e) || e.a.some(diDedans));
+  const diConvertir = e => (!e || !Array.isArray(e.a) ? e : diCible(e) ? { ...e, a: [diConvertir(e.a[0]), ...tdConvertir([e.a[1]]), ...e.a.slice(2)] } : { ...e, a: e.a.map(diConvertir) });
+  const diF = s => (/^\w+$/.test(s) ? s : '(' + s + ')');
+  const diSomme = l => l.reduce((r, x, i) => (i === 0 ? x : r + (/^-\d/.test(x) && !etSomme(x.slice(1)) ? x : etSomme(x) ? '+(' + x + ')' : x.startsWith('-') ? x : '+' + x)), '');
+  const diNum = s => ![...etVars(s)].some(v => !/^%/.test(v) && v !== 'pi' && v !== 'e');
+  const diUniq = l => l.filter((x, i) => !i || x !== l[i - 1]);
+  const diE = g => etM(`expand(normal(${g}))`);
+  const diAide = () => etErreur('distance(M,objet,detail) : M est un point, objet est un point, une droite ou un plan');
+  // sqrt((xB-xA)^2+…) calculé pas à pas
+  function diPoints(A, B) {
+    const v = B.map((b, i) => pmN(`(${etG(b)})-(${etG(A[i])})`)), ec = B.map((b, i) => b + '-' + tgPar(A[i]));
+    const L = ['sqrt(' + ec.map(x => `(${x})^2`).join('+') + ')'];
+    if (v.every(diNum)) {
+      const c = v.map(x => diE(`(${etG(x)})^2`)), S = diE(c.map(x => `(${etG(x)})`).join('+'));
+      L.push('sqrt(' + diSomme(c) + ')', 'sqrt(' + S + ')', etM(`simplify(sqrt(${etG(S)}))`));
+    } else {
+      const court = v.map((x, i) => x.length < ec[i].length);
+      if (court.some(Boolean)) L.push('sqrt(' + v.map((x, i) => (x === '0' ? null : diNum(x) ? diE(`(${etG(x)})^2`) : /^[A-Za-z]\w*$/.test(x) ? x + '^2' : `(${court[i] ? x : ec[i]})^2`)).filter(x => x !== null).join('+') + ')');
+      // une seule lettre (point M(t) d'une droite) : forme développée sqrt(2*t^2-14*t+26)
+      const ls = new Set(v.flatMap(x => [...etVars(x)].filter(z => !/^%/.test(z) && z !== 'pi' && z !== 'e')));
+      const S = diE(v.map(x => `(${etG(x)})^2`).join('+'));
+      if (ls.size === 1 && !/[A-Za-z]\(|[\/^][^\d]|und/.test(S)) L.push('sqrt(' + S + ')');
+    }
+    return diUniq(L).join('=');
+  }
+  // coefficients sans dénominateur, divisés par leur pgcd
+  function diEntiers(l) {
+    let m = 1n;
+    for (const c of l) { const f = /^-?\(?\d+\/(\d+)\)?$/.exec(c); if (f) { const d = BigInt(f[1]); m = m * d / pgcdB(m, d); } }
+    return pmReduit(m === 1n ? l : l.map(c => pmN(`(${etG(c)})*${m}`)));
+  }
+  // droite du plan (n = 2) ou plan (n = 3)
+  function diEquation(M, l, n) {
+    if (!l || pmNul(l.slice(0, 3)) || (n === 2 && l[2] !== '0')) diAide();
+    const c = diEntiers(l), nom = n === 2 ? 'd(M,D)=' : 'd(M,P)=', I = [0, 1, 2].slice(0, n).filter(i => c[i] !== '0'), g = x => '(' + etG(x) + ')';
+    let s = '';
+    for (const i of I) s += pmCoef(c[i], s !== '') + diF(M[i]);
+    if (c[3] !== '0') s += (c[3].startsWith('-') ? '' : '+') + c[3];
+    const N = pmN(I.map(i => g(c[i]) + '*' + g(M[i])).join('+') + '+' + g(c[3])), S = pmN(I.map(i => g(c[i]) + '^2').join('+'));
+    const L = [`abs(${s})/sqrt(${I.map(i => diF(c[i]) + '^2').join('+')})`];
+    if (diNum(N) && diNum(S)) {
+      L.push(`abs(${diSomme([...I.map(i => diE(g(c[i]) + '*' + g(M[i]))), ...(c[3] === '0' ? [] : [c[3]])])})/sqrt(${diSomme(I.map(i => diE(g(c[i]) + '^2')))})`,
+        `${diF(etM(`abs(${etG(N)})`))}/sqrt(${S})`, etM(`simplify(abs(${etG(N)})/sqrt(${etG(S)}))`));
+    } else {
+      const e = `abs(${N})` + (S === '1' ? '' : `/sqrt(${S})`);
+      if (e.length < L[0].length) L.push(e);
+    }
+    return [etPhrase(n === 2 ? 'point M et equation de la droite D' : 'point M et equation du plan P'), { m: 'M=[' + M.join(',') + ']' },
+      { m: pmMembre(`${g(c[0])}*x+${g(c[1])}*y+${g(c[2])}*z+${g(c[3])}`, {}) + '=0' }, etPhrase('formule de la distance'),
+      { m: nom + (n === 2 ? 'abs(a*x_M+b*y_M+c)/sqrt(a^2+b^2)' : 'abs(a*x_M+b*y_M+c*z_M+d)/sqrt(a^2+b^2+c^2)') }, { m: nom + diUniq(L).join('=') },
+      ...(N === '0' ? [etPhrase(n === 2 ? 'donc M est sur la droite D' : 'donc M est dans le plan P')] : [])];
+  }
+  // droite de l'espace [point, vecteur directeur] : projeté orthogonal H de M
+  function diDroite(M, [A, u]) {
+    const g = x => '(' + etG(x) + ')', w = M.map((x, i) => pmN(g(x) + '-' + g(A[i])));
+    const k = pmN(`(${w.map((x, i) => g(x) + '*' + g(u[i])).join('+')})/(${u.map(x => g(x) + '^2').join('+')})`), H = A.map((x, i) => pmN(g(x) + '+' + g(k) + '*' + g(u[i])));
+    const pt = l => '[' + l.join(',') + ']';
+    return [etPhrase('representation parametrique de la droite D'), igXyz(igExpr([A, u], 't')),
+      etPhrase('point A et vecteur directeur u de la droite D'), { m: 'A=' + pt(A) }, { m: 'u=' + pmEcrit(u) }, { m: 'M=' + pt(M) }, { m: 'AM=' + pmEcrit(w) },
+      etPhrase('H projete orthogonal de M sur la droite D : vecteur AH=k*u avec'), { m: 'k=produitscalaire(AM,u)/produitscalaire(u,u)' },
+      tcPs('AM', w, 'u', u), tcPs('u', u, 'u', u), { m: 'k=' + k }, { m: 'H=' + pt(H) },
+      etPhrase('la distance de M a la droite D est la distance MH'), { m: 'd(M,D)=' + diPoints(M, H) },
+      ...(M.every((x, i) => pmN(g(x) + '-' + g(H[i])) === '0') ? [etPhrase('donc M est sur la droite D')] : [])];
+  }
+  // droite donnée par deux équations : vecteur directeur à coordonnées entières, point à coordonnées entières s'il y en a un simple
+  function diSimple([A, u]) {
+    let B = null;
+    for (const k of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) {
+      if (B) break;
+      const C = A.map((x, i) => pmN(`(${etG(x)})+(${k})*(${etG(u[i])})`));
+      if (C.every(x => /^-?\d+$/.test(x))) B = C;
+    }
+    return [B || A, diEntiers(u)];
+  }
+  function diDetail(a) {
+    if (a.length < 2) diAide();
+    const estEq = q => !!q && q.k === 'op' && q.o === '=', V = ['x', 'y', 'z'];
+    const lireP = e => { const c = psComposantes(e); return c && c.length ? c.map(x => etNet(versMaxima(x))) : null; };
+    let o = sansPar(a[1]), r = a.slice(2).map(sansPar);
+    const M = lireP(a[0]);
+    if (!M) diAide();
+    const n = M.length;
+    const P = diEqs(o) ? tdParam(o) : null;
+    if (!P && o.k === 'call') { const A0 = ARBRE_TAPE; o = sansPar(lire(calculerArbre(o).maxima.replace(/ = /g, '='))); ARBRE_TAPE = A0; }
+    if (!P && !r.length && !estEq(o) && !(o.k === 'list' && o.a.some(estEq))) { const B = lireP(o); if (!B || B.length !== n) diAide(); return [{ m: 'd(A,B)=' + diPoints(M, B) }]; }
+    if (n !== 2 && n !== 3) diAide();
+    if (P) { if (P.dim !== n) diAide(); return n === 2 ? diEquation(M, pmLineaire(tdCartesien(P)), 2) : diDroite(M, P.param); }
+    if (r.length && estEq(r[0])) { o = { k: 'list', a: [o, r[0]] }; r = r.slice(1); }
+    // autres noms de variables en dernier argument
+    if (r.length && r[0].k === 'list' && r[0].a.length === n && r[0].a.every(x => x.k === 'sym')) {
+      const N = r[0].a.map(x => x.v), ren = e => (!e || typeof e !== 'object' ? e : e.k === 'sym' && N.includes(e.v) ? { k: 'sym', v: V[N.indexOf(e.v)] } : Array.isArray(e.a) ? { ...e, a: e.a.map(ren) } : e);
+      o = ren(o);
+    }
+    if (o.k === 'list' && o.a.length === 1) o = o.a[0];
+    if (estEq(o)) return diEquation(M, pmLineaire(o), n);
+    if (n !== 3 || o.k !== 'list' || o.a.length !== 2 || !o.a.every(estEq)) diAide();
+    const D = igObjet(o);
+    if (!D || D.type !== 'droite') diAide();
+    return diDroite(M, diSimple(igCalculee(o.a)));
   }
   /* ----- testdroites(d1, d2, details) (geometrie.mac, td_detail) ----- */
   function tdDetail(a) {
@@ -13001,9 +13109,29 @@
     if (vs.length === 1 && sgPoly(depuisGiac(g)) && sgVide(caseval(`solve(${g}=0,${vs[0]})`))) return 'pn';
     return 'pnz';
   }
+  // signe selon la variable (20/12/2026, sg_etude d'analyse.mac) : une seule lettre -> résolution de e>0, e=0 et e<0 par
+  // resoudreR (hypothèses comprises) : 4*t-8>0 si t>2 ; null si l'étude n'aboutit pas (trigonométrie, plusieurs lettres)
+  function sgEtude(E, tx) {
+    const vs = sgVars(versGiac(E)), g = versGiac(E), L = [];
+    if (vs.length !== 1 || /\b(sin|cos|tan)\(/.test(g)) return null;
+    for (const o of ['>', '=', '<']) {
+      let r;
+      const A0 = ARBRE_TAPE;
+      try { r = ETAPES.resoudreR([{ k: 'op', o, a: [E, { k: 'num', v: '0' }] }, { k: 'sym', v: vs[0] }]); } catch (e) { return null; } finally { ARBRE_TAPE = A0; }
+      const x = Array.isArray(r) ? r[0] : null;
+      const t = !x ? '' : x.p ? x.p.map(w => (typeof w === 'string' ? w : w.m)).join(' ') : x.m !== undefined ? x.m : x.t || '';
+      if (/solution/.test(t)) continue;
+      if (!t || t.length > 400 || /resoudreR/.test(t) || !new RegExp('\\b' + vs[0] + '\\b').test(t)) return null;
+      L.push(etPhrase(`${tx}${o}0 si ${t}`));
+    }
+    return L.length ? L : null;
+  }
   function sgSigne(a, o) {
     if (a.length !== 1) etErreur('signe(expression) ou signe(expression, detail) ; hypotheses avec poser(x>0)');
-    const E = a[0];
+    let E = a[0];
+    // dérivée écrite diff(f(t),t) : calculée d'abord, comme dans Maxima
+    const aDiff = e => !!e && Array.isArray(e.a) && ((e.k === 'call' && e.f === 'diff') || e.a.some(aDiff));
+    if (aDiff(E)) { const v = etM(versGiac(E)); if (v !== 'und' && !/diff|derive/.test(v)) E = lire(v); }
     if (E.k === 'list' || estMatrice(E) || (E.k === 'op' && ['=', '<', '>', '<=', '>=', '#'].includes(E.o))) return [etPhrase('signe : donner une expression, par exemple signe(x^2-1)')];
     const g = versGiac(E), tx = vmx(E).replace(/ /g, '');
     if (/\bi\b/.test(g) && caseval(`normal(im(${g}))`).trim() !== '0') return [etPhrase(`${tx} n est pas un nombre reel : il n a pas de signe`)];
@@ -13019,8 +13147,8 @@
     const bases = fs.map(([b, k]) => { const cb = sgBase(b); c = sgProd(c, sgPuiss(cb, k)); return cb; });
     const c2 = sgBase(g), inter = SG_ENS[c].filter(u => SG_ENS[c2].includes(u));
     if (inter.length) c = sgCode(inter);
-    const vs = sgVars(g), fin = c === 'pnz' ? inconnu(tx, vs) : rel(tx, c);
-    if (o !== 'details') return [fin];
+    const vs = sgVars(g), fin = (c === 'pnz' || c === 'pn' ? sgEtude(E, tx) : null) || [c === 'pnz' ? inconnu(tx, vs) : rel(tx, c)];
+    if (o !== 'details') return fin;
     const e = [];
     const hs = vs.flatMap(v => HYP.get(v) || []);
     if (hs.length) e.push(etPhrase('hypotheses :'), ...hs.map(t => (/ /.test(t) ? etPhrase(t) : { m: t })));
@@ -13028,10 +13156,10 @@
     if (nc.length >= 2 || (nc.length === 1 && nc[0][1] > 1)) {
       const F = etM(`factor(${g})`).replace(/ /g, '');
       if (F !== tx) e.push(etPhrase('on factorise :'), { m: `${tx}=${F}` });
-      nc.forEach(([b, k, cb]) => { const cp = sgPuiss(cb, k), t = etM(k > 1 ? `(${b})^${k}` : b).replace(/ /g, ''); e.push(cp === 'pnz' ? inconnu(t, sgVars(b)) : rel(t, cp)); });
+      nc.forEach(([b, k, cb]) => { const cp = sgPuiss(cb, k), t = etM(k > 1 ? `(${b})^${k}` : b).replace(/ /g, ''); if (cp === 'pnz') e.push(...(sgEtude(etArbre(t), t) || [inconnu(t, sgVars(b))])); else e.push(rel(t, cp)); });
       if (nc.length >= 2) e.push(etPhrase('regle des signes d un produit :'));
     }
-    e.push(fin);
+    e.push(...fin);
     return e;
   }
   /* ----- ajoutermembres, retranchermembres, multipliermembres, divisermembres (analyse.mac, 10/12/2026) : opérations
