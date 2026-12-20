@@ -7341,7 +7341,7 @@
   // droite du plan (n = 2) ou plan (n = 3)
   function diEquation(M, l, n) {
     if (!l || pmNul(l.slice(0, 3)) || (n === 2 && l[2] !== '0')) diAide();
-    const c = diEntiers(l), nom = n === 2 ? 'd(M,D)=' : 'd(M,P)=', I = [0, 1, 2].slice(0, n).filter(i => c[i] !== '0'), g = x => '(' + etG(x) + ')';
+    const nM = DI_N[0], nO = diNommeO(n === 2 ? 'D' : 'P'), c = diEntiers(l), nom = `d(${nM},${nO})=`, I = [0, 1, 2].slice(0, n).filter(i => c[i] !== '0'), g = x => '(' + etG(x) + ')';
     let s = '';
     for (const i of I) s += pmCoef(c[i], s !== '') + diF(M[i]);
     if (c[3] !== '0') s += (c[3].startsWith('-') ? '' : '+') + c[3];
@@ -7354,22 +7354,23 @@
       const e = `abs(${N})` + (S === '1' ? '' : `/sqrt(${S})`);
       if (e.length < L[0].length) L.push(e);
     }
-    return [etPhrase(n === 2 ? 'point M et equation de la droite D' : 'point M et equation du plan P'), { m: 'M=[' + M.join(',') + ']' },
+    return [etPhrase(`point ${nM} et equation ${n === 2 ? 'de la droite' : 'du plan'} ${nO}`), { m: nM + '=[' + M.join(',') + ']' },
       { m: pmMembre(`${g(c[0])}*x+${g(c[1])}*y+${g(c[2])}*z+${g(c[3])}`, {}) + '=0' }, etPhrase('formule de la distance'),
-      { m: nom + (n === 2 ? 'abs(a*x_M+b*y_M+c)/sqrt(a^2+b^2)' : 'abs(a*x_M+b*y_M+c*z_M+d)/sqrt(a^2+b^2+c^2)') }, { m: nom + diUniq(L).join('=') },
-      ...(N === '0' ? [etPhrase(n === 2 ? 'donc M est sur la droite D' : 'donc M est dans le plan P')] : [])];
+      { m: nom + (n === 2 ? 'abs(a*x_M+b*y_M+c)/sqrt(a^2+b^2)' : 'abs(a*x_M+b*y_M+c*z_M+d)/sqrt(a^2+b^2+c^2)').replace(/_M/g, () => '_' + nM) }, { m: nom + diUniq(L).join('=') },
+      ...(N === '0' ? [etPhrase(`donc ${nM} est ${n === 2 ? 'sur la droite' : 'dans le plan'} ${nO}`)] : [])];
   }
   // droite de l'espace [point, vecteur directeur] : projeté orthogonal H de M
   function diDroite(M, [A, u]) {
     const g = x => '(' + etG(x) + ')', w = M.map((x, i) => pmN(g(x) + '-' + g(A[i])));
     const k = pmN(`(${w.map((x, i) => g(x) + '*' + g(u[i])).join('+')})/(${u.map(x => g(x) + '^2').join('+')})`), H = A.map((x, i) => pmN(g(x) + '+' + g(k) + '*' + g(u[i])));
-    const pt = l => '[' + l.join(',') + ']';
-    return [etPhrase('representation parametrique de la droite D'), igXyz(igExpr([A, u], 't')),
-      etPhrase('point A et vecteur directeur u de la droite D'), { m: 'A=' + pt(A) }, { m: 'u=' + pmEcrit(u) }, { m: 'M=' + pt(M) }, { m: 'AM=' + pmEcrit(w) },
-      etPhrase('H projete orthogonal de M sur la droite D : vecteur AH=k*u avec'), { m: 'k=produitscalaire(AM,u)/produitscalaire(u,u)' },
-      tcPs('AM', w, 'u', u), tcPs('u', u, 'u', u), { m: 'k=' + k }, { m: 'H=' + pt(H) },
-      etPhrase('la distance de M a la droite D est la distance MH'), { m: 'd(M,D)=' + diPoints(M, H) },
-      ...(M.every((x, i) => pmN(g(x) + '-' + g(H[i])) === '0') ? [etPhrase('donc M est sur la droite D')] : [])];
+    const pt = l => '[' + l.join(',') + ']', nM = DI_N[0], nO = diNommeO('D'), nA = diLibre('ABC'), nu = diLibre('uvw'), nk = diLibre('kmn'), nH = diLibre('HKL');
+    const nw = nM.includes('_') ? `vecteur(${nA},${nM})` : nA + nM;
+    return [etPhrase('representation parametrique de la droite ' + nO), igXyz(igExpr([A, u], 't')),
+      etPhrase(`point ${nA} et vecteur directeur ${nu} de la droite ${nO}`), { m: nA + '=' + pt(A) }, { m: nu + '=' + pmEcrit(u) }, { m: nM + '=' + pt(M) }, { m: nw + '=' + pmEcrit(w) },
+      etPhrase(`${nH} projete orthogonal de ${nM} sur la droite ${nO} : vecteur ${nA}${nH}=${nk}*${nu} avec`), { m: `${nk}=produitscalaire(${nw},${nu})/produitscalaire(${nu},${nu})` },
+      tcPs(nw, w, nu, u), tcPs(nu, u, nu, u), { m: nk + '=' + k }, { m: nH + '=' + pt(H) },
+      etPhrase(`la distance de ${nM} a la droite ${nO} est la distance ${nM}${nH}`), { m: `d(${nM},${nO})=` + diPoints(M, H) },
+      ...(M.every((x, i) => pmN(g(x) + '-' + g(H[i])) === '0') ? [etPhrase(`donc ${nM} est sur la droite ${nO}`)] : [])];
   }
   // droite donnée par deux équations : vecteur directeur à coordonnées entières, point à coordonnées entières s'il y en a un simple
   function diSimple([A, u]) {
@@ -7381,8 +7382,13 @@
     }
     return [B || A, diEntiers(u)];
   }
+  // noms tapés : distance(A,Mt,detail) écrit d(A,Mt) (20/12/2026) ; sinon A,B entre deux points, M,D ou M,P
+  let DI_N = [null, null];
+  const diLibre = l => [...l].find(x => !DI_N.includes(x));
+  const diNommeO = def => (DI_N[1] = DI_N[1] || (DI_N[0] === def ? 'E' : def));
   function diDetail(a) {
     if (a.length < 2) diAide();
+    DI_N = [tgNom(a[0], null, 0), tgNom(a[1], null, 1)];
     const estEq = q => !!q && q.k === 'op' && q.o === '=', V = ['x', 'y', 'z'];
     const lireP = e => { const c = psComposantes(e); return c && c.length ? c.map(x => etNet(versMaxima(x))) : null; };
     let o = sansPar(a[1]), r = a.slice(2).map(sansPar);
@@ -7391,7 +7397,8 @@
     const n = M.length;
     const P = diEqs(o) ? tdParam(o) : null;
     if (!P && o.k === 'call') { const A0 = ARBRE_TAPE; o = sansPar(lire(calculerArbre(o).maxima.replace(/ = /g, '='))); ARBRE_TAPE = A0; }
-    if (!P && !r.length && !estEq(o) && !(o.k === 'list' && o.a.some(estEq))) { const B = lireP(o); if (!B || B.length !== n) diAide(); return [{ m: 'd(A,B)=' + diPoints(M, B) }]; }
+    if (!P && !r.length && !estEq(o) && !(o.k === 'list' && o.a.some(estEq))) { const B = lireP(o); if (!B || B.length !== n) diAide(); DI_N[0] = DI_N[0] || diLibre('AB'); DI_N[1] = DI_N[1] || diLibre('BA'); return [{ m: `d(${DI_N.join(',')})=` + diPoints(M, B) }]; }
+    DI_N[0] = DI_N[0] || diLibre('MN');
     if (n !== 2 && n !== 3) diAide();
     if (P) { if (P.dim !== n) diAide(); return n === 2 ? diEquation(M, pmLineaire(tdCartesien(P)), 2) : diDroite(M, P.param); }
     if (r.length && estEq(r[0])) { o = { k: 'list', a: [o, r[0]] }; r = r.slice(1); }
