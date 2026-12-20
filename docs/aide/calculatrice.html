@@ -3690,7 +3690,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=93f31b27f7"></script>
+<script src="moteur/traduction.js?v=7dc179abb9"></script>
 <script src="moteur/macros-giac.js?v=165f9e58f1"></script>
 <script>
 (function () {
@@ -3771,7 +3771,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   // testalignement(F,H,K,detail) : les noms tapés (F, H, K ; vecteur(F,H) -> FH) sont gardés pour le détail,
   // les données étant remplacées par leurs valeurs avant le calcul
   function nomsTests(s) {
-    const m = /^\s*(testalignement|testcolinearite|testcoplanarite|airepolygone|volumepolyedre|distance)\s*\(/.exec(s);
+    const m = /^\s*(testalignement|testcolinearite|testcoplanarite|airepolygone|volumepolyedre|distance|parametrique|angle)\s*\(/.exec(s);
     if (!m) return undefined;
     const a = argumentsAppel(s, m[0].length - 1);
     if (!a) return undefined;
@@ -5586,7 +5586,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=0df9082bfd').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=4e32048587').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

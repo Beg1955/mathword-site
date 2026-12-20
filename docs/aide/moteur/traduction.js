@@ -6761,8 +6761,11 @@
     return [...c, pmN(`subst(${g},[x,y,z],[0,0,0])`)];
   }
   const pmEcrit = l => 'matrix(' + l.map(x => '[' + x + ']').join(',') + ')';
-  const pmAppartient = plan => etPhrase(plan ? 'un point M est dans le plan si et seulement si il existe deux reels t1 et t2 tels que'
-    : 'un point M est sur la droite si et seulement si il existe un reel t tel que');
+  // noms tapés : parametrique(A,n1,detail) écrit n1=…, parametrique(A,B,detail) écrit AB=… (20/12/2026)
+  const nmLibre = (l, pris) => [...l].find(x => !pris.includes(x));
+  const nmVec = (a, b) => (a && b && !(a + b).includes('_') ? a + b : null);
+  const pmAppartient = (nM, plan) => etPhrase(plan ? `un point ${nM} est dans le plan si et seulement si il existe deux reels t1 et t2 tels que`
+    : `un point ${nM} est sur la droite si et seulement si il existe un reel t tel que`);
   const pmMoins = (v, a) => (a === '0' ? v : a.startsWith('-') && !etSomme(a.slice(1)) ? v + '+' + a.slice(1) : v + '-' + tgPar(a));
   const pmVectoriel = (A, dirs, ps) => pmEcrit(A.map((a, i) => pmMoins(pmV[i], a))) + '=' + dirs.map((u, k) => ps[k] + '*' + pmEcrit(u)).join('+');
   const pmReduit = l => {
@@ -6778,6 +6781,8 @@
       const m = mot(a.pop()); if (m === 'droite' || m === 'plan') type = m; else det = true;
     }
     const fin = (l, sys, ps) => { const s = pmSys(sys, ps); return det ? [...l, { m: s }] : [{ m: s }]; };
+    const nm = a.map((e, i) => tgNom(e, null, i)), nM = nmLibre('MNKL', nm);
+    let nu = nmLibre('uwr', nm), nv = nmLibre('vws', [nu, ...nm]);
     const usage = 'parametrique(A,B) ou parametrique(A,u) ou parametrique(A,u,v) ou parametrique(equation)';
     if (!a.length) return [etPhrase(usage)];
     const estEq = e => e.k === 'op' && e.o === '=';
@@ -6834,7 +6839,8 @@
         if (type === 'plan') return [etPhrase('parametrique : deux points definissent une droite')];
         const Bc = B.a.map(etS); u = ecart(Bc);
         if (pmNul(u)) return [etPhrase('parametrique : les deux points sont confondus')];
-        l = [etPhrase('vecteur directeur'), { m: 'u=' + ecartTexte(Bc) + '=' + pmEcrit(u) }];
+        nu = nmVec(nm[0], nm[1]) || nu;
+        l = [etPhrase('vecteur directeur'), { m: nu + '=' + ecartTexte(Bc) + '=' + pmEcrit(u) }];
       } else if ((u = coords(B))) {
         if (u.length !== dim) return [etPhrase('parametrique : le point et le vecteur ont la meme dimension')];
         if (pmNul(u)) return [etPhrase('parametrique : le vecteur est nul')];
@@ -6844,17 +6850,18 @@
           const cand = [[q, neg(p), '0'], [s, '0', neg(p)], ['0', s, neg(q)]].filter(x => !pmNul(x));
           let U = cand[0]; let V = cand.slice(1).find(x => !pmNul(pv(U, x)));
           U = pmReduit(U); V = pmReduit(V);
-          const l2 = [etPhrase('deux vecteurs orthogonaux au vecteur normal et non colineaires'), { m: 'u=' + pmEcrit(U) }, { m: 'v=' + pmEcrit(V) }, pmAppartient(true), { m: pmVectoriel(A, [U, V], ['t1', 't2']) }];
+          const l2 = [etPhrase(`deux vecteurs orthogonaux au vecteur normal ${nm[1] ? nm[1] + ' ' : ''}et non colineaires`), { m: nu + '=' + pmEcrit(U) }, { m: nv + '=' + pmEcrit(V) }, pmAppartient(nM, true), { m: pmVectoriel(A, [U, V], ['t1', 't2']) }];
           return fin(l2, sysDe([U, V], ['t1', 't2']), ['t1', 't2']);
         }
-        l = [etPhrase('vecteur directeur'), { m: 'u=' + pmEcrit(u) }];
+        nu = nm[1] || nu;
+        l = [etPhrase('vecteur directeur'), { m: nu + '=' + pmEcrit(u) }];
       } else {
         if (dim !== 2) return [etPhrase('parametrique : un coefficient directeur pour une droite du plan')];
         if (type === 'plan') return [etPhrase('parametrique : un point et un coefficient directeur definissent une droite')];
         const m = etS(B); u = ['1', m];
-        l = [etPhrase(`coefficient directeur ${m} donc vecteur directeur`), { m: 'u=' + pmEcrit(u) }];
+        l = [etPhrase(`coefficient directeur ${m} donc vecteur directeur`), { m: nu + '=' + pmEcrit(u) }];
       }
-      return fin([...l, pmAppartient(false), { m: pmVectoriel(A, [u], ['t']) }], sysDe([u], ['t']), ['t']);
+      return fin([...l, pmAppartient(nM, false), { m: pmVectoriel(A, [u], ['t']) }], sysDe([u], ['t']), ['t']);
     }
     if (a.length === 3) {
       if (dim !== 3) return [etPhrase('parametrique : un plan est defini dans l espace')];
@@ -6863,13 +6870,15 @@
       let u, v, l;
       if (B.k === 'list' && C.k === 'list' && B.a.length === 3 && C.a.length === 3) {
         const Bc = B.a.map(etS), Cc = C.a.map(etS); u = ecart(Bc); v = ecart(Cc);
-        l = [etPhrase('vecteurs directeurs'), { m: 'u=' + ecartTexte(Bc) + '=' + pmEcrit(u) }, { m: 'v=' + ecartTexte(Cc) + '=' + pmEcrit(v) }];
+        if (nmVec(nm[0], nm[1]) && nmVec(nm[0], nm[2])) { nu = nmVec(nm[0], nm[1]); nv = nmVec(nm[0], nm[2]); }
+        l = [etPhrase('vecteurs directeurs'), { m: nu + '=' + ecartTexte(Bc) + '=' + pmEcrit(u) }, { m: nv + '=' + ecartTexte(Cc) + '=' + pmEcrit(v) }];
       } else if (B.k !== 'list' && C.k !== 'list' && (u = coords(B)) && (v = coords(C))) {
         if (u.length !== 3 || v.length !== 3) return [etPhrase('parametrique : des vecteurs de l espace')];
-        l = [{ m: 'u=' + pmEcrit(u) }, { m: 'v=' + pmEcrit(v) }];
+        nu = nm[1] || nu; nv = nm[2] || nv;
+        l = [{ m: nu + '=' + pmEcrit(u) }, { m: nv + '=' + pmEcrit(v) }];
       } else return [etPhrase('parametrique(A,B,C) trois points ou parametrique(A,u,v) un point et deux vecteurs')];
       if (pmNul(pv(u, v))) return [etPhrase(B.k === 'list' ? 'parametrique : les trois points sont alignes' : 'parametrique : les deux vecteurs sont colineaires')];
-      return fin([...l, pmAppartient(true), { m: pmVectoriel(A, [u, v], ['t1', 't2']) }], sysDe([u, v], ['t1', 't2']), ['t1', 't2']);
+      return fin([...l, pmAppartient(nM, true), { m: pmVectoriel(A, [u, v], ['t1', 't2']) }], sysDe([u, v], ['t1', 't2']), ['t1', 't2']);
     }
     return [etPhrase(usage)];
   }
@@ -6894,6 +6903,8 @@
   // arguments calculés (droite(…), plan(…), hauteur(…)…) : l'objet obtenu (équation, liste d'équations)
   const geoEval = o => (o.k === 'call' && !['vecteur', 'matrix', 'matrice'].includes(o.f) ? depuisGiac(caseval(versGiac(o))) : o);
   function anDonnees(a) {
+    const nm = a.map((e, i) => tgNom(e, null, i));
+    let nu = nmLibre('uwr', nm), nv = nmLibre('vws', [nu, ...nm]);
     a = a.map(geoEval);
     const usage = 'angle(B,A,C) ou angle(u,v) ou angle(d1,d2)';
     const ecr = l => 'matrix(' + l.map(x => '[' + x + ']').join(',') + ')';
@@ -6901,7 +6912,10 @@
       if (!a.every(x => x.k === 'list')) return etPhrase('angle(B,A,C) : trois points');
       const P = a.map(x => x.a.map(etS));
       const u = P[0].map((c, i) => pmN(`(${etG(c)})-(${etG(P[1][i])})`)), v = P[2].map((c, i) => pmN(`(${etG(c)})-(${etG(P[1][i])})`));
-      return ['vv', u, v, [{ m: 'u=AB=' + ecr(u) }, { m: 'v=AC=' + ecr(v) }]];
+      // noms tapés : angle(A,B,C) a pour sommet B, vecteurs BA et BC (20/12/2026)
+      if (nmVec(nm[1], nm[0]) && nmVec(nm[1], nm[2])) { nu = nmVec(nm[1], nm[0]); nv = nmVec(nm[1], nm[2]); }
+      else if (!nm.some(Boolean)) return ['vv', u, v, [{ m: 'u=AB=' + ecr(u) }, { m: 'v=AC=' + ecr(v) }], 'u', 'v'];
+      return ['vv', u, v, [{ m: nu + '=' + ecr(u) }, { m: nv + '=' + ecr(v) }], nu, nv];
     }
     if (a.length !== 2) return etPhrase(usage);
     const dim = a.some(x => ggVars(x).has('z')) ? 3 : 2, vars = dim === 3 ? '[x,y,z]' : '[x,y]';
@@ -6917,9 +6931,11 @@
     const t = x.map(y => y[0]);
     if (t.includes('vecteur') && !(t[0] === 'vecteur' && t[1] === 'vecteur')) return etPhrase('angle : deux vecteurs ou bien deux droites ou plans');
     const k = t[0] === 'vecteur' ? 'vv' : t.includes('plan') && t.includes('droite') ? 'dp' : 'dd';
-    const l = k === 'vv' ? [{ m: 'u=' + ecr(x[0][1]) }, { m: 'v=' + ecr(x[1][1]) }]
-      : [etPhrase(t[0] === 'plan' ? 'vecteur normal' : 'vecteur directeur'), { m: 'u=' + ecr(x[0][1]) }, etPhrase(t[1] === 'plan' ? 'vecteur normal' : 'vecteur directeur'), { m: 'v=' + ecr(x[1][1]) }];
-    return [k, x[0][1], x[1][1], l];
+    if (k === 'vv') { nu = nm[0] || nu; nv = nm[1] || nv; }
+    const de = i => etPhrase((t[i] === 'plan' ? 'vecteur normal' : 'vecteur directeur') + (nm[i] ? (t[i] === 'plan' ? ' du plan ' : ' de la droite ') + nm[i] : ''));
+    const l = k === 'vv' ? [{ m: nu + '=' + ecr(x[0][1]) }, { m: nv + '=' + ecr(x[1][1]) }]
+      : [de(0), { m: nu + '=' + ecr(x[0][1]) }, de(1), { m: nv + '=' + ecr(x[1][1]) }];
+    return [k, x[0][1], x[1][1], l, nu, nv];
   }
   function anAngle(a0) {
     const a = [...a0];
@@ -6932,7 +6948,7 @@
     }
     const D = anDonnees(a);
     if (!Array.isArray(D)) return [D];
-    const [k, u, v, l0] = D, l = [...l0];
+    const [k, u, v, l0, mu, mv] = D, l = [...l0], uv = `produitscalaire(${mu},${mv})`;
     if (pmN(anN2(u)) === '0' || pmN(anN2(v)) === '0') return [etPhrase('angle : un vecteur est nul')];
     const d = pmN(u.map((c, i) => `(${etG(c)})*(${etG(v[i])})`).join('+'));
     const nu = anEcr(`sqrt(${anN2(u)})`), nv = anEcr(`sqrt(${anN2(v)})`);
@@ -6941,10 +6957,10 @@
     const [c, sn] = k === 'dp' ? [autre, g] : [g, autre];
     const lst = x => ({ k: 'list', a: x.map(s => lire(s)) });
     const ps = psDetails([lst(u), lst(v)])[0];
-    l.push({ t: 'produitscalaire(u,v)=' + ps.t, h: ml(lire('produitscalaire(u,v)', { giac: true, parentheses: true })) + mo('=') + ps.h });
+    l.push({ t: uv + '=' + ps.t, h: ml(lire(uv, { giac: true, parentheses: true })) + mo('=') + ps.h });
     const fac = s => (s.startsWith('-') || etSomme(s) ? '(' + s + ')' : s);
-    l.push({ m: `norme(u)=sqrt(${u.map(x => fac(x) + '^2').join('+')})=${nu}` }, { m: `norme(v)=sqrt(${v.map(x => fac(x) + '^2').join('+')})=${nv}` });
-    l.push({ m: (k === 'dp' ? 'sin(theta)=' : 'cos(theta)=') + (k === 'vv' ? 'produitscalaire(u,v)' : 'abs(produitscalaire(u,v))') + '/(norme(u)*norme(v))=' + (k === 'vv' ? fac(d) : `abs(${d})`) + `/(${anPar(nu)}*${anPar(nv)})=` + g });
+    l.push({ m: `norme(${mu})=sqrt(${u.map(x => fac(x) + '^2').join('+')})=${nu}` }, { m: `norme(${mv})=sqrt(${v.map(x => fac(x) + '^2').join('+')})=${nv}` });
+    l.push({ m: (k === 'dp' ? 'sin(theta)=' : 'cos(theta)=') + (k === 'vv' ? uv : `abs(${uv})`) + `/(norme(${mu})*norme(${mv}))=` + (k === 'vv' ? fac(d) : `abs(${d})`) + `/(${anPar(nu)}*${anPar(nv)})=` + g });
     // fonction réciproque écrite, puis sa valeur si elle est connue (acos(1/2)=%pi/3)
     const recip = (f, x) => { const r = etM(`${f}(${etG(x)})`); return /a(cos|sin|tan)\(/.test(r) ? { s: `${f}(${x})`, v: r } : { s: `${f}(${x})=${r}`, v: r }; };
     let th, ct = '';
