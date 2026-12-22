@@ -4405,9 +4405,10 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
           if (st.length === 1 && st[0].localName === 'mstyle') { while (st[0].firstChild) td.insertBefore(st[0].firstChild, st[0]); td.removeChild(st[0]); }
         }
       }
-      // système (accolade + tableau) : délimiteur { sans fermante, que Word colle comme une accolade extensible
+      // système (accolade + tableau) : accolade seule devant le tableau, que Word colle comme une accolade extensible.
+      // Pas de <mfenced close=""> : dans du HTML, Word lit l'attribut vide comme « true » et l'écrit après le système (22/12/2026)
       for (const s of [...doc.getElementsByTagNameNS(NS, 'mrow')].filter(r => r.getAttribute('class') === 'systeme')) {
-        const fe = el('mfenced'); fe.setAttribute('open', '{'); fe.setAttribute('close', '');
+        const fe = el('mrow'); fe.appendChild(el('mo', '{'));
         const t = [...s.children].find(x => x.localName === 'mtable');
         if (!t) continue;
         fe.appendChild(t); s.parentNode.replaceChild(fe, s);
@@ -5586,7 +5587,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=4e32048587').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=8035a7bb89').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
