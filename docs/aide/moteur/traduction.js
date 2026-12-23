@@ -715,7 +715,7 @@
   const nu = e => (e.k === 'par' ? e.a[0] : e);
   // nom de fonction : f_1 écrit f avec l'indice 1 (fonctions formelles, dérivées f_1'(x))
   // nom indicé : F_X, u_1 ; indice indicé F_M_n (loimaximum) : F avec l'indice M_n
-  function mlIndexe(n) { const m = /^([A-Za-z]+)_([A-Za-z0-9]+(?:_[A-Za-z0-9]+)?)$/.exec(n); return m ? `<msub>${mi(m[1])}${/^\d+$/.test(m[2]) ? '<mn>' + m[2] + '</mn>' : mlIndexe(m[2]) || mi(m[2])}</msub>` : null; }
+  function mlIndexe(n) { const m = /^([A-Za-z]+|[Ͱ-Ͽ])_([A-Za-z0-9]+(?:_[A-Za-z0-9]+)?)$/.exec(n); return m ? `<msub>${mi(m[1])}${/^\d+$/.test(m[2]) ? '<mn>' + m[2] + '</mn>' : mlIndexe(m[2]) || mi(m[2])}</msub>` : null; }
   function mlNomF(n) { return mlIndexe(n) || mi(n); }
   function ml(e) {
     switch (e.k) {
@@ -1743,6 +1743,9 @@
     // leibniz(u*v,x,n) : derivee n-ieme d'un produit (analyse.mac, lz_*)
     leibniz: { mots: [], route: a => lzCalcul(a) },
     matricegram: { mots: [], route: a => mgCalcul(a) },
+    // module(z), argument(z) : la valeur ; detail : le calcul (complexes.mac, cx_detail)
+    module: { mots: ['details'], route: (a, o) => (o ? { etapes: cxDetail('module', a), seul: true } : { arbre: { k: 'call', f: 'module', a, direct: true } }) },
+    argument: { mots: ['details'], route: (a, o) => (o ? { etapes: cxDetail('argument', a), seul: true } : { arbre: { k: 'call', f: 'argument', a, direct: true } }) },
     // distance(M, objet) : la valeur ; detail : le calcul (geometrie.mac, di_detail)
     distance: { mots: ['details'], route: (a, o) => (o ? { etapes: diDetail(a), seul: true } : { arbre: { k: 'call', f: 'distance', a, direct: true } }) },
     // projeteorthogonal : produit scalaire intégral ou matrice A (analyse.mac, pr_*) ; sinon forme géométrique (macro Giac)
@@ -1904,11 +1907,13 @@
   // Calcule une saisie ; renvoie { maxima: chaîne au format Maxima, mathml }
   // noms des arguments tels qu'ils ont été tapés (la calculatrice remplace les données par leurs valeurs) :
   // calculer('testalignement([1,2],[3,4],[5,7],detail)', { noms: ['F','H','K'] }) -> FH, FK dans le détail
-  let TG_NOMS = null;
+  // saisie : premier argument tel qu'il a été tapé (module(z_1/z_2,detail) -> 'z_1/z_2')
+  let TG_NOMS = null, TG_SAISIE = null;
   function calculer(saisie, opts) {
-    const av = TG_NOMS;
+    const av = [TG_NOMS, TG_SAISIE];
     TG_NOMS = opts && Array.isArray(opts.noms) ? opts.noms : null;
-    try { return calculer0(saisie); } finally { TG_NOMS = av; }
+    TG_SAISIE = opts && typeof opts.saisie === 'string' ? opts.saisie : null;
+    try { return calculer0(saisie); } finally { [TG_NOMS, TG_SAISIE] = av; }
   }
   function calculer0(saisie) {
     if (!caseval) erreur('le moteur de calcul n\'est pas encore chargé');
@@ -1945,7 +1950,7 @@
     if (JSON.stringify(arbre).includes('"restriction"')) arbre = rsValeurs(arbre);
     // option detail écrite détail, détails, Details… : ramenée à detail (dernier argument d'un appel)
     // D (majuscule) : saisie rapide, seulement pour les macros qui ont l'option detail (D peut être un point ailleurs)
-    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'distance', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
+    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'distance', 'module', 'argument', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
     const motDetail = (e, f) => e && e.k === 'sym' && (/^details?$/.test(e.v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) || (e.v === 'D' && AVEC_DETAIL.includes(f)));
     const detailNormal = e => (!e || typeof e !== 'object' ? e : e.k === 'call' && e.a.length && motDetail(e.a[e.a.length - 1], e.f) ? { ...e, a: [...e.a.slice(0, -1).map(detailNormal), { k: 'sym', v: 'detail' }] } : e.a ? { ...e, a: e.a.map(detailNormal) } : e);
     arbre = detailNormal(arbre);
@@ -6100,7 +6105,7 @@
     };
     const enLigne = s => { try { return ml(arbre(s)); } catch (x) { return `<mtext>${echapper(s)}</mtext>`; } };
     // (mots affichés avec leurs accents ; la chaîne Maxima n'en a pas)
-    const ACC = { symetrique: 'symétrique', repartition: 'répartition', derivee: 'dérivée', integrale: 'intégrale', densite: 'densité', donnes: 'donnés', decoupe: 'découpe', definition: 'définition', etude: 'étude', continuite: 'continuité', isole: 'isolé', egales: 'égales', egale: 'égale', differente: 'différente', differentes: 'différentes',
+    const ACC = { symetrique: 'symétrique', proprietes: 'propriétés', repartition: 'répartition', derivee: 'dérivée', integrale: 'intégrale', densite: 'densité', donnes: 'donnés', decoupe: 'découpe', definition: 'définition', etude: 'étude', continuite: 'continuité', isole: 'isolé', egales: 'égales', egale: 'égale', differente: 'différente', differentes: 'différentes',
       probabilites: 'probabilités', probabilite: 'probabilité', serie: 'série', series: 'séries', general: 'général', superieur: 'supérieur', egal: 'égal', geometriques: 'géométriques', isolees: 'isolées', determinee: 'déterminée', separe: 'sépare', engendree: 'engendrée', reduite: 'réduite', meme: 'même',
       arithmetique: 'arithmétique', geometrique: 'géométrique', 'arithmetico-geometrique': 'arithmético-géométrique', definie: 'définie', derivable: 'dérivable', traitee: 'traitée', a: 'à',
       propriete: 'propriété', Heredite: 'Hérédité', inegalite: 'inégalité', evenement: 'événement', entraine: 'entraîne', 'Bienayme-Tchebychev': 'Bienaymé-Tchebychev', parametre: 'paramètre', parametres: 'paramètres', esperance: 'espérance', negative: 'négative', cote: 'côté', oppose: 'opposé', heredite: 'hérédité', hereditaire: 'héréditaire', methode: 'méthode', verifie: 'vérifie',
@@ -7429,6 +7434,218 @@
     const D = igObjet(o);
     if (!D || D.type !== 'droite') diAide();
     return diDroite(M, diSimple(igCalculee(o.a)));
+  }
+  /* ----- module(z, detail), argument(z, detail) (complexes.mac, cx_detail, mêmes lignes, 23/12/2026) ----- */
+  // forme algébrique ; produit, quotient, puissance (propriétés, facteur par facteur) ; forme exponentielle r*e^(i*theta)
+  // textes au format Maxima ; g(…) : texte Maxima -> Giac entre parenthèses
+  const cxG = s => '(' + etG(s) + ')';
+  const cxLettres = s => !diNum(s);
+  // vraie somme ou différence (-sqrt(3) n'en est pas une)
+  const cxS = s => { try { const e = etArbre(s); return e.k === 'op' && (e.o === '+' || e.o === '-'); } catch (x) { return false; } };
+  const cxNul = s => etM(`simplify(${cxG(s)})`) === '0';
+  const cxPa = s => (s.startsWith('-') || cxS(s) ? '(' + s + ')' : s);
+  const cxF = s => (/^\w+$/.test(s) ? s : '(' + s + ')');
+  const cxOppose = s => (s.startsWith('-') && !cxS(s) ? s.slice(1).replace(/^\(((?:[^()]|\([^()]*\))*)\)$/, '$1') : etM(`normal(-${cxG(s)})`));
+  // signe d'un nombre : 1, 0, -1 ; null avec des lettres
+  const cxSg = s => { if (cxNul(s)) return 0; if (cxLettres(s)) return null; const v = parseFloat(caseval(`evalf(${cxG(s)})`)); return Number.isNaN(v) ? null : v > 0 ? 1 : -1; };
+  const cxCourt = g => etCourt(g, ['simplify', 'normal']);
+  // racine carrée d'un nombre positif : sqrt(10)/5 (carré rationnel), sinon l'écriture la plus courte
+  function cxRac(g) {
+    const S = etM(`simplify(${g})`), q = /^(\d+)(?:\/(\d+))?$/.exec(S);
+    if (!q) return cxCourt(`sqrt(${cxG(S)})`);
+    let d = BigInt(q[2] || 1), n = BigInt(q[1]) * d, c = 1n;
+    for (let p = 2n; p * p <= n && p < 100000n; p++) while (n % (p * p) === 0n) { n /= p * p; c *= p; }
+    const h = pgcdB(c, d); c /= h; d /= h;
+    const s = n === 1n ? String(c) : (c === 1n ? '' : c + '*') + `sqrt(${n})`;
+    return d === 1n ? s : c === 1n || n === 1n ? `${s}/${d}` : `(${s})/${d}`;
+  }
+  // a+b*%i, partie réelle d'abord
+  function cxAb(a, b) {
+    if (cxNul(b)) return a;
+    const s = b === '1' ? '%i' : b === '-1' ? '-%i' : (cxS(b) ? '(' + b + ')' : b) + '*%i';
+    return cxNul(a) ? s : a + (s.startsWith('-') ? '' : '+') + s;
+  }
+  // %e^(%i*theta)
+  const cxExps = u => '%e^(' + (u.startsWith('-') && !cxS(u) ? '-%i*' + u.slice(1) : u === '1' ? '%i' : '%i*' + cxPa(u)) + ')';
+  const cxQuot = (n, d) => { const s = n.length ? n.join('*') : '1'; return !d.length ? s : (n.length > 1 ? '(' + s + ')' : s) + '/' + (d.length > 1 || /[/*]/.test(d[0]) ? '(' + d.join('*') + ')' : d[0]); };
+  const cxUniq = l => diUniq(l.filter(x => x !== null)).join('=');
+  const cxEstI = e => e.k === 'sym' && (e.v === '%i' || e.v === 'i');
+  const cxAvecI = e => cxEstI(e) || (Array.isArray(e.a) && e.a.some(cxAvecI));
+  const cxEstE = e => e.k === 'sym' && (e.v === '%e' || e.v === 'e');
+  // décimaux écrits en fractions (2.35 -> 47/20), i -> %i
+  function cxPropre(e) {
+    if (cxEstI(e)) return { k: 'sym', v: '%i' };
+    const m = e.k === 'num' ? /^(\d*)\.(\d+)$/.exec(e.v) : null;
+    if (m) {
+      let n = BigInt((m[1] || '0') + m[2]), d = 10n ** BigInt(m[2].length); const h = pgcdB(n, d); n /= h; d /= h;
+      return d === 1n ? { k: 'num', v: String(n) } : { k: 'par', a: [{ k: 'op', o: '/', a: [{ k: 'num', v: String(n) }, { k: 'num', v: String(d) }] }] };
+    }
+    return Array.isArray(e.a) ? { ...e, a: e.a.map(cxPropre) } : e;
+  }
+  const cxEntier = e => { const s = sansPar(e); return s.k === 'num' && /^-?\d+$/.test(s.v) ? Number(s.v) : s.k === 'neg' ? (x => (x === null ? null : -x))(cxEntier(s.a[0])) : null; };
+  // facteurs { e, n, nom } d'un produit, d'un quotient, d'une puissance entière ; t : même endroit de la saisie (noms tapés)
+  function cxFacteurs(e0, n, t0) {
+    const e = sansPar(e0), t = t0 ? sansPar(t0) : null;
+    const nom = t && t.k === 'sym' && !cxEstI(t) && !cxEstE(t) && t.v !== '%pi' ? t.v : null;
+    const sous = i => (t && t.k === e.k && t.o === e.o && t.f === e.f && t.a && t.a.length === e.a.length ? t.a[i] : null);
+    const un = [{ e, n, nom }];
+    if (!cxAvecI(e) || e.k === 'sym') return un;
+    if (e.k === 'neg') return [{ e: { k: 'num', v: '-1' }, n, nom: null }, ...cxFacteurs(e.a[0], n, sous(0))];
+    const x = e.k === 'call' && e.f === 'exp' ? e.a[0] : e.k === 'op' && e.o === '^' && cxEstE(sansPar(e.a[0])) ? e.a[1] : null;
+    if (x) {
+      const re = etM(`normal(re(${versGiac(x)}))`), im = etM(`normal(im(${versGiac(x)}))`);
+      if (/re\(|im\(|conj|und/.test(re + im)) return un;
+      return [...(re === '0' ? [] : [{ e: lire('%e^(' + re + ')'), n, nom: null }]), { e, n: 1, nom: n === 1 ? nom : null, th: n === 1 ? im : pmN(`${n}*${cxG(im)}`) }];
+    }
+    if (e.k !== 'op') return un;
+    if (e.o === '*') return e.a.flatMap((y, i) => cxFacteurs(y, n, sous(i)));
+    if (e.o === '/') return [...cxFacteurs(e.a[0], n, sous(0)), ...cxFacteurs(e.a[1], -n, sous(1))];
+    if (e.o === '^') { const p = cxEntier(e.a[1]); if (p !== null && p !== 0) return cxFacteurs(e.a[0], n * p, sous(0)); }
+    return un;
+  }
+  // x+%i*y avec un cosinus ou un sinus : x et y gardés tels que tapés (Giac remplacerait cos(pi/5) par (sqrt(5)+1)/4)
+  function cxTrig(e0) {
+    const e = sansPar(e0);
+    if (e.k !== 'op' || (e.o !== '+' && e.o !== '-') || e.a.length !== 2 || !/\b(cos|sin)\(/.test(versGiac(e))) return null;
+    const im = y0 => {
+      const y = sansPar(y0);
+      if (cxEstI(y)) return { k: 'num', v: '1' };
+      if (y.k !== 'op' || y.o !== '*') return null;
+      const i = y.a.findIndex(z => cxEstI(sansPar(z))), l = y.a.filter((_, j) => j !== i);
+      return i < 0 || l.some(cxAvecI) ? null : l.length === 1 ? l[0] : { ...y, a: l };
+    };
+    const n = cxAvecI(e.a[0]) ? 1 : 0;
+    if (cxAvecI(e.a[n]) || (n && e.o === '-')) return null;
+    const y = im(e.a[1 - n]); if (!y) return null;
+    const a = etBrut(sansPar(e.a[n])), b = etBrut(sansPar(y));
+    if ([a, b].some(u => !/^-?(cos|sin)\([^()]*\)$|^-?[\w%/]+$/.test(u) || cxNul(u))) return null;
+    return [a, e.o === '-' ? (b.startsWith('-') ? b.slice(1) : '-' + b) : b];
+  }
+  // cos(t)+%i*sin(t), avec des lettres, lu comme %e^(%i*t) (argument : t et non atan(tan(t)))
+  function cxTrigo(e0) {
+    const e = sansPar(e0);
+    if (e.k === 'neg' || (e.k === 'op' && (e.o === '*' || e.o === '/' || e.o === '^'))) return { ...e, a: e.a.map(cxTrigo) };
+    const t = cxTrig(e), c = t && /^cos\((.*)\)$/.exec(t[0]), s = t && /^(-?)sin\((.*)\)$/.exec(t[1]);
+    return c && s && c[1] === s[2] && !diNum(c[1]) ? lire(`%e^(${s[1]}%i*(${c[1]}))`) : e0;
+  }
+  // parties réelle et imaginaire, module, argument (null avec des lettres)
+  function cxDonnees(e) {
+    const g = '(' + versGiac(e) + ')', tr = cxTrig(e), [a, b] = tr || [etM(`normal(re(${g}))`), etM(`normal(im(${g}))`)], num = diNum(a) && diNum(b);
+    const r = cxNul(b) ? (num ? (cxSg(a) < 0 ? cxOppose(a) : a) : `abs(${a})`) : cxNul(a) ? (num ? (cxSg(b) < 0 ? cxOppose(b) : b) : `abs(${b})`)
+      : num ? cxRac(`${cxG(a)}^2+${cxG(b)}^2`) : cxCourt(`sqrt(normal(${cxG(a)}^2+${cxG(b)}^2))`);
+    return { a, b, r, tr: !!tr, v: num && !(cxNul(a) && cxNul(b)) ? etM(`mwargument(${cxG(a)}+i*${cxG(b)})`) : null };
+  }
+  function cxLmod(nom, { a, b, r, tr }) {
+    let L;
+    if (cxNul(b)) L = [`abs(${a})`, r];
+    else if (cxNul(a)) L = [`abs(${b})`, r];
+    else {
+      L = [`sqrt(${cxF(a)}^2+${cxF(b)}^2)`];
+      if (tr) L.push(r);
+      else if (diNum(a) && diNum(b)) {
+        const c = [a, b].map(u => etM(`simplify(${cxG(u)}^2)`));
+        L.push(`sqrt(${diSomme(c)})`, `sqrt(${etM(`simplify(${c.map(cxG).join('+')})`)})`, r);
+      } else if (r.length < L[0].length || !cxS(etM(`expand(${cxG(a)}^2+${cxG(b)}^2)`))) L.push(r);
+    }
+    return { m: `abs(${nom})=` + cxUniq(L) };
+  }
+  // lignes de l'argument ; th : nom de l'angle (theta, theta_1…)
+  function cxLarg(nom, th, D) {
+    const { a, b, r, v } = D, sa = cxSg(a), sb = cxSg(b), g = `arg(${nom})=`;
+    const cas = (c, p, n) => [etPhrase(`si ${c}>0 alors`), { m: g + p }, etPhrase(`si ${c}<0 alors a 2*%pi pres`), { m: g + n }];
+    if (sb === 0) return sa === 1 ? [etPhrase(`${nom} est un reel strictement positif donc`), { m: g + '0' }]
+      : sa === -1 ? [etPhrase(`${nom} est un reel strictement negatif donc`), { m: g + '%pi' }] : [etPhrase(`${nom} est un reel`), ...cas(a, '0', '%pi')];
+    if (sa === 0) return sb === 1 ? [etPhrase(`${nom} est un imaginaire pur de partie imaginaire strictement positive donc`), { m: g + '%pi/2' }]
+      : sb === -1 ? [etPhrase(`${nom} est un imaginaire pur de partie imaginaire strictement negative donc`), { m: g + '-%pi/2' }] : [etPhrase(`${nom} est un imaginaire pur`), ...cas(b, '%pi/2', '-%pi/2')];
+    const c = (f, u, s) => ({ m: `${f}(${th})=` + (r === '1' ? u : cxUniq([cxQuot([cxS(u) ? '(' + u + ')' : u], [cxPa(r)]),
+      D.tr || cxLettres(u) || cxLettres(r) || /(cos|sin|tan|exp|log|ln)\(/.test(u + r) ? null : (s === -1 ? '-' : '') + cxRac(`(${cxG(u)}/${cxG(r)})^2`)])) });
+    const L = [cxLmod(nom, D), c('cos', a, sa), c('sin', b, sb)];
+    if (v !== null && !/atan/.test(v)) {
+      const k = /^-?(?:\d+\*)?%pi(?:\/(\d+))?$/.exec(v.replace(/[()]/g, ''));
+      return [...L, etPhrase(k && [1, 2, 3, 4, 6].includes(Number(k[1] || 1)) ? 'valeurs remarquables donc' : 'donc'), { m: g + v }];
+    }
+    const q = cxCourt(`${cxG(b)}/${cxG(a)}`), x = `atan(${q})`, w0 = etM(`atan(${etG(q)})`), w = /floor/.test(w0) ? null : w0;
+    L.push({ m: `tan(${th})=${q}` });
+    if (sa === null) return [...L, etPhrase(`si ${a}>0 alors`), { m: g + cxUniq([x, w]) }, etPhrase(`si ${a}<0 alors a 2*%pi pres`), { m: g + cxUniq(['%pi+' + x, w === null || /atan/.test(w) ? null : pmN(`pi+${cxG(w)}`)]) }];
+    if (sa === 1) return [...L, etPhrase(`cos(${th})>0 donc`), { m: g + cxUniq([x, w]) }];
+    if (sb === null) return [...L, etPhrase(`cos(${th})<0 donc a 2*%pi pres`), { m: g + '%pi+' + x }];
+    return [...L, etPhrase(`cos(${th})<0 et sin(${th})${sb === 1 ? '>' : '<'}0 donc`), { m: g + (sb === 1 ? cxUniq(['%pi+' + x, v]) : x + '-%pi') }];
+  }
+  // arg(z)=…=u, puis ramené dans ]-pi,pi]
+  function cxPrincipal(nom, l, u) {
+    const g = `arg(${nom})=`, L = [{ m: g + cxUniq([...l, u]) }];
+    if (cxLettres(u)) return L;
+    const m = Math.ceil(parseFloat(caseval(`evalf((${etG(u)}-pi)/(2*pi))`)) - 1e-9);
+    if (!m) return L;
+    return [...L, etPhrase('argument principal'), { m: `${g}${u}${m > 0 ? '-' : '+'}${2 * Math.abs(m)}*%pi=${pmN(`${cxG(u)}-${2 * m}*pi`)}` }];
+  }
+  // produit k*z_1^n1*z_2^n2 ; tape : la saisie est une expression (et pas une seule lettre)
+  function cxProduit(quoi, nom, k, F, tape) {
+    F = [...F.filter(f => f.n > 0), ...F.filter(f => f.n < 0)];
+    const pre = nom.startsWith('z_') || F.some(f => f.nom && f.nom.startsWith('z_')) ? 'w_' : 'z_', tous = F.every(f => f.nom), N = F.length;
+    if (nom === 'z' && F.some(f => f.nom === 'z')) nom = 'Z';
+    let j0 = 0;
+    const noms = F.map(f => f.nom || pre + (++j0));
+    const q = /^\(?(-?[^/]*?)\)?\/\(?([^/]*?)\)?$/.exec(k), kn = q ? q[1] : k, kd = q ? q[2] : '1';
+    const puis = (s, n) => (n === 1 ? s : s + '^' + n);
+    const m = (l, x, y) => cxQuot([...(x === '1' ? [] : [x]), ...F.map((f, i) => (f.n > 0 ? puis(l[i], f.n) : null)).filter(Boolean)], [...(y === '1' ? [] : [y]), ...F.map((f, i) => (f.n < 0 ? puis(l[i], -f.n) : null)).filter(Boolean)]);
+    const D = F.map(f => (f.th !== undefined ? { a: '0', b: '0', r: '1', v: f.th } : cxDonnees(f.e)));
+    const L = F.map((f, i) => ({ m: `${noms[i]}=` + (f.th !== undefined ? cxExps(f.th) : cxAb(D[i].a, D[i].b)) }));
+    const ecrit = m(noms, cxPa(kn), cxPa(kd));
+    if (tous && tape) nom = ecrit; else L.unshift({ m: `${nom}=${ecrit}` });
+    if (quoi === 'module') {
+      const s = (u, val) => (cxSg(u) === 1 ? cxPa(u) : val && cxSg(u) === -1 ? cxPa(cxOppose(u)) : `abs(${u})`);
+      const p = `abs(${etG(k)})*` + F.map((f, i) => `${cxG(D[i].r)}^(${f.n})`).join('*');
+      return [...L, ...F.map((f, i) => (f.th !== undefined ? { m: `abs(${noms[i]})=1` } : cxLmod(noms[i], D[i]))), etPhrase('proprietes du module'),
+        { m: `abs(${nom})=` + cxUniq([m(noms.map(x => `abs(${x})`), s(kn, false), s(kd, false)), m(D.map((d, i) => (Math.abs(F[i].n) === 1 ? cxPa(d.r) : cxF(d.r))), s(kn, true), s(kd, true)),
+          [k, ...D.map(d => d.r)].some(cxLettres) ? cxCourt(p) : cxRac(`(${p})^2`)]) }];
+    }
+    F.forEach((f, i) => L.push(...(f.th !== undefined ? [{ m: `arg(${noms[i]})=${f.th}` }] : cxLarg(noms[i], N === 1 ? 'θ' : 'θ_' + (i + 1), D[i]))));
+    const sk = cxSg(k), somme = (l, x, brut) => F.reduce((r, f, i) => r + (f.n < 0 ? '-' : r === '' ? '' : '+') + (Math.abs(f.n) === 1 ? '' : Math.abs(f.n) + '*') + (r === '' && f.n === 1 ? brut[i] : l[i]), k === '1' ? '' : x);
+    const args = noms.map(x => `arg(${x})`), v = D.map(d => d.v);
+    return [...L, etPhrase('proprietes de l argument a 2*%pi pres'),
+      ...cxPrincipal(nom, [somme(args, `arg(${k})`, args), somme(v.map(cxPa), sk === -1 ? '%pi' : '0', v)], etM(`expand(normal(${sk === -1 ? 'pi' : '0'}+${F.map((f, i) => `(${f.n})*${cxG(v[i])}`).join('+')}))`))];
+  }
+  function cxDetail(quoi, a) {
+    const aide = () => [etPhrase(`${quoi}(z,detail) : z est un nombre complexe`)];
+    if (a.length !== 1) return aide();
+    let w = cxPropre(sansPar(a[0]));
+    if (w.k === 'list' || (w.k === 'op' && w.o === '=') || estMatrice(w)) return aide();
+    let t = w;
+    if (TG_SAISIE) { try { t = sansPar(lire(TG_SAISIE)); } catch (x) { t = w; } }
+    const lettre = t.k === 'sym' && !/^(%?i|%?e|%?pi)$/.test(t.v), nom = lettre ? t.v : 'z';
+    if (w.k === 'sym' && !/^(%?i|%?e|%?pi)$/.test(w.v)) return [etPhrase(`donner une valeur a ${w.v} par exemple ${quoi}(3+4*i,detail)`)];
+    const g = versGiac(w);
+    if (etM(`simplify(${g})`) === '0') return quoi === 'module' ? [{ m: `abs(${nom})=0` }] : [etPhrase('le nombre zero n a pas d argument')];
+    if (quoi === 'argument') { const x = cxTrigo(w); if (t === w) t = x; w = x; }
+    let k = '1', F = [];
+    for (const f of cxFacteurs(w, 1, t === w ? w : t)) {
+      if (f.th === undefined && !cxAvecI(f.e)) { k = pmN(`${cxG(k)}*(${versGiac(f.e)})^(${f.n})`); continue; }
+      // une lettre remplacée par sa valeur garde son nom ; deux facteurs égaux sont réunis
+      if (f.nom && f.e.k === 'sym') f.nom = null;
+      const m = f.th === undefined ? F.find(x => x.th === undefined && etM(`normal((${versGiac(x.e)})-(${versGiac(f.e)}))`) === '0') : null;
+      if (m) { m.n += f.n; m.nom = m.nom || f.nom; } else F.push(f);
+    }
+    F = F.filter(f => f.n !== 0);
+    // plusieurs exponentielles : une seule, e^(i*(theta_1+theta_2))
+    const E = F.filter(f => f.th !== undefined);
+    if (E.length > 1) F = [{ ...E[0], nom: null, th: pmN(E.map(f => cxG(f.th)).join('+')) }, ...F.filter(f => f.th === undefined)];
+    const sk = cxSg(k);
+    if (F.length === 1 && F[0].th !== undefined && sk !== -1) {
+      const x = cxExps(F[0].th), L = [etPhrase('forme exponentielle'), { m: `${nom}=${k === '1' ? '' : cxPa(k) + '*'}${x}` }], ak = sk === 1 ? k : `abs(${k})`;
+      if (quoi === 'module') return [...L, { m: `abs(${nom})=` + (k === '1' ? `abs(${x})=1` : `abs(${k})*abs(${x})=${ak}*1=${ak}`) }];
+      const p = (sk === 1 ? '' : `si ${k}>0 alors `) + (cxLettres(F[0].th) ? 'a 2*%pi pres' : '');
+      return [...L, ...(p ? [etPhrase(p)] : []), ...cxPrincipal(nom, [], F[0].th)];
+    }
+    if (F.every(f => f.e.k === 'sym') || (F.length === 1 && F[0].n === 1 && F[0].th === undefined && (k === '1' || k === '-1'))
+      || (quoi === 'argument' && (sk === null || F.some(f => f.th === undefined && cxLettres(versMaxima(f.e)))))) {
+      const D = cxDonnees(w), s = cxAb(D.a, D.b), b = etBrut(w).replace(/^\((-\d+(?:\/\d+)?)\)/, '$1');
+      // calcul écrit seulement si la saisie n'est pas déjà sous la forme a+i*b
+      const simple = !/[/^]/.test(b.replace(/\/\d+/g, '').replace(/sqrt\([^()]*\)(\/\d+)?/g, 'r')) && !/\)|\*%i.*%i|%i.*\*%i/.test(b.replace(/sqrt\([^()]*\)/g, 'r').replace(/(cos|sin)\([^()]*\)/g, 'r').replace(/^\((.*)\)$/, '$1'));
+      const L = [{ m: `${nom}=` + (simple || b === s ? s : b + '=' + s) }];
+      return [...L, ...(quoi === 'module' ? [cxLmod(nom, D)] : cxLarg(nom, 'θ', D))];
+    }
+    return cxProduit(quoi, nom, k, F, !lettre);
   }
   /* ----- testdroites(d1, d2, details) (geometrie.mac, td_detail) ----- */
   function tdDetail(a) {
