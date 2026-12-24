@@ -1746,6 +1746,8 @@
     // module(z), argument(z) : la valeur ; detail : le calcul (complexes.mac, cx_detail)
     module: { mots: ['details'], route: (a, o) => (o ? { etapes: cxDetail('module', a), seul: true } : { arbre: { k: 'call', f: 'module', a, direct: true } }) },
     argument: { mots: ['details'], route: (a, o) => (o ? { etapes: cxDetail('argument', a), seul: true } : { arbre: { k: 'call', f: 'argument', a, direct: true } }) },
+    // naturetriangle(A, B, C) : la nature ; detail : le calcul (complexes.mac, nt_detail)
+    naturetriangle: { mots: ['details'], route: (a, o) => (o ? { etapes: ntDetail(a), seul: true } : { arbre: { k: 'call', f: 'naturetriangle', a, direct: true } }) },
     // distance(M, objet) : la valeur ; detail : le calcul (geometrie.mac, di_detail)
     distance: { mots: ['details'], route: (a, o) => (o ? { etapes: diDetail(a), seul: true } : { arbre: { k: 'call', f: 'distance', a, direct: true } }) },
     // projeteorthogonal : produit scalaire intégral ou matrice A (analyse.mac, pr_*) ; sinon forme géométrique (macro Giac)
@@ -1950,7 +1952,7 @@
     if (JSON.stringify(arbre).includes('"restriction"')) arbre = rsValeurs(arbre);
     // option detail écrite détail, détails, Details… : ramenée à detail (dernier argument d'un appel)
     // D (majuscule) : saisie rapide, seulement pour les macros qui ont l'option detail (D peut être un point ailleurs)
-    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'distance', 'module', 'argument', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
+    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'distance', 'module', 'argument', 'naturetriangle', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
     const motDetail = (e, f) => e && e.k === 'sym' && (/^details?$/.test(e.v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) || (e.v === 'D' && AVEC_DETAIL.includes(f)));
     const detailNormal = e => (!e || typeof e !== 'object' ? e : e.k === 'call' && e.a.length && motDetail(e.a[e.a.length - 1], e.f) ? { ...e, a: [...e.a.slice(0, -1).map(detailNormal), { k: 'sym', v: 'detail' }] } : e.a ? { ...e, a: e.a.map(detailNormal) } : e);
     arbre = detailNormal(arbre);
@@ -6105,7 +6107,7 @@
     };
     const enLigne = s => { try { return ml(arbre(s)); } catch (x) { return `<mtext>${echapper(s)}</mtext>`; } };
     // (mots affichés avec leurs accents ; la chaîne Maxima n'en a pas)
-    const ACC = { symetrique: 'symétrique', proprietes: 'propriétés', repartition: 'répartition', derivee: 'dérivée', integrale: 'intégrale', densite: 'densité', donnes: 'donnés', decoupe: 'découpe', definition: 'définition', etude: 'étude', continuite: 'continuité', isole: 'isolé', egales: 'égales', egale: 'égale', differente: 'différente', differentes: 'différentes',
+    const ACC = { symetrique: 'symétrique', isocele: 'isocèle', equilateral: 'équilatéral', alignes: 'alignés', differents: 'différents', proprietes: 'propriétés', repartition: 'répartition', derivee: 'dérivée', integrale: 'intégrale', densite: 'densité', donnes: 'donnés', decoupe: 'découpe', definition: 'définition', etude: 'étude', continuite: 'continuité', isole: 'isolé', egales: 'égales', egale: 'égale', differente: 'différente', differentes: 'différentes',
       probabilites: 'probabilités', probabilite: 'probabilité', serie: 'série', series: 'séries', general: 'général', superieur: 'supérieur', egal: 'égal', geometriques: 'géométriques', isolees: 'isolées', determinee: 'déterminée', separe: 'sépare', engendree: 'engendrée', reduite: 'réduite', meme: 'même',
       arithmetique: 'arithmétique', geometrique: 'géométrique', 'arithmetico-geometrique': 'arithmético-géométrique', definie: 'définie', derivable: 'dérivable', traitee: 'traitée', a: 'à',
       propriete: 'propriété', Heredite: 'Hérédité', inegalite: 'inégalité', evenement: 'événement', entraine: 'entraîne', 'Bienayme-Tchebychev': 'Bienaymé-Tchebychev', parametre: 'paramètre', parametres: 'paramètres', esperance: 'espérance', negative: 'négative', cote: 'côté', oppose: 'opposé', heredite: 'hérédité', hereditaire: 'héréditaire', methode: 'méthode', verifie: 'vérifie',
@@ -7606,6 +7608,13 @@
     return [...L, etPhrase('proprietes de l argument a 2*%pi pres'),
       ...cxPrincipal(nom, [somme(args, `arg(${k})`, args), somme(v.map(cxPa), sk === -1 ? '%pi' : '0', v)], etM(`expand(normal(${sk === -1 ? 'pi' : '0'}+${F.map((f, i) => `(${f.n})*${cxG(v[i])}`).join('+')}))`))];
   }
+  // ligne z=…=a+i*b
+  function cxLigne(nom, w, D) {
+    const s = cxAb(D.a, D.b), b = etBrut(w).replace(/^\((-\d+(?:\/\d+)?)\)/, '$1');
+    // calcul écrit seulement si la saisie n'est pas déjà sous la forme a+i*b
+    const simple = !/[/^]/.test(b.replace(/\/\d+/g, '').replace(/sqrt\([^()]*\)(\/\d+)?/g, 'r')) && !/\)|\*%i.*%i|%i.*\*%i/.test(b.replace(/sqrt\([^()]*\)/g, 'r').replace(/(cos|sin)\([^()]*\)/g, 'r').replace(/^\((.*)\)$/, '$1'));
+    return `${nom}=` + (simple || b === s ? s : b + '=' + s);
+  }
   function cxDetail(quoi, a) {
     const aide = () => [etPhrase(`${quoi}(z,detail) : z est un nombre complexe`)];
     if (a.length !== 1) return aide();
@@ -7639,13 +7648,78 @@
     }
     if (F.every(f => f.e.k === 'sym') || (F.length === 1 && F[0].n === 1 && F[0].th === undefined && (k === '1' || k === '-1'))
       || (quoi === 'argument' && (sk === null || F.some(f => f.th === undefined && cxLettres(versMaxima(f.e)))))) {
-      const D = cxDonnees(w), s = cxAb(D.a, D.b), b = etBrut(w).replace(/^\((-\d+(?:\/\d+)?)\)/, '$1');
-      // calcul écrit seulement si la saisie n'est pas déjà sous la forme a+i*b
-      const simple = !/[/^]/.test(b.replace(/\/\d+/g, '').replace(/sqrt\([^()]*\)(\/\d+)?/g, 'r')) && !/\)|\*%i.*%i|%i.*\*%i/.test(b.replace(/sqrt\([^()]*\)/g, 'r').replace(/(cos|sin)\([^()]*\)/g, 'r').replace(/^\((.*)\)$/, '$1'));
-      const L = [{ m: `${nom}=` + (simple || b === s ? s : b + '=' + s) }];
+      const D = cxDonnees(w), L = [{ m: cxLigne(nom, w, D) }];
       return [...L, ...(quoi === 'module' ? [cxLmod(nom, D)] : cxLarg(nom, 'θ', D))];
     }
     return cxProduit(quoi, nom, k, F, !lettre);
+  }
+  /* ----- naturetriangle(A, B, C, detail) (complexes.mac, nt_detail, mêmes lignes, 23/12/2026) ----- */
+  const NT_K = [[0, 1], [0, 2], [1, 2]], NT_AU = [[0, 1, 2], [0, 2, 1], [1, 2, 0]];
+  // noms des sommets et des affixes : A ou z_A donne le sommet A ; z_1 ou a nomme l'affixe ; sinon A, B, C
+  function ntNoms(T, sym) {
+    const S = [null, null, null], maj = t => /^\p{Lu}[^_]*$/u.test(t);
+    T.forEach((t, j) => { if (!t) return; const c = /^z_.$/u.test(t) ? t[2] : t; if (maj(c) && !S.includes(c)) S[j] = c; });
+    S.forEach((s, j) => { if (!s) S[j] = ['ABC'[j], ...'ABCDEF'].find(x => !S.includes(x)); });
+    return [S, T.map((t, j) => (t && /^\p{Ll}/u.test(t) && !/^[ie]$/.test(t) && !sym[j] ? t : 'z_' + S[j]))];
+  }
+  function ntDetail(a) {
+    const aide = () => [etPhrase('naturetriangle(A,B,C) ou naturetriangle(A,B,C,detail) : A,B,C sont des points du plan ou des affixes')];
+    if (a.length !== 3) return aide();
+    const tapes = a.map((e, i) => tgNom(sansPar(e), null, i));
+    const V = a.map(e0 => {
+      let e = cxPropre(sansPar(e0));
+      // point calculé : milieu(A,B)
+      if (e.k === 'call' && !cxAvecI(e)) { const A0 = ARBRE_TAPE; try { const r = sansPar(lire(calculerArbre(e).maxima.replace(/ = /g, '='))); if (r.k === 'list' || estMatrice(r)) e = r; } catch (x) { /* affixe */ } ARBRE_TAPE = A0; }
+      if (e.k === 'op' && e.o === '=') return null;
+      const c = e.k === 'list' || estMatrice(e) ? psComposantes(e) : undefined;
+      if (c === null || (c && c.length !== 2)) return null;
+      return c ? { pt: c.map(x => etNet(versMaxima(x))) } : { e, sym: e.k === 'sym' && !/^%/.test(e.v) ? e.v : null };
+    });
+    if (V.includes(null)) return aide();
+    const L0 = V.filter(v => v.sym).map(v => v.sym);
+    if (L0.length === 3 || L0.some(s => /^\p{Lu}/u.test(s))) return [etPhrase('donner les coordonnees ou les affixes de ' + L0.join(','))];
+    const [S, Z] = ntNoms(tapes, V.map(v => !!v.sym)), T = S.join(''), pts = V.every(v => v.pt);
+    const D = V.map(v => (v.pt ? { a: v.pt[0], b: v.pt[1] } : cxDonnees(v.e))), lettres = D.some(d => !diNum(d.a) || !diNum(d.b));
+    const L = V.map((v, j) => ({ m: pts ? `${S[j]}=[${v.pt.join(',')}]` : v.pt ? `${Z[j]}=${cxAb(D[j].a, D[j].b)}` : cxLigne(Z[j], v.e, D[j]) }));
+    if (!pts && Z.some((z, j) => z !== 'z_' + S[j])) L.unshift(etPhrase(`points ${S[0]} , ${S[1]} et ${S[2]} d affixes ${Z[0]} , ${Z[1]} et ${Z[2]}`));
+    // différences et carrés des longueurs AB, AC, BC
+    const W = NT_K.map(([i, j]) => ['a', 'b'].map(x => etM(`simplify(normal(${cxG(D[j][x])}-${cxG(D[i][x])}))`)));
+    const C = W.map(([x, y]) => etM(`expand(simplify(normal(${cxG(x)}^2+${cxG(y)}^2)))`));
+    const nul = g => cxNul(etM(`normal(${g})`));
+    const k0 = C.findIndex(c => cxNul(c));
+    if (k0 >= 0) return [...L, etPhrase(`les points ${S[NT_K[k0][0]]} et ${S[NT_K[k0][1]]} sont confondus donc ${T} n est pas un triangle`)];
+    const [u, v] = W;
+    if (nul(`${cxG(u[0])}*${cxG(v[1])}-${cxG(u[1])}*${cxG(v[0])}`)) {
+      if (pts) L.push({ m: `vecteur(${S[0]},${S[1]})=${pmEcrit(u)}` }, { m: `vecteur(${S[0]},${S[2]})=${pmEcrit(v)}` }, etPhrase('determinant de ces deux vecteurs'),
+        { m: `${cxPa(u[0])}*${cxPa(v[1])}-${cxPa(u[1])}*${cxPa(v[0])}=0` }, etPhrase('vecteurs colineaires donc points alignes'));
+      else L.push({ m: `(${Z[2]}-${Z[0]})/(${Z[1]}-${Z[0]})=(${cxAb(...v)})/(${cxAb(...u)})=${cxCourt(cxNul(u[0]) ? `${cxG(v[1])}/${cxG(u[1])}` : `${cxG(v[0])}/${cxG(u[0])}`)}` }, etPhrase('quotient reel donc points alignes'));
+      return [...L, etPhrase(`${T} n est pas un triangle`)];
+    }
+    const N = NT_K.map(([i, j]) => S[i] + S[j]);
+    NT_K.forEach(([i, j], k) => {
+      if (pts) { L.push({ m: `${N[k]}=${diPoints(V[i].pt, V[j].pt)}` }); return; }
+      const [x, y] = W[k], d = cxDonnees(lire(cxAb(x, y))), t = [N[k], `abs(${Z[j]}-${Z[i]})`, `abs(${cxAb(d.a, d.b)})`];
+      L.push({ m: cxNul(x) || cxNul(y) ? cxUniq([...t, d.r]) : t.join('=') + cxLmod('z', d).m.slice('abs(z)'.length) });
+    });
+    if (nul(`${cxG(C[0])}-${cxG(C[1])}`) && nul(`${cxG(C[1])}-${cxG(C[2])}`)) return [...L, { m: N.join('=') }, etPhrase(`donc ${T} est equilateral`)];
+    // sommet j : côtés NT_AU[j][0] et NT_AU[j][1], côté opposé NT_AU[j][2]
+    const iso = NT_AU.findIndex(([x, y]) => nul(`${cxG(C[x])}-${cxG(C[y])}`));
+    let h = NT_AU.findIndex(([x, y, z]) => nul(`${cxG(C[x])}+${cxG(C[y])}-${cxG(C[z])}`));
+    const droit = h >= 0;
+    if (iso >= 0) L.push({ m: `${N[NT_AU[iso][0]]}=${N[NT_AU[iso][1]]}` }, etPhrase(`donc ${T} est isocele en ${S[iso]}`));
+    else L.push(etPhrase((lettres ? 'en general ' : '') + 'les trois longueurs sont differentes'));
+    const fin = etPhrase(`${T} est ` + (iso < 0 ? 'quelconque' : `isocele en ${S[iso]}`));
+    if (!droit && lettres) return [...L, ...N.map((n, k) => ({ m: `${n}^2=${C[k]}` })), etPhrase('aucun n est la somme des deux autres en general'), fin];
+    if (!droit) {
+      // deux grands côtés égaux : le premier dans l'ordre des sommets, comme Maxima
+      const f = C.map(c => parseFloat(caseval(`evalf(${etG(c)})`))), M = Math.max(...f);
+      h = NT_AU.findIndex(([, , z]) => f[z] >= M || (iso >= 0 && NT_AU[iso][2] !== z && f[z] > M - 1e-9 * M));
+    }
+    const [x, y, z] = NT_AU[h], hy = N[z] + '^2', so = `${N[x]}^2+${N[y]}^2`;
+    if (!droit) L.push(etPhrase(iso >= 0 && iso !== h ? `aucun cote n est plus grand que ${N[z]}` : `le plus grand cote est ${N[z]}`));
+    L.push({ m: `${hy}=${C[z]}` }, { m: `${so}=` + cxUniq([diSomme([C[x], C[y]]), etM(`expand(simplify(${cxG(C[x])}+${cxG(C[y])}))`)]) });
+    return droit ? [...L, { m: `${hy}=${so}` }, etPhrase('reciproque du theoreme de Pythagore'), etPhrase(`${T} est rectangle ${iso === h ? 'isocele ' : ''}en ${S[h]}`)]
+      : [...L, etPhrase(`valeurs differentes donc ${T} n est pas rectangle`), fin];
   }
   /* ----- testdroites(d1, d2, details) (geometrie.mac, td_detail) ----- */
   function tdDetail(a) {
