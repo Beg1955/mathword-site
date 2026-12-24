@@ -5849,6 +5849,15 @@
     return [{ m }];
   }
   function calculerArbre(arbre) {
+    // affixes données à une macro de géométrie : remplacées par des points (24/12/2026)
+    if (cgContient(arbre)) {
+      const avantI = iEstVariable; let c;
+      try { iEstVariable = iVariableDans(arbre); c = cgConvertir(arbre); } finally { iEstVariable = avantI; }
+      if (c !== arbre) {
+        const anc = [ARBRE_TAPE, TG_NOMS]; ARBRE_TAPE = ARBRE_TAPE || arbre; TG_NOMS = TG_NOMS && TG_NOMS.map(cgNomPt);
+        try { return calculerArbre(c); } finally { [ARBRE_TAPE, TG_NOMS] = anc; }
+      }
+    }
     if (diDedans(arbre)) arbre = diConvertir(arbre);
     if (!(arbre.k === 'call' && arbre.f === 'intersection') && igDedans(arbre)) arbre = igRemplacer(arbre);
     // vecteurdirecteur(parametrique(…)) : parametrique est calculé par la calculatrice (pas une macro Giac), d'abord (18/12/2026)
@@ -7325,6 +7334,91 @@
     }
     return [...l, etPhrase((nul ? 'le produit scalaire est nul donc les droites sont perpendiculaires et secantes au point ' : 'le produit scalaire n est pas nul donc les droites sont secantes au point ') + pt)];
   }
+  /* ----- nombres complexes dans les macros de géométrie du plan (geometrie.mac, ga_…, mêmes règles, 24/12/2026) -----
+     distance(1+2*i, 3-i), droite(1+i, 3), rotation(2+i, 1, pi/2)… : les affixes sont remplacées par des points [a, b] ou des
+     vecteurs avant le calcul ; un point calculé à partir d'affixes est rendu par son affixe.
+     Types : P point, O objet, L liste de points, V vecteur, A point seulement s'il est écrit avec i, K tel quel ;
+     résultat : '' tel quel, 'point' ou 'image' : affixe. */
+  const CG_TYPES = {
+    norme: ['V'], prodscal: ['V', 'V', 'K'], pente: ['P'], distance: ['P', 'P', 'K'], mediatrice: ['P'], droitemediane: ['P'], hauteur: ['P'], bissectrice: ['P'],
+    perpendiculaire: ['K', 'P', 'K'], parallele: ['K', 'P', 'K'], cercle: ['P', 'A', 'K'], cerclecirconscrit: ['P'], cercleinscrit: ['P'], tangente: ['P', 'P', 'K'],
+    testcolinearite: ['V'], testliberte: ['V'], testalignement: ['P'], airepolygone: ['P'], angle: ['P'], vecteur: ['P'], droite: ['P'], parametrique: ['P'],
+    milieu: ['P'], barycentre: ['L', 'K'], centregravite: ['P'], orthocentre: ['P'], centrecerclecirconscrit: ['P'], centrecercleinscrit: ['P'],
+    projeteorthogonal: ['O', 'K'], rotation: ['O', 'P', 'K'], symetriecentrale: ['O', 'P'], symetrieorthogonale: ['O', 'K'], translation: ['O', 'V'],
+    projection: ['O', 'K', 'V'], reflexion: ['O', 'K', 'V'], similitude: ['O', 'P', 'K', 'K', 'P'], affinite: ['O', 'K', 'K', 'V'],
+  };
+  const CG_POINT = ['milieu', 'barycentre', 'centregravite', 'orthocentre', 'centrecerclecirconscrit', 'centrecercleinscrit'];
+  const CG_IMAGE = ['projeteorthogonal', 'rotation', 'symetriecentrale', 'symetrieorthogonale', 'translation', 'projection', 'reflexion', 'similitude', 'affinite'];
+  // fonctions dont la valeur est un nombre
+  const CG_NOMBRES = new Set(['sqrt', 'exp', 'abs', 'ln', 'log', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'arcsin', 'arccos', 'arctan', 'conjugate', 'conjugue', 'cabs', 'module', 'carg', 'argument', 'realpart', 'imagpart', 'partiereelle', 'partieimaginaire',
+    'rectform', 'polarform', 'formealgebrique', 'formeexponentielle', 'formetrigonometrique', 'affixe', 'distance', 'norme', 'prodscal', 'produitscalaire', 'pente', 'expand', 'developper', 'factor', 'ratsimp', 'radcan', 'simplifier', 'float', 'numer', 'factorial', 'binomial']);
+  const cgOption = e => e.k === 'sym' && (diOption(e) || /^(cos|tan|degres?|deg|radians?|rad|plan|droite|espace|parametriques?)$/i.test(e.v));
+  const cgVal = e => !!e && (e.k === 'num' || (e.k === 'sym' && !cgOption(e) && !['true', 'false', '∅'].includes(e.v)) || ((e.k === 'neg' || e.k === 'par') && cgVal(e.a[0]))
+    || (e.k === 'op' && ['+', '-', '*', '/', '^'].includes(e.o) && e.a.every(cgVal)) || (e.k === 'call' && (CG_NOMBRES.has(e.f) || e.f === '_indice') && e.a.every(x => cgVal(x) || e.f === 'affixe' || e.f === '_indice' || e.f in CG_TYPES || ALIAS[e.f] in CG_TYPES)));
+  const cgI = e => (e.k === 'sym' && (e.v === '%i' || (e.v === 'i' && !iEstVariable))) || (e.k === 'call' && e.f === 'affixe') || (Array.isArray(e.a) && !(e.k === 'call' && (e.f in CG_TYPES || ALIAS[e.f] in CG_TYPES)) && e.a.some(cgI));
+  const cgAff = e => cgVal(e) && cgI(e);
+  const cgNum = e => cgVal(e) && !cgI(e) && ![...ggVars(e)].some(v => !/^%/.test(v) && v !== 'pi');
+  const cgListe = e => !!e && e.k === 'list' && e.a.some(cgAff);
+  // la lettre z est l'affixe x+i*y
+  const cgZ = e => (e.k === 'sym' && e.v === 'z' ? { k: 'par', a: [lire('x+%i*y')] } : Array.isArray(e.a) ? { ...e, a: e.a.map(cgZ) } : e);
+  const cgPt = e => {
+    const g = versGiac(cgZ(e)), c = ['re', 'im'].map(f => etM(`simplify(normal(${f}(${g})))`));
+    return c.includes('und') ? e : { k: 'list', a: c.map(etArbre) };
+  };
+  const cgV = e => { const p = cgPt(e); return p.k === 'list' ? { k: 'call', f: 'vecteur', a: p.a } : p; };
+  // un argument ; un autre argument est une affixe : lettres et réels sont alors des affixes
+  function cgArg(t, e) {
+    if (t === 'K' || cgOption(e)) return e;
+    if (t === 'A') return cgAff(e) ? cgPt(e) : e;
+    if (t === 'V') return cgVal(e) ? cgV(e) : e;
+    if ((t === 'O' || t === 'L') && cgListe(e)) return { ...e, a: e.a.map(x => cgArg('P', x)) };
+    return cgVal(e) ? cgPt(e) : e;
+  }
+  const cgListeTypes = (T, n) => Array.from({ length: n }, (_, i) => T[Math.min(i, T.length - 1)]);
+  function cgConv(T, a) {
+    const t = cgListeTypes(T, a.length);
+    const oui = a.some((e, i) => t[i] !== 'K' && !cgOption(e) && (cgAff(e) || ('OL'.includes(t[i]) && cgListe(e)) || ('PO'.includes(t[i]) && cgNum(e))));
+    return oui ? a.map((e, i) => cgArg(t[i], e)) : a;
+  }
+  // droite(A, B), droite(A, m), droite(A, u), parametrique : deuxième argument réel
+  function cgDroites(a) {
+    if (a.length < 2) return a;
+    if (cgAff(a[0]) || cgAff(a[1])) return a.map((e, i) => (i === 0 ? cgArg('P', e) : i === 1 && cgNum(e) && a[0].k !== 'list' ? cgPt(e) : i < 3 ? cgArg('A', e) : e));
+    return a.filter(e => !cgOption(e)).length === 2 && cgNum(a[0]) && cgNum(a[1]) ? a.map((e, i) => (i < 2 ? cgPt(e) : e)) : a;
+  }
+  // l'appel e (arguments déjà traités) avec des points à la place des affixes ; e lui-même s'il n'y en a pas
+  function cgAppel(e) {
+    const f = ALIAS[e.f] || e.f, a = e.a, n = a.filter(x => !cgOption(x)).length;
+    if (!n) return e;
+    if (f === 'vecteur') return n > 2 || !a.some(cgAff) ? e : { ...e, a: n === 1 ? cgPt(a[0]).a || a : a.map(x => cgArg('P', x)) };
+    let T = CG_TYPES[f], b;
+    if (f === 'droite' || f === 'parametrique') b = cgDroites(a);
+    else {
+      if ((f === 'pente' && n !== 2) || (f === 'bissectrice' && n !== 3)) return e;
+      if (f === 'angle' && n !== 3) T = ['V'];
+      if (f === 'centregravite' && n === 1) T = ['L'];
+      if (f === 'projeteorthogonal' && a[0].k === 'call' && !cgVal(a[0])) return e;
+      b = cgConv(T, a);
+    }
+    if (b.every((x, i) => x === a[i])) return e;
+    const enAffixe = x => ({ k: 'call', f: 'affixe', a: [x] });
+    // liste d'affixes : l'image de chacune
+    if (T[0] === 'O' && cgListe(a[0])) return { k: 'list', a: b[0].a.map(x => enAffixe({ ...e, a: [x, ...b.slice(1)] })) };
+    const r = { ...e, a: b }, t = cgListeTypes(T, a.length);
+    if (CG_IMAGE.includes(f)) return cgVal(a[0]) ? enAffixe(r) : r;
+    if (CG_POINT.includes(f)) return a.some((x, i) => t[i] === 'P' && x.k === 'list' && !cgListe(x)) ? r : enAffixe(r);
+    return r;
+  }
+  function cgConvertir(e) {
+    if (!e || !Array.isArray(e.a)) return e;
+    let ch = false;
+    const a = e.a.map(x => { const y = cgConvertir(x); if (y !== x) ch = true; return y; });
+    const r = ch ? { ...e, a } : e;
+    return r.k === 'call' && Object.prototype.hasOwnProperty.call(CG_TYPES, ALIAS[r.f] || r.f) ? cgAppel(r) : r;
+  }
+  const cgContient = e => !!e && Array.isArray(e.a) && ((e.k === 'call' && Object.prototype.hasOwnProperty.call(CG_TYPES, ALIAS[e.f] || e.f)) || e.a.some(cgContient));
+  // noms des arguments : z_A nomme le point A ; i et e ne sont pas des noms de points
+  const cgNomPt = t => (!t || /^(i|e|%\w+)$/.test(t) ? null : /^z_\p{Lu}$/u.test(t) ? t[2] : t);
   /* ----- distance(M, objet, detail) (geometrie.mac, di_detail, mêmes lignes) ----- */
   // distance et projeteorthogonal : droite donnée par une représentation paramétrique -> équation(s) cartésienne(s), même à l'intérieur d'un calcul
   const diOption = x => !!x && x.k === 'sym' && (x.v === 'D' || /^d[eé]tails?$/i.test(x.v));
@@ -16541,6 +16635,7 @@
   const ggDimPts = l => (l.some(p => p.a.length === 3) ? 3 : 2);
   const ggPoly = l => 'Polygon(' + ggPts(l) + ')';
   function ggFigure(f, a) {
+    a = cgConv(['O'], a); // sommets donnés par leurs affixes
     const tous = [];
     for (const x of a) if (x.k === 'list' && !ggEstPoint(x)) tous.push(...x.a); else tous.push(x);
     if (!tous.every(ggEstPoint)) return [ggErr(f + ' : les sommets doivent être des points [x, y] ou [x, y, z]')];
@@ -17074,6 +17169,7 @@
   }
   // objet calculé -> liste de [dimension, commande] (comme gg_objets)
   function ggValeur(e) {
+    if (cgAff(e) && ggSansXYZ(e)) e = cgPt(e); // affixe : point
     if (e.k === 'call' && e.f === 'parmorceaux' && e.a.length >= 2 && e.a.length % 2 === 0) return ggParmorceaux(e.a);
     if (e.k === 'str') {
       let p = null;

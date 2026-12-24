@@ -3690,7 +3690,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   </div>
   <div id="resultat" class="message" role="status" aria-live="polite">Chargement du moteur de calcul…</div>
 </div>
-<script src="moteur/traduction.js?v=161fd1278d"></script>
+<script src="moteur/traduction.js?v=e87e2704f0"></script>
 <script src="moteur/macros-giac.js?v=165f9e58f1"></script>
 <script>
 (function () {
@@ -5587,7 +5587,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=d9b9abe0a1').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=9e9b27897a').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
