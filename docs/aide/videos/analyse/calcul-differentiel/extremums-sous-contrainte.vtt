@@ -1,0 +1,155 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:01.966
+Optimisation sous contrainte.
+
+00:00:01.966 --> 00:00:08.374
+Dans cette vidéo, nous cherchons le maximum et le minimum d'une fonction de deux variables, quand x et y doivent vérifier une équation.
+
+00:00:09.074 --> 00:00:12.824
+Nous verrons l'idée en image, puis le calcul, et enfin la commande extremumscontrainte.
+
+00:00:14.074 --> 00:00:18.977
+On cherche le point du cercle, de centre O et de rayon un, où le produit x fois y est le plus grand.
+
+00:00:18.977 --> 00:00:20.938
+On se limite d'abord à x et y positifs.
+
+00:00:21.638 --> 00:00:25.118
+Traçons une ligne de niveau : la courbe où x fois y vaut zéro virgule un.
+
+00:00:25.118 --> 00:00:26.882
+Elle coupe le cercle en deux points.
+
+00:00:27.582 --> 00:00:28.692
+Augmentons cette valeur.
+
+00:00:28.692 --> 00:00:31.882
+La courbe s'éloigne de l'origine, et les deux points se rapprochent.
+
+00:00:32.582 --> 00:00:35.998
+Quand x fois y vaut un demi, la courbe touche le cercle en un seul point.
+
+00:00:35.998 --> 00:00:38.900
+C'est le maximum : au-delà, il n'y a plus aucun point commun.
+
+00:00:39.600 --> 00:00:42.872
+En ce point, le gradient de f est perpendiculaire à la tangente au cercle.
+
+00:00:42.872 --> 00:00:45.436
+C'est cette condition que l'on va traduire par le calcul.
+
+00:00:46.686 --> 00:00:47.761
+Pourquoi est-ce vrai ?
+
+00:00:47.761 --> 00:00:50.401
+Imaginons un point M de t qui parcourt la contrainte.
+
+00:00:50.401 --> 00:00:53.334
+Son vecteur vitesse, M prime de t, est tangent à la courbe.
+
+00:00:54.034 --> 00:00:56.597
+Le long de ce parcours, f ne dépend plus que de t.
+
+00:00:56.597 --> 00:01:00.185
+Sa dérivée est le produit scalaire du gradient de f par M prime de t.
+
+00:01:00.885 --> 00:01:03.005
+En un extremum, cette dérivée est nulle.
+
+00:01:03.005 --> 00:01:06.026
+Le gradient de f est donc orthogonal au vecteur tangent.
+
+00:01:07.276 --> 00:01:08.220
+Passons au calcul.
+
+00:01:08.220 --> 00:01:10.685
+Nous prenons cette fois le cercle tout entier.
+
+00:01:10.685 --> 00:01:12.992
+Le gradient de f a pour coordonnées y et x.
+
+00:01:13.692 --> 00:01:17.588
+Un point du cercle s'écrit M de t, de coordonnées cosinus t et sinus t.
+
+00:01:17.588 --> 00:01:21.593
+En dérivant, M prime de t a pour coordonnées moins sinus t et cosinus t.
+
+00:01:22.293 --> 00:01:25.995
+Au point M de t, le gradient a pour coordonnées sinus t et cosinus t.
+
+00:01:25.995 --> 00:01:31.039
+Son produit scalaire avec M prime de t est égal à cosinus carré de t, moins sinus carré de t.
+
+00:01:31.739 --> 00:01:32.873
+C'est cosinus de deux t.
+
+00:01:32.873 --> 00:01:38.357
+Sur un tour, il est nul pour t égal à pi sur quatre, trois pi sur quatre, cinq pi sur quatre et sept pi sur quatre.
+
+00:01:39.607 --> 00:01:41.402
+Cela donne quatre points du cercle.
+
+00:01:41.402 --> 00:01:44.889
+Pour deux d'entre eux, x et y ont le même signe, et f vaut un demi.
+
+00:01:45.589 --> 00:01:50.141
+Pour les deux autres, x et y sont de signes contraires, et f vaut moins un demi.
+
+00:01:50.841 --> 00:01:57.695
+Le cercle est fermé et borné, et f est continue : elle atteint donc un maximum et un minimum, et ils sont parmi ces quatre points.
+
+00:01:57.695 --> 00:02:00.542
+Le maximum est un demi, le minimum est moins un demi.
+
+00:02:01.792 --> 00:02:03.082
+On peut le dire autrement.
+
+00:02:03.082 --> 00:02:07.401
+La contrainte s'écrit g égale zéro, avec g de x y égale x carré plus y carré moins un.
+
+00:02:07.401 --> 00:02:10.279
+Le gradient de g est orthogonal à la tangente, lui aussi.
+
+00:02:10.279 --> 00:02:14.746
+Les deux gradients sont donc colinéaires : gradient de f égale lambda fois gradient de g.
+
+00:02:15.446 --> 00:02:18.232
+Le nombre lambda s'appelle le multiplicateur de Lagrange.
+
+00:02:18.232 --> 00:02:21.945
+Ici, il vaut un demi aux deux maximums, et moins un demi aux deux minimums.
+
+00:02:23.195 --> 00:02:25.600
+La commande extremumscontrainte fait tout ce travail.
+
+00:02:25.600 --> 00:02:30.501
+On lui donne la fonction, puis la contrainte : elle renvoie les quatre points, et la valeur de f en chacun.
+
+00:02:31.201 --> 00:02:40.680
+Avec l'option detail, elle écrit chaque étape : le gradient, la forme vectorielle de la contrainte, le vecteur tangent, puis le produit scalaire, et enfin les points et les multiplicateurs.
+
+00:02:41.930 --> 00:02:44.360
+Attention : la méthode donne seulement des candidats.
+
+00:02:44.360 --> 00:02:48.626
+Cherchons par exemple les extremums de x carré plus y carré sur la droite x plus y égale un.
+
+00:02:49.326 --> 00:02:51.870
+On trouve un seul point, de coordonnées un demi et un demi.
+
+00:02:51.870 --> 00:02:56.959
+C'est le minimum, mais il n'y a pas de maximum : la droite n'est pas bornée, et f devient aussi grande que l'on veut.
+
+00:02:58.209 --> 00:03:02.713
+Pour résumer : en un extremum sous contrainte, le gradient de f est orthogonal au vecteur tangent.
+
+00:03:03.413 --> 00:03:06.616
+On résout l'équation obtenue, puis on compare les valeurs de f aux points trouvés.
+
+00:03:07.316 --> 00:03:11.824
+Et l'on vérifie que le maximum et le minimum existent bien, par exemple quand la contrainte est fermée et bornée.
+
+00:03:13.074 --> 00:03:17.295
+Pour aller plus loin, consultez la fiche Extremums sous contrainte, sur mathword.fr.
+
