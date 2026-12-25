@@ -233,7 +233,7 @@
     'noyau', 'image', 'combinaisonlineaire', 'loiserie', 'serieentiere', 'mwnomf', 'produittermes', 'produit', 'parmorceaux', 'continuite', 'parite', 'densite', 'repartition', 'densiteassociee', 'loiimage', 'loimaximum', 'loiminimum', 'loicombinaison', 'suiteintegrale', 'equivalent', 'encadrement', 'natureserie', 'testproduitscalaire', 'linearite', 'ordonner', 'degre', 'valuation', 'coefficient', 'matriceendomorphisme', 'polynomespropres', 'polynomecoordonnees', 'coordonnees', 'produitfactorielle', 'leibniz', 'matricegram', 'convergenceloi', 'fonctionreciproque', 'natureintegrale', 'elementssimples', 'esperance', 'rang', 'famillelibre', 'vecteursimple', 'completerbase', 'orthogonal', 'orthonormaliser',
     'familleorthogonale', 'formeechelonneereduite', 'oplignes', 'permutlignes', 'mattransvection', 'matpermutation', 'polcarac', 'valpropres', 'sousespacepropre', 'matriceAL', 'ALmatrice', 'matricequadratique', 'formequadratique', 'reductiongauss',
     // matrices (matrices.mac), rotation (geometrie.mac)
-    'id', 'matsym', 'listeversmatrice', 'creematrice', 'matrotation', 'elementsrotation', 'symortho', 'rotation', 'translation', 'affinite', 'projection', 'reflexion', 'similitude',
+    'id', 'matsym', 'listeversmatrice', 'creematrice', 'matrotation', 'elementsrotation', 'symortho', 'rotation', 'translation', 'affinite', 'projection', 'reflexion', 'similitude', 'homothetie',
     'matantisym', 'matriceorthogonale', 'estorthogonale',
     // listes et statistiques (listes.mac, descriptive.mac, ensembles.mac)
     'userliste', 'tableau', 'sousechantillon', 'tirage', 'melanger', 'souslisteconditionnelle', 'ensembleversliste',
@@ -249,7 +249,7 @@
     // calcul intégral (analyse.mac)
     'ipp', 'changementdevariable',
     // nombres complexes (complexes.mac)
-    'formetrigonometrique', 'equationseconddegre', 'affixe', 'affixeverspoint', 'alignes', 'cocycliques', 'naturetriangle', 'racinescarrees', 'racinesnieme', 'naturetransformation',
+    'formetrigonometrique', 'equationseconddegre', 'affixe', 'affixeverspoint', 'alignes', 'cocycliques', 'testcocyclicite', 'naturetriangle', 'racinescarrees', 'racinesnieme', 'naturetransformation',
     // dénombrement (denombrement.mac)
     'trianglepascal', 'lignepascal', 'combinaisonfactorielle', 'combinaisonfactorielledetail',
     'arrangementfactorielle', 'arrangementfactorielledetail', 'binome', 'Cb',
@@ -7345,10 +7345,10 @@
     testcolinearite: ['V'], testliberte: ['V'], testalignement: ['P'], airepolygone: ['P'], angle: ['P'], vecteur: ['P'], droite: ['P'], parametrique: ['P'],
     milieu: ['P'], barycentre: ['L', 'K'], centregravite: ['P'], orthocentre: ['P'], centrecerclecirconscrit: ['P'], centrecercleinscrit: ['P'],
     projeteorthogonal: ['O', 'K'], rotation: ['O', 'P', 'K'], symetriecentrale: ['O', 'P'], symetrieorthogonale: ['O', 'K'], translation: ['O', 'V'],
-    projection: ['O', 'K', 'V'], reflexion: ['O', 'K', 'V'], similitude: ['O', 'P', 'K', 'K', 'P'], affinite: ['O', 'K', 'K', 'V'],
+    projection: ['O', 'K', 'V'], reflexion: ['O', 'K', 'V'], similitude: ['O', 'P', 'K', 'K', 'P'], affinite: ['O', 'K', 'K', 'V'], homothetie: ['O', 'P', 'K'], testcocyclicite: ['P'],
   };
   const CG_POINT = ['milieu', 'barycentre', 'centregravite', 'orthocentre', 'centrecerclecirconscrit', 'centrecercleinscrit'];
-  const CG_IMAGE = ['projeteorthogonal', 'rotation', 'symetriecentrale', 'symetrieorthogonale', 'translation', 'projection', 'reflexion', 'similitude', 'affinite'];
+  const CG_IMAGE = ['projeteorthogonal', 'rotation', 'symetriecentrale', 'symetrieorthogonale', 'translation', 'projection', 'reflexion', 'similitude', 'affinite', 'homothetie'];
   // fonctions dont la valeur est un nombre
   const CG_NOMBRES = new Set(['sqrt', 'exp', 'abs', 'ln', 'log', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'arcsin', 'arccos', 'arctan', 'conjugate', 'conjugue', 'cabs', 'module', 'carg', 'argument', 'realpart', 'imagpart', 'partiereelle', 'partieimaginaire',
     'rectform', 'polarform', 'formealgebrique', 'formeexponentielle', 'formetrigonometrique', 'affixe', 'distance', 'norme', 'prodscal', 'produitscalaire', 'pente', 'expand', 'developper', 'factor', 'ratsimp', 'radcan', 'simplifier', 'float', 'numer', 'factorial', 'binomial']);

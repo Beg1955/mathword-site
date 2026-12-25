@@ -2658,6 +2658,14 @@ mwreflexion:=proc() local mwA,mwo,mwmir,mwdir,mwdim,mwvars,mwe,mwa,mwc,mwd,mwm1,
   if (type(mwo)==vector) { return map(mwo,mwe->mwprojeq(subst(mwexpr(mwe),mwvars,mwS))); }
   return mwprojeq(subst(mwexpr(mwo),mwvars,mwS));
 end
+//---- homothetie (geometrie.mac) : homothetie(objet, centre, k) ; point, liste de points, vecteur, droite, cercle, plan, sphère...
+mwhomothetie(mwo,mwC,mwk):={ local mwdim;
+  if (!mwobjetpoint(mwC)) { error("homothetie : le centre est un point, ex. [1, 2]."); }
+  mwdim:=size(mwC);
+  if (mwdim!=2 and mwdim!=3) { error("homothetie : le centre doit avoir 2 ou 3 coordonnées."); }
+  if (normal(mwk)==0) { error("homothetie : le rapport doit être non nul."); }
+  return mwtransfoaffine(mwo,mwk*idn(mwdim),normal((1-mwk)*mwC));
+}
 //---- similitude (geometrie.mac) : similitude(objet, centre, k, angle [, point de l'axe (plan) ou vecteur axe (espace)])
 mwsimilitude:=proc() local mwA,mwn,mwo,mwC,mwk,mwt,mwdim,mwR,mww,mwS,mwu,mwnu,mwM;
   mwA:=tail(args); mwn:=size(mwA);
@@ -3390,6 +3398,36 @@ mwcocycliques(mwA,mwB,mwC,mwD):={ local mwa,mwb,mwc,mwd;
   if (mwcxreel(((mwc-mwa)/(mwc-mwb))/((mwd-mwa)/(mwd-mwb)))) { return ["_symbole","vrai"]; }
   return ["_symbole","faux"];
 }
+//---- testcocyclicite (geometrie.mac) : trois points ou plus, plan ou espace ; équation du cercle, ou phrase
+mwtestcocyclicite:=proc() local mwA,mwn,mwd,mwi,mwj,mwl,mwC,mwT,mwu,mwR,mwP,mwp,mwr;
+  mwA:=tail(args); mwn:=size(mwA);
+  if (mwn<3) { return ["_symbole","erreur"]; }
+  if (type(mwA[0])!=vector) { return ["_symbole","erreur"]; }
+  mwd:=size(mwA[0]);
+  if (mwd!=2 and mwd!=3) { return ["_symbole","erreur"]; }
+  for mwp in mwA do if (not(mwestpoint(mwp)) or size(mwp)!=mwd) { return ["_symbole","erreur"]; } od;
+  // premier triplet de points non alignés
+  mwT:=[];
+  for (mwi:=0;mwi<mwn-2 and size(mwT)==0;mwi++) {
+    for (mwj:=mwi+1;mwj<mwn-1 and size(mwT)==0;mwj++) {
+      for (mwl:=mwj+1;mwl<mwn and size(mwT)==0;mwl++) {
+        if (rank(normal([mwA[mwj]-mwA[mwi],mwA[mwl]-mwA[mwi]]))==2) { mwT:=[mwi,mwj,mwl]; }
+      }
+    }
+  }
+  if (size(mwT)==0) { return ["_texte","Ces points ne sont pas sur un meme cercle"]; }
+  mwC:=mwcentrecerclecirconscrit(mwA[mwT[0]],mwA[mwT[1]],mwA[mwT[2]]);
+  if (type(mwC[0])==string) { return mwC; }
+  mwu:=mwA[mwT[0]]-mwC; mwR:=normal(mwpsl(mwu,mwu));
+  if (mwd==3) { mwP:=mwplan(mwA[mwT[0]],mwprodvect(mwvecteur(mwA[mwT[0]],mwA[mwT[1]]),mwvecteur(mwA[mwT[0]],mwA[mwT[2]]))); }
+  for mwp in mwA do
+    mwu:=mwp-mwC;
+    if (simplify(normal(mwpsl(mwu,mwu)-mwR))!=0) { return ["_texte","Ces points ne sont pas sur un meme cercle"]; }
+    if (mwd==3) { if (simplify(normal(subst(mwexpr(mwP),[x,y,z],mwp)))!=0) { return ["_texte","Ces points ne sont pas sur un meme cercle"]; } }
+  od;
+  if (mwd==2) { return (x-mwC[0])^2+(y-mwC[1])^2=mwR; }
+  return [(x-mwC[0])^2+(y-mwC[1])^2+(z-mwC[2])^2=mwR,mwP];
+end
 //---- naturetriangle (complexes.mac) : sommets nommés A, B, C dans l'ordre des arguments
 mwnaturetriangle(mwA,mwB,mwC):={ local mwp,mwl,mwnoms,mwdroit,mwiso,mwk,mwu,mwv,mwk1,mwk2;
   mwp:=[mwcxz(mwA),mwcxz(mwB),mwcxz(mwC)]; mwnoms:=["A","B","C"];
