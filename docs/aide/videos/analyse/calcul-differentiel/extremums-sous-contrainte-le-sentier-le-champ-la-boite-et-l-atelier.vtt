@@ -1,0 +1,212 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.055
+Où se trouve le point le plus haut d'un sentier de montagne ?
+
+00:00:04.055 --> 00:00:07.058
+Quelle boîte de conserve demande le moins de métal ?
+
+00:00:07.058 --> 00:00:09.720
+Quel champ demande la clôture la plus courte ?
+
+00:00:10.420 --> 00:00:16.645
+Ces questions ont la même réponse en image : au bon endroit, deux courbes se touchent sans se couper.
+
+00:00:16.645 --> 00:00:17.693
+Voyons pourquoi.
+
+00:00:18.943 --> 00:00:20.405
+Voici une montagne.
+
+00:00:20.405 --> 00:00:24.252
+Regardons-la d'en haut : nous obtenons une carte.
+
+00:00:24.252 --> 00:00:28.714
+Chaque ligne de niveau relie des points de même altitude.
+
+00:00:29.414 --> 00:00:33.418
+Un randonneur suit ce sentier, qui ne passe pas par le sommet.
+
+00:00:33.418 --> 00:00:36.841
+Où se trouve le point le plus haut de son parcours ?
+
+00:00:37.541 --> 00:00:38.423
+Suivons-le.
+
+00:00:38.423 --> 00:00:41.148
+À gauche, il avance sur la carte.
+
+00:00:41.148 --> 00:00:48.362
+À droite, on lit son altitude : elle monte, elle atteint un maximum, puis elle redescend.
+
+00:00:49.612 --> 00:00:53.751
+Regardons à la loupe la ligne de niveau qui passe par le randonneur.
+
+00:00:53.751 --> 00:00:58.498
+Ici, le sentier la coupe : il passe du côté le plus bas au côté le plus haut.
+
+00:00:59.198 --> 00:01:03.983
+Tant que le sentier coupe la ligne de niveau, on peut encore monter en avançant.
+
+00:01:03.983 --> 00:01:06.436
+Ce n'est donc pas le point le plus haut.
+
+00:01:07.136 --> 00:01:09.462
+Au point le plus haut, tout change.
+
+00:01:09.462 --> 00:01:13.915
+Le sentier touche la ligne de niveau, mais il ne la traverse plus.
+
+00:01:13.915 --> 00:01:16.108
+Les deux courbes sont tangentes.
+
+00:01:17.358 --> 00:01:21.629
+Pour le calcul, il nous faut une flèche : le gradient de l'altitude.
+
+00:01:21.629 --> 00:01:24.707
+Il indique la direction de la plus forte montée.
+
+00:01:25.407 --> 00:01:28.746
+Marchons maintenant le long d'une ligne de niveau.
+
+00:01:28.746 --> 00:01:32.019
+L'altitude ne change pas : sa dérivée est nulle.
+
+00:01:32.019 --> 00:01:37.161
+Or cette dérivée est le produit scalaire du gradient par le vecteur vitesse.
+
+00:01:37.861 --> 00:01:40.100
+Ce produit scalaire est donc nul.
+
+00:01:40.100 --> 00:01:44.578
+En chaque point, le gradient est orthogonal à la ligne de niveau.
+
+00:01:45.828 --> 00:01:47.300
+Revenons sur le sentier.
+
+00:01:47.300 --> 00:01:53.188
+La pente que ressent le randonneur est le produit scalaire du gradient par son vecteur vitesse.
+
+00:01:53.888 --> 00:01:57.367
+Quand l'angle entre les deux flèches est aigu, il monte.
+
+00:01:57.367 --> 00:01:59.666
+Quand l'angle est obtus, il descend.
+
+00:02:00.366 --> 00:02:02.887
+Au point le plus haut, l'angle est droit.
+
+00:02:02.887 --> 00:02:07.192
+Le gradient est orthogonal au sentier, et aussi à la ligne de niveau.
+
+00:02:07.192 --> 00:02:10.144
+Voilà pourquoi les deux courbes sont tangentes.
+
+00:02:11.394 --> 00:02:14.254
+Le sentier a une équation : g égale zéro.
+
+00:02:14.254 --> 00:02:18.997
+C'est donc une ligne de niveau, lui aussi : celle de la fonction g.
+
+00:02:18.997 --> 00:02:22.067
+Le gradient de g est orthogonal au sentier.
+
+00:02:22.767 --> 00:02:27.225
+Au point de tangence, les deux gradients sont portés par la même droite.
+
+00:02:27.225 --> 00:02:32.860
+Le gradient de f est égal à lambda fois le gradient de g : c'est la condition de Lagrange.
+
+00:02:34.110 --> 00:02:39.819
+Premier exemple : un champ rectangulaire, dont l'aire est fixée à dix mille mètres carrés.
+
+00:02:39.819 --> 00:02:42.230
+On cherche la clôture la plus courte.
+
+00:02:42.930 --> 00:02:46.255
+L'aire fixée donne la courbe verte : c'est notre sentier.
+
+00:02:46.255 --> 00:02:49.930
+Les lignes de niveau du périmètre sont des droites parallèles.
+
+00:02:50.630 --> 00:02:51.998
+Diminuons le périmètre.
+
+00:02:51.998 --> 00:02:56.577
+La droite descend, et ses deux points communs avec la courbe se rapprochent.
+
+00:02:56.577 --> 00:02:59.789
+La dernière droite possible est tangente à la courbe.
+
+00:03:00.489 --> 00:03:03.845
+En ce point, les deux gradients sont colinéaires.
+
+00:03:03.845 --> 00:03:11.449
+On obtient x égale y : le champ est un carré de cent mètres de côté, et la clôture mesure quatre cents mètres.
+
+00:03:12.699 --> 00:03:17.165
+Deuxième exemple : une boîte de conserve cylindrique d'un litre.
+
+00:03:17.165 --> 00:03:22.399
+Haute et étroite, ou large et plate : laquelle demande le moins de métal ?
+
+00:03:23.099 --> 00:03:28.728
+Le volume fixé donne la courbe verte, avec le rayon en abscisse et la hauteur en ordonnée.
+
+00:03:28.728 --> 00:03:32.293
+Les lignes de niveau sont celles de la surface de métal.
+
+00:03:32.993 --> 00:03:34.579
+Parcourons la courbe verte.
+
+00:03:34.579 --> 00:03:37.104
+Aux deux bouts, il faut beaucoup de métal.
+
+00:03:37.104 --> 00:03:42.274
+La surface est la plus petite là où la courbe verte est tangente à une ligne de niveau.
+
+00:03:42.974 --> 00:03:50.200
+En écrivant que les deux gradients sont colinéaires, on trouve une règle simple : la hauteur est égale au diamètre.
+
+00:03:50.200 --> 00:03:53.405
+Pour un litre, cela fait environ onze centimètres.
+
+00:03:54.655 --> 00:03:56.661
+Troisième exemple, en économie.
+
+00:03:56.661 --> 00:03:59.636
+Un atelier dispose de mille huit cents euros.
+
+00:03:59.636 --> 00:04:05.329
+Une heure de travail coûte vingt euros, une heure de machine coûte quarante-cinq euros.
+
+00:04:06.029 --> 00:04:08.990
+Cette fois, le sentier est la droite du budget.
+
+00:04:08.990 --> 00:04:13.464
+Les lignes de niveau relient les choix qui donnent la même production.
+
+00:04:14.164 --> 00:04:15.637
+Augmentons la production.
+
+00:04:15.637 --> 00:04:24.710
+La dernière courbe qui touche la droite du budget lui est tangente : trois cents pièces, avec quarante-cinq heures de travail et vingt heures de machine.
+
+00:04:25.410 --> 00:04:34.141
+Ici, lambda vaut un sixième, et ce nombre a un sens : avec six euros de plus, l'atelier peut fabriquer une pièce de plus.
+
+00:04:35.391 --> 00:04:41.800
+Un sentier, un champ, une boîte, un atelier : quatre problèmes, une seule image.
+
+00:04:41.800 --> 00:04:49.011
+La contrainte est tangente à une ligne de niveau, et les deux gradients sont colinéaires.
+
+00:04:49.711 --> 00:04:53.300
+Attention : la tangence donne seulement des candidats.
+
+00:04:53.300 --> 00:04:59.349
+Il faut encore comparer les valeurs, et vérifier que l'on a bien un maximum ou un minimum.
+
+00:05:00.599 --> 00:05:10.359
+Pour aller plus loin, consultez la fiche Extremums sous contrainte, et déplacez vous-même le randonneur dans l'animation, sur mathword.fr.
+

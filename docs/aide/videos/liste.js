@@ -6,7 +6,18 @@ window.MW_VIDEOS = {
   "titre": "Extremums sous contrainte",
   "duree": 280,
   "affiche": "videos/analyse/calcul-differentiel/extremums-sous-contrainte.jpg",
-  "sousTitres": "videos/analyse/calcul-differentiel/extremums-sous-contrainte.vtt"
+  "sousTitres": "videos/analyse/calcul-differentiel/extremums-sous-contrainte.vtt",
+  "autres": [
+   {
+    "mp4": "videos/analyse/calcul-differentiel/extremums-sous-contrainte-le-sentier-le-champ-la-boite-et-l-atelier.mp4",
+    "v": "6e8ebca450",
+    "titre": "Extremums sous contrainte",
+    "sousTitre": "le sentier, le champ, la boîte et l'atelier",
+    "duree": 312,
+    "affiche": "videos/analyse/calcul-differentiel/extremums-sous-contrainte-le-sentier-le-champ-la-boite-et-l-atelier.jpg",
+    "sousTitres": "videos/analyse/calcul-differentiel/extremums-sous-contrainte-le-sentier-le-champ-la-boite-et-l-atelier.vtt"
+   }
+  ]
  },
  "suites/sommes/somme-des-termes-d-une-suite-recurrente.html": {
   "mp4": "videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.mp4",

@@ -182,7 +182,8 @@
 })();
 
 /* Vidéo de la fiche : si videos/liste.js (fabriqué par generer.bat) annonce une vidéo pour cette page, un bloc
-   « Voir la vidéo » est ajouté sous le titre. L'adresse fiche.html#video ouvre la fiche directement sur la vidéo. */
+   « Voir la vidéo » est ajouté sous le titre. L'adresse fiche.html#video ouvre la fiche directement sur la vidéo.
+   Une fiche peut avoir plusieurs vidéos (« autres ») : un bloc pour chacune, adresses #video, #video-2… */
 (function () {
   'use strict';
   const script = document.currentScript;
@@ -199,17 +200,26 @@
     const page = decodeURI(location.href.split(/[?#]/)[0]).slice(decodeURI(racine).length);
     const v = (window.MW_VIDEOS || {})[page];
     if (!v) return;
+    let avant = null;
+    [v, ...(v.autres || [])].forEach((x, i) => { avant = placer(x, 'video' + (i ? '-' + (i + 1) : ''), avant); });
+    // une fois tous les blocs en place
+    const vise = /^#video(-\d+)?$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (vise && vise.ouvrirVideo) { vise.ouvrirVideo(false); vise.scrollIntoView(); }
+  }
+
+  function placer(v, id, avant) {
     const adr = f => racine + f + (enLigne && v.v ? '?v=' + v.v : '');
     const duree = v.duree ? (v.duree >= 60 ? Math.floor(v.duree / 60) + ' min ' + String(v.duree % 60).padStart(2, '0') : v.duree + ' s') : '';
 
     const bloc = document.createElement('section');
-    bloc.id = 'video';
+    bloc.id = id;
     bloc.className = 'video-fiche';
-    bloc.setAttribute('aria-label', 'Vidéo de la fiche');
+    bloc.setAttribute('aria-label', 'Vidéo de la fiche' + (v.sousTitre ? ' : ' + v.sousTitre : ''));
     const bouton = document.createElement('button');
     bouton.type = 'button';
     bouton.className = 'video-ouvrir';
-    bouton.innerHTML = '<span class="video-icone" aria-hidden="true">▶</span> Voir la vidéo' + (duree ? ' <span class="video-duree">(' + duree + ')</span>' : '');
+    bouton.innerHTML = '<span class="video-icone" aria-hidden="true">▶</span> <span class="video-titre"></span>' + (duree ? ' <span class="video-duree">(' + duree + ')</span>' : '');
+    bouton.querySelector('.video-titre').textContent = 'Voir la vidéo' + (v.sousTitre ? ' : ' + v.sousTitre : '');
     bloc.appendChild(bouton);
 
     function ouvrir(lire) {
@@ -235,12 +245,15 @@
     }
     bouton.addEventListener('click', () => ouvrir(true));
 
+    bloc.ouvrirVideo = ouvrir;
+    if (avant) { avant.after(bloc); return bloc; }
+
     // place : sous la ligne de chemin (« Suites > Sommes »), sinon en haut de la fiche
     const feuille = document.querySelector('main.feuille');
     const chemin = [...feuille.children].find(e => /border-bottom/.test(e.getAttribute('style') || ''));
     if (chemin) chemin.after(bloc);
     else { const nav = feuille.querySelector('nav.haut'); if (nav) nav.after(bloc); else feuille.prepend(bloc); }
 
-    if (location.hash === '#video') { ouvrir(false); bloc.scrollIntoView(); }
+    return bloc;
   }
 })();
