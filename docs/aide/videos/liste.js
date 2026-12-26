@@ -28,6 +28,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.jpg",
   "sousTitres": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.vtt"
  },
+ "geometrie/transformations/projete-orthogonal.html": {
+  "mp4": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.mp4",
+  "v": "621ab6229c",
+  "titre": "Projeté orthogonal",
+  "sousTitre": "la maison, la plante et le son",
+  "duree": 257,
+  "affiche": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.jpg",
+  "sousTitres": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.vtt"
+ },
  "suites/sommes/somme-des-termes-d-une-suite-recurrente.html": {
   "mp4": "videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.mp4",
   "v": "e279d9f8b7",

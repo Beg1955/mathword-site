@@ -1,0 +1,182 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.876
+Où faire arriver un chemin pour qu'il soit le plus court possible ?
+
+00:00:04.876 --> 00:00:07.492
+Comment prévoir la taille d'une plante ?
+
+00:00:07.492 --> 00:00:10.364
+Comment résumer un son en quelques nombres ?
+
+00:00:11.064 --> 00:00:17.048
+Ces trois questions ont la même réponse en image : on descend tout droit, à angle droit.
+
+00:00:17.048 --> 00:00:18.204
+Voyons pourquoi.
+
+00:00:19.454 --> 00:00:22.267
+Voici une maison et une route toute droite.
+
+00:00:22.267 --> 00:00:27.109
+On veut tracer un chemin de la maison à la route, le plus court possible.
+
+00:00:27.109 --> 00:00:28.483
+Où doit-il arriver ?
+
+00:00:29.183 --> 00:00:31.340
+Faisons glisser le point d'arrivée.
+
+00:00:31.340 --> 00:00:34.544
+Le chemin raccourcit, puis il s'allonge de nouveau.
+
+00:00:34.544 --> 00:00:37.255
+Entre les deux, il y a une position idéale.
+
+00:00:37.955 --> 00:00:41.533
+À cet endroit, le chemin et la route forment un angle droit.
+
+00:00:41.533 --> 00:00:45.589
+Ce point s'appelle le projeté orthogonal de la maison sur la route.
+
+00:00:46.839 --> 00:00:48.339
+Pourquoi l'angle droit ?
+
+00:00:48.339 --> 00:00:50.840
+Choisissons un autre point de la route.
+
+00:00:50.840 --> 00:00:55.404
+Un triangle rectangle apparaît, et ce nouveau chemin est son hypoténuse.
+
+00:00:56.104 --> 00:01:01.394
+D'après le théorème de Pythagore, l'hypoténuse est toujours plus longue que les autres côtés.
+
+00:01:01.394 --> 00:01:04.239
+Le chemin perpendiculaire est donc le plus court.
+
+00:01:04.939 --> 00:01:08.899
+Autre façon de le voir : un cercle grandit autour de la maison.
+
+00:01:08.899 --> 00:01:15.562
+Il touche la route pour la première fois au projeté orthogonal, et la route est alors tangente au cercle.
+
+00:01:16.812 --> 00:01:17.981
+Passons au calcul.
+
+00:01:17.981 --> 00:01:22.070
+La route part de l'origine, et la flèche u donne sa direction.
+
+00:01:22.070 --> 00:01:27.329
+Le point cherché est sur la route : c'est un certain nombre de fois la flèche u.
+
+00:01:28.029 --> 00:01:31.582
+L'angle droit se traduit par un produit scalaire nul.
+
+00:01:31.582 --> 00:01:38.018
+On en déduit ce nombre : le produit scalaire de A et de u, divisé par celui de u avec lui-même.
+
+00:01:38.718 --> 00:01:43.260
+Ici, on trouve cinquante divisé par vingt-cinq, c'est-à-dire deux.
+
+00:01:43.260 --> 00:01:48.558
+Le projeté est donc le point huit, six, et la distance à la route vaut cinq.
+
+00:01:49.808 --> 00:01:52.241
+Dans l'espace, l'idée reste la même.
+
+00:01:52.241 --> 00:01:55.418
+Un drone vole au-dessus d'un terrain en pente.
+
+00:01:55.418 --> 00:01:57.850
+Quelle est sa distance au terrain ?
+
+00:01:58.550 --> 00:02:00.962
+À la verticale, on mesure neuf mètres.
+
+00:02:00.962 --> 00:02:07.436
+Mais ce n'est pas le plus court : en descendant perpendiculairement au terrain, on trouve six mètres.
+
+00:02:08.136 --> 00:02:09.512
+Voilà l'idée à retenir.
+
+00:02:09.512 --> 00:02:16.871
+Le projeté orthogonal est le point le plus proche, et ce qui reste est perpendiculaire à toutes les directions du terrain.
+
+00:02:18.121 --> 00:02:25.337
+Premier exemple : une plante mesure quatre centimètres la première semaine, cinq la deuxième, et neuf la troisième.
+
+00:02:25.337 --> 00:02:27.722
+Les trois points ne sont pas alignés.
+
+00:02:27.722 --> 00:02:29.228
+Quelle droite choisir ?
+
+00:02:29.928 --> 00:02:34.765
+Pour chaque droite, on regarde les écarts avec les mesures, et on additionne leurs carrés.
+
+00:02:34.765 --> 00:02:38.365
+On cherche la droite qui rend cette somme la plus petite possible.
+
+00:02:39.065 --> 00:02:42.967
+Plaçons les trois mesures dans l'espace : elles forment un seul point.
+
+00:02:42.967 --> 00:02:45.698
+Et toutes les droites possibles forment un plan.
+
+00:02:45.698 --> 00:02:48.430
+Il suffit donc de projeter le point sur ce plan.
+
+00:02:49.130 --> 00:02:53.610
+On obtient la meilleure droite : y égale deux virgule cinq x, plus un.
+
+00:02:53.610 --> 00:02:57.259
+Elle prévoit onze centimètres pour la quatrième semaine.
+
+00:02:57.259 --> 00:02:59.692
+C'est la méthode des moindres carrés.
+
+00:03:00.942 --> 00:03:02.786
+Deuxième exemple : un son.
+
+00:03:02.786 --> 00:03:06.900
+Voici un signal carré, comme dans les anciens jeux vidéo.
+
+00:03:06.900 --> 00:03:11.582
+On veut l'imiter avec des sons purs, c'est-à-dire des sinusoïdes.
+
+00:03:12.282 --> 00:03:15.866
+Pour des fonctions, le produit scalaire est une intégrale.
+
+00:03:15.866 --> 00:03:22.232
+On projette donc le signal sur chaque sinusoïde, exactement comme on projetait la maison sur la route.
+
+00:03:22.932 --> 00:03:28.057
+Une seule sinusoïde donne déjà quatre-vingt-un pour cent de l'énergie du signal.
+
+00:03:28.057 --> 00:03:32.220
+Avec trois sinusoïdes, on atteint quatre-vingt-treize pour cent.
+
+00:03:32.920 --> 00:03:36.602
+Au lieu de toute la courbe, on garde seulement quelques nombres.
+
+00:03:36.602 --> 00:03:40.169
+C'est l'une des idées de la compression du son et des images.
+
+00:03:41.419 --> 00:03:46.075
+Une maison, une plante, un son : trois problèmes, une seule image.
+
+00:03:46.075 --> 00:03:51.226
+On cherche l'élément le plus proche, et on le trouve par un angle droit.
+
+00:03:51.926 --> 00:03:59.071
+Attention : pour additionner simplement les projections, il faut que les directions soient perpendiculaires entre elles.
+
+00:03:59.071 --> 00:04:00.977
+C'est le cas de nos sinusoïdes.
+
+00:04:00.977 --> 00:04:03.835
+Sinon, il faut résoudre un système d'équations.
+
+00:04:05.085 --> 00:04:14.970
+Pour aller plus loin, consultez la fiche Projeté orthogonal, et faites bouger les figures dans les animations, sur mathword.fr.
+
