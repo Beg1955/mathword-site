@@ -19,6 +19,15 @@ window.MW_VIDEOS = {
    }
   ]
  },
+ "calcul-matriciel/elements-propres/valeurs-propres.html": {
+  "mp4": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.mp4",
+  "v": "327919d64b",
+  "titre": "Valeurs propres",
+  "sousTitre": "la ville, les lapins et le Web",
+  "duree": 299,
+  "affiche": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.jpg",
+  "sousTitres": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.vtt"
+ },
  "suites/sommes/somme-des-termes-d-une-suite-recurrente.html": {
   "mp4": "videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.mp4",
   "v": "e279d9f8b7",

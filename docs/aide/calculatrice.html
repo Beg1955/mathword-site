@@ -1541,6 +1541,7 @@ mover.conjugue > mo { visibility: hidden; }
 <ul class="syntaxes"><li>valpropres(matrice carrée, [option]). L’option peut être R (valeurs propres réelles), ou C (valeurs propres complexes).</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="valpropres" title="Insérer valpropres( ) à l'endroit du curseur, sans effacer la saisie">valpropres( )</button><button type="button" class="ins" data-nom="polycaracteristique" title="Insérer polycaracteristique( ) à l'endroit du curseur, sans effacer la saisie">polycaracteristique( )</button><button type="button" class="ins" data-nom="resoudre" title="Insérer resoudre( ) à l'endroit du curseur, sans effacer la saisie">resoudre( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="valpropres((matrice([5,1,3],[0,6,3],[0,-2,-1])))">valpropres((matrice([5,1,3],[0,6,3],[0,-2,-1])))</button><button type="button" class="ex" data-saisie="valpropres((matrice([5,1,3],[0,6,3],[0,-2,-1])),C)">valpropres((matrice([5,1,3],[0,6,3],[0,-2,-1])),C)</button><button type="button" class="ex" data-saisie="valpropres((matrice([3,-1,-1],[4,3,-4],[4,1,-2])))">valpropres((matrice([3,-1,-1],[4,3,-4],[4,1,-2])))</button><button type="button" class="ex" data-saisie="valpropres((matrice([3,-1,-1],[4,3,-4],[4,1,-2])),C)">valpropres((matrice([3,-1,-1],[4,3,-4],[4,1,-2])),C)</button><button type="button" class="ex" data-saisie="polycaracteristique((matrice([3,-1,-1],[4,3,-4],[4,1,-2])),x)">polycaracteristique((matrice([3,-1,-1],[4,3,-4],[4,1,-2])),x)</button><button type="button" class="ex" data-saisie="resoudre(x^3-4*x^2+9*x-10=0)">resoudre(x^3-4*x^2+9*x-10=0)</button></div>
+<p class="lien-video"><a href="calcul-matriciel/elements-propres/valeurs-propres.html#video">▶ Voir la vidéo : la ville, les lapins et le Web (4 min 59)</a></p>
 <p class="lien-video lien-animation"><a href="animations/valeurs-propres.html?etape=2">▶ Voir l'animation : Valeurs propres et vecteurs propres</a></p>
 <p class="lien"><a href="calcul-matriciel/elements-propres/valeurs-propres.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
@@ -5615,7 +5616,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=465cecba43').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=c1c3a6853c').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

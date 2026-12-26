@@ -1,0 +1,194 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.444
+Combien d'habitants aura une ville dans vingt ans ?
+
+00:00:03.444 --> 00:00:05.954
+À quelle vitesse se multiplient des lapins ?
+
+00:00:05.954 --> 00:00:08.519
+Quelle page web faut-il afficher en premier ?
+
+00:00:09.219 --> 00:00:14.008
+Ces questions ont la même réponse en image : une direction qui ne tourne pas.
+
+00:00:14.008 --> 00:00:15.066
+Voyons pourquoi.
+
+00:00:16.316 --> 00:00:18.884
+Voici le plan, avec son quadrillage.
+
+00:00:18.884 --> 00:00:25.449
+Une matrice le transforme : le quadrillage s'étire et se penche, et l'origine ne bouge pas.
+
+00:00:26.149 --> 00:00:29.624
+Prenons une flèche au hasard, et appliquons la matrice.
+
+00:00:29.624 --> 00:00:34.742
+La flèche change de longueur, et elle change aussi de direction : elle a tourné.
+
+00:00:35.992 --> 00:00:40.881
+Faisons maintenant tourner la flèche bleue, et suivons son image, la flèche orange.
+
+00:00:40.881 --> 00:00:43.532
+Le plus souvent, elles ne sont pas alignées.
+
+00:00:44.232 --> 00:00:47.224
+Mais ici, les deux flèches sont sur la même droite.
+
+00:00:47.224 --> 00:00:52.444
+La matrice n'a pas fait tourner cette direction : elle l'a seulement étirée, trois fois.
+
+00:00:53.144 --> 00:00:53.951
+Continuons.
+
+00:00:53.951 --> 00:00:57.398
+Voici une seconde direction qui ne tourne pas.
+
+00:00:57.398 --> 00:01:02.386
+Cette fois, la flèche et son image sont égales : le facteur est un.
+
+00:01:03.636 --> 00:01:08.114
+Une flèche qui garde sa direction s'appelle un vecteur propre.
+
+00:01:08.114 --> 00:01:11.798
+Le facteur d'étirement s'appelle la valeur propre.
+
+00:01:11.798 --> 00:01:14.038
+On écrit : M V égale lambda V.
+
+00:01:14.738 --> 00:01:17.508
+Comment trouver lambda sans tâtonner ?
+
+00:01:17.508 --> 00:01:24.726
+L'égalité signifie que la matrice M moins lambda I envoie sur zéro un vecteur V qui n'est pas nul.
+
+00:01:24.726 --> 00:01:28.663
+Elle écrase donc le plan, et son déterminant est nul.
+
+00:01:29.363 --> 00:01:33.864
+Pour notre matrice, on obtient deux moins lambda, au carré, égale un.
+
+00:01:33.864 --> 00:01:39.343
+Les solutions sont un et trois : ce sont bien les deux facteurs que nous avons vus.
+
+00:01:40.593 --> 00:01:44.238
+Que se passe-t-il si l'on applique la matrice encore et encore ?
+
+00:01:44.238 --> 00:01:49.250
+Partons d'une flèche quelconque, et décomposons-la suivant les deux directions propres.
+
+00:01:49.950 --> 00:01:55.139
+À chaque étape, la première composante est multipliée par trois, et la seconde par un.
+
+00:01:55.139 --> 00:02:00.629
+Après cinq étapes, la première est deux cent quarante-trois fois plus grande qu'au départ.
+
+00:02:00.629 --> 00:02:02.258
+La seconde n'a pas changé.
+
+00:02:02.958 --> 00:02:06.719
+La valeur propre la plus grande, en valeur absolue, l'emporte.
+
+00:02:06.719 --> 00:02:10.540
+Presque toutes les flèches finissent par prendre sa direction.
+
+00:02:10.540 --> 00:02:11.996
+Voilà l'idée à retenir.
+
+00:02:13.246 --> 00:02:18.009
+Premier exemple : une ville et sa campagne, trois cent mille habitants en tout.
+
+00:02:18.009 --> 00:02:24.824
+Chaque année, dix pour cent des citadins partent à la campagne, et vingt pour cent des ruraux viennent en ville.
+
+00:02:25.524 --> 00:02:28.439
+Au départ, la ville a soixante mille habitants.
+
+00:02:28.439 --> 00:02:31.169
+Un an plus tard, elle en a cent deux mille.
+
+00:02:31.169 --> 00:02:35.449
+Puis le point avance de moins en moins vite, et il s'arrête presque.
+
+00:02:36.149 --> 00:02:44.781
+Il s'approche de la direction propre de valeur propre un, celle qui ne change plus : deux cent mille habitants en ville, et cent mille à la campagne.
+
+00:02:45.481 --> 00:02:48.264
+L'autre valeur propre vaut zéro virgule sept.
+
+00:02:48.264 --> 00:02:52.469
+Chaque année, l'écart avec l'équilibre est multiplié par ce nombre.
+
+00:02:52.469 --> 00:02:56.489
+Après dix ans, il reste moins de quatre mille habitants d'écart.
+
+00:02:57.189 --> 00:03:05.446
+Remplacez la ville et la campagne par le soleil et la pluie : la météo de demain dépend de celle d'aujourd'hui, et le calcul est le même.
+
+00:03:06.696 --> 00:03:09.294
+Deuxième exemple : les lapins de Fibonacci.
+
+00:03:09.294 --> 00:03:15.999
+Chaque mois, chaque couple adulte donne naissance à un jeune couple, et les jeunes couples deviennent adultes.
+
+00:03:16.699 --> 00:03:22.446
+On compte les couples, mois après mois : un, un, deux, trois, cinq, huit, treize.
+
+00:03:22.446 --> 00:03:26.704
+Plaçons les adultes en abscisse, et les jeunes en ordonnée.
+
+00:03:27.404 --> 00:03:31.440
+Les points se rapprochent d'une droite, en passant d'un côté à l'autre.
+
+00:03:31.440 --> 00:03:37.922
+C'est la direction propre de la plus grande valeur propre : environ un virgule six cent dix-huit, le nombre d'or.
+
+00:03:38.622 --> 00:03:43.488
+À la longue, le nombre de lapins est donc multiplié chaque mois par le nombre d'or.
+
+00:03:43.488 --> 00:03:48.588
+Et si les points changent de côté, c'est parce que l'autre valeur propre est négative.
+
+00:03:49.838 --> 00:03:53.899
+Troisième exemple : trois pages web, reliées par des liens.
+
+00:03:53.899 --> 00:03:57.204
+Un visiteur clique au hasard, encore et encore.
+
+00:03:57.204 --> 00:04:00.577
+Sur quelle page le trouve-t-on le plus souvent ?
+
+00:04:01.277 --> 00:04:03.898
+Au début, le visiteur est sur la page A.
+
+00:04:03.898 --> 00:04:08.418
+À chaque clic, les probabilités changent, puis elles se stabilisent.
+
+00:04:08.418 --> 00:04:12.087
+C'est encore une direction propre, de valeur propre un.
+
+00:04:12.787 --> 00:04:19.640
+On trouve quatre neuvièmes pour la page A, trois neuvièmes pour la page B, et deux neuvièmes pour la page C.
+
+00:04:19.640 --> 00:04:20.972
+Voilà le classement.
+
+00:04:20.972 --> 00:04:24.399
+C'est l'idée de départ du moteur de recherche Google.
+
+00:04:25.649 --> 00:04:30.442
+Une ville, des lapins, des pages web : trois problèmes, une seule image.
+
+00:04:30.442 --> 00:04:36.101
+À long terme, tout s'aligne sur la direction propre de la plus grande valeur propre.
+
+00:04:36.800 --> 00:04:40.425
+Attention : certaines matrices n'ont pas de direction propre.
+
+00:04:40.425 --> 00:04:46.427
+Un quart de tour, par exemple, fait tourner toutes les flèches : il n'a aucune valeur propre réelle.
+
+00:04:47.677 --> 00:04:57.028
+Pour aller plus loin, consultez la fiche Valeurs propres, et faites tourner vous-même la flèche dans l'animation, sur mathword.fr.
+
