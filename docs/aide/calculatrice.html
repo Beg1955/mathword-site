@@ -4115,7 +4115,13 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // noms de fonctions écrits avec accents (équationtangente) : lettres sans accent
   // apostrophes typographiques (Word, smartphone) : f’(x), f′(x), f″(x) -> f'(x), f''(x)
-  const sansAccents = s => s.replace(/√\(/g, 'sqrt(').replace(/√([\w.]+)/g, 'sqrt($1)').replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3').replace(/[’‘′´]/g, "'").replace(/″/g, "''").replace(/‴/g, "'''").replace(/[A-Za-zÀ-ÿ]+(?=\s*\()/g, w => w.normalize('NFD').replace(/[̀-ͯ]/g, ''));
+  // pi en toutes lettres : le nombre π (dans Maxima, pi sans % est une lettre comme une autre, ce que personne n'attend ici),
+  // sauf si la feuille définit elle-même pi ; πr, 2πrh, rπ : produits (πr était lu comme un seul nom) (26/12/2026)
+  const RE_PI = /^\s*pi\s*(?:\([^)]*\))?\s*(?::|≔)/;
+  const lirePi = s => (/pi/.test(s) && !RE_PI.test(s) && !donnees.concat(lignes).some(l => RE_PI.test(l.saisie || ''))
+    ? s.replace(/(?<![A-Za-z_%\\À-ɏͰ-Ͽ][A-Za-z0-9_À-ɏͰ-Ͽ]*)pi(?![A-Za-z0-9_'À-ɏͰ-Ͽ])/g, 'π') : s)
+    .replace(/π\s*(?=[A-Za-z(])(?!(?:and|or|et|ou)(?![A-Za-z]))/g, 'π*').replace(/([A-Za-z][A-Za-z0-9]*)π/g, '$1*π');
+  const sansAccents = s => lirePi(s).replace(/√\(/g, 'sqrt(').replace(/√([\w.]+)/g, 'sqrt($1)').replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3').replace(/[’‘′´]/g, "'").replace(/″/g, "''").replace(/‴/g, "'''").replace(/[A-Za-zÀ-ÿ]+(?=\s*\()/g, w => w.normalize('NFD').replace(/[̀-ͯ]/g, ''));
   // feuille transmise par un lien (page d'exercices) : calculatrice.html#feuille=["A : …","rang(A)"]
   function feuilleDuLien() {
     const m = /^#feuille=(.+)$/.exec(location.hash);
@@ -5608,7 +5614,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=eb64bf6e11').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=45db62cc37').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
