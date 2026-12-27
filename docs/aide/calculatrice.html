@@ -2837,6 +2837,7 @@ mover.conjugue > mo { visibility: hidden; }
 <ul class="syntaxes"><li>puissancemodulo(a, k, n), a et k entiers, n entier au moins égal à 2. Un exposant négatif est accepté si a est inversible modulo n.</li><li>puissancemodulo(a, k, n, details), avec k positif ou nul.</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="puissancemodulo" title="Insérer puissancemodulo( ) à l'endroit du curseur, sans effacer la saisie">puissancemodulo( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="puissancemodulo(3,100,7)">puissancemodulo(3,100,7)</button><button type="button" class="ex" data-saisie="puissancemodulo(2,1000,13)">puissancemodulo(2,1000,13)</button><button type="button" class="ex" data-saisie="puissancemodulo(3,-1,7)">puissancemodulo(3,-1,7)</button><button type="button" class="ex" data-saisie="puissancemodulo(3,100,7,details)">puissancemodulo(3,100,7,details)</button><button type="button" class="ex" data-saisie="puissancemodulo(10,8,7,details)">puissancemodulo(10,8,7,details)</button></div>
+<p class="lien-video"><a href="nombres/espaces-quotients/puissance-modulo-n.html#video">▶ Voir la vidéo : l'horloge, le code-barres et le message secret (4 min 34)</a></p>
 <p class="lien"><a href="nombres/espaces-quotients/puissance-modulo-n.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
@@ -5620,7 +5621,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=1d627f6bfe').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=d92bd19daa').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

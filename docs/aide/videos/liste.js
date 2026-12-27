@@ -37,6 +37,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.jpg",
   "sousTitres": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.vtt"
  },
+ "nombres/espaces-quotients/puissance-modulo-n.html": {
+  "mp4": "videos/nombres/espaces-quotients/puissance-modulo-n-l-horloge-le-code-barres-et-le-message-secret.mp4",
+  "v": "67a917e8cf",
+  "titre": "Puissance modulo n",
+  "sousTitre": "l'horloge, le code-barres et le message secret",
+  "duree": 274,
+  "affiche": "videos/nombres/espaces-quotients/puissance-modulo-n-l-horloge-le-code-barres-et-le-message-secret.jpg",
+  "sousTitres": "videos/nombres/espaces-quotients/puissance-modulo-n-l-horloge-le-code-barres-et-le-message-secret.vtt"
+ },
  "nombres-complexes/geometrie/nature-d-une-transformation.html": {
   "mp4": "videos/nombres-complexes/geometrie/nature-d-une-transformation-le-tresor-l-ecran-et-le-courant.mp4",
   "v": "54d4bd07c5",
