@@ -1,0 +1,170 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:11.278
+Un vieux parchemin qui mène à un trésor, un dessin que l'on tourne sur un écran, le courant électrique de nos prises : ces trois problèmes se résolvent avec les nombres complexes.
+
+00:00:11.978 --> 00:00:16.733
+Et une seule idée suffit : multiplier par un nombre complexe, c'est tourner.
+
+00:00:17.983 --> 00:00:20.683
+Un nombre complexe est un point du plan.
+
+00:00:20.683 --> 00:00:25.814
+Trois plus deux i, c'est trois pas vers la droite et deux pas vers le haut.
+
+00:00:25.814 --> 00:00:29.460
+C'est aussi la flèche qui va de l'origine à ce point.
+
+00:00:30.160 --> 00:00:33.898
+Ajouter, c'est se déplacer : on met les flèches bout à bout.
+
+00:00:33.898 --> 00:00:39.754
+Soustraire, c'est trouver la flèche qui va d'un point à un autre : l'arrivée moins le départ.
+
+00:00:41.004 --> 00:00:42.160
+Et multiplier ?
+
+00:00:42.160 --> 00:00:45.010
+Multiplions trois plus deux i par i.
+
+00:00:45.010 --> 00:00:47.707
+On trouve moins deux plus trois i.
+
+00:00:47.707 --> 00:00:54.257
+La flèche a gardé sa longueur, mais elle a tourné d'un quart de tour vers la gauche.
+
+00:00:54.957 --> 00:01:00.735
+Recommençons : encore un quart de tour, et l'on arrive à l'opposé du point de départ.
+
+00:01:00.735 --> 00:01:06.106
+Deux quarts de tour font un demi-tour : voilà pourquoi i carré égale moins un.
+
+00:01:06.806 --> 00:01:11.246
+Et multiplier par moins i, c'est tourner d'un quart de tour vers la droite.
+
+00:01:12.496 --> 00:01:14.434
+Prenons maintenant un plus i.
+
+00:01:14.434 --> 00:01:18.578
+Sa longueur, que l'on appelle le module, vaut racine de deux.
+
+00:01:18.578 --> 00:01:23.056
+Son angle, que l'on appelle l'argument, vaut quarante-cinq degrés.
+
+00:01:23.756 --> 00:01:26.756
+Multiplions trois plus deux i par un plus i.
+
+00:01:26.756 --> 00:01:28.597
+On obtient un plus cinq i.
+
+00:01:28.597 --> 00:01:35.142
+La flèche a tourné de quarante-cinq degrés, et sa longueur a été multipliée par racine de deux.
+
+00:01:35.842 --> 00:01:42.060
+Voilà l'idée centrale : quand on multiplie, les longueurs se multiplient et les angles s'ajoutent.
+
+00:01:43.310 --> 00:01:45.139
+Premier exemple : le trésor.
+
+00:01:45.139 --> 00:01:49.256
+Sur une île se trouvent un chêne, un pin et une vieille stèle.
+
+00:01:49.256 --> 00:01:59.188
+Le parchemin dit : pars de la stèle, marche jusqu'au chêne, tourne à droite d'un quart de tour, marche encore de la même distance, et plante un piquet.
+
+00:01:59.888 --> 00:02:08.195
+Reviens à la stèle, marche jusqu'au pin, tourne cette fois à gauche, marche encore de la même distance, et plante un second piquet.
+
+00:02:08.195 --> 00:02:10.859
+Le trésor est au milieu des deux piquets.
+
+00:02:11.559 --> 00:02:14.121
+Mais sur l'île, la stèle a disparu !
+
+00:02:14.121 --> 00:02:16.470
+Appelons s sa position inconnue.
+
+00:02:16.470 --> 00:02:19.745
+Plaçons le chêne en moins un et le pin en un.
+
+00:02:20.445 --> 00:02:23.471
+Pour tourner à droite, on multiplie par moins i.
+
+00:02:23.471 --> 00:02:26.182
+Pour tourner à gauche, on multiplie par i.
+
+00:02:26.182 --> 00:02:29.839
+On obtient les deux piquets, puis on calcule leur milieu.
+
+00:02:30.539 --> 00:02:34.919
+Surprise : la lettre s disparaît du calcul, et il reste le nombre i.
+
+00:02:34.919 --> 00:02:38.977
+Où que soit la stèle, le trésor est toujours au même endroit !
+
+00:02:40.227 --> 00:02:42.938
+Deuxième exemple : tourner un dessin sur un écran.
+
+00:02:42.938 --> 00:02:48.687
+La multiplication fait tourner autour de l'origine, mais nous voulons tourner autour du centre du dessin.
+
+00:02:49.387 --> 00:02:57.904
+Trois gestes suffisent : on soustrait le centre, on multiplie par un nombre de longueur un qui a l'angle voulu, puis on ajoute de nouveau le centre.
+
+00:02:58.604 --> 00:03:02.704
+Et si ce nombre a pour longueur deux, le dessin tourne et double de taille.
+
+00:03:02.704 --> 00:03:07.296
+C'est ce qui se passe quand vous tournez et agrandissez une photo avec deux doigts.
+
+00:03:08.546 --> 00:03:11.100
+Troisième exemple : le courant électrique.
+
+00:03:11.100 --> 00:03:15.235
+La tension d'une prise monte et descend cinquante fois par seconde.
+
+00:03:15.235 --> 00:03:17.972
+C'est comme l'ombre d'une flèche qui tourne.
+
+00:03:18.672 --> 00:03:26.306
+Une ligne triphasée porte trois tensions décalées d'un tiers de tour : trois flèches de même longueur, deux cent trente volts.
+
+00:03:26.306 --> 00:03:32.305
+Mises bout à bout, elles forment un triangle équilatéral : leur somme est nulle, à chaque instant.
+
+00:03:33.005 --> 00:03:34.557
+Et entre deux de ces fils ?
+
+00:03:34.557 --> 00:03:40.595
+La différence des deux flèches mesure racine de trois fois deux cent trente, environ quatre cents volts.
+
+00:03:40.595 --> 00:03:43.413
+C'est la tension des machines dans les ateliers.
+
+00:03:44.663 --> 00:03:51.543
+Dernière question : que se passe-t-il si l'on part de un, et que l'on multiplie toujours par le même nombre ?
+
+00:03:51.543 --> 00:04:00.633
+Avec une longueur un et un angle de soixante-douze degrés, on revient au départ après cinq étapes : les points dessinent un pentagone régulier.
+
+00:04:01.333 --> 00:04:06.965
+Avec une longueur un peu plus petite que un, les points s'enroulent en spirale vers l'origine.
+
+00:04:06.965 --> 00:04:10.560
+Avec une longueur un peu plus grande, la spirale s'éloigne.
+
+00:04:11.810 --> 00:04:17.717
+Un trésor, un dessin, le courant électrique : trois problèmes, une seule idée.
+
+00:04:17.717 --> 00:04:19.837
+Ajouter, c'est se déplacer.
+
+00:04:19.837 --> 00:04:22.790
+Multiplier, c'est tourner et agrandir.
+
+00:04:23.490 --> 00:04:28.781
+Les nombres complexes ne sont donc pas si imaginaires : ce sont les nombres de la rotation.
+
+00:04:30.031 --> 00:04:39.064
+Pour aller plus loin, consultez la fiche Nature d'une transformation, dans la rubrique Nombres complexes, sur mathword.fr.
+

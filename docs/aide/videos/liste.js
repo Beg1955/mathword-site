@@ -37,6 +37,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.jpg",
   "sousTitres": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.vtt"
  },
+ "nombres-complexes/geometrie/nature-d-une-transformation.html": {
+  "mp4": "videos/nombres-complexes/geometrie/nature-d-une-transformation-le-tresor-l-ecran-et-le-courant.mp4",
+  "v": "54d4bd07c5",
+  "titre": "Nature d'une transformation",
+  "sousTitre": "le trésor, l'écran et le courant",
+  "duree": 281,
+  "affiche": "videos/nombres-complexes/geometrie/nature-d-une-transformation-le-tresor-l-ecran-et-le-courant.jpg",
+  "sousTitres": "videos/nombres-complexes/geometrie/nature-d-une-transformation-le-tresor-l-ecran-et-le-courant.vtt"
+ },
  "probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev.html": {
   "mp4": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.mp4",
   "v": "ccb0e1d3dd",
