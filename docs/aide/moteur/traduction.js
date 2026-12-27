@@ -1751,8 +1751,11 @@
     // distance(M, objet) : la valeur ; detail : le calcul (geometrie.mac, di_detail)
     distance: { mots: ['details'], route: (a, o) => (o ? { etapes: diDetail(a), seul: true } : { arbre: { k: 'call', f: 'distance', a, direct: true } }) },
     // projeteorthogonal : produit scalaire intégral ou matrice A (analyse.mac, pr_*) ; sinon forme géométrique (macro Giac)
-    projeteorthogonal: { mots: [], route: a => {
+    projeteorthogonal: { mots: ['details'], route: (a, o) => {
       let I = a[0]; while (I && I.k === 'par') I = I.a[0];
+      if (o && I && !estMatrice(I) && !(I.k === 'call' && ['integrate', 'integrer', 'int', 'integrale'].includes(I.f))) return { etapes: trDetail('projeteorthogonal', a), seul: true };
+      if (o && I && I.k === 'call' && I.f === 'vecteur') return { etapes: trDetail('projeteorthogonal', a), seul: true };
+      if (o) a = [...a, { k: 'sym', v: 'detail' }];
       if (I && I.k === 'call' && ['integrate', 'integrer', 'int', 'integrale'].includes(I.f)) return prIntegrale(a);
       if (I && estMatrice(I)) return prMatrice(a);
       // 4 ou 5 arguments : forme « produit scalaire » mal écrite (la forme géométrique en prend 2 ou 3)
@@ -1952,7 +1955,7 @@
     if (JSON.stringify(arbre).includes('"restriction"')) arbre = rsValeurs(arbre);
     // option detail écrite détail, détails, Details… : ramenée à detail (dernier argument d'un appel)
     // D (majuscule) : saisie rapide, seulement pour les macros qui ont l'option detail (D peut être un point ailleurs)
-    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'distance', 'module', 'argument', 'naturetriangle', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
+    const AVEC_DETAIL = ['equationtangente', 'produitscalaire', 'distance', 'module', 'argument', 'naturetriangle', 'translation', 'homothetie', 'symetriecentrale', 'rotation', 'similitude', 'symetrieorthogonale', 'reflexion', 'projeteorthogonal', 'projection', 'affinite', 'combinaison', 'combinaisonfactorielle', 'arrangementfactorielle', 'PGCD', 'PPCM', 'probasbinomiale', 'testcolinearite', 'testalignement', 'testcoplanarite', 'airepolygone', 'volumepolyedre', 'division', 'integrer', 'parametrique', 'angle', 'testdroites', 'equadiff', 'transformeelaplace', 'laplaceinverse', 'TVI', 'valeursintermediaires', 'resoudreR', 'diophlin', 'calculracine', 'concavite', 'pointinflexion', 'intervalleconfiance', 'inversemodulo', 'inversibles', 'diviseursdezero', 'puissancemodulo', 'ordremodulo', 'generateurs', 'carresmodulo', 'resoudremodulo', 'developpementlimite', 'DL', 'signe', 'gradient', 'deriveedirectionnelle', 'hessienne', 'pointscritiques', 'naturepointcritique', 'extremumscontrainte', 'extremumsglobaux', 'plantangent', 'taylorordre2', 'formecosinus'];
     const motDetail = (e, f) => e && e.k === 'sym' && (/^details?$/.test(e.v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) || (e.v === 'D' && AVEC_DETAIL.includes(f)));
     const detailNormal = e => (!e || typeof e !== 'object' ? e : e.k === 'call' && e.a.length && motDetail(e.a[e.a.length - 1], e.f) ? { ...e, a: [...e.a.slice(0, -1).map(detailNormal), { k: 'sym', v: 'detail' }] } : e.a ? { ...e, a: e.a.map(detailNormal) } : e);
     arbre = detailNormal(arbre);
@@ -5854,7 +5857,7 @@
       const avantI = iEstVariable; let c;
       try { iEstVariable = iVariableDans(arbre); c = cgConvertir(arbre); } finally { iEstVariable = avantI; }
       if (c !== arbre) {
-        const anc = [ARBRE_TAPE, TG_NOMS]; ARBRE_TAPE = ARBRE_TAPE || arbre; TG_NOMS = TG_NOMS && TG_NOMS.map(cgNomPt);
+        const anc = [ARBRE_TAPE, TG_NOMS]; ARBRE_TAPE = ARBRE_TAPE || arbre; if (!trAvecDetail(arbre)) TG_NOMS = TG_NOMS && TG_NOMS.map(cgNomPt);
         try { return calculerArbre(c); } finally { [ARBRE_TAPE, TG_NOMS] = anc; }
       }
     }
@@ -6116,7 +6119,8 @@
     };
     const enLigne = s => { try { return ml(arbre(s)); } catch (x) { return `<mtext>${echapper(s)}</mtext>`; } };
     // (mots affichés avec leurs accents ; la chaîne Maxima n'en a pas)
-    const ACC = { symetrique: 'symétrique', isocele: 'isocèle', equilateral: 'équilatéral', alignes: 'alignés', differents: 'différents', proprietes: 'propriétés', repartition: 'répartition', derivee: 'dérivée', integrale: 'intégrale', densite: 'densité', donnes: 'donnés', decoupe: 'découpe', definition: 'définition', etude: 'étude', continuite: 'continuité', isole: 'isolé', egales: 'égales', egale: 'égale', differente: 'différente', differentes: 'différentes',
+    const ACC = { symetrie: 'symétrie', homothetie: 'homothétie', affinite: 'affinité', projete: 'projeté', antecedent: 'antécédent', conjugue: 'conjugué', dirige: 'dirigé', multiplies: 'multipliés', parallelement: 'parallèlement', parallele: 'parallèle',
+      symetrique: 'symétrique', isocele: 'isocèle', equilateral: 'équilatéral', alignes: 'alignés', differents: 'différents', proprietes: 'propriétés', repartition: 'répartition', derivee: 'dérivée', integrale: 'intégrale', densite: 'densité', donnes: 'donnés', decoupe: 'découpe', definition: 'définition', etude: 'étude', continuite: 'continuité', isole: 'isolé', egales: 'égales', egale: 'égale', differente: 'différente', differentes: 'différentes',
       probabilites: 'probabilités', probabilite: 'probabilité', serie: 'série', series: 'séries', general: 'général', superieur: 'supérieur', egal: 'égal', geometriques: 'géométriques', isolees: 'isolées', determinee: 'déterminée', separe: 'sépare', engendree: 'engendrée', reduite: 'réduite', meme: 'même',
       arithmetique: 'arithmétique', geometrique: 'géométrique', 'arithmetico-geometrique': 'arithmético-géométrique', definie: 'définie', derivable: 'dérivable', traitee: 'traitée', a: 'à',
       propriete: 'propriété', Heredite: 'Hérédité', inegalite: 'inégalité', evenement: 'événement', entraine: 'entraîne', 'Bienayme-Tchebychev': 'Bienaymé-Tchebychev', parametre: 'paramètre', parametres: 'paramètres', esperance: 'espérance', negative: 'négative', cote: 'côté', oppose: 'opposé', heredite: 'hérédité', hereditaire: 'héréditaire', methode: 'méthode', verifie: 'vérifie',
@@ -6148,7 +6152,7 @@
       particuliere: 'particulière', entiere: 'entière', reciproquement: 'réciproquement', Bezout: 'Bézout', egalite: 'égalité', precedente: 'précédente', deduit: 'déduit', reel: 'réel' };
     // l equation -> l’équation, n est -> n’est (élision devant une voyelle)
     const elision = (w, i, x) => ['l', 'd', 'n', 's', 'j', 'qu'].includes(w) && typeof x.p[i + 1] === 'string' && /^[aeiouyhéèêàâîôûAEIOUYH]/.test(ACC[x.p[i + 1]] || x.p[i + 1]);
-    const phrase = x => x.p.map((w, i) => (typeof w === 'string' ? `<mtext>${echapper(elision(w, i, x) ? w + '’' : ACC[w] && !(w === 'a' && ((!['partir', 'coefficients', 'variables', 'valeurs', 'x', 'y', 'z', 'membre', 'gauche', 'droite'].includes(x.p[i + 1]) && typeof x.p[i + 1] === 'string') || ['on', 'il', 'elle', 'qui', 'y'].includes(x.p[i - 1]))) ? ACC[w] : w)}</mtext>` + (i < x.p.length - 1 && !elision(w, i, x) ? '<mspace width="0.3em"/>' : '') : enLigne(w.m) + (i < x.p.length - 1 ? '<mspace width="0.3em"/>' : ''))).join('');
+    const phrase = x => x.p.map((w, i) => (typeof w === 'string' ? `<mtext>${echapper(elision(w, i, x) ? w + '’' : ACC[w] && !(w === 'a' && !['rapport', 'egal', 'parallelement', 'parallele', 'orthogonal'].includes(x.p[i - 1]) && ((!['partir', 'coefficients', 'variables', 'valeurs', 'x', 'y', 'z', 'membre', 'gauche', 'droite'].includes(x.p[i + 1]) && typeof x.p[i + 1] === 'string') || ['on', 'il', 'elle', 'qui', 'y'].includes(x.p[i - 1]))) ? ACC[w] : w)}</mtext>` + (i < x.p.length - 1 && !elision(w, i, x) ? '<mspace width="0.3em"/>' : '') : enLigne(w.m) + (i < x.p.length - 1 ? '<mspace width="0.3em"/>' : ''))).join('');
     // phrase longue : coupée après « : », puis en lignes d'environ 45 caractères (le MathML ne revient pas à la ligne)
     const longueur = w => (typeof w === 'string' ? w.length : w.m.length) + 1;
     const decouperPhrase = x => {
@@ -7390,6 +7394,8 @@
   function cgAppel(e) {
     const f = ALIAS[e.f] || e.f, a = e.a, n = a.filter(x => !cgOption(x)).length;
     if (!n) return e;
+    // transformation avec detail : les affixes sont gardées (rédaction en nombres complexes, trDetail)
+    if (trAvecDetail(e)) return e;
     if (f === 'vecteur') return n > 2 || !a.some(cgAff) ? e : { ...e, a: n === 1 ? cgPt(a[0]).a || a : a.map(x => cgArg('P', x)) };
     let T = CG_TYPES[f], b;
     if (f === 'droite' || f === 'parametrique') b = cgDroites(a);
@@ -7416,6 +7422,7 @@
     const r = ch ? { ...e, a } : e;
     return r.k === 'call' && Object.prototype.hasOwnProperty.call(CG_TYPES, ALIAS[r.f] || r.f) ? cgAppel(r) : r;
   }
+  const trAvecDetail = e => e.k === 'call' && CG_IMAGE.includes(ALIAS[e.f] || e.f) && diOption(e.a[e.a.length - 1]);
   const cgContient = e => !!e && Array.isArray(e.a) && ((e.k === 'call' && Object.prototype.hasOwnProperty.call(CG_TYPES, ALIAS[e.f] || e.f)) || e.a.some(cgContient));
   // noms des arguments : z_A nomme le point A ; i et e ne sont pas des noms de points
   const cgNomPt = t => (!t || /^(i|e|%\w+)$/.test(t) ? null : /^z_\p{Lu}$/u.test(t) ? t[2] : t);
@@ -7747,6 +7754,361 @@
     }
     return cxProduit(quoi, nom, k, F, !lettre);
   }
+  /* ----- transformations avec l'option detail (geometrie.mac, tr_detail, mêmes lignes, 27/12/2026) -----
+     points et vecteurs : rédaction géométrique ; affixes : écriture complexe z'=ω+e^(iθ)(z-ω). Textes au format Maxima.
+     T.k : trans (u), hom (C, q), rot (C, q, th), sind (C, q, th, P), rot3 (A, w, th, q), refl (c, d, q, ort), dr3 (A, u, q) */
+  const trS = cxCourt;
+  const trPt = l => '[' + l.join(',') + ']';
+  const trCol = l => 'matrix(' + l.map(x => '[' + x + ']').join(',') + ')';
+  const trSomme = (a, b) => a + (b.startsWith('-') && !cxS(b) ? b : '+' + cxPa(b));
+  const trDiff = (a, b) => a + '-' + cxPa(b);
+  const trPs = (u, v) => trS(u.map((x, i) => cxG(x) + '*' + cxG(v[i])).join('+'));
+  const trPst = (u, v) => u.map((x, i) => cxPa(x) + '*' + cxPa(v[i])).join('+');
+  const trQuo = (u, v) => `(${trPst(u, v)})/(${trPst(v, v)})`;
+  const trMoins = (a, b) => a.map((x, i) => trS(cxG(x) + '-' + cxG(b[i])));
+  const trComb = (a, t, u) => a.map((x, i) => trS(`${cxG(x)}+${cxG(t)}*${cxG(u[i])}`)); // a+t*u
+  const trMul = (t, u) => u.map(x => trS(cxG(t) + '*' + cxG(x)));
+  const trVec = (a, b) => (/_/.test(a + b) ? `vecteur(${a},${b})` : a + b);
+  const trM = (g, l) => ({ m: g + '=' + cxUniq(l) });
+  const trVecteur = (na, nb, a, b) => trM(trVec(na, nb), [trCol(b.map((x, i) => trDiff(x, a[i]))), trCol(trMoins(b, a))]);
+  const trAjoute = (n, a, v, r) => trM(n, ['[' + a.map((x, i) => trSomme(x, v[i])).join(',') + ']', trPt(r)]);
+  const trFois = (k, n) => (k === '1' ? n : k === '-1' ? '-' + n : (cxS(k) ? cxPa(k) : k) + '*' + n);
+  const trCoef = (c, plus) => (c === '1' ? (plus ? '+' : '') : c === '-1' ? '-' : c.startsWith('-') && !cxS(c) ? c + '*' : (plus ? '+' : '') + cxPa(c) + '*');
+  function trLineaire(c) {
+    let r = '';
+    pmV.forEach((v, i) => { if (!cxNul(c[i])) r += trCoef(c[i], r !== '') + v; });
+    return cxNul(c[3]) ? r || '0' : r === '' ? c[3] : r + (c[3].startsWith('-') ? '' : '+') + c[3];
+  }
+  const trEstEq = q => !!q && q.k === 'op' && q.o === '=';
+  // expression du premier degré : x, y, z puis la constante
+  function trLin(s) {
+    const c = pmLineaire({ a: [typeof s === 'string' ? etArbre(s) : s, { k: 'num', v: '0' }] });
+    return c && !c.includes('und') ? trLineaire(c) : typeof s === 'string' ? s : etNet(versMaxima(s));
+  }
+  const trEqs = o => (o.k === 'list' ? o.a : [o]).map(q => trLin(q.a[0]) + '=' + trLin(q.a[1])).join(',');
+  const trLigneEqs = (o, s) => (o.k === 'list' ? pmSysteme([{ m: '[' + s + ']' }])[0] : { m: s });
+  // équation où x, y, z sont remplacés par les textes v
+  function trRemplace(o, v) {
+    const s = trEqs(o) + ' ', mot = c => /[\p{L}\d_%]/u.test(c);
+    let r = '', p = ' ';
+    for (let j = 0; j < s.length - 1; j++) {
+      const k = pmV.indexOf(s[j]), x = v[k];
+      if (k < 0 || k >= v.length || mot(p) || mot(s[j + 1])) r += s[j];
+      else r += x.length === 1 || (' +=,('.includes(p) && ' +-=,)'.includes(s[j + 1]) && (p !== '+' || !x.startsWith('-'))) ? x : '(' + x + ')';
+      p = s[j];
+    }
+    return r;
+  }
+  const trNature = o => (o.k === 'call' ? 'vecteur' : o.k !== 'list' || !o.a.length || trEstEq(o.a[0]) ? 'equation' : o.a[0].k === 'list' ? 'points' : 'point');
+  const trLst = e => e.a.map(x => trS(versGiac(x)));
+  const trDroite3 = e => diSimple(igCalculee(e.a));
+  // arguments évalués : milieu(A,B), droite(A,B), 2*u… ; vecteur -> vecteur(a, b)
+  function trEval(e0) {
+    let e = sansPar(e0);
+    if (trEstEq(e) || cgVal(e)) return e;
+    if (e.k === 'list') return { ...e, a: e.a.map(trEval) };
+    const vec = x => (estMatrice(x) || (x.k === 'call' && x.f === 'vecteur') ? { k: 'call', f: 'vecteur', a: psComposantes(x) || etErreur('vecteur non reconnu') } : null);
+    if (vec(e)) return vec(e);
+    const A0 = ARBRE_TAPE; try { e = sansPar(lire(calculerArbre(e).maxima.replace(/ = /g, '='))); } finally { ARBRE_TAPE = A0; }
+    return vec(e) || e;
+  }
+  function trRefl(o, b, d, q) {
+    const l = pmLineaire(b); if (!l || pmNul(l.slice(0, 3))) etErreur('equation de droite ou de plan attendue');
+    let c = diEntiers(l);
+    if (c.slice(0, 3).find(x => x !== '0').startsWith('-')) c = c.map(x => trS('-' + cxG(x)));
+    const n = [o, b, d].some(e => e && ggVars(e).has('z')) || (d && d.k === 'call' && d.a.length === 3) ? 3 : trNature(o) === 'points' ? o.a[0].a.length : trNature(o) === 'equation' ? 2 : o.a.length;
+    const dir = () => { if (d.k === 'call') return trLst(d); if (d.k === 'list') return trDroite3(d)[1]; const e = diEntiers(pmLineaire(d)); return [trS('-' + cxG(e[1])), e[0]]; };
+    return { k: 'refl', c, d: d ? dir() : c.slice(0, n), q, ort: !d, n };
+  }
+  function trDef(f, a) {
+    const r = a[1], K = i => trS(versGiac(a[i]));
+    if (f === 'translation') return { k: 'trans', u: trLst(r), n: r.a.length };
+    if (f === 'homothetie') return { k: 'hom', C: trLst(r), q: K(2), n: r.a.length };
+    if (f === 'symetriecentrale') return { k: 'hom', C: trLst(r), q: '-1', n: r.a.length };
+    if (f === 'rotation') {
+      if (trNature(r) === 'point') return { k: 'rot', C: trLst(r), q: '1', th: K(2), n: 2 };
+      const A0 = ARBRE_TAPE; let w; try { w = psComposantes(lire(calculerArbre({ k: 'call', f: 'vecteurdirecteur', a: r.a }).maxima)).map(x => trS(versGiac(x))); } finally { ARBRE_TAPE = A0; }
+      return { k: 'rot3', C: trDroite3(r)[0], w, th: K(2), q: '1', n: 3 };
+    }
+    if (f === 'similitude') return r.a.length === 3 ? { k: 'rot3', C: trLst(r), w: trLst(a[4]), th: K(3), q: K(2), n: 3 }
+      : { k: a.length === 5 ? 'sind' : 'rot', C: trLst(r), q: K(2), th: K(3), P: a.length === 5 ? trLst(a[4]) : null, n: 2 };
+    const q = f === 'projection' || f === 'projeteorthogonal' ? '0' : f === 'affinite' ? K(2) : '-1';
+    if (r.k === 'list' && (f === 'symetrieorthogonale' || f === 'projeteorthogonal')) { const [A, u] = trDroite3(r); return { k: 'dr3', C: A, w: u, q, ort: true, n: 3 }; }
+    return trRefl(a[0], r, (f === 'affinite' ? a[3] : /ortho/.test(f) ? null : a[2]) || null, q);
+  }
+  function trInverse(T) {
+    const inv = trS(`1/${cxG(T.q || '1')}`), opp = x => trS('-' + cxG(x));
+    if (T.k === 'trans') return { ...T, u: T.u.map(opp) };
+    if (T.k === 'dr3') return T;
+    return T.k === 'rot' || T.k === 'rot3' ? { ...T, q: inv, th: opp(T.th) } : { ...T, q: inv };
+  }
+  // noms : C centre ou point de l'axe, u vecteur, D droite ou plan, P point de l'axe (similitude indirecte)
+  let TR_N = {};
+  function trIntro(f, T, cx) {
+    const { C, u, D, P } = TR_N, centre = cx ? ` de centre d affixe ${C}` : ` de centre ${C}`, q = T.q;
+    if (T.k === 'trans') return `translation de vecteur ${cx ? 'd affixe ' : ''}${u}`;
+    if (T.k === 'hom') return f === 'symetriecentrale' ? 'symetrie' + centre : `homothetie${centre} et de rapport ${q}`;
+    if (T.k === 'rot') return f === 'rotation' ? `rotation${centre} et d angle ${T.th}` : `similitude directe${centre} de rapport ${q} et d angle ${T.th}`;
+    if (T.k === 'sind') return `similitude indirecte${centre} de rapport ${q} et d angle ${T.th}`;
+    if (T.k === 'rot3') return (f === 'rotation' ? 'rotation' : `similitude de centre ${C} de rapport ${q} et`) + ` d angle ${T.th} autour de l axe ${f === 'rotation' ? `passant par ${C} et ` : ''}dirige par ${u}`;
+    const plan = T.k === 'refl' && T.d.length === 3, base = plan ? 'le plan ' : 'la droite ';
+    return (q === '0' ? 'projection' : q === '-1' ? 'symetrie' : 'affinite') + (T.ort ? ' orthogonale' : '')
+      + (q === '0' ? ' sur ' + base : q === '-1' ? (plan ? ' par rapport au plan ' : ' par rapport a la droite ') : ' de base ' + base) + D
+      + (q === '0' || q === '-1' ? '' : ' et de rapport ' + q) + (T.ort ? '' : ' parallelement a ' + u);
+  }
+  function trDonnees(T) {
+    const { C, u, D, P } = TR_N, c = () => ({ m: `${C}=${trPt(T.C)}` });
+    if (T.k === 'trans') return [{ m: `${u}=${trCol(T.u)}` }];
+    if (T.k === 'hom' || T.k === 'rot') return [c()];
+    if (T.k === 'sind') return [c(), { m: `${P}=${trPt(T.P)}` }, trVecteur(C, P, T.C, T.P)];
+    if (T.k === 'rot3') return [c(), { m: `${u}=${trCol(T.w)}` }, trM(`norme(${u})`, [`sqrt(${T.w.map(x => cxF(x) + '^2').join('+')})`, cxRac(cxG(trPs(T.w, T.w)))])];
+    if (T.k === 'dr3') return [etPhrase(`${C} point de ${D} et ${u} vecteur directeur`), c(), { m: `${u}=${trCol(T.w)}` }];
+    return [etPhrase((T.d.length === 2 ? 'equation de la droite ' : 'equation du plan ') + D), { m: trLineaire(T.c) + '=0' }, etPhrase(`${T.ort ? 'vecteur normal' : 'vecteur de la direction'} ${u}`), { m: `${u}=${trCol(T.d)}` }];
+  }
+  const trTourne = (v, k, h) => [`${cxG(k)}*(${cxG(v[0])}*cos(${etG(h)})-${cxG(v[1])}*sin(${etG(h)}))`, `${cxG(k)}*(${cxG(v[0])}*sin(${etG(h)})+${cxG(v[1])}*cos(${etG(h)}))`].map(trS);
+  function trLtourne(g, v, k, h) {
+    const e = [`${cxPa(v[0])}*cos(${h})-${cxPa(v[1])}*sin(${h})`, `${cxPa(v[0])}*sin(${h})+${cxPa(v[1])}*cos(${h})`], c = trTourne(v, k, h);
+    return trM(g, [trFois(k, trCol(e)), k === '1' && e.every((x, i) => x === c[i] || etMemeSomme(x, c[i])) ? null : trCol(c)]);
+  }
+  const trPv = (u, v) => [[1, 2], [2, 0], [0, 1]].map(([i, j]) => trS(`${cxG(u[i])}*${cxG(v[j])}-${cxG(u[j])}*${cxG(v[i])}`));
+  // point intermédiaire : M -> M_1 ; A_2 -> K
+  const trN1 = n => (n.includes('_') ? nmLibre('KLN', [TR_N.C, TR_N.P]) : n + '_1');
+  const trCoord = (a, u, t) => (u === '0' ? a : a === '0' ? trCoef(u, false) + t : a + trCoef(u, true) + t);
+  function trEqt(c, M, d, e, t) {
+    let r = '';
+    d.forEach((u, j) => { if (c[j] === '0') return; const x = trCoord(M[j], u, t);
+      r += trCoef(c[j], r !== '') + ((c[j] === '1' && (r === '' || !x.startsWith('-'))) || (u === '0' && x === cxF(M[j])) ? x : '(' + x + ')'); });
+    return r + (e === '0' ? '' : e.startsWith('-') ? e : '+' + e) + '=0';
+  }
+  const trFacteur = (q, n) => (q === '1' ? '' : ` et on le multiplie par ${q}`);
+  // image du point M (nom n) ; r : résultat de la macro
+  function trPoint(T, n, M, r) {
+    const { C: nC, u: nu, D: nD, P: nP } = TR_N, i = n + "'", q = T.q, L = [{ m: `${n}=${trPt(M)}` }], P = s => L.push(etPhrase(s));
+    if (T.k === 'trans') { P(`${i} est le point tel que le vecteur ${n}${i} est egal a ${nu}`); L.push(trAjoute(i, M, T.u, r)); return L; }
+    const C = T.C;
+    if (['hom', 'rot', 'sind'].includes(T.k)) {
+      let v = trMoins(M, C); L.push(trVecteur(nC, n, C, M));
+      if (T.k === 'hom') {
+        if (q === '-1') P(`${nC} est le milieu de [${n}${i}]`);
+        const w = trMul(q, v); L.push(trM(trVec(nC, i), [trFois(q, trVec(nC, n)), trCol(w)]), trAjoute(i, C, w, r)); return L;
+      }
+      if (T.k === 'sind') {
+        const w = trMoins(T.P, C), m = trS(`${cxG(trPs(v, w))}/${cxG(trPs(w, w))}`), nt = trVec(nC, nP), s = trMoins(trMul(trS('2*' + cxG(m)), w), v), n1 = trN1(n);
+        P(`${n1} symetrique de ${n} par rapport a la droite (${nC}${nP})`);
+        L.push(trM('k', [`produitscalaire(${trVec(nC, n)},${nt})/produitscalaire(${nt},${nt})`, trQuo(v, w), m]), trM(`vecteur(${nC},${n1})`, [`2*k*${nt}-${trVec(nC, n)}`, trCol(s)]));
+        v = s;
+      }
+      P((T.k === 'sind' ? 'on fait tourner ce vecteur' : `on fait tourner le vecteur ${nC}${n}`) + ` de l angle ${T.th}` + trFacteur(q));
+      L.push(trLtourne(trVec(nC, i), v, q, T.th), trAjoute(i, C, trTourne(v, q, T.th), r)); return L;
+    }
+    const nH = nmLibre('HKL', [n, nC, nD]); let H;
+    if (T.k === 'refl') {
+      const d = T.d, c = T.c.slice(0, d.length), t = nmLibre('tks', [nu]), m = trS(`-(${cxG(trPs(c, M))}+${cxG(T.c[3])})/${cxG(trPs(c, d))}`);
+      H = trComb(M, m, d);
+      P(`${nH}${T.ort ? ' projete orthogonal de ' : ' projete de '}${n} sur ${nD} : vecteur ${n}${nH}=${t}*${nu}`);
+      L.push({ m: `${nH}=[${M.map((x, j) => trCoord(x, d[j], t)).join(',')}]` }); P(`${nH} est sur ${nD} donc`);
+      L.push({ m: trEqt(c, M, d, T.c[3], t) }, { m: `${t}=${m}` }, { m: `${nH}=${trPt(q === '0' ? r : H)}` });
+    } else {
+      const w = T.w, v = trMoins(M, C), t = nmLibre('kts', [nu]), m = trS(`${cxG(trPs(v, w))}/${cxG(trPs(w, w))}`);
+      H = trComb(C, m, w); L.push(trVecteur(nC, n, C, M));
+      P(`${nH} projete orthogonal de ${n} sur ${T.k === 'dr3' ? nD : 'l axe'} : vecteur ${nC}${nH}=${t}*${nu} avec`);
+      L.push(trM(t, [`produitscalaire(${trVec(nC, n)},${nu})/produitscalaire(${nu},${nu})`, trQuo(v, w), m]), { m: `${nH}=${trPt(T.k === 'dr3' && q === '0' ? r : H)}` });
+    }
+    const v = trMoins(M, H);
+    if (T.k !== 'rot3') {
+      if (q === '0') { P(`donc le projete ${T.ort ? 'orthogonal ' : ''}de ${n} est ${nH}`); return L; }
+      if (q === '-1') { P(`${nH} est le milieu de [${n}${i}]`); L.push(trM(i, [`2*${nH}-${n}`, '[' + H.map((x, j) => `2*${cxPa(x)}-${cxPa(M[j])}`).join(',') + ']', trPt(r)])); return L; }
+      const w = trMul(q, v); L.push(trVecteur(nH, n, H, M), trM(trVec(nH, i), [trFois(q, trVec(nH, n)), trCol(w)]), trAjoute(i, H, w, r)); return L;
+    }
+    // rotation de l'espace, dans le plan perpendiculaire à l'axe passant par H
+    const c = trPv(T.w, v), h = T.th, d = v.map((x, j) => trS(`cos(${etG(h)})*${cxG(x)}+sin(${etG(h)})/${cxG(cxRac(cxG(trPs(T.w, T.w))))}*${cxG(c[j])}`)), nt = q === '1' ? i : trN1(n), M1 = trComb(H, '1', d);
+    L.push(trVecteur(nH, n, H, M), { m: `produitvectoriel(${nu},${trVec(nH, n)})=${trCol(c)}` }); P(`on fait tourner le vecteur ${nH}${n} de l angle ${h} autour de l axe`);
+    L.push(trM(trVec(nH, nt), [`cos(${h})*${trVec(nH, n)}+sin(${h})/norme(${nu})*produitvectoriel(${nu},${trVec(nH, n)})`, trCol(d)]), trAjoute(nt, H, d, q === '1' ? r : M1));
+    if (q === '1') return L;
+    const w = trMul(q, trMoins(M1, C)); P(`homothetie de centre ${nC} et de rapport ${q}`);
+    L.push(trVecteur(nC, nt, C, M1), trM(trVec(nC, i), [trFois(q, trVec(nC, nt)), trCol(w)]), trAjoute(i, C, w, r)); return L;
+  }
+  // image du vecteur V : partie linéaire
+  function trVect(T, n, V, r) {
+    const { C: nC, u: nu, P: nP } = TR_N, i = n + "'", q = T.q, L = [{ m: `${n}=${trCol(V)}` }], P = s => L.push(etPhrase(s)), res = trCol(r);
+    if (T.k === 'trans') { P('une translation ne change pas les vecteurs'); L.push({ m: `${i}=${res}` }); return L; }
+    if (T.k === 'hom') { P(`les vecteurs sont multiplies par ${q}`); L.push(trM(i, [trFois(q, n), res])); return L; }
+    if (T.k === 'rot') { P(`on fait tourner le vecteur ${n} de l angle ${T.th}` + trFacteur(q)); L.push(trLtourne(i, V, q, T.th)); return L; }
+    if (T.k === 'sind') {
+      const w = trMoins(T.P, T.C), m = trS(`${cxG(trPs(V, w))}/${cxG(trPs(w, w))}`), s = trMoins(trMul(trS('2*' + cxG(m)), w), V), n1 = trN1(n);
+      P(`symetrique ${n1} du vecteur ${n} : ${n1}=2*k*${trVec(nC, nP)}-${n} avec`); L.push(trM('k', [trQuo(V, w), m]), { m: `${n1}=${trCol(s)}` });
+      P(`on fait tourner ce vecteur de l angle ${T.th}` + trFacteur(q)); L.push(trLtourne(i, s, q, T.th)); return L;
+    }
+    const g = `produitscalaire(${n},${nu})/produitscalaire(${nu},${nu})`;
+    if (T.k === 'refl') {
+      const w = T.d, c = T.c.slice(0, w.length), m = trS(`${cxG(trPs(V, c))}/${cxG(trPs(w, c))}`);
+      P(`composante de ${n} suivant ${nu} : k*${nu} avec`);
+      L.push(trM('k', T.ort ? [g, trQuo(V, c), m] : [`(${trPst(c, V)})/(${trPst(c, w)})`, m]));
+      P(q === '0' ? 'la projection supprime cette composante' : q === '-1' ? 'la symetrie change le signe de cette composante' : `l affinite multiplie cette composante par ${q}`);
+      L.push(trM(i, [n + (q === '0' ? '-k*' : q === '-1' ? '-2*k*' : `+(${q}-1)*k*`) + nu, res])); return L;
+    }
+    const w = T.w, m = trS(`${cxG(trPs(V, w))}/${cxG(trPs(w, w))}`), p = trMul(m, w);
+    P(`projete de ${n} sur la direction de ${nu} : p=k*${nu} avec`); L.push(trM('k', [g, trQuo(V, w), m]), { m: `p=${trCol(p)}` });
+    if (T.k === 'dr3') { L.push(trM(i, [q === '0' ? 'p' : `2*p-${n}`, res])); return L; }
+    P(`on fait tourner q=${n}-p de l angle ${T.th} autour de l axe`);
+    const e = `p+cos(${T.th})*q+sin(${T.th})/norme(${nu})*produitvectoriel(${nu},q)`;
+    L.push({ m: `q=${trCol(trMoins(V, p))}` }, trM(i, [q === '1' ? e : trFois(q, '(' + e + ')'), res])); return L;
+  }
+  /* rédaction en nombres complexes : un nombre est un couple [partie réelle, partie imaginaire] */
+  const trZ = z => `(${cxG(z[0])}+i*${cxG(z[1])})`;
+  const trC = g => ['re', 'im'].map(f => trS(`simplify(normal(${f}(${g})))`));
+  const trCt = z => cxAb(z[0], z[1]);
+  const trCp = z => { const w = trCt(z); return w.startsWith('-') || cxS(w) ? '(' + w + ')' : w; };
+  const trCf = z => { const w = trCp(z); return !w.startsWith('(') && w.includes('*') ? '(' + w + ')' : w; };
+  const trKe = (k, h) => (k === '1' ? '' : cxPa(k) + '*') + cxExps(h);
+  const trKv = (k, h) => trC(`${cxG(k)}*(cos(${etG(h)})+i*sin(${etG(h)}))`);
+  const trLexp = h => trM(cxExps(h), [`cos(${h})+%i*sin(${h})`, trCt(trKv('1', h))]);
+  const trN2 = d => trS(`${cxG(d[0])}^2+${cxG(d[1])}^2`);
+  const trUu = d => trC(`${trZ(d)}^2/${cxG(trN2(d))}`);
+  const trLu = d => { const m = trN2(d); return trM('u', ['d^2/abs(d)^2', trCf(d) + '^2' + (m === '1' ? '' : '/' + m), trCt(trUu(d))]); };
+  const trOpp = x => trS('-' + cxG(x));
+  // point simple de la droite a*x+b*y+c=0
+  function trSurDroite(c) {
+    if (c[3] === '0') return ['0', '0'];
+    if (c[1] === '0') return [trS(`-${cxG(c[3])}/${cxG(c[0])}`), '0'];
+    const y = x => trS(`-(${cxG(c[0])}*(${x})+${cxG(c[3])})/${cxG(c[1])}`);
+    for (const x of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) { const v = y(x); if (/^-?\d+$/.test(v)) return [String(x), v]; }
+    return ['0', y(0)];
+  }
+  const trDirZ = T => [trOpp(T.c[1]), T.c[0]];
+  function trCdonnees(T) {
+    const { C, u, D, P } = TR_N;
+    if (T.k === 'trans') return [{ m: `${u}=${trCt(T.u)}` }];
+    if (T.k === 'hom') return [{ m: `${C}=${trCt(T.C)}` }];
+    if (T.k === 'rot') return [{ m: `${C}=${trCt(T.C)}` }, trLexp(T.th)];
+    if (T.k === 'sind') { const d = trMoins(T.P, T.C); return [{ m: `${C}=${trCt(T.C)}` }, { m: `${P}=${trCt(T.P)}` }, etPhrase('axe passant par ces deux points : vecteur directeur d affixe d'), trM('d', [`${P}-${C}`, trCt(d)]), trLu(d), trLexp(T.th)]; }
+    return [etPhrase('equation de la droite ' + D), { m: trLineaire(T.c) + '=0' }, etPhrase(`point d affixe ${C} et vecteur directeur d affixe d de la droite ${D}`), { m: `${C}=${trCt(trSurDroite(T.c))}` }, { m: `d=${trCt(trDirZ(T))}` },
+      ...(!T.ort ? [etPhrase('affixe de la direction'), { m: `${u}=${trCt(T.d)}` }] : T.q === '-1' ? [trLu(trDirZ(T))] : [])];
+  }
+  function trFormule(T, n, i) {
+    const { C, u } = TR_N, d = `(${n}-${C})`;
+    if (T.k === 'trans') return `${i}=${n}+${u}`;
+    if (T.k === 'hom') return T.q === '-1' ? `${i}=2*${C}-${n}` : `${i}=${C}${trCoef(T.q, true)}${d}`;
+    if (T.k === 'rot') return `${i}=${C}+${trKe(T.q, T.th)}*${d}`;
+    if (T.k === 'sind') return `${i}=${C}+${trKe(T.q, T.th)}*u*w`;
+    return T.q === '-1' && T.ort ? `${i}=${C}+u*w` : `h=${C}+t*d`;
+  }
+  // image du nombre z (nom n) ; r : affixe du résultat
+  function trNombre(T, n, z, r) {
+    const { C: nC, u: nu } = TR_N, i = n + "'", q = T.q, L = [{ m: `${n}=${trCt(z)}` }], P = s => L.push(etPhrase(s)), M = s => L.push({ m: s }), f = trFormule(T, n, i), x = trCt(r);
+    if (T.k === 'trans') { P('ecriture complexe'); M(f); L.push(trM(i, [`${trCp(z)}+${trCp(T.u)}`, x])); return L; }
+    const o = T.k === 'refl' ? trSurDroite(T.c) : T.C, v = trMoins(z, o);
+    if (T.k === 'hom' && q === '-1') { P(`${nC} est l affixe du milieu donc`); M(`(${n}+${i})/2=${nC}`); M(f); L.push(trM(i, [`2*${trCp(o)}-${trCp(z)}`, x])); return L; }
+    const e = trM(`${n}-${nC}`, [`${trCt(z)}-${trCp(o)}`, trCt(v)]);
+    if (T.k === 'hom' || T.k === 'rot') {
+      P('ecriture complexe'); M(f); L.push(e, trM(i, [`${trCt(o)}+${trCp(T.k === 'hom' ? [q, '0'] : trKv(q, T.th))}*${trCp(v)}`, x])); return L;
+    }
+    if (T.k === 'sind' || (q === '-1' && T.ort)) {
+      const d = T.k === 'sind' ? trMoins(T.P, T.C) : trDirZ(T), w = [v[0], trOpp(v[1])];
+      P('ecriture complexe'); M(f); P(`ou w est le conjugue de ${n}-${nC}`); L.push(e, { m: `w=${trCt(w)}` });
+      L.push(trM(i, [`${trCt(o)}+${T.k === 'sind' ? trCf(trKv(q, T.th)) + '*' : ''}${trCp(trUu(d))}*${trCp(w)}`, x])); return L;
+    }
+    // projeté d'affixe h=ω+t*d, t réel
+    const d = trDirZ(T); let t;
+    P('le projete a pour affixe h avec t reel'); M(f);
+    if (T.ort) {
+      const m = trC(`${trZ(v)}/${trZ(d)}`); t = m[0];
+      P(`(${n}-h)/d est imaginaire pur donc t est la partie reelle de (${n}-${nC})/d`);
+      L.push(e, trM(`(${n}-${nC})/d`, [`${trCf(v)}/${trCf(d)}`, trCt(m)]));
+    } else {
+      const m1 = trC(`${trZ(v)}/${trZ(T.d)}`), m2 = trC(`${trZ(d)}/${trZ(T.d)}`); t = trS(`${cxG(m1[1])}/${cxG(m2[1])}`);
+      P(`(${n}-h)/${nu} est reel donc t est le quotient des parties imaginaires de (${n}-${nC})/${nu} et de d/${nu}`);
+      L.push(e, { m: `(${n}-${nC})/${nu}=${trCt(m1)}` }, { m: `d/${nu}=${trCt(m2)}` });
+    }
+    const h = trComb(o, t, d), b = trMoins(z, h);
+    M(`t=${t}`); L.push(trM('h', [`${trCt(o)}+${cxPa(t)}*${trCp(d)}`, trCt(h)]));
+    if (q === '0') return L;
+    if (q === '-1') { P(`h est l affixe du milieu donc ${i}=2*h-${n}`); L.push(trM(i, [`2*${trCp(h)}-${trCp(z)}`, x])); return L; }
+    M(`${i}=h${trCoef(q, true)}(${n}-h)`); M(`${n}-h=${trCt(b)}`); L.push(trM(i, [`${trCt(h)}+${cxPa(q)}*${trCp(b)}`, x])); return L;
+  }
+  // image du point M par T
+  function trValeur(T, M) {
+    if (T.k === 'trans') return trComb(M, '1', T.u);
+    if (T.k === 'refl') { const c = T.c.slice(0, T.d.length); return trComb(M, trS(`(${cxG(T.q)}-1)*(${cxG(trPs(c, M))}+${cxG(T.c[3])})/${cxG(trPs(c, T.d))}`), T.d); }
+    const v = trMoins(M, T.C), P = l => trComb(T.C, '1', l), pr = w => trMul(trS(`${cxG(trPs(v, w))}/${cxG(trPs(w, w))}`), w);
+    if (T.k === 'hom') return P(trMul(T.q, v));
+    if (T.k === 'rot') return P(trTourne(v, T.q, T.th));
+    if (T.k === 'sind') return P(trTourne(trMoins(trMul('2', pr(trMoins(T.P, T.C))), v), T.q, T.th));
+    const h = pr(T.w), b = trMoins(v, h);
+    if (T.k === 'dr3') return P(trComb(h, T.q, b));
+    const c = trPv(T.w, v), g = etG(T.th);
+    return P(trMul(T.q, h.map((x, j) => trS(`${cxG(x)}+cos(${g})*${cxG(b[j])}+sin(${g})/${cxG(cxRac(cxG(trPs(T.w, T.w))))}*${cxG(c[j])}`))));
+  }
+  // image d'une équation : M est sur l'image si et seulement si son antécédent N est sur l'objet
+  function trImage(f, T, o, r, cx) {
+    const { u: nu, D: nD } = TR_N, L = [], P = s => L.push(etPhrase(s)), eq = x => L.push(trLigneEqs(x, trEqs(x))), l = o.k === 'list';
+    if (T.k === 'refl' && T.q === '0') {
+      P(l ? 'equations de l objet' : 'equation de l objet'); eq(o);
+      if (trNature(r) === 'point') { P('cette droite a la direction de la projection donc elle se projette en un point'); L.push({ m: 'H=' + trPt(trLst(r)) }); return L; }
+      P(T.n === 2 ? `elle n a pas la direction de la projection donc son projete est toute la droite ${nD}`
+        : r.k !== 'list' ? `il n est pas parallele a la direction donc son projete est tout le plan ${nD}`
+          : l ? 'intersection de la base et du plan contenant la droite et parallele a la direction' : 'le plan est parallele a la direction de projection donc son projete est une droite');
+      eq(r); return L;
+    }
+    const I = trInverse(T), V = pmV.slice(0, T.n), N = trValeur(I, V).map(trLin);
+    P(l ? 'equations de l objet' : 'equation de l objet'); eq(o);
+    if (cx) {
+      P('un point est sur l image si et seulement si son antecedent est sur l objet'); L.push({ m: "z'=x+%i*y" });
+      if (T.k === 'sind' || T.k === 'refl') P("on exprime z en fonction de z'"); else L.push({ m: T.k === 'trans' ? `z=z'-${nu}` : trFormule(I, "z'", 'z') });
+      L.push({ m: `z=${N[0]}+(${N[1]})*%i` });
+    } else {
+      P(['hom', 'refl', 'dr3'].includes(T.k) && T.q === '-1' ? 'la transformation est sa propre reciproque' : 'transformation reciproque : ' + (T.k === 'trans' ? `translation de vecteur -${nu}` : trIntro(f, I, false)));
+      L.push({ m: `M=${trPt(V)}` }); P('M est sur l image si et seulement si son antecedent N est sur l objet');
+      L.push({ m: `N=[${N.join(',')}]` });
+    }
+    P(T.n === 2 ? 'on remplace x et y dans l equation' : 'on remplace x et y et z'); L.push(trLigneEqs(o, trRemplace(o, N)));
+    P('equation de l image'); eq(r); return L;
+  }
+  function trDetail(f, a0) {
+    const avantI = iEstVariable, avantN = TR_N;
+    try { iEstVariable = iVariableDans({ k: 'call', f, a: a0 }); return trDetail0(f, a0); } finally { iEstVariable = avantI; TR_N = avantN; }
+  }
+  function trDetail0(f, a0) {
+    const aide = () => [etPhrase(`${f} : verifier les arguments places avant detail`)];
+    const min = { homothetie: 3, rotation: 3, similitude: 4, affinite: 3 }[f] || 2;
+    if (a0.length < min) return aide();
+    const tapes = a0.map((e, i) => tgNom(sansPar(e), null, i)), option = a0.map(sansPar);
+    let a = option.map(cxPropre).map(trEval);
+    if (f === 'projeteorthogonal') {
+      // axe : représentation paramétrique ou deux équations séparées ; noms de variables en dernier argument
+      a[1] = tdConvertir([a[1]])[0];
+      if (a.length >= 3 && a[2].k !== 'list') a = [a[0], { k: 'list', a: [a[1], a[2]] }, ...a.slice(3)];
+      if (a.length === 3 && a[2].k === 'list') { const N = a[2].a.map(x => x.v), ren = e => (e.k === 'sym' && N.includes(e.v) ? { k: 'sym', v: pmV[N.indexOf(e.v)] } : Array.isArray(e.a) ? { ...e, a: e.a.map(ren) } : e); a = [a[0], ren(a[1])]; }
+      if (a[1].k === 'list' && a[1].a.length === 1) a[1] = a[1].a[0];
+    }
+    const b = cgConv(CG_TYPES[f], a), cx = b.some((x, i) => x !== a[i]), o = b[0], na = trNature(o);
+    const image = x => { const A0 = ARBRE_TAPE; try { return trEval(lire(calculerArbre({ k: 'call', f, a: [x, ...b.slice(1)], direct: true }).maxima.replace(/ = /g, '='))); } finally { ARBRE_TAPE = A0; } };
+    const r = na === 'points' ? o.a.map(image) : image(o), T = trDef(f, b);
+    // noms : ceux de la saisie, sinon M, C, u, D (z, ω, b en nombres complexes)
+    const nz = a0.map((e, i) => { const t = tapes[i]; return t && /^[\p{L}][\p{L}\d]*(_\w+)?$/u.test(t) && !['i', 'e', 'pi', 'h', 't', 'u', 'w', 'd'].includes(t) && !(e.k === 'call') ? t : null; });
+    const noms = cx ? nz : tapes, pris = noms.filter(Boolean), nom = (i, l) => (i !== null && noms[i]) || nmLibre(l, pris), der = a.length - 1;
+    TR_N = {
+      C: ['hom', 'rot', 'sind'].includes(T.k) || (T.k === 'rot3' && f === 'similitude') ? nom(1, cx ? 'ωc' : 'COI') : T.k === 'trans' || (T.k === 'refl' && !cx) ? null : cx ? nmLibre('ωc', pris) : nmLibre('ABCE', pris),
+      P: T.k === 'sind' ? nom(4, cx ? 'pa' : 'PQR') : null,
+      u: T.k === 'trans' ? nom(1, cx ? 'ba' : 'uvw') : T.k === 'rot3' && f === 'similitude' ? nom(4, 'uvw')
+        : T.k === 'refl' && !T.ort ? nom(a[der].k === 'call' || cx ? der : null, cx ? 'vs' : 'vuw') : T.k === 'refl' ? nmLibre('nuv', pris) : nmLibre('uvw', pris),
+      D: T.k === 'refl' || T.k === 'dr3' ? tapes[1] || nmLibre(T.k === 'dr3' || T.d.length === 2 ? 'DdL' : 'PQR', pris) : null,
+    };
+    const L = [etPhrase(trIntro(f, T, cx)), ...(cx && na !== 'vecteur' ? trCdonnees(T) : trDonnees(T))];
+    if (na === 'equation') return [...L, ...trImage(f, T, o, r, cx)];
+    if (na === 'vecteur') return [...L, ...trVect(T, nom(0, 'VW'), trLst(o), trLst(r))];
+    if (na === 'point') {
+      const n = nom(0, cx ? 'za' : 'MN');
+      return [...L, ...(cx ? trNombre : trPoint)(T, n, trLst(o), trLst(r)), ...(cx && a[0].k === 'list' ? [etPhrase('coordonnees de l image'), { m: trPt(trLst(r)) }] : [])];
+    }
+    // liste de points : noms tapés [A,B,C], sinon A, B, C… ou z_1, z_2…
+    const s = TG_SAISIE || etBrut(a0[0]), m = /^\s*\[\s*([\p{L}]\w*(?:\s*,\s*[\p{L}]\w*)*)\s*\]\s*$/u.exec(s), l = m && m[1].split(/\s*,\s*/);
+    const lib = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(x => ![TR_N.C, TR_N.P, TR_N.D].includes(x));
+    const ns = l && l.length === o.a.length && !l.some(x => /^(i|e|pi)$/.test(x)) ? l : o.a.map((_, j) => (cx ? 'z_' + (j + 1) : o.a.length <= lib.length ? lib[j] : 'M_' + (j + 1)));
+    return [...L, ...o.a.flatMap((p, j) => (cx ? trNombre : trPoint)(T, ns[j], trLst(p), trLst(r[j])))];
+  }
+  const trOption = f => ({ mots: ['details'], route: (a, o) => (o ? { etapes: trDetail(f, a), seul: true } : { arbre: { k: 'call', f, a, direct: true } }) });
+  for (const f of CG_IMAGE) if (f !== 'projeteorthogonal') OPTIONS[f] = trOption(f);
   /* ----- naturetriangle(A, B, C, detail) (complexes.mac, nt_detail, mêmes lignes, 23/12/2026) ----- */
   const NT_K = [[0, 1], [0, 2], [1, 2]], NT_AU = [[0, 1, 2], [0, 2, 1], [1, 2, 0]];
   // noms des sommets et des affixes : A ou z_A donne le sommet A ; z_1 ou a nomme l'affixe ; sinon A, B, C
