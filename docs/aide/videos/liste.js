@@ -46,6 +46,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.jpg",
   "sousTitres": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.vtt"
  },
+ "suites/graphiques/escalier.html": {
+  "mp4": "videos/suites/graphiques/escalier-le-medicament-le-pret-et-les-poissons.mp4",
+  "v": "d8ece5a74f",
+  "titre": "Escalier",
+  "sousTitre": "le médicament, le prêt et les poissons",
+  "duree": 303,
+  "affiche": "videos/suites/graphiques/escalier-le-medicament-le-pret-et-les-poissons.jpg",
+  "sousTitres": "videos/suites/graphiques/escalier-le-medicament-le-pret-et-les-poissons.vtt"
+ },
  "suites/sommes/somme-des-termes-d-une-suite-recurrente.html": {
   "mp4": "videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.mp4",
   "v": "e279d9f8b7",

@@ -1,0 +1,191 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:11.140
+Un médicament pris chaque matin, un prêt remboursé chaque mois, des poissons comptés chaque année : à chaque étape, on calcule la valeur suivante à partir de la précédente.
+
+00:00:11.840 --> 00:00:13.619
+C'est une suite récurrente.
+
+00:00:13.619 --> 00:00:14.607
+Où va-t-elle ?
+
+00:00:14.607 --> 00:00:17.769
+Un simple dessin en escalier permet de le voir.
+
+00:00:19.019 --> 00:00:20.789
+Commençons par le médicament.
+
+00:00:20.789 --> 00:00:23.842
+Chaque matin, le patient prend cent milligrammes.
+
+00:00:23.842 --> 00:00:29.642
+En une journée, son corps en élimine quarante pour cent : il en reste donc soixante pour cent.
+
+00:00:30.342 --> 00:00:35.616
+La règle est simple : on multiplie par zéro virgule six, puis on ajoute cent.
+
+00:00:35.616 --> 00:00:42.396
+On trouve cent, puis cent soixante, puis cent quatre-vingt-seize, puis environ deux cent dix-huit.
+
+00:00:43.096 --> 00:00:46.318
+La quantité augmente, mais de moins en moins vite.
+
+00:00:46.318 --> 00:00:49.347
+Va-t-elle grandir sans fin, ou se stabiliser ?
+
+00:00:50.597 --> 00:00:52.193
+Traçons deux droites.
+
+00:00:52.193 --> 00:00:59.945
+La première représente la règle : en abscisse la quantité d'aujourd'hui, en ordonnée celle de demain.
+
+00:00:59.945 --> 00:01:03.517
+La seconde est la droite d'équation y égale x.
+
+00:01:04.217 --> 00:01:06.653
+Partons de cent sur l'axe horizontal.
+
+00:01:06.653 --> 00:01:12.315
+On monte jusqu'à la première droite : on lit la quantité du lendemain, cent soixante.
+
+00:01:13.015 --> 00:01:17.739
+Pour recommencer, il faut reporter cette valeur sur l'axe horizontal.
+
+00:01:17.739 --> 00:01:23.833
+C'est le rôle de la droite y égale x : on avance jusqu'à elle, puis on monte de nouveau.
+
+00:01:24.533 --> 00:01:33.872
+Monter, avancer, monter, avancer : l'escalier se dessine tout seul, et il se dirige vers le point où les deux droites se croisent.
+
+00:01:35.122 --> 00:01:41.505
+Ce point de croisement s'appelle le point fixe : la valeur de demain y est égale à celle d'aujourd'hui.
+
+00:01:41.505 --> 00:01:44.293
+Ici, c'est deux cent cinquante milligrammes.
+
+00:01:44.293 --> 00:01:47.949
+Le corps en élimine cent, et le comprimé en rapporte cent.
+
+00:01:48.649 --> 00:01:50.889
+Et si l'on commence à quatre cents ?
+
+00:01:50.889 --> 00:01:53.378
+L'escalier descend, vers le même point.
+
+00:01:53.378 --> 00:02:00.223
+À chaque marche, la distance au point fixe est multipliée par zéro virgule six : c'est la pente de la droite.
+
+00:02:00.923 --> 00:02:07.385
+Voilà l'idée centrale : le croisement dit où la suite peut s'arrêter, et la pente dit si elle y va.
+
+00:02:08.635 --> 00:02:14.096
+Deuxième exemple : un prêt de cent mille euros, à zéro virgule trois pour cent par mois.
+
+00:02:14.096 --> 00:02:18.813
+Chaque mois, la dette augmente des intérêts, puis diminue du remboursement.
+
+00:02:19.513 --> 00:02:22.855
+Le premier mois, les intérêts valent trois cents euros.
+
+00:02:22.855 --> 00:02:28.992
+Si l'on rembourse exactement trois cents euros, la dette ne bouge jamais : on est sur le point fixe.
+
+00:02:29.692 --> 00:02:33.016
+Mais cette fois, la pente est un peu plus grande que un.
+
+00:02:33.016 --> 00:02:36.161
+Le point fixe ne nous attire plus, il nous repousse.
+
+00:02:36.161 --> 00:02:41.740
+Dès que l'on paie davantage, la dette descend, lentement au début, puis de plus en plus vite.
+
+00:02:42.440 --> 00:02:47.976
+Avec six cents euros par mois, il faut deux cent trente-deux mois, un peu plus de dix-neuf ans.
+
+00:02:47.976 --> 00:02:50.890
+Avec neuf cents euros, moins de onze ans et demi.
+
+00:02:52.140 --> 00:02:54.999
+Remplaçons maintenant la droite par une courbe.
+
+00:02:54.999 --> 00:03:01.326
+Près du point fixe, une courbe ressemble à sa tangente : c'est donc la pente de la tangente qui décide.
+
+00:03:02.026 --> 00:03:09.416
+Si cette pente est comprise entre moins un et un, la suite est attirée, à condition de partir assez près.
+
+00:03:09.416 --> 00:03:11.457
+Au-delà, elle est repoussée.
+
+00:03:12.157 --> 00:03:18.706
+Et si la pente est négative, on passe d'un côté à l'autre du point fixe : l'escalier devient un escargot.
+
+00:03:19.956 --> 00:03:22.962
+Troisième exemple : des poissons dans un étang.
+
+00:03:22.962 --> 00:03:25.841
+S'ils sont peu nombreux, ils se multiplient.
+
+00:03:25.841 --> 00:03:28.911
+S'ils sont trop nombreux, la nourriture manque.
+
+00:03:28.911 --> 00:03:32.109
+La règle est alors une courbe en forme de cloche.
+
+00:03:32.809 --> 00:03:39.130
+Avec une croissance modérée, l'escargot s'enroule vers le point fixe : la population se stabilise.
+
+00:03:39.830 --> 00:03:43.377
+Avec une croissance plus forte, la pente dépasse la limite.
+
+00:03:43.377 --> 00:03:50.412
+La population oscille sans fin entre deux valeurs : une année beaucoup de poissons, l'année suivante beaucoup moins.
+
+00:03:51.112 --> 00:03:54.450
+Plus forte encore, et le dessin devient imprévisible.
+
+00:03:54.450 --> 00:04:00.307
+Deux étangs presque identiques au départ n'ont plus rien de commun moins de vingt ans après.
+
+00:04:00.307 --> 00:04:04.338
+C'est le chaos, avec une règle qui tient pourtant en une ligne.
+
+00:04:05.588 --> 00:04:10.580
+Dernier exemple : calculer racine de deux, comme on le fait depuis l'Antiquité.
+
+00:04:10.580 --> 00:04:11.527
+On part de un.
+
+00:04:11.527 --> 00:04:16.708
+À chaque étape, on prend la moyenne entre le nombre et deux divisé par ce nombre.
+
+00:04:17.408 --> 00:04:21.818
+Au point fixe, la tangente est horizontale : la pente est nulle.
+
+00:04:21.818 --> 00:04:24.368
+L'escalier se jette sur la solution.
+
+00:04:24.368 --> 00:04:27.538
+En trois étapes, on a cinq décimales exactes.
+
+00:04:27.538 --> 00:04:29.744
+En quatre étapes, on en a onze.
+
+00:04:30.994 --> 00:04:37.734
+Un médicament, un prêt, des poissons, une racine carrée : quatre problèmes, un seul dessin.
+
+00:04:37.734 --> 00:04:41.586
+On cherche le croisement, puis on regarde la pente.
+
+00:04:42.286 --> 00:04:45.495
+Une pente proche de zéro : on arrive vite.
+
+00:04:45.495 --> 00:04:48.093
+Entre moins un et un : on arrive.
+
+00:04:48.093 --> 00:04:49.927
+Au-delà : on s'éloigne.
+
+00:04:51.177 --> 00:05:00.737
+Pour tracer vos propres escaliers, consultez la fiche Escalier, dans la rubrique Suites, sur mathword.fr.
+

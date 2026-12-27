@@ -3492,6 +3492,7 @@ mover.conjugue > mo { visibility: hidden; }
 <ul class="syntaxes"><li>escaliersuite(relation, u, n, terme final, [premiers termes]).</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="escaliersuite" title="Insérer escaliersuite( ) à l'endroit du curseur, sans effacer la saisie">escaliersuite( )</button></div>
 <div class="exemples"><button type="button" class="ex trace" data-saisie="escaliersuite(u[n+1]=sqrt(u_n+2),u,n,6,[u_0=0])" data-trace="1" title="Tracer dans GeoGebra"><span class="pictotrace" aria-hidden="true">📈</span> escaliersuite(u[n+1]=sqrt(u_n+2),u,n,6,[u_0=0])</button><button type="button" class="ex trace" data-saisie="escaliersuite(u[n+1]=(-0.5)*u_n+3,u,n,8,[u_0=6])" data-trace="1" title="Tracer dans GeoGebra"><span class="pictotrace" aria-hidden="true">📈</span> escaliersuite(u[n+1]=(-0.5)*u_n+3,u,n,8,[u_0=6])</button></div>
+<p class="lien-video"><a href="suites/graphiques/escalier.html#video">▶ Voir la vidéo : le médicament, le prêt et les poissons (5 min 03)</a></p>
 <p class="lien-video lien-animation"><a href="animations/toile-araignee.html?f=sqrt(x+2)&amp;u0=0&amp;n=6&amp;etape=1">▶ Voir l'animation : La toile d'araignée d'une suite récurrente</a></p>
 <p class="lien"><a href="suites/graphiques/escalier.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
@@ -5618,7 +5619,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=9262fe5482').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=02e9ac02cb').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
