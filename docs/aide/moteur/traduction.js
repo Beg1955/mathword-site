@@ -6149,10 +6149,12 @@
       developpement: 'développement', derivees: 'dérivées', generalise: 'généralisé', negatives: 'négatives', difference: 'différence',
       ecrit: 'écrit', carres: 'carrés', carre: 'carré', zero: 'zéro', different: 'différent', generateurs: 'générateurs', elements: 'éléments', element: 'élément', debut: 'début',
       // diophlin(…, details)
-      particuliere: 'particulière', entiere: 'entière', reciproquement: 'réciproquement', Bezout: 'Bézout', egalite: 'égalité', precedente: 'précédente', deduit: 'déduit', reel: 'réel' };
+      particuliere: 'particulière', entiere: 'entière', reciproquement: 'réciproquement', Bezout: 'Bézout', egalite: 'égalité', precedente: 'précédente', deduit: 'déduit', reel: 'réel',
+      // triangle
+      mediatrice: 'médiatrice', mediateur: 'médiateur', mediane: 'médiane', gravite: 'gravité', perimetre: 'périmètre', cotes: 'côtés', diriges: 'dirigés', dirigee: 'dirigée', representation: 'représentation', parametrique: 'paramétrique', cartesiennes: 'cartésiennes', sphere: 'sphère', moitie: 'moitié', equations: 'équations' };
     // l equation -> l’équation, n est -> n’est (élision devant une voyelle)
-    const elision = (w, i, x) => ['l', 'd', 'n', 's', 'j', 'qu'].includes(w) && typeof x.p[i + 1] === 'string' && /^[aeiouyhéèêàâîôûAEIOUYH]/.test(ACC[x.p[i + 1]] || x.p[i + 1]);
-    const phrase = x => x.p.map((w, i) => (typeof w === 'string' ? `<mtext>${echapper(elision(w, i, x) ? w + '’' : ACC[w] && !(w === 'a' && !['rapport', 'egal', 'parallelement', 'parallele', 'orthogonal'].includes(x.p[i - 1]) && ((!['partir', 'coefficients', 'variables', 'valeurs', 'x', 'y', 'z', 'membre', 'gauche', 'droite'].includes(x.p[i + 1]) && typeof x.p[i + 1] === 'string') || ['on', 'il', 'elle', 'qui', 'y'].includes(x.p[i - 1]))) ? ACC[w] : w)}</mtext>` + (i < x.p.length - 1 && !elision(w, i, x) ? '<mspace width="0.3em"/>' : '') : enLigne(w.m) + (i < x.p.length - 1 ? '<mspace width="0.3em"/>' : ''))).join('');
+    const elision = (w, i, x) => !(w === 'd' && (x.p[i + 1] === 'est' || (x.p[i + 1] === 'a' && x.p[i + 2] === 'une'))) && ['l', 'd', 'n', 's', 'j', 'qu'].includes(w) && typeof x.p[i + 1] === 'string' && /^[aeiouyhéèêàâîôûAEIOUYH]/.test(ACC[x.p[i + 1]] || x.p[i + 1]);
+    const phrase = x => x.p.map((w, i) => (typeof w === 'string' ? `<mtext>${echapper(elision(w, i, x) ? w + '’' : ACC[w] && !(w === 'a' && !['rapport', 'egal', 'parallelement', 'parallele', 'orthogonal'].includes(x.p[i - 1]) && ((!['partir', 'coefficients', 'variables', 'valeurs', 'x', 'y', 'z', 'membre', 'gauche', 'droite', 'egale'].includes(x.p[i + 1]) && typeof x.p[i + 1] === 'string') || ['on', 'il', 'elle', 'qui', 'y'].includes(x.p[i - 1]))) ? ACC[w] : w)}</mtext>` + (i < x.p.length - 1 && !elision(w, i, x) ? '<mspace width="0.3em"/>' : '') : enLigne(w.m) + (i < x.p.length - 1 ? '<mspace width="0.3em"/>' : ''))).join('');
     // phrase longue : coupée après « : », puis en lignes d'environ 45 caractères (le MathML ne revient pas à la ligne)
     const longueur = w => (typeof w === 'string' ? w.length : w.m.length) + 1;
     const decouperPhrase = x => {
@@ -7353,6 +7355,7 @@
   };
   const CG_POINT = ['milieu', 'barycentre', 'centregravite', 'orthocentre', 'centrecerclecirconscrit', 'centrecercleinscrit'];
   const CG_IMAGE = ['projeteorthogonal', 'rotation', 'symetriecentrale', 'symetrieorthogonale', 'translation', 'projection', 'reflexion', 'similitude', 'affinite', 'homothetie'];
+  const CG_TRIANGLE = ['milieu', 'centregravite', 'mediatrice', 'droitemediane', 'bissectrice', 'hauteur', 'orthocentre', 'centrecerclecirconscrit', 'centrecercleinscrit', 'cerclecirconscrit', 'cercleinscrit'];
   // fonctions dont la valeur est un nombre
   const CG_NOMBRES = new Set(['sqrt', 'exp', 'abs', 'ln', 'log', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh', 'arcsin', 'arccos', 'arctan', 'conjugate', 'conjugue', 'cabs', 'module', 'carg', 'argument', 'realpart', 'imagpart', 'partiereelle', 'partieimaginaire',
     'rectform', 'polarform', 'formealgebrique', 'formeexponentielle', 'formetrigonometrique', 'affixe', 'distance', 'norme', 'prodscal', 'produitscalaire', 'pente', 'expand', 'developper', 'factor', 'ratsimp', 'radcan', 'simplifier', 'float', 'numer', 'factorial', 'binomial']);
@@ -7394,7 +7397,7 @@
   function cgAppel(e) {
     const f = ALIAS[e.f] || e.f, a = e.a, n = a.filter(x => !cgOption(x)).length;
     if (!n) return e;
-    // transformation avec detail : les affixes sont gardées (rédaction en nombres complexes, trDetail)
+    // transformation, triangle avec detail : les affixes sont gardées (rédaction en nombres complexes, trDetail)
     if (trAvecDetail(e)) return e;
     if (f === 'vecteur') return n > 2 || !a.some(cgAff) ? e : { ...e, a: n === 1 ? cgPt(a[0]).a || a : a.map(x => cgArg('P', x)) };
     let T = CG_TYPES[f], b;
@@ -7422,7 +7425,7 @@
     const r = ch ? { ...e, a } : e;
     return r.k === 'call' && Object.prototype.hasOwnProperty.call(CG_TYPES, ALIAS[r.f] || r.f) ? cgAppel(r) : r;
   }
-  const trAvecDetail = e => e.k === 'call' && CG_IMAGE.includes(ALIAS[e.f] || e.f) && diOption(e.a[e.a.length - 1]);
+  const trAvecDetail = e => e.k === 'call' && ((CG_IMAGE.includes(ALIAS[e.f] || e.f) && diOption(e.a[e.a.length - 1])) || (CG_TRIANGLE.includes(ALIAS[e.f] || e.f) && e.a.length > 1 && diOption(e.a[e.a.length - 1]) && e.a[e.a.length - 1].v !== 'D'));
   const cgContient = e => !!e && Array.isArray(e.a) && ((e.k === 'call' && Object.prototype.hasOwnProperty.call(CG_TYPES, ALIAS[e.f] || e.f)) || e.a.some(cgContient));
   // noms des arguments : z_A nomme le point A ; i et e ne sont pas des noms de points
   const cgNomPt = t => (!t || /^(i|e|%\w+)$/.test(t) ? null : /^z_\p{Lu}$/u.test(t) ? t[2] : t);
@@ -8109,6 +8112,256 @@
   }
   const trOption = f => ({ mots: ['details'], route: (a, o) => (o ? { etapes: trDetail(f, a), seul: true } : { arbre: { k: 'call', f, a, direct: true } }) });
   for (const f of CG_IMAGE) if (f !== 'projeteorthogonal') OPTIONS[f] = trOption(f);
+  /* ----- triangle : milieu, centregravite, mediatrice, droitemediane, bissectrice, hauteur, orthocentre, cercles, avec l'option detail
+     (geometrie.mac, trg_detail, mêmes lignes, 27/12/2026). D n'est pas une option ici (c'est souvent un point).
+     TL : S noms des sommets, Z noms des affixes, P coordonnées, cx rédaction en nombres complexes, pris noms utilisés */
+  let TL = null;
+  const TL_NB = { milieu: 2, mediatrice: 2, centregravite: 0 };
+  const TL_TITRES = { orthocentre: 'orthocentre', centrecerclecirconscrit: 'centre du cercle circonscrit', centrecercleinscrit: 'centre du cercle inscrit', cerclecirconscrit: 'cercle circonscrit', cercleinscrit: 'cercle inscrit' };
+  const tlP = etPhrase, tlZero = l => l.every(cxNul);
+  const tlX = (v, a) => (a === '0' ? v : a.startsWith('-') && !cxS(a) ? `(${v}+${cxOppose(a)})` : `(${v}-${cxPa(a)})`);
+  const tlBrut = (c, A) => c.reduce((r, k, j) => (cxNul(k) ? r : r + trCoef(k, r !== '') + tlX(pmV[j], A[j])), '') + '=0';
+  const tlDev = (c, A) => trLineaire([...c, ...(c.length === 2 ? ['0'] : []), trS('-' + cxG(trPs(c, A)))]) + '=0';
+  const tlEq = (c, A) => diUniq([tlBrut(c, A), tlDev(c, A)]).map(m => ({ m }));
+  const tlSys = l => pmSysteme([{ m: '[' + l + ']' }])[0];
+  const tlAcc = r => trLigneEqs(r, trEqs(r));
+  const tlFin = (c, A, r) => (r.k !== 'list' && trEqs(r) === tlDev(c, A) ? [] : [tlP('ce qui equivaut a'), tlAcc(r)]);
+  const tlFinb = (c, A, r) => { const s = cxSg(c.find(x => !cxNul(x)) || '0'), k = s === -1 ? c.map(trOpp) : c; return s === null || r.k === 'list' ? tlFin(c, A, r) : s === 1 ? [] : [tlP('ce qui equivaut a'), { m: tlDev(k, A) }]; };
+  const tlD3 = (A, w, r) => [tlP('representation parametrique'), pmSysteme([igXyz(igExpr([A, w], 't'))])[0], tlP('equations cartesiennes'), tlAcc(r)];
+  const tlLib = l => { const n = nmLibre(l, TL.pris); TL.pris.push(n); return n; };
+  const tlInd = (a, b) => (a + b).includes('_');
+  const tlSeg = (a, b) => (tlInd(a, b) ? `[${a},${b}]` : `[${a}${b}]`);
+  const tlLon = (a, b) => (tlInd(a, b) ? `d(${a},${b})` : a + b);
+  const tlNomT = l => l.join(l.some(x => x.includes('_')) ? ' ' : '');
+  const tlEnum = l => (l.length === 1 ? l[0] : l.slice(0, -1).join(' , ') + ' et ' + l[l.length - 1]);
+  const tlXyz = n => trPt(pmV.slice(0, n));
+  // noms des sommets et des affixes : A ou z_A donne le sommet A ; en nombres complexes, a ou z_1 nomme l'affixe
+  function tlNoms(tapes, V, cx) {
+    const maj = t => /^\p{Lu}/u.test(t), T = V.map((_, j) => { const t = tapes[j]; return !t || /^(i|e|pi|%\w+)$/.test(t) ? null : /^z_\p{Lu}$/u.test(t) ? t[2] : t; });
+    const S = []; T.forEach(t => S.push(t && !S.includes(t) && (!cx || (maj(t) && !t.includes('_'))) ? t : null));
+    const abc = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], sup = V.map((_, k) => 'M_' + (k + 1));
+    S.forEach((s, j) => { if (!s) S[j] = [...(abc[j] ? [abc[j]] : []), ...abc, ...sup].find(x => !S.includes(x)); });
+    return { S, Z: T.map((t, j) => (t && t !== S[j] && !maj(t) && !'dhprtuvxyz'.split('').includes(t) && V[j].k !== 'sym' ? t : 'z_' + S[j])), pris: [...S] };
+  }
+  const tlDonnees = () => (!TL.cx ? TL.P.map((p, j) => ({ m: `${TL.S[j]}=${trPt(p)}` }))
+    : [...(TL.Z.some((z, j) => z !== 'z_' + TL.S[j]) ? [tlP(`points ${tlEnum(TL.S)} d affixes ${tlEnum(TL.Z)}`)] : []), ...TL.P.map((p, j) => ({ m: `${TL.Z[j]}=${trCt(p)}` }))]);
+  const tlDiffz = (n, i, j) => { const e = `${TL.Z[j]}-${TL.Z[i]}`; return trM(n, [e === n ? null : e, `${trCt(TL.P[j])}-${trCp(TL.P[i])}`, trCt(trMoins(TL.P[j], TL.P[i]))]); };
+  function tlMoyenne(n, l) {
+    const k = l.length, Q = l.map(j => TL.P[j]), m = Q[0].map((_, i) => trS(`(${Q.map(q => cxG(q[i])).join('+')})/${k}`));
+    if (TL.cx) return trM('z_' + n, [`(${l.map(j => TL.Z[j]).join('+')})/${k}`, `(${trCt(Q[0])}+${Q.slice(1).map(trCp).join('+')})/${k}`, trCt(m)]);
+    const t = '[' + m.map((_, i) => `(${Q.map(q => q[i]).reduce(trSomme)})/${k}`).join(',') + ']', tri = x => [...x].sort().join('');
+    return trM(n, tri(t) === tri(trPt(m)) ? [t] : [t, trPt(m)]);
+  }
+  const tlVect = (i, j) => trVecteur(TL.S[i], TL.S[j], TL.P[i], TL.P[j]);
+  const tlQuotient = (nom, i, ort) => [tlP(`un point d affixe z est sur ${nom} si et seulement si`), tlP(`(z-${TL.Z[i]})/d est ${ort ? 'imaginaire pur' : 'reel'}`),
+    tlP(`(z-${TL.Z[i]}) fois le conjugue de d a une partie ${ort ? 'reelle' : 'imaginaire'} nulle`), { m: 'z=x+%i*y' }];
+  // médiatrice (plan médiateur) de deux points : lignes, vecteur normal, point
+  function tlMedia(i, j, nM, nI) {
+    const { S, Z, P, cx } = TL, A = P[i], B = P[j], m = A.map((a, k) => trS(`(${cxG(a)}+${cxG(B[k])})/2`)), u = trMoins(B, A);
+    if (cx) {
+      const z = nM === null ? 'z' : 'z_' + nM, car = a => tlX('x', a[0]) + '^2+' + tlX('y', a[1]) + '^2', d = trMul('2', u);
+      const lin = a => trLineaire([trS('-2*' + cxG(a[0])), trS('-2*' + cxG(a[1])), '0', trS(`${cxG(a[0])}^2+${cxG(a[1])}^2`)]);
+      return [[{ m: `abs(${z}-${Z[i]})=abs(${z}-${Z[j]})` }, tlP('on eleve au carre'), { m: car(A) + '=' + car(B) }, tlP('les carres de x et de y se simplifient'), { m: lin(A) + '=' + lin(B) }, { m: tlDev(d, m) }], d, m];
+    }
+    return [[tlP(`${nI} milieu de ${tlSeg(S[i], S[j])}`), tlMoyenne(nI, [i, j]), tlVect(i, j), tlP(`les vecteurs ${trVec(nI, nM)} et ${trVec(S[i], S[j])} sont orthogonaux`), ...tlEq(u, m)], u, m];
+  }
+  function tlPlan() {
+    const { S, P } = TL, n = trPv(trMoins(P[1], P[0]), trMoins(P[2], P[0]));
+    return [[tlP(`plan (${tlNomT(S)}) : vecteur normal n`), tlVect(0, 1), tlVect(0, 2), trM('n', [`produitvectoriel(${trVec(S[0], S[1])},${trVec(S[0], S[2])})`, trCol(n)]), ...tlEq(n, P[0])], n];
+  }
+  // longueur avec des affixes (nt_long)
+  function tlLong(n, dif, v) {
+    const d = cxDonnees(lire(trCt(v))), t = [n, `abs(${dif})`, `abs(${cxAb(d.a, d.b)})`];
+    return { m: cxNul(v[0]) || cxNul(v[1]) ? cxUniq([...t, d.r]) : t.join('=') + cxLmod('z', d).m.slice('abs(z)'.length) };
+  }
+  const tlNorme = u => cxRac(cxG(trPs(u, u)));
+  function tlCote(i, j) {
+    const { S, Z, P, cx } = TL, d = trMoins(P[j], P[i]), n = tlLon(S[i], S[j]);
+    return [cx ? tlLong(n, `${Z[j]}-${Z[i]}`, d) : { m: `${n}=${diPoints(P[i], P[j])}` }, tlNorme(d), n];
+  }
+  // points confondus ou alignés : lignes, sinon null
+  function tlDegenere() {
+    const { S, Z, P, cx } = TL;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (tlZero(trMoins(P[j], P[i]))) return [tlP(`les points ${S[i]} et ${S[j]} sont confondus`)];
+    if (P.length < 3) return null;
+    const u = trMoins(P[1], P[0]), v = trMoins(P[2], P[0]);
+    if (!tlZero(u.length === 2 ? [trS(`${cxG(u[0])}*${cxG(v[1])}-${cxG(u[1])}*${cxG(v[0])}`)] : trPv(u, v))) return null;
+    return [...(cx ? [trM(`(${Z[2]}-${Z[0]})/(${Z[1]}-${Z[0]})`, [`(${trCt(v)})/(${trCt(u)})`, trCt(trC(`${trZ(v)}/${trZ(u)}`))]), tlP('quotient reel donc points alignes')]
+      : [tlVect(0, 1), tlVect(0, 2), tlP('vecteurs colineaires donc points alignes')]), tlP(`${tlNomT(S)} n est pas un triangle`)];
+  }
+  const tlSysteme = (n, e, r) => [tlP('on resout le systeme'), tlSys(e.join(',')), { m: TL.cx ? `z_${n}=${trCt(r)}` : `${n}=${trPt(r)}` }];
+  function tlCirconscrit(n, r) {
+    const { S, P, cx } = TL, nI = tlLib('IJKLE'), nJ = tlLib('JKLEF'), a = tlMedia(0, 1, n, nI), b = tlMedia(1, 2, n, nJ), d3 = r.length === 3, sur = (i, j) => tlP(`${n} est sur ${d3 ? 'le plan mediateur' : 'la mediatrice'} de ${tlSeg(S[i], S[j])}`);
+    const L = [tlP(`${n} est a egale distance des trois sommets`), { m: cx ? `z_${n}=x+%i*y` : `${n}=${tlXyz(r.length)}` }, sur(0, 1), ...a[0], sur(1, 2), ...b[0]], e = [tlDev(a[1], a[2]), tlDev(b[1], b[2])];
+    if (d3) { const p = tlPlan(); L.push(...p[0]); e.push(tlDev(p[1], P[0])); }
+    return [...L, ...tlSysteme(n, e, r)];
+  }
+  function tlInscrit(n, r) {
+    const { Z, P, cx } = TL, k = [tlCote(1, 2), tlCote(0, 2), tlCote(0, 1)], c = k.map(x => x[1]), m = k.map(x => x[2]), t = l => `(${c.map((a, i) => cxPa(a) + '*' + l[i]).join('+')})/(${c.reduce(trSomme)})`;
+    return [[...k.map(x => x[0]), tlP(`${n} est le barycentre des sommets`), tlP('coefficient d un sommet : longueur du cote oppose'),
+      cx ? trM('z_' + n, [`(${m.map((a, i) => a + '*' + Z[i]).join('+')})/(${m.join('+')})`, t(P.map(trCp)), trCt(r)]) : trM(n, ['[' + r.map((_, j) => t(P.map(p => cxPa(p[j])))).join(',') + ']', trPt(r)])], c, m];
+  }
+  function tlCercle(n, C, q, e) {
+    const s = C.map((c, j) => tlX(pmV[j], c) + '^2').join('+') + '=' + q;
+    return C.length === 2 ? [tlP('equation du cercle'), { m: s }] : [tlP(`le cercle est l intersection de la sphere de centre ${n} et du plan (${tlNomT(TL.S)})`), tlSys(s + ',' + trEqs(e.a[1]))];
+  }
+  // bissectrice : direction w=||v||*u+||u||*v (s = 1) ou ||v||*u-||u||*v (s = -1)
+  function tlDirection(nu, u, nv, v, s, nw) {
+    const { cx } = TL, a = tlNorme(u), b = tlNorme(v), o = s === 1 ? '+' : '-', m = n => (cx ? `abs(${n})` : `norme(${n})`), txt = `${m(nv)}*${nu}${o}${m(nu)}*${nv}`;
+    let w = u.map((x, i) => trS(`${cxG(b)}*${cxG(x)}${o}${cxG(a)}*${cxG(v[i])}`));
+    const norme = (n, x, r) => trM(`norme(${n})`, [`sqrt(${x.map(y => cxF(y) + '^2').join('+')})`, r]);
+    const mod = (n, x, r) => (cxNul(x[0]) && !cxNul(x[1]) ? trM(`abs(${n})`, [`abs(${trCt(x)})`, r]) : cxLmod(n, { a: x[0], b: x[1], r }));
+    const L = cx ? [mod(nu, u, a), mod(nv, v, b), trM(nw, [txt, trFois(b, trCf(u)) + o + trFois(a, trCf(v)), trCt(w)])]
+      : [...(s === 1 ? [norme(nu, u, a), norme(nv, v, b)] : []), trM(nw, [txt, trFois(b, trCol(u)) + o + trFois(a, trCol(v)), trCol(w)])];
+    const k = w.find(x => !cxNul(x));
+    if (k && w.every(diNum)) {
+      let q = w.map(x => trS(`${cxG(x)}/${cxG(k)}`));
+      if (q.every(x => /^-?\d+(\/\d+)?$/.test(x))) {
+        q = diEntiers(q); if (cxSg(k) === -1) q = q.map(x => trS('-' + cxG(x)));
+        if (q.some((x, i) => x !== w[i])) { w = q; L.push(tlP('on peut prendre'), { m: `${nw}=${cx ? trCt(w) : trCol(w)}` }); }
+      }
+    }
+    return [L, w];
+  }
+  function tlBisligne(nA, A, u, nw, w, r) {
+    const nM = tlLib('MNPQR');
+    if (tlZero(w)) return [tlP(`angle plat : ${A.length === 2 ? 'la bissectrice est la perpendiculaire aux cotes' : 'plan perpendiculaire aux cotes'} passant par ${nA}`), ...tlEq(u, A), ...tlFin(u, A, r)];
+    if (A.length === 3) return [tlP(`la bissectrice passe par ${nA} et est dirigee par ${nw}`), ...tlD3(A, w, r)];
+    const c = [w[1], trOpp(w[0])];
+    return [{ m: nM + '=[x,y]' }, tlP(`${nM} est sur la bissectrice si et seulement si ${trVec(nA, nM)} et ${nw} sont colineaires`), ...tlEq(c, A), ...tlFinb(c, A, r)];
+  }
+  // résultat d'une macro (sans option) : arbre
+  const tlMacro = (f, a) => { const A0 = ARBRE_TAPE; try { return sansPar(lire(calculerArbre({ k: 'call', f, a, direct: true }).maxima.replace(/ = /g, '='))); } finally { ARBRE_TAPE = A0; } };
+  function tlBissectrice(a, tapes) {
+    const n0 = [0, 1, 2].map(i => tapes[i] || null);
+    TL = { S: [], Z: [], P: [], cx: false, pris: n0.filter(Boolean) };
+    if (a.length === 3) a = cgConv(['P'], a);
+    // message de la macro (droites parallèles…)
+    const A0 = ARBRE_TAPE; let r; try { r = calculerArbre({ k: 'call', f: 'bissectrice', a, direct: true }).maxima; } finally { ARBRE_TAPE = A0; }
+    if (!r.includes('=')) return [tlP(r.replace(/^"|"$/g, '').replace(/\.+\s/g, ' '))];
+    r = sansPar(lire(r.replace(/ = /g, '=')));
+    const nom = (i, l) => n0[i] || tlLib(l), res = i => r.a[i];
+    if (a[1].k === 'call') {
+      const u = trLst(a[1]), v = trLst(a[2]), A = trLst(a[0]), nA = nom(0, 'BAC'), nu = nom(1, 'uak'), nv = nom(2, 'vbl'), nw = tlLib('wkl'), [l, w] = tlDirection(nu, u, nv, v, 1, nw);
+      return [tlP(`bissectrice de l angle de sommet ${nA} et de cotes diriges par ${nu} et ${nv}`), { m: `${nA}=${trPt(A)}` }, { m: `${nu}=${trCol(u)}` }, { m: `${nv}=${trCol(v)}` }, ...l, ...tlBisligne(nA, A, u, nw, w, r)];
+    }
+    const dir = d => { const A1 = ARBRE_TAPE; try { return psComposantes(lire(calculerArbre({ k: 'call', f: 'vecteurdirecteur', a: d.k === 'list' ? d.a : [d] }).maxima)).map(x => trS(versGiac(x))); } finally { ARBRE_TAPE = A1; } };
+    let u = dir(a[0]), v = dir(a[1]);
+    const I = trLst(tlMacro('testconcourance', [a[0], a[1]])), d = [n0[0] || 'D_1', n0[1] || 'D_2'], nI = (TL.pris.push(...d), tlLib('IJK')), nu = tlLib('uak'), nv = tlLib('vbl'), nw = tlLib('wkl'), col = (n, x) => ({ m: `${n}=${trCol(x)}` });
+    const L = [tlP(`bissectrice${a.length === 2 ? 's' : ''} des droites ${d[0]} et ${d[1]}`), tlP(`point commun ${nI} des deux droites`), tlSys(trEqs(a[0]) + ',' + trEqs(a[1])), { m: `${nI}=${trPt(I)}` }, tlP(`vecteurs directeurs ${nu} et ${nv}`), col(nu, u), col(nv, v)];
+    if (a.length === 3) {
+      const M = trLst(a[2]), nM = nom(2, 'MNP'), t = trMoins(M, I), [uu, uv, vv, ut, vt] = [trPs(u, u), trPs(u, v), trPs(v, v), trPs(u, t), trPs(v, t)].map(cxG), e = `(${uu}*${vv}-${uv}^2)`;
+      const k = [trS(`(${ut}*${vv}-${vt}*${uv})/${e}`), trS(`(${vt}*${uu}-${ut}*${uv})/${e}`)];
+      L.push({ m: `${nM}=${trPt(M)}` }, trVecteur(nI, nM, I, M), { m: `${trVec(nI, nM)}=${trFois(k[0], nu)}${k[1].startsWith('-') && !cxS(k[1]) ? '' : '+'}${trFois(k[1], nv)}` });
+      const change = (n, x) => { x = x.map(trOpp); L.push(tlP(`le coefficient de ${n} est negatif : on change ${n} en -${n}`), col(n, x)); return x; };
+      if (cxSg(k[0]) === -1) u = change(nu, u);
+      if (cxSg(k[1]) === -1) v = change(nv, v);
+      L.push(tlP(`${nu} et ${nv} dirigent les cotes de l angle qui contient ${nM}`));
+      const [l, w] = tlDirection(nu, u, nv, v, 1, nw);
+      return [...L, ...l, ...tlBisligne(nI, I, u, nw, w, r)];
+    }
+    const g = trPs(u, v); L.push(trM(`produitscalaire(${nu},${nv})`, [trPst(u, v), g]));
+    if (cxSg(g) === -1) { v = v.map(trOpp); L.push(tlP(`produit scalaire negatif : on change ${nv} en -${nv} pour avoir l angle aigu`), col(nv, v)); }
+    [1, -1].forEach((s, i) => { const [l, w] = tlDirection(nu, u, nv, v, s, nw); L.push(tlP(g === '0' ? ['premiere bissectrice', 'deuxieme bissectrice'][i] : `bissectrice de l angle ${i ? 'obtus' : 'aigu'}`), ...l, ...tlBisligne(nI, I, u, nw, w, res(i))); });
+    return L;
+  }
+  function tlDetail(f, a0) {
+    const avantI = iEstVariable, avantT = TL;
+    try { iEstVariable = iVariableDans({ k: 'call', f, a: a0 }); return tlDetail0(f, a0); } finally { iEstVariable = avantI; TL = avantT; }
+  }
+  function tlDetail0(f, a0) {
+    const aide = () => [tlP(`${f} : donner les coordonnees ou les affixes des points avant detail`)];
+    let tapes = a0.map((e, i) => tgNom(sansPar(e), null, i)), a = a0.map(e => trEval(cxPropre(sansPar(e))));
+    if (f === 'bissectrice' && a.length && (a[a.length - 1].k === 'call' || a.length === 2 || trEstEq(a[0]) || (a[0].k === 'list' && a[0].a.length === 2 && a[0].a.every(trEstEq)))) return tlBissectrice(a, tapes);
+    if (f === 'centregravite' && a.length === 1 && a[0].k === 'list' && a[0].a.length && (a[0].a[0].k === 'list' || cgListe(a[0]))) {
+      const s = TG_SAISIE || etBrut(a0[0]), m = /^\s*\[(.*)\]\s*$/.exec(s), l = m && m[1].split(',').map(x => x.trim());
+      a = a[0].a.map(sansPar); tapes = a.map((_, j) => (l && l.length === a.length && /^\p{L}\w*$/u.test(l[j]) ? l[j] : null));
+    }
+    const nb = f in TL_NB ? TL_NB[f] : 3;
+    if (!a.length || (nb && a.length !== nb)) return aide();
+    const b = cgConv(['P'], a);
+    if (!b.every(x => x.k === 'list' && x.a.length === (b[0].a || []).length && x.a.every(cgVal))) return aide();
+    const n = b[0].a.length;
+    if (n < 2 || (n > 3 && f !== 'milieu' && f !== 'centregravite')) return aide();
+    const cx = !a.some(x => x.k === 'list');
+    TL = { P: b.map(trLst), cx, ...tlNoms(tapes, a, cx) };
+    const { S, Z, P } = TL, T = tlNomT(S), d3 = n === 3, u = v => ({ m: v });
+    const L = [tlP(f === 'milieu' ? `milieu du segment ${tlSeg(S[0], S[1])}` : f === 'centregravite' ? (P.length === 3 ? `centre de gravite du triangle ${T}` : `isobarycentre des points ${tlEnum(S)}`)
+      : f === 'mediatrice' ? (d3 ? 'plan mediateur de ' : 'mediatrice de ') + tlSeg(S[0], S[1]) : f === 'bissectrice' ? `bissectrice de l angle ${T} de sommet ${S[1]}`
+        : f === 'hauteur' || f === 'droitemediane' ? `${f === 'hauteur' ? 'hauteur' : 'mediane'} issue de ${S[1]} dans le triangle ${T}` : `${TL_TITRES[f]} du triangle ${T}`), ...tlDonnees()];
+    if (f === 'milieu') return [...L, tlMoyenne(tlLib('IJK'), [0, 1])];
+    if (f === 'centregravite') {
+      const g = tlLib('GKL');
+      return [...L, ...(cx ? [tlP(`l affixe de ${g} est la moyenne des affixes`)] : [tlP(`la somme des vecteurs ${tlEnum(S.map(x => trVec(g, x)))} est nulle`), tlP('moyenne des coordonnees')]), tlMoyenne(g, P.map((_, j) => j))];
+    }
+    if (f === 'bissectrice') { const j = [0, 2].find(i => tlZero(trMoins(P[i], P[1]))); if (j !== undefined) return [...L, tlP(`les points ${S[1]} et ${S[j]} sont confondus`)]; }
+    else { const k = tlDegenere(); if (k) return [...L, ...k]; }
+    const r = tlMacro(f, b);
+    if (f === 'mediatrice') {
+      const nM = tlLib('MNPQ'), nI = tlLib('IJK'), [l, d, m] = tlMedia(0, 1, cx ? null : nM, nI);
+      return [...L, ...(cx ? [tlP('un point d affixe z est sur la mediatrice si et seulement si'), l[0], u('z=x+%i*y')] : [...l.slice(0, 3), u(`${nM}=${tlXyz(n)}`), tlP(`${nM} est sur ${d3 ? 'le plan mediateur' : 'la mediatrice'} si et seulement si`)]),
+        ...l.slice(cx ? 1 : 3), ...tlFin(d, m, r)];
+    }
+    if (f === 'droitemediane') {
+      const nI = tlLib('IJK'), m = P[0].map((x, i) => trS(`(${cxG(x)}+${cxG(P[2][i])})/2`)), d = trMoins(m, P[1]), c = [trOpp(d[1]), d[0]];
+      L.push(tlP(`${nI} milieu de ${tlSeg(S[0], S[2])}`), tlMoyenne(nI, [0, 2]));
+      if (cx) return [...L, trM('d', [`z_${nI}-${Z[1]}`, trCt(d)]), ...tlQuotient('la mediane', 1, false), ...tlEq(c, P[1]), ...tlFin(c, P[1], r)];
+      L.push(trVecteur(S[1], nI, P[1], m));
+      if (d3) return [...L, tlP(`la mediane passe par ${S[1]} et est dirigee par ${trVec(S[1], nI)}`), ...tlD3(P[1], d, r)];
+      const nM = tlLib('MNPQ'), k = c.map(trOpp);
+      return [...L, u(nM + '=[x,y]'), tlP(`${nM} est sur la mediane si et seulement si ${trVec(S[1], nM)} et ${trVec(S[1], nI)} sont colineaires`), ...tlEq(k, P[1]), ...tlFin(k, P[1], r)];
+    }
+    if (f === 'hauteur') {
+      const d = trMoins(P[2], P[0]);
+      if (cx) return [...L, tlDiffz('d', 0, 2), ...tlQuotient('la hauteur', 1, true), ...tlEq(d, P[1]), ...tlFin(d, P[1], r)];
+      const nM = tlLib('MNPQ');
+      L.push(tlVect(0, 2), u(`${nM}=${tlXyz(n)}`), tlP(`${nM} est sur la hauteur ${d3 ? 'donc' : 'si et seulement si'} ${trVec(S[1], nM)} et ${trVec(S[0], S[2])} sont orthogonaux`), ...tlEq(d, P[1]));
+      return d3 ? [...L, tlP('la hauteur est aussi dans le plan du triangle'), ...tlPlan()[0], tlP('equations de la hauteur'), tlAcc(r)] : [...L, ...tlFin(d, P[1], r)];
+    }
+    if (f === 'bissectrice') {
+      const du = trMoins(P[0], P[1]), dv = trMoins(P[2], P[1]);
+      if (cx) {
+        const [l, w] = tlDirection('u', du, 'v', dv, 1, 'd'), c = [trOpp(w[1]), w[0]]; L.push(tlDiffz('u', 1, 0), tlDiffz('v', 1, 2), ...(tlZero(w) ? [] : [tlP('d est l affixe d un vecteur directeur de la bissectrice')]), ...l);
+        return tlZero(w) ? [...L, tlP(`angle plat : la bissectrice est la perpendiculaire aux cotes passant par ${S[1]}`), ...tlEq(du, P[1]), ...tlFin(du, P[1], r)]
+          : [...L, ...tlQuotient('la bissectrice', 1, false), ...tlEq(c, P[1]), ...tlFinb(c, P[1], r)];
+      }
+      const nw = tlLib('wkl'), [l, w] = tlDirection(trVec(S[1], S[0]), du, trVec(S[1], S[2]), dv, 1, nw);
+      return [...L, tlVect(1, 0), tlVect(1, 2), ...l, ...tlBisligne(S[1], P[1], du, nw, w, r)];
+    }
+    if (f === 'orthocentre') {
+      const h = tlLib('HKL'), c = [trMoins(P[2], P[1]), trMoins(P[2], P[0])];
+      L.push(u(cx ? `z_${h}=x+%i*y` : `${h}=${tlXyz(n)}`));
+      [0, 1].forEach(j => { const k = 1 - j;
+        L.push(...(cx ? [tlP(`${h} est sur la hauteur issue de ${S[j]} donc (z_${h}-${Z[j]})/d est imaginaire pur avec`), tlDiffz('d', k, 2), tlP(`(z_${h}-${Z[j]}) fois le conjugue de d a une partie reelle nulle`)]
+          : [tlP(`${h} est sur la hauteur issue de ${S[j]} donc ${trVec(S[j], h)} et ${trVec(S[k], S[2])} sont orthogonaux`), tlVect(k, 2)]), ...tlEq(c[j], P[j])); });
+      const e = [0, 1].map(j => tlDev(c[j], P[j]));
+      if (d3) { const p = tlPlan(); L.push(...p[0]); e.push(tlDev(p[1], P[0])); }
+      return [...L, ...tlSysteme(h, e, trLst(r))];
+    }
+    if (/circonscrit/.test(f)) {
+      const o = tlLib('OKL'), O = trLst(f === 'cerclecirconscrit' ? tlMacro('centrecerclecirconscrit', b) : r); L.push(...tlCirconscrit(o, O));
+      if (f !== 'cerclecirconscrit') return L;
+      const v = trMoins(P[0], O), q = tlLon(o, S[0]);
+      return [...L, tlP('rayon du cercle'), cx ? tlLong(q, `${Z[0]}-z_${o}`, v) : u(`${q}=${diPoints(O, P[0])}`), ...tlCercle(o, O, trPs(v, v), r)];
+    }
+    const i = tlLib('IJK'), I = trLst(f === 'cercleinscrit' ? tlMacro('centrecercleinscrit', b) : r), [l, c, m] = tlInscrit(i, I); L.push(...l);
+    if (f !== 'cercleinscrit') return L;
+    const p = trS(`(${c.map(cxG).join('+')})/2`), x = trMoins(P[1], P[0]), y = trMoins(P[2], P[0]), nx = trVec(S[0], S[1]), ny = trVec(S[0], S[2]);
+    L.push(tlP('demi perimetre p'), trM('p', [`(${m.join('+')})/2`, p]));
+    let t;
+    if (n === 2) {
+      t = trS(`${cxG(x[0])}*${cxG(y[1])}-${cxG(x[1])}*${cxG(y[0])}`); const sg = cxSg(t); t = trS((sg === null ? `abs(${etG(t)})` : (sg === -1 ? '-' : '') + cxG(t)) + '/2');
+      L.push(...(cx ? [tlP('aire du triangle : moitie de la valeur absolue de la partie imaginaire'), tlP(`du produit de ${Z[2]}-${Z[0]} par le conjugue de ${Z[1]}-${Z[0]}`), tlDiffz(`${Z[1]}-${Z[0]}`, 0, 1), tlDiffz(`${Z[2]}-${Z[0]}`, 0, 2)]
+        : [tlP(`aire du triangle : moitie du determinant de ${nx} et ${ny} sans son signe`), tlVect(0, 1), tlVect(0, 2)]), trM('aire', [`abs(${cxPa(x[0])}*${cxPa(y[1])}-${cxPa(x[1])}*${cxPa(y[0])})/2`, t]));
+    } else {
+      const w = trPv(x, y); t = trS(`${cxG(tlNorme(w))}/2`);
+      L.push(tlP(`aire du triangle : moitie de la norme du produit vectoriel de ${nx} et ${ny}`), tlVect(0, 1), tlVect(0, 2), trM('n', [`produitvectoriel(${nx},${ny})`, trCol(w)]), trM('aire', ['norme(n)/2', t]));
+    }
+    const R = `${cxG(t)}/${cxG(p)}`;
+    return [...L, tlP('rayon du cercle inscrit'), trM('r', ['aire/p', trS(R)]), ...tlCercle(i, I, trS(`(${R})^2`), r)];
+  }
+  for (const f of CG_TRIANGLE) OPTIONS[f] = { mots: ['details'], route: (a, o) => (o ? { etapes: tlDetail(f, a), seul: true } : { arbre: { k: 'call', f, a, direct: true } }) };
+  OPTIONS.isobarycentre = OPTIONS.centregravite;
   /* ----- naturetriangle(A, B, C, detail) (complexes.mac, nt_detail, mêmes lignes, 23/12/2026) ----- */
   const NT_K = [[0, 1], [0, 2], [1, 2]], NT_AU = [[0, 1, 2], [0, 2, 1], [1, 2, 0]];
   // noms des sommets et des affixes : A ou z_A donne le sommet A ; z_1 ou a nomme l'affixe ; sinon A, B, C
