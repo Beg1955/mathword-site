@@ -1,0 +1,167 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.427
+Une pièce lancée en l'air est imprévisible.
+
+00:00:03.427 --> 00:00:12.434
+Pourtant, un casino sait presque à l'avance ce qu'il gagnera dans l'année, et un sondage de mille personnes peut décrire un pays entier.
+
+00:00:13.134 --> 00:00:15.857
+Comment le hasard devient-il aussi régulier ?
+
+00:00:15.857 --> 00:00:17.854
+C'est la loi des grands nombres.
+
+00:00:19.104 --> 00:00:22.969
+Lançons une pièce équilibrée, et notons la fréquence de pile.
+
+00:00:22.969 --> 00:00:28.544
+Au début, la courbe fait de grands bonds : après dix lancers, tout est encore possible.
+
+00:00:29.245 --> 00:00:29.917
+Continuons.
+
+00:00:29.917 --> 00:00:34.927
+Les bonds deviennent de plus en plus petits, et la courbe se rapproche d'un demi.
+
+00:00:35.627 --> 00:00:38.264
+Recommençons avec d'autres séries de lancers.
+
+00:00:38.264 --> 00:00:45.062
+Chaque courbe suit son propre chemin, mais toutes entrent dans le même entonnoir, qui se resserre autour d'un demi.
+
+00:00:46.312 --> 00:00:48.561
+Attention à une erreur fréquente.
+
+00:00:48.561 --> 00:00:52.172
+La pièce vient de tomber dix fois de suite sur pile.
+
+00:00:52.172 --> 00:00:54.898
+Est-ce que face devient plus probable ?
+
+00:00:55.598 --> 00:00:55.847
+Non.
+
+00:00:55.847 --> 00:01:01.203
+La pièce n'a pas de mémoire : au lancer suivant, il y a toujours une chance sur deux.
+
+00:01:01.903 --> 00:01:05.263
+Alors, comment la fréquence revient-elle vers un demi ?
+
+00:01:05.263 --> 00:01:08.562
+Le hasard ne corrige pas les dix piles : il les noie.
+
+00:01:08.562 --> 00:01:14.000
+Après mille lancers, elles ne décalent plus la fréquence que d'un demi-point en moyenne.
+
+00:01:15.250 --> 00:01:16.691
+Pourquoi un entonnoir ?
+
+00:01:16.691 --> 00:01:18.508
+Voici une image géométrique.
+
+00:01:18.508 --> 00:01:22.831
+Représentons l'écart de chaque lancer par une flèche de longueur un.
+
+00:01:22.831 --> 00:01:26.778
+Des lancers indépendants donnent des flèches perpendiculaires.
+
+00:01:27.478 --> 00:01:36.833
+Pour additionner deux flèches perpendiculaires, on utilise le théorème de Pythagore : la longueur totale est racine de deux, et non pas deux.
+
+00:01:36.833 --> 00:01:39.686
+Avec trois flèches, c'est racine de trois.
+
+00:01:39.686 --> 00:01:42.008
+Avec n flèches, c'est racine de n.
+
+00:01:42.708 --> 00:01:45.607
+La moyenne divise cette longueur par n.
+
+00:01:45.607 --> 00:01:48.654
+Il reste donc un divisé par racine de n.
+
+00:01:48.654 --> 00:01:54.675
+Voilà la forme de l'entonnoir : quand n grandit, l'écart typique tend vers zéro.
+
+00:01:55.925 --> 00:02:01.213
+Conséquence pratique : pour diviser l'écart par deux, il faut quatre fois plus de lancers.
+
+00:02:01.213 --> 00:02:04.268
+Pour le diviser par dix, il en faut cent fois plus.
+
+00:02:04.968 --> 00:02:08.213
+L'inégalité de Bienaymé-Tchebychev en fait une preuve.
+
+00:02:08.213 --> 00:02:15.545
+La probabilité de s'éloigner de la moyenne de plus d'une distance fixée est inférieure à une quantité qui tend vers zéro.
+
+00:02:16.795 --> 00:02:18.942
+Premier exemple : la roulette.
+
+00:02:18.942 --> 00:02:21.089
+On mise un euro sur le rouge.
+
+00:02:21.089 --> 00:02:24.595
+Il y a dix-huit cases gagnantes sur trente-sept.
+
+00:02:24.595 --> 00:02:29.033
+En moyenne, le joueur perd presque trois centimes par partie.
+
+00:02:29.733 --> 00:02:34.621
+Sur cent parties, le hasard domine : plus d'un joueur sur trois repart gagnant.
+
+00:02:34.621 --> 00:02:36.787
+C'est ce qui donne envie de jouer.
+
+00:02:37.487 --> 00:02:40.602
+Le casino, lui, voit passer un million de parties.
+
+00:02:40.602 --> 00:02:46.955
+Son gain moyen est de vingt-sept mille euros, et il s'en écarte rarement de plus de deux mille euros.
+
+00:02:46.955 --> 00:02:49.384
+Pour lui, le hasard a presque disparu.
+
+00:02:50.634 --> 00:02:52.597
+Deuxième exemple : le sondage.
+
+00:02:52.597 --> 00:02:55.672
+On interroge mille personnes tirées au hasard.
+
+00:02:55.672 --> 00:02:59.271
+L'écart avec la réalité dépasse rarement trois points.
+
+00:02:59.971 --> 00:03:04.943
+Ce qui compte, c'est le nombre de personnes interrogées, et presque pas la taille du pays.
+
+00:03:04.943 --> 00:03:09.198
+Mais pour descendre à un point et demi, il faut déjà quatre mille personnes.
+
+00:03:10.448 --> 00:03:15.163
+Troisième exemple : mesurer une surface en lançant des points au hasard.
+
+00:03:15.163 --> 00:03:21.056
+Dans un carré, on dessine un quart de disque, et on compte les points qui tombent dedans.
+
+00:03:21.756 --> 00:03:25.599
+La fréquence se rapproche de l'aire, qui vaut pi sur quatre.
+
+00:03:25.599 --> 00:03:31.683
+En la multipliant par quatre, on obtient une valeur approchée de pi, seulement avec du hasard.
+
+00:03:31.683 --> 00:03:33.796
+C'est la méthode de Monte-Carlo.
+
+00:03:35.046 --> 00:03:44.312
+Une pièce, un casino, un sondage : trois situations, une seule image, un entonnoir qui se resserre comme un divisé par racine de n.
+
+00:03:45.012 --> 00:03:50.256
+Attention : les tirages doivent être indépendants et faits dans les mêmes conditions.
+
+00:03:50.256 --> 00:03:54.452
+Un sondage mal choisi reste faux, même avec un million de réponses.
+
+00:03:55.702 --> 00:04:05.256
+Pour aller plus loin, consultez la fiche Inégalité de Bienaymé-Tchebychev, et l'animation sur la loi des grands nombres, sur mathword.fr.
+

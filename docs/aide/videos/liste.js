@@ -37,6 +37,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.jpg",
   "sousTitres": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.vtt"
  },
+ "probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev.html": {
+  "mp4": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.mp4",
+  "v": "ccb0e1d3dd",
+  "titre": "Inégalité de Bienaymé-Tchebychev",
+  "sousTitre": "la loi des grands nombres",
+  "duree": 247,
+  "affiche": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.jpg",
+  "sousTitres": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.vtt"
+ },
  "suites/sommes/somme-des-termes-d-une-suite-recurrente.html": {
   "mp4": "videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.mp4",
   "v": "e279d9f8b7",
