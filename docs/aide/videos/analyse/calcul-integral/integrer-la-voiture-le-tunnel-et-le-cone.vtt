@@ -1,0 +1,161 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.814
+Comment retrouver la distance parcourue, quand on ne connaît que la vitesse ?
+
+00:00:05.814 --> 00:00:08.658
+Comment mesurer l'ouverture d'un tunnel ?
+
+00:00:08.658 --> 00:00:12.518
+Et pourquoi y a-t-il un tiers dans le volume d'un cône ?
+
+00:00:13.218 --> 00:00:20.294
+Derrière ces trois questions, une seule idée : découper en tranches très fines, puis tout additionner.
+
+00:00:20.294 --> 00:00:21.612
+C'est l'intégrale.
+
+00:00:22.862 --> 00:00:25.288
+Une voiture roule à vitesse constante.
+
+00:00:25.288 --> 00:00:28.800
+La distance, c'est la vitesse multipliée par la durée.
+
+00:00:28.800 --> 00:00:31.801
+Sur le graphique, c'est l'aire d'un rectangle.
+
+00:00:32.501 --> 00:00:34.128
+Mais si la vitesse change ?
+
+00:00:34.128 --> 00:00:36.719
+On découpe le temps en petits intervalles.
+
+00:00:36.719 --> 00:00:42.324
+Sur chacun, la vitesse varie peu : la distance est presque l'aire d'un rectangle très mince.
+
+00:00:43.024 --> 00:00:46.495
+Plus les tranches sont fines, plus l'erreur diminue.
+
+00:00:46.495 --> 00:00:50.367
+À la limite, on obtient exactement l'aire sous la courbe.
+
+00:00:50.367 --> 00:00:53.704
+On la note avec un S allongé, comme le mot somme.
+
+00:00:54.954 --> 00:00:58.447
+Faut-il vraiment additionner des milliers de tranches ?
+
+00:00:58.447 --> 00:00:58.765
+Non.
+
+00:00:58.765 --> 00:01:02.575
+Faisons avancer le bord droit, et regardons l'aire grandir.
+
+00:01:03.275 --> 00:01:10.371
+Quand x avance un tout petit peu, l'aire gagne une tranche, dont la hauteur est f de x.
+
+00:01:10.371 --> 00:01:13.715
+L'aire grandit donc au rythme de f de x.
+
+00:01:14.415 --> 00:01:19.508
+Autrement dit, pour une fonction continue, la dérivée de l'aire est la fonction elle-même.
+
+00:01:19.508 --> 00:01:20.979
+L'aire est une primitive.
+
+00:01:20.979 --> 00:01:26.016
+Il suffit d'en trouver une, et de faire la différence entre ses valeurs aux deux bornes.
+
+00:01:27.266 --> 00:01:33.609
+Première question : une voiture roule à trente mètres par seconde, soit cent huit kilomètres à l'heure.
+
+00:01:33.609 --> 00:01:37.427
+Elle freine, et perd six mètres par seconde à chaque seconde.
+
+00:01:37.427 --> 00:01:39.706
+Elle s'arrête donc en cinq secondes.
+
+00:01:40.406 --> 00:01:42.986
+Sa vitesse est trente moins six t.
+
+00:01:42.986 --> 00:01:46.857
+Une primitive est trente t moins trois t au carré.
+
+00:01:46.857 --> 00:01:50.955
+Entre zéro et cinq, on trouve soixante-quinze mètres.
+
+00:01:51.655 --> 00:01:54.125
+Et si elle roulait deux fois moins vite ?
+
+00:01:54.125 --> 00:02:00.029
+Le triangle est deux fois moins haut, et deux fois moins large : son aire est divisée par quatre.
+
+00:02:00.029 --> 00:02:02.198
+Moins de dix-neuf mètres suffisent.
+
+00:02:03.448 --> 00:02:12.183
+Deuxième question : l'entrée d'un tunnel a la forme d'une parabole, large de six mètres et haute de quatre mètres cinquante.
+
+00:02:12.183 --> 00:02:14.649
+Quelle est l'aire de l'ouverture ?
+
+00:02:15.349 --> 00:02:18.387
+On intègre la hauteur, de moins trois à trois.
+
+00:02:18.387 --> 00:02:24.264
+On trouve dix-huit mètres carrés : exactement les deux tiers du rectangle qui l'entoure.
+
+00:02:24.264 --> 00:02:28.029
+Archimède le savait déjà, il y a plus de deux mille ans.
+
+00:02:29.279 --> 00:02:31.899
+Troisième question : le volume d'un cône.
+
+00:02:31.899 --> 00:02:34.647
+Cette fois, les tranches sont des disques.
+
+00:02:34.647 --> 00:02:38.289
+Le rayon est proportionnel à x, la distance à la pointe.
+
+00:02:38.289 --> 00:02:41.868
+L'aire du disque est donc proportionnelle à x au carré.
+
+00:02:42.568 --> 00:02:46.341
+Or une primitive de x au carré est x au cube sur trois.
+
+00:02:46.341 --> 00:02:52.996
+Voilà d'où vient le tiers : le cône occupe un tiers du cylindre de même base et de même hauteur.
+
+00:02:54.246 --> 00:02:56.555
+L'intégrale donne aussi une moyenne.
+
+00:02:56.555 --> 00:03:03.737
+De huit heures à vingt heures, la température monte de quatorze à vingt-deux degrés, puis redescend à quatorze.
+
+00:03:03.737 --> 00:03:06.046
+Quelle est la température moyenne ?
+
+00:03:06.746 --> 00:03:12.658
+On remplace l'aire par celle d'un rectangle de même largeur : sa hauteur est la moyenne.
+
+00:03:12.658 --> 00:03:18.503
+Ici, environ dix-neuf degrés, et non dix-huit, le milieu entre quatorze et vingt-deux.
+
+00:03:19.753 --> 00:03:23.375
+Attention : l'intégrale compte les aires avec un signe.
+
+00:03:23.375 --> 00:03:32.993
+Si la voiture avance, puis recule d'autant, la vitesse devient négative, et l'intégrale est nulle : la voiture est revenue à son point de départ.
+
+00:03:34.243 --> 00:03:38.205
+Dans MathWord, la commande intégrer donne les primitives.
+
+00:03:38.205 --> 00:03:41.264
+Avec deux bornes, elle calcule l'intégrale.
+
+00:03:41.264 --> 00:03:48.077
+Et l'option détail écrit tout le calcul : la primitive, puis la différence entre les deux bornes.
+
+00:03:49.327 --> 00:03:56.350
+Retenez cette image : on découpe en tranches fines, on additionne, et la primitive fait le calcul à notre place.
+

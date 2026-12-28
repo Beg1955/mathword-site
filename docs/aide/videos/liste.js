@@ -19,6 +19,15 @@ window.MW_VIDEOS = {
    }
   ]
  },
+ "analyse/calcul-integral/integrer.html": {
+  "mp4": "videos/analyse/calcul-integral/integrer-la-voiture-le-tunnel-et-le-cone.mp4",
+  "v": "dc1ed1dc1f",
+  "titre": "Intégrer",
+  "sousTitre": "la voiture, le tunnel et le cône",
+  "duree": 238,
+  "affiche": "videos/analyse/calcul-integral/integrer-la-voiture-le-tunnel-et-le-cone.jpg",
+  "sousTitres": "videos/analyse/calcul-integral/integrer-la-voiture-le-tunnel-et-le-cone.vtt"
+ },
  "analyse/developpements-limites/developpement-limite.html": {
   "mp4": "videos/analyse/developpements-limites/developpement-limite-la-loupe-la-corde-et-le-balancier.mp4",
   "v": "0544a8fb60",
