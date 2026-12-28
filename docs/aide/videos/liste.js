@@ -19,6 +19,15 @@ window.MW_VIDEOS = {
    }
   ]
  },
+ "analyse/developpements-limites/developpement-limite.html": {
+  "mp4": "videos/analyse/developpements-limites/developpement-limite-la-loupe-la-corde-et-le-balancier.mp4",
+  "v": "0544a8fb60",
+  "titre": "Développement limité",
+  "sousTitre": "la loupe, la corde et le balancier",
+  "duree": 248,
+  "affiche": "videos/analyse/developpements-limites/developpement-limite-la-loupe-la-corde-et-le-balancier.jpg",
+  "sousTitres": "videos/analyse/developpements-limites/developpement-limite-la-loupe-la-corde-et-le-balancier.vtt"
+ },
  "calcul-matriciel/elements-propres/valeurs-propres.html": {
   "mp4": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.mp4",
   "v": "327919d64b",
