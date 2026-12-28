@@ -249,7 +249,7 @@
     // calcul intégral (analyse.mac)
     'ipp', 'changementdevariable',
     // nombres complexes (complexes.mac)
-    'formetrigonometrique', 'equationseconddegre', 'affixe', 'affixeverspoint', 'alignes', 'cocycliques', 'testcocyclicite', 'naturetriangle', 'racinescarrees', 'racinesnieme', 'naturetransformation',
+    'formetrigonometrique', 'equationseconddegre', 'affixe', 'affixeverspoint', 'alignes', 'cocycliques', 'testcocyclicite', 'naturetriangle', 'racinescarrees', 'racinesnieme', 'naturetransformation', 'trouvertransformation',
     // dénombrement (denombrement.mac)
     'trianglepascal', 'lignepascal', 'combinaisonfactorielle', 'combinaisonfactorielledetail',
     'arrangementfactorielle', 'arrangementfactorielledetail', 'binome', 'Cb',
@@ -6151,16 +6151,16 @@
       // diophlin(…, details)
       particuliere: 'particulière', entiere: 'entière', reciproquement: 'réciproquement', Bezout: 'Bézout', egalite: 'égalité', precedente: 'précédente', deduit: 'déduit', reel: 'réel',
       // triangle
-      mediatrice: 'médiatrice', mediateur: 'médiateur', mediane: 'médiane', gravite: 'gravité', perimetre: 'périmètre', cotes: 'côtés', diriges: 'dirigés', dirigee: 'dirigée', representation: 'représentation', parametrique: 'paramétrique', cartesiennes: 'cartésiennes', sphere: 'sphère', moitie: 'moitié', equations: 'équations' };
+      mediatrice: 'médiatrice', mediateur: 'médiateur', mediane: 'médiane', gravite: 'gravité', perimetre: 'périmètre', cotes: 'côtés', diriges: 'dirigés', dirigee: 'dirigée', representation: 'représentation', parametrique: 'paramétrique', cartesiennes: 'cartésiennes', sphere: 'sphère', moitie: 'moitié', equations: 'équations', oriente: 'orienté', donnee: 'donnée', donnees: 'données', depart: 'départ', identite: 'identité' };
     // l equation -> l’équation, n est -> n’est (élision devant une voyelle)
     const elision = (w, i, x) => !(w === 'd' && (x.p[i + 1] === 'est' || (x.p[i + 1] === 'a' && x.p[i + 2] === 'une'))) && ['l', 'd', 'n', 's', 'j', 'qu'].includes(w) && typeof x.p[i + 1] === 'string' && /^[aeiouyhéèêàâîôûAEIOUYH]/.test(ACC[x.p[i + 1]] || x.p[i + 1]);
-    const phrase = x => x.p.map((w, i) => (typeof w === 'string' ? `<mtext>${echapper(elision(w, i, x) ? w + '’' : ACC[w] && !(w === 'a' && !['rapport', 'egal', 'parallelement', 'parallele', 'orthogonal'].includes(x.p[i - 1]) && ((!['partir', 'coefficients', 'variables', 'valeurs', 'x', 'y', 'z', 'membre', 'gauche', 'droite', 'egale'].includes(x.p[i + 1]) && typeof x.p[i + 1] === 'string') || ['on', 'il', 'elle', 'qui', 'y'].includes(x.p[i - 1]))) ? ACC[w] : w)}</mtext>` + (i < x.p.length - 1 && !elision(w, i, x) ? '<mspace width="0.3em"/>' : '') : enLigne(w.m) + (i < x.p.length - 1 ? '<mspace width="0.3em"/>' : ''))).join('');
+    const phrase = x => x.p.map((w, i) => (typeof w === 'string' ? `<mtext>${echapper(elision(w, i, x) ? w + '’' : w === 'ou' && x.p[i + 1] === 'w' && x.p[i + 2] === 'est' ? 'où' : w === 'a' && x.p[i + 1] === 'la' && x.p[i + 2] === 'meme' ? 'à' : ACC[w] && !(w === 'a' && !['rapport', 'egal', 'parallelement', 'parallele', 'orthogonal'].includes(x.p[i - 1]) && ((!['partir', 'coefficients', 'variables', 'valeurs', 'x', 'y', 'z', 'membre', 'gauche', 'droite', 'egale'].includes(x.p[i + 1]) && typeof x.p[i + 1] === 'string') || ['on', 'il', 'elle', 'qui', 'y'].includes(x.p[i - 1]))) ? ACC[w] : w)}</mtext>` + (i < x.p.length - 1 && !elision(w, i, x) ? '<mspace width="0.3em"/>' : '') : enLigne(w.m) + (i < x.p.length - 1 ? '<mspace width="0.3em"/>' : ''))).join('');
     // phrase longue : coupée après « : », puis en lignes d'environ 45 caractères (le MathML ne revient pas à la ligne)
     const longueur = w => (typeof w === 'string' ? w.length : w.m.length) + 1;
     const decouperPhrase = x => {
       const morceaux = [];
       let cour = [];
-      x.p.forEach((w, i) => { cour.push(w); if (w === ':' && i < x.p.length - 1) { morceaux.push(cour); cour = []; } });
+      x.p.forEach((w, i) => { cour.push(w); if ((w === ':' && i < x.p.length - 1) || (x.p[i + 1] === 'qui' && x.p[i + 2] === 'transforme')) { morceaux.push(cour); cour = []; } });
       if (cour.length) morceaux.push(cour);
       if (x.p.reduce((n, w) => n + longueur(w), 0) <= 45) return [x];
       const res = [];
@@ -8430,6 +8430,201 @@
     return droit ? [...L, { m: `${hy}=${so}` }, etPhrase('reciproque du theoreme de Pythagore'), etPhrase(`${T} est rectangle ${iso === h ? 'isocele ' : ''}en ${S[h]}`)]
       : [...L, etPhrase(`valeurs differentes donc ${T} n est pas rectangle`), fin];
   }
+  /* ----- trouvertransformation(type, donnees, A, B [, detail]) (complexes.mac, tt_calcul, mêmes lignes, 28/12/2026) -----
+     B est l'image de A ; données : centre=…, rapport=…, angle=…, ou un second point et son image. Un nombre est un couple
+     [partie réelle, partie imaginaire] ; points : rédaction avec des vecteurs, affixes : écriture complexe. */
+  const TT_GENRE = { similitude: 'sim', similitudedirecte: 'sim', similitudeindirecte: 'ind', rotation: 'rot', homothetie: 'hom', translation: 'trans',
+    symetriecentrale: 'symc', symcent: 'symc', symetrieorthogonale: 'symo', symorth: 'symo', symetrieaxiale: 'symo', reflexion: 'symo' };
+  const TT_TITRE = { sim: 'similitude directe', ind: 'similitude indirecte', rot: 'rotation', hom: 'homothetie', trans: 'translation', symc: 'symetrie centrale', symo: 'symetrie orthogonale' };
+  const TT_MANQUE = {
+    sim: ['similitude directe : donner soit le centre', 'soit le rapport et l angle', 'soit un second point et son image'],
+    ind: ['similitude indirecte : donner le centre', 'puis un point et son image'],
+    rot: ['rotation : donner soit le centre soit l angle', 'puis un point et son image'],
+    hom: ['homothetie : donner soit le centre soit le rapport', 'puis un point et son image'],
+  };
+  const ttMoins = (u, v) => trC(`${trZ(u)}-${trZ(v)}`), ttConj = z => [z[0], trOpp(z[1])], ttNul = z => cxNul(z[0]) && cxNul(z[1]);
+  const ttQuotient = (u, v) => trC(`${trZ(u)}/${trZ(v)}`), ttMod = z => cxRac(cxG(trN2(z)));
+  const ttArg = z => trS(`mwargument(${trZ(z)})`);
+  // coefficient devant z ou w : '', '-', 2*%i*, (1+%i)*
+  const ttCoef = z => { const s = trCt(z); return s === '1' ? '' : s === '-1' ? '-' : !trCp(z).startsWith('(') || (s.startsWith('-') && !trCp(z.map(trOpp)).startsWith('(')) ? s + '*' : `(${s})*`; };
+  const ttPlus = s => (s === '0' ? '' : s.startsWith('-') ? s : '+' + s);
+  const ttQuo = (u, v) => { const s = trCt(u), t = trCt(v), f = x => (/^\d+$/.test(x) || x === '%i' ? x : `(${x})`); return t === '1' ? s : `${f(s)}/${f(t)}`; };
+  // droite passant par w, dirigée par u : x=c ou y=m*x+p
+  const ttDroite = (w, u) => { if (cxNul(u[0])) return 'x=' + w[0]; const m = trS(`${cxG(u[1])}/${cxG(u[0])}`); return 'y=' + trLineaire([m, '0', '0', trS(`${cxG(w[1])}-${cxG(m)}*${cxG(w[0])}`)]); };
+  const ttNorme = (n, v) => trM(`norme(${n})`, [`sqrt(${cxF(v[0])}^2+${cxF(v[1])}^2)`, ttMod(v)]);
+  const ttEqAxe = (n, p) => {
+    const x = (v, c) => (c === '0' ? v : c.startsWith('-') && !cxS(c) ? `(${v}+${cxOppose(c)})` : `(${v}-${cxPa(c)})`), z = n.map(cxNul);
+    return (z[0] ? '' : trCoef(n[0], false) + x('x', p[0])) + (z[1] ? '' : trCoef(n[1], !z[0]) + x('y', p[1])) + '=0';
+  };
+  function ttAngle(nu, nv, u, v, h) {
+    const w = trS(`${cxG(ttMod(u))}*${cxG(ttMod(v))}`), det = `${cxPa(u[0])}*${cxPa(v[1])}-${cxPa(u[1])}*${cxPa(v[0])}`;
+    return [etPhrase(`θ est l angle oriente des vecteurs ${nu} et ${nv}`),
+      trM('cos(θ)', [`produitscalaire(${nu},${nv})/(norme(${nu})*norme(${nv}))`, `(${trPst(u, v)})/${/[-*/+]/.test(w) ? `(${w})` : w}`, trS(`${cxG(trPs(u, v))}/${cxG(w)}`)]),
+      trM('sin(θ)', [`(${det})/${/[-*/+]/.test(w) ? `(${w})` : w}`, trS(`(${cxG(u[0])}*${cxG(v[1])}-${cxG(u[1])}*${cxG(v[0])})/${cxG(w)}`)]), { m: `θ=${h}` }];
+  }
+  function ttCalcul(a0, d) {
+    const P = etPhrase, aide = () => [P('trouvertransformation : donner le type puis ce que l on connait'), P('puis un point et son image'), { m: 'trouvertransformation(similitude,centre=[1,0],[3,2],[-3,4])' }];
+    const egal = e => e.k === 'op' && e.o === '=', a = a0.map(sansPar);
+    if (!a.length || a[0].k !== 'sym' || !Object.prototype.hasOwnProperty.call(TT_GENRE, a[0].v)) return aide();
+    let t = TT_GENRE[a[0].v]; const o = {}, pts = [], noms = [];
+    const nomDe = (e, i) => { const n = tgNom(e, null, i); return n && /^\p{L}[\p{L}\d]*(_\w+)?$/u.test(n) && !/^(i|e|pi)$/.test(n) ? n : null; };
+    let inconnu = null, nC = null;
+    for (let i = 1; i < a.length; i++) {
+      const e = a[i];
+      if (egal(e)) {
+        const g = sansPar(e.a[0]), n = g.k === 'sym' ? g.v : vmx(g);
+        if (!['centre', 'rapport', 'angle'].includes(n)) inconnu = inconnu || n;
+        else { o[n] = sansPar(e.a[1]); if (n === 'centre') nC = nomDe(o[n], i); }
+      } else if (t === 'sim' && e.k === 'sym' && e.v === 'indirecte') t = 'ind';
+      else if (t === 'sim' && e.k === 'sym' && e.v === 'directe') continue;
+      else { pts.push(e); noms.push(nomDe(e, i)); }
+    }
+    if (inconnu) return [P(`donnee non reconnue : ${inconnu}`), P('les donnees possibles sont centre et rapport et angle')];
+    const cle = Object.keys(o).sort().join(), n = pts.length;
+    const ok = { sim: (n === 2 && (cle === 'centre' || cle === 'angle,rapport')) || (n === 4 && !cle), ind: n === 2 && cle === 'centre', rot: n === 2 && (cle === 'centre' || cle === 'angle'),
+      hom: n === 2 && (cle === 'centre' || cle === 'rapport') }[t];
+    if (ok === undefined ? n !== 2 || cle : !ok) return (TT_MANQUE[t] || ['pour cette transformation un point et son image suffisent']).map(P);
+    // valeurs : couples ; pt : point donné par ses coordonnées
+    const lireV = e0 => {
+      let e = cxPropre(e0);
+      if (e.k === 'call' && !cxAvecI(e)) { const A0 = ARBRE_TAPE; try { const r = sansPar(lire(calculerArbre(e).maxima.replace(/ = /g, '='))); if (r.k === 'list' || estMatrice(r)) e = r; } catch (x) { /* affixe */ } ARBRE_TAPE = A0; }
+      if (egal(e)) return null;
+      const c = e.k === 'list' || estMatrice(e) || (e.k === 'call' && e.f === 'vecteur') ? psComposantes(e) : undefined;
+      if (c === null || (c && c.length !== 2)) return c && c.length === 3 ? 'espace' : null;
+      if (c) return { pt: true, z: c.map(x => trS(versGiac(x))) };
+      const D = cxDonnees(e); return { z: [trS(cxG(D.a)), trS(cxG(D.b))], sym: e.k === 'sym' && /^\p{Lu}/u.test(e.v) ? e.v : null };
+    };
+    const VC = o.centre ? lireV(o.centre) : null, V = pts.map(lireV), tous = o.centre ? [VC, ...V] : V;
+    if (tous.includes('espace')) return [P('trouvertransformation : points du plan seulement')];
+    if (tous.includes(null)) return aide();
+    const lettres = tous.filter(v => v.sym).map(v => v.sym);
+    if (lettres.length) return [P('donner les coordonnees ou les affixes de ' + lettres.join(','))];
+    const cx = !tous.every(v => v.pt), Z = V.map(v => v.z);
+    let C = VC && VC.z, k = o.rapport ? trS(versGiac(cxPropre(o.rapport))) : null, h = o.angle ? trS(versGiac(cxPropre(o.angle))) : null;
+    if (k !== null) {
+      const s = cxSg(k);
+      if (t === 'sim' && s !== null && s <= 0) return [P('le rapport d une similitude est strictement positif')];
+      if (cxNul(k)) return [P('le rapport doit etre non nul')];
+    }
+    // noms
+    const pris = [nC, ...noms].filter(Boolean), libre = l => { const x = l.find(y => !pris.includes(y)); pris.push(x); return x; };
+    noms.forEach((x, j) => { if (!x) noms[j] = libre(cx ? [['z_A', 'z_B', 'z_E', 'z_F'][j], 'z_1', 'z_2', 'z_3', 'z_4', 'z_5'] : ['ABEF'[j], ...'ABEFGH']); });
+    if (!nC) nC = libre(cx ? [...'ωcpqs'] : [...'CIJKLO']);
+    const nD = nmLibre('DLSTUV', pris), na = nmLibre('amqsuv', pris), nb = nmLibre('bnprth', pris), [nA, nB, nE, nF] = noms, [A, B, E, F] = Z;
+    const donne = (s, z) => ({ m: `${s}=${cx ? trCt(z) : trPt(z)}` });
+    const ouC = C || !['trans', 'symc', 'symo'].includes(t);
+    const L = [P(TT_TITRE[t] + (C ? (cx ? ' de centre d affixe ' : ' de centre ') + nC : !ouC ? '' : t === 'hom' ? ' de rapport k' : h === null ? '' : t === 'rot' ? ' d angle θ' : ' de rapport k et d angle θ')
+      + ` qui transforme ${nA} en ${nB}` + (n === 4 ? ` et ${nE} en ${nF}` : '')),
+      ...(C ? [donne(nC, C)] : []), ...(k === null ? [] : [{ m: 'k=' + k }]), ...(h === null ? [] : [{ m: 'θ=' + h }]), ...Z.map((z, j) => donne(noms[j], z))];
+    const non = s => [...(d ? L : []), P(s)], memes = (u, v) => ttNul(ttMoins(u, v));
+    if (C && memes(A, C)) return non(memes(B, C) ? `${nA} est le centre : donner un autre point et son image` : `${nA} est le centre donc son image est ${nA} et non ${nB}`);
+    if (C && memes(B, C)) return non(`${nB} est le centre donc il est l image du centre et non de ${nA}`);
+    if (t === 'symo' && memes(A, B)) return non(`${nA} et ${nB} sont confondus : toute droite passant par ce point convient`);
+    if (n === 4 && memes(A, E)) return non(`les points de depart ${nA} et ${nE} doivent etre distincts`);
+    if (n === 4 && memes(B, F)) return non(`${nA} et ${nE} sont distincts donc leurs images doivent etre distinctes`);
+
+    /* calculs */
+    const deux = (x, y) => (x + y).includes('_'), seg = (x, y) => (deux(x, y) ? `[${x},${y}]` : `[${x}${y}]`), long = (x, y) => (deux(x, y) ? `d(${x},${y})` : x + y);
+    const forme = P('l ecriture complexe est de la forme'), col = trCol;
+    let nu = trVec(nC, nA), nv = trVec(nC, nB), al, be, ind = false, axe = null, trouve = !!C;
+    const un = ['1', '0'], UC = C && ttMoins(A, C), VCb = C && ttMoins(B, C);
+    if (t === 'trans') {
+      al = un; be = ttMoins(B, A); nu = cx ? nb : nmLibre('uvw', pris);
+      if (cx) L.push(forme, { m: `z'=z+${nu}` }, trM(nu, [`${nB}-${nA}`, `${trCt(B)}-${trCp(A)}`, trCt(be)]));
+      else L.push(P(`le vecteur de la translation est le vecteur ${trVec(nA, nB)}`), trVecteur(nA, nB, A, B));
+    } else if (t === 'symc') {
+      C = trC(`(${trZ(A)}+${trZ(B)})/2`); al = ['-1', '0']; be = trC(`2*${trZ(C)}`);
+      if (cx) L.push(P('le centre est le milieu du segment'), trM(nC, [`(${nA}+${nB})/2`, `(${trCt(A)}${trCt(B).startsWith('-') ? '' : '+'}${trCt(B)})/2`, trCt(C)]));
+      else L.push(P(`le centre ${nC} est le milieu de ${seg(nA, nB)}`), trM(nC, [`[${A.map((x, j) => `(${trSomme(x, B[j])})/2`).join(',')}]`, trPt(C)]));
+    } else if (t === 'symo') {
+      const m = trC(`(${trZ(A)}+${trZ(B)})/2`), v = ttMoins(B, A), nI = nmLibre('IJK', pris);
+      ind = true; al = trC(`-${trZ(v)}^2/${cxG(trN2(v))}`); be = trC(`${trZ(m)}-${trZ(al)}*${trZ(ttConj(m))}`); axe = ttDroite(m, [trOpp(v[1]), v[0]]);
+      if (cx) L.push(P('l axe passe par le milieu du segment'), trM('m', [`(${nA}+${nB})/2`, trCt(m)]), P('il est orthogonal au vecteur d affixe'), trM('d', [`${nB}-${nA}`, trCt(v)]));
+      else L.push(P(`l axe est la mediatrice de ${seg(nA, nB)}`), P(`${nI} milieu de ${seg(nA, nB)}`), { m: `${nI}=${trPt(m)}` }, P(`vecteur normal ${trVec(nA, nB)}`), trVecteur(nA, nB, A, B));
+      L.push(P('equation de l axe'), { m: ttEqAxe(v, m) });
+    } else if (C) {
+      const w = ttConj(UC), qu = `(${nB}-${nC})/(${nA}-${nC})`;
+      al = ttQuotient(VCb, t === 'ind' ? w : UC);
+      if (cx) {
+        L.push(forme);
+        if (t === 'hom') L.push({ m: `z'=${nC}+k*(z-${nC})` }, trM('k', [qu, ttQuo(VCb, UC), trCt(al)]));
+        else if (t === 'ind') L.push({ m: `z'=${nC}+${na}*w` }, P(`ou w est le conjugue de z-${nC}`), { m: `${nA}-${nC}=${trCt(UC)}` }, { m: `w=${trCt(w)}` }, trM(na, [`(${nB}-${nC})/w`, ttQuo(VCb, w), trCt(al)]));
+        else L.push({ m: `z'=${nC}+${na}*(z-${nC})` }, trM(na, [qu, ttQuo(VCb, UC), trCt(al)]));
+      } else {
+        L.push(trVecteur(nC, nA, C, A), trVecteur(nC, nB, C, B));
+        if (t !== 'hom') L.push(ttNorme(nu, UC), ttNorme(nv, VCb));
+      }
+      const r = ttMod(al);
+      if (t === 'hom') {
+        if (!cxNul(al[1])) return non(!d ? 'le centre et les deux points ne sont pas alignes donc cette homothetie n existe pas' : cx ? 'ce quotient n est pas reel donc cette homothetie n existe pas' : `les vecteurs ${nu} et ${nv} ne sont pas colineaires donc cette homothetie n existe pas`);
+        k = al[0]; al = [k, '0'];
+        if (!cx) L.push(P(`le vecteur ${nv} est egal a k fois le vecteur ${nu}`), { m: 'k=' + k });
+      } else if (t === 'rot' && !cxNul(trS(`${cxG(r)}-1`))) return non(!d ? 'les deux points ne sont pas a la meme distance du centre donc cette rotation n existe pas' : cx ? 'le module de ce quotient n est pas 1 donc cette rotation n existe pas' : `les distances ${long(nC, nA)} et ${long(nC, nB)} sont differentes donc cette rotation n existe pas`);
+      else {
+        k = r;
+        if (t === 'rot') L.push(cx ? { m: `abs(${na})=1` } : P(`les distances ${long(nC, nA)} et ${long(nC, nB)} sont egales`));
+        else L.push(trM('k', [cx ? `abs(${na})` : `norme(${nv})/norme(${nu})`, k]));
+        if (t === 'ind') {
+          ind = true;
+          const s = cx ? trC(`${cxG(k)}+${trZ(al)}`) : trC(`${cxG(k)}*${trZ(UC)}+${trZ(VCb)}`), nul = ttNul(s);
+          if (cx) L.push(P('l axe passe par le centre et il est dirige par le vecteur d affixe'), nul ? { m: 'd=%i' } : trM('d', ['k+' + na, trCt(s)]));
+          else L.push(P('l axe porte la bissectrice de l angle de ces deux vecteurs'), trM('d', [`k*${nu}+${nv}`, col(s)]), P(nul ? `vecteur nul donc l axe est orthogonal a ${nu}` : 'l axe est dirige par d'));
+          axe = ttDroite(C, nul ? (cx ? ['0', '1'] : [trOpp(UC[1]), UC[0]]) : s);
+        } else { h = ttArg(al); if (cx) L.push(trM('θ', [`arg(${na})`, h])); else L.push(...ttAngle(nu, nv, UC, VCb, h)); }
+      }
+      be = trC(`${trZ(C)}-${trZ(al)}*${trZ(ind ? ttConj(C) : C)}`);
+    } else if (t === 'hom') {
+      if (cxNul(trS(`${cxG(k)}-1`))) return non(memes(A, B) ? 'homothetie de rapport 1 : c est l identite et tout point peut etre le centre' : 'une homothetie de rapport 1 est l identite donc elle n existe pas ici');
+      const u = trS(`1/(1-${cxG(k)})`), AB = ttMoins(B, A);
+      al = [k, '0']; be = trC(`${trZ(B)}-${cxG(k)}*${trZ(A)}`); C = trC(`${trZ(be)}/(1-${cxG(k)})`);
+      const v = ttMoins(C, A), AC = trVec(nA, nC);
+      if (cx) L.push(P('on ecrit que l image est'), { m: `${nB}=${nC}+k*(${nA}-${nC})` }, trM(nC, [`(${nB}-k*${nA})/(1-k)`, ttQuo(be, [trS(`1-${cxG(k)}`), '0']), trCt(C)]));
+      else L.push(P(`le vecteur ${nv} est egal a k fois le vecteur ${nu} donc`), { m: `${AC}=1/(1-k)*${trVec(nA, nB)}` }, trVecteur(nA, nB, A, B), trM(AC, [trFois(u, col(AB)), col(v)]), trAjoute(nC, A, v, C));
+    } else {
+      // rapport et angle connus, ou deux points et leurs images : coefficient, puis centre
+      if (n === 4) {
+        const u = ttMoins(E, A), v = ttMoins(F, B); nu = trVec(nA, nE); nv = trVec(nB, nF);
+        al = ttQuotient(v, u); k = ttMod(al); h = ttArg(al);
+        if (cx) L.push(forme, { m: `z'=${na}*z+${nb}` }, trM(na, [`(${nF}-${nB})/(${nE}-${nA})`, ttQuo(v, u), trCt(al)]), trM('k', [`abs(${na})`, k]), trM('θ', [`arg(${na})`, h]));
+        else L.push(P(`le vecteur ${nu} a pour image le vecteur ${nv}`), trVecteur(nA, nE, A, E), trVecteur(nB, nF, B, F), ttNorme(nu, u), ttNorme(nv, v), trM('k', [`norme(${nv})/norme(${nu})`, k]), ...ttAngle(nu, nv, u, v, h));
+      } else {
+        if (k === null) k = '1';
+        al = trKv(k, h);
+        if (cx) L.push(forme, { m: `z'=${na}*z+${nb}` }, trM(na, [(t === 'rot' ? '' : 'k*') + '%e^(%i*θ)', trKe(k, h), trCt(al)]));
+      }
+      be = trC(`${trZ(B)}-${trZ(al)}*${trZ(A)}`);
+      const [p, q] = al, [r, s] = be, c = t === 'rot' ? '' : 'k*';
+      if (cx) L.push(trM(nb, [`${nB}-${na}*${nA}`, `${trCt(B)}-${trCf(al)}*${trCp(A)}`, trCt(be)]));
+      else L.push(P("le point [x,y] a pour image [x',y'] avec"), tlSys("x'=p*x-q*y+r,y'=q*x+p*y+s"), trM('p', [c + 'cos(θ)', p]), trM('q', [c + 'sin(θ)', q]), P(`${nA} a pour image ${nB} donc`),
+        trM('r', [`${B[0]}-(${cxPa(p)}*${cxPa(A[0])}-${cxPa(q)}*${cxPa(A[1])})`, r]), trM('s', [`${B[1]}-(${cxPa(q)}*${cxPa(A[0])}+${cxPa(p)}*${cxPa(A[1])})`, s]));
+      const I = ttMoins(un, al);
+      if (ttNul(I)) { if (n === 2) return non(ttNul(be) ? 'transformation identite : tout point est invariant' : `une rotation d angle nul est l identite donc ${nA} ne peut pas avoir pour image ${nB}`); } else {
+        C = ttQuotient(be, I);
+        if (cx) L.push(P('le centre est le point invariant'), { m: `${nC}=${na}*${nC}+${nb}` }, trM(nC, [`${nb}/(1-${na})`, ttQuo(be, I), trCt(C)]));
+        else L.push(P(`le centre ${nC} est le point invariant`), tlSys(`x=${trLineaire([p, trOpp(q), '0', r])},y=${trLineaire([q, p, '0', s])}`), { m: `${nC}=${trPt(C)}` });
+      }
+    }
+
+    /* nature et éléments, écriture complexe */
+    const ctr = (cx ? ' de centre d affixe ' : ' de centre ') + nC, vaut = (z, x) => cxNul(z[1]) && cxNul(trS(`${cxG(z[0])}-(${x})`));
+    let nat, el = !C || d ? [] : [donne(nC, C)];
+    if (ind) {
+      const sym = t === 'symo' || cxNul(trS(`${cxG(k)}-1`));
+      nat = sym ? `symetrie orthogonale d axe ${nD}` : `similitude indirecte${ctr} de rapport ${k} et d axe ${nD}`;
+      el = [...(sym ? [] : el), P(`equation de l axe ${nD}`), { m: axe }];
+    } else if (vaut(al, 1)) {
+      const v = t === 'trans' ? nu : cx ? nb : nmLibre('uvw', pris);
+      if (ttNul(be)) { nat = 'identite : tout point est sa propre image'; el = []; } else { nat = `translation de vecteur ${cx ? 'd affixe ' : ''}${v}`; el = [{ m: `${v}=${cx ? trCt(be) : col(be)}` }]; }
+    } else if (t === 'symc') nat = 'symetrie' + ctr;
+    else if (t === 'rot') nat = `rotation${ctr} et d angle ${h}`;
+    else if (t === 'hom') nat = `homothetie${ctr} et de rapport ${k}`;
+    else if (vaut(al, -1)) nat = 'symetrie' + ctr;
+    else if (cxNul(al[1])) nat = `homothetie${ctr} et de rapport ${trCt(al)}`;
+    else if (cxNul(trS(`${cxG(k)}-1`))) nat = `rotation${ctr} et d angle ${h}`;
+    else nat = `similitude directe${ctr} de rapport ${k} et d angle ${h}`;
+    return [...(d ? [...L, P('conclusion')] : []), P(nat), ...el, P('ecriture complexe'), { m: `z'=${ttCoef(al)}${ind ? 'w' : 'z'}${ttPlus(trCt(be))}` }, ...(ind ? [P('ou w est le conjugue de z')] : [])];
+  }
+  OPTIONS.trouvertransformation = { mots: ['details'], route: (a, o) => ({ etapes: ttCalcul(a, o), seul: true }) };
   /* ----- testdroites(d1, d2, details) (geometrie.mac, td_detail) ----- */
   function tdDetail(a) {
     const P = a.map(tdParam);
