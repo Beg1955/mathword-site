@@ -5094,7 +5094,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // figure(nom) : figure GeoGebra enregistrée (Aide\geogebra\figures\nom.ggb), ouverte dans un nouvel onglet ;
   // figure() : liste des figures (18/12/2026)
-  const FIGURES = ["pave-OABC"];
+  const FIGURES = ["deux-carres","pave-OABC"];
   function ouvrirFigure(s) {
     const m = /^\s*figures?\s*\(\s*["']?([A-Za-z0-9_\-]*)["']?\s*\)\s*$/i.exec(s);
     if (!m) return false;
@@ -5633,7 +5633,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=6899d0a4c0').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=e599fd8144').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);
