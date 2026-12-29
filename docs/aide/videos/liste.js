@@ -37,6 +37,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/analyse/developpements-limites/developpement-limite-la-loupe-la-corde-et-le-balancier.jpg",
   "sousTitres": "videos/analyse/developpements-limites/developpement-limite-la-loupe-la-corde-et-le-balancier.vtt"
  },
+ "analyse/equations-differentielles/equations-differentielles.html": {
+  "mp4": "videos/analyse/equations-differentielles/equations-differentielles-le-cafe-le-parachute-et-la-rumeur.mp4",
+  "v": "5ec17601d7",
+  "titre": "Équations différentielles",
+  "sousTitre": "le café, le parachute et la rumeur",
+  "duree": 208,
+  "affiche": "videos/analyse/equations-differentielles/equations-differentielles-le-cafe-le-parachute-et-la-rumeur.jpg",
+  "sousTitres": "videos/analyse/equations-differentielles/equations-differentielles-le-cafe-le-parachute-et-la-rumeur.vtt"
+ },
  "calcul-matriciel/elements-propres/valeurs-propres.html": {
   "mp4": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.mp4",
   "v": "327919d64b",
