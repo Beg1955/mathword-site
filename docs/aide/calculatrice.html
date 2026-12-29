@@ -3063,6 +3063,7 @@ mover.conjugue > mo { visibility: hidden; }
 <ul class="syntaxes"><li>arbredeprobabilite([p1, p2, …], [[A1, q11, q12, …], [A2, q21, q22, …], …]) où p1, p2… sont les probabilités du premier niveau, A1, A2… les noms des nœuds du premier niveau, et q11, q12… les probabilités des branches issues de A1 (de même pour A2…).</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="arbredeprobabilite" title="Insérer arbredeprobabilite( ) à l'endroit du curseur, sans effacer la saisie">arbredeprobabilite( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="arbredeprobabilite([0.6,0.4],[[M1,0.02,0.98],[M2,0.05,0.95]])">arbredeprobabilite([0.6,0.4],[[M1,0.02,0.98],[M2,0.05,0.95]])</button><button type="button" class="ex" data-saisie="arbredeprobabilite([2/10,3/10,5/10],[[Rouge,1/9,3/9,5/9],[Bleu,2/9,7/9],[Vert,4/9,5/9]])">arbredeprobabilite([2/10,3/10,5/10],[[Rouge,1/9,3/9,5/9],[Bleu,2/9,7/9],[Vert,4/9,5/9]])</button><button type="button" class="ex" data-saisie="arbredeprobabilite([1-p,p],[[A,1/3,2/3],[B,0.5,0.5]])">arbredeprobabilite([1-p,p],[[A,1/3,2/3],[B,0.5,0.5]])</button><button type="button" class="ex" data-saisie="arbredeprobabilite([0.3,0.7],[[A,0.6,0.4,[C,Cbarre]],[Abarre,0.2,0.8,[C,Cbarre]]])">arbredeprobabilite([0.3,0.7],[[A,0.6,0.4,[C,Cbarre]],[Abarre,0.2,0.8,[C,Cbarre]]])</button><button type="button" class="ex" data-saisie="arbredeprobabilite([0.4,?],[[A,?,&quot;&quot;,0.2,[E,F,G]],[B,0.5,0.5,[]]])">arbredeprobabilite([0.4,?],[[A,?,&quot;&quot;,0.2,[E,F,G]],[B,0.5,0.5,[]]])</button><button type="button" class="ex" data-saisie="arbredeprobabilite([1-p,p],[[A,1/3,2/3],[B,0.5,0.5]],lettres)">arbredeprobabilite([1-p,p],[[A,1/3,2/3],[B,0.5,0.5]],lettres)</button></div>
+<p class="lien-video"><a href="probabilites/arbres/arbre-de-probabilite.html#video">▶ Voir la vidéo : le test, l'usine et les trois portes (3 min 40)</a></p>
 <p class="lien"><a href="probabilites/arbres/arbre-de-probabilite.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
@@ -5633,7 +5634,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=e599fd8144').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=3b826e406d').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

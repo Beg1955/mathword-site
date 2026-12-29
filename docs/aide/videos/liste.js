@@ -73,6 +73,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/nombres-complexes/geometrie/nature-d-une-transformation-le-tresor-l-ecran-et-le-courant.jpg",
   "sousTitres": "videos/nombres-complexes/geometrie/nature-d-une-transformation-le-tresor-l-ecran-et-le-courant.vtt"
  },
+ "probabilites/arbres/arbre-de-probabilite.html": {
+  "mp4": "videos/probabilites/arbres/arbre-de-probabilite-le-test-l-usine-et-les-trois-portes.mp4",
+  "v": "03169495bf",
+  "titre": "Arbre de probabilité",
+  "sousTitre": "le test, l'usine et les trois portes",
+  "duree": 220,
+  "affiche": "videos/probabilites/arbres/arbre-de-probabilite-le-test-l-usine-et-les-trois-portes.jpg",
+  "sousTitres": "videos/probabilites/arbres/arbre-de-probabilite-le-test-l-usine-et-les-trois-portes.vtt"
+ },
  "probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev.html": {
   "mp4": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.mp4",
   "v": "ccb0e1d3dd",
