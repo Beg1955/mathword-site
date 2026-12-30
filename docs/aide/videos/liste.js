@@ -100,6 +100,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.jpg",
   "sousTitres": "videos/probabilites/variables-aleatoires/inegalite-de-bienayme-tchebychev-la-loi-des-grands-nombres.vtt"
  },
+ "statistiques/estimation/intervalle-de-confiance.html": {
+  "mp4": "videos/statistiques/estimation/intervalle-de-confiance-le-sondage-l-anneau-et-la-machine.mp4",
+  "v": "be97b38d0b",
+  "titre": "Intervalle de confiance",
+  "sousTitre": "le sondage, l'anneau et la machine",
+  "duree": 211,
+  "affiche": "videos/statistiques/estimation/intervalle-de-confiance-le-sondage-l-anneau-et-la-machine.jpg",
+  "sousTitres": "videos/statistiques/estimation/intervalle-de-confiance-le-sondage-l-anneau-et-la-machine.vtt"
+ },
  "suites/graphiques/escalier.html": {
   "mp4": "videos/suites/graphiques/escalier-le-medicament-le-pret-et-les-poissons.mp4",
   "v": "d8ece5a74f",

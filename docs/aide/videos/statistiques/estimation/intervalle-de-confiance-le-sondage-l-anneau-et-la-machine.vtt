@@ -1,0 +1,140 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:06.046
+À la veille d'une élection, un sondage donne cinquante-deux pour cent à un candidat.
+
+00:00:06.046 --> 00:00:07.343
+A-t-il déjà gagné ?
+
+00:00:07.343 --> 00:00:10.909
+Une machine remplit des paquets de cinq cents grammes.
+
+00:00:10.909 --> 00:00:12.400
+Est-elle bien réglée ?
+
+00:00:13.100 --> 00:00:18.233
+Dans les deux cas, on ne connaît qu'un échantillon, et l'on veut parler de l'ensemble.
+
+00:00:18.233 --> 00:00:21.516
+L'outil pour cela s'appelle l'intervalle de confiance.
+
+00:00:22.766 --> 00:00:25.314
+Imaginez un piquet planté dans le sol.
+
+00:00:25.314 --> 00:00:29.741
+C'est la vraie valeur : elle est fixe, mais vous ne la voyez pas.
+
+00:00:30.441 --> 00:00:34.170
+Faire un sondage, c'est lancer un anneau vers ce piquet.
+
+00:00:34.170 --> 00:00:40.231
+Le centre de l'anneau est le résultat du sondage, et sa taille vient de la marge d'erreur.
+
+00:00:40.931 --> 00:00:43.620
+Un autre sondage donnerait un autre anneau.
+
+00:00:43.620 --> 00:00:47.873
+Le piquet ne bouge pas : c'est l'anneau qui change à chaque lancer.
+
+00:00:49.123 --> 00:00:55.014
+On choisit la taille de l'anneau pour que, sur cent lancers, environ quatre-vingt-quinze entourent le piquet.
+
+00:00:55.014 --> 00:00:58.419
+C'est un niveau de confiance de quatre-vingt-quinze pour cent.
+
+00:00:59.119 --> 00:01:00.549
+Pourquoi est-ce possible ?
+
+00:01:00.549 --> 00:01:07.479
+Avec mille personnes tirées au hasard, le résultat tombe presque toujours à moins de trois points environ de la vraie valeur.
+
+00:01:08.179 --> 00:01:13.448
+Or, si je suis à moins de trois mètres de vous, vous êtes à moins de trois mètres de moi.
+
+00:01:13.448 --> 00:01:18.244
+La vraie valeur est donc, presque toujours, à moins de trois points du résultat.
+
+00:01:19.494 --> 00:01:23.961
+Revenons à l'élection : mille personnes interrogées, cinquante-deux pour cent.
+
+00:01:23.961 --> 00:01:26.079
+La marge est d'environ trois points.
+
+00:01:26.079 --> 00:01:29.859
+L'intervalle va donc de quarante-neuf à cinquante-cinq pour cent.
+
+00:01:30.559 --> 00:01:32.010
+Cinquante est dans l'anneau.
+
+00:01:32.010 --> 00:01:36.156
+Le candidat est peut-être en tête, mais ce sondage ne permet pas de l'affirmer.
+
+00:01:36.856 --> 00:01:38.837
+Et pour une marge d'un seul point ?
+
+00:01:38.837 --> 00:01:42.742
+Diviser la marge par trois, c'est multiplier l'échantillon par neuf.
+
+00:01:42.742 --> 00:01:45.742
+Il faudrait interroger plus de neuf mille personnes.
+
+00:01:46.992 --> 00:01:48.205
+Passons à la machine.
+
+00:01:48.205 --> 00:01:53.693
+On pèse soixante-quatre paquets : la moyenne est de quatre cent quatre-vingt-dix-sept grammes.
+
+00:01:53.693 --> 00:02:00.972
+Ici, la marge est de deux grammes, et l'intervalle va de quatre cent quatre-vingt-quinze à quatre cent quatre-vingt-dix-neuf.
+
+00:02:01.672 --> 00:02:04.841
+Cette fois, cinq cents est en dehors de l'anneau.
+
+00:02:04.841 --> 00:02:07.687
+On a une bonne raison de régler la machine.
+
+00:02:08.937 --> 00:02:10.500
+Peut-on être plus sûr ?
+
+00:02:10.500 --> 00:02:12.675
+Oui, avec un anneau plus grand.
+
+00:02:12.675 --> 00:02:19.335
+Au niveau de quatre-vingt-dix-neuf pour cent, la marge du sondage passe de trois à quatre points.
+
+00:02:20.035 --> 00:02:24.565
+Pour être sûr à cent pour cent, l'anneau devrait aller de zéro à cent.
+
+00:02:24.565 --> 00:02:28.189
+Il aurait toujours raison, mais il ne dirait plus rien.
+
+00:02:29.439 --> 00:02:38.747
+Attention à une phrase très courante : il y a quatre-vingt-quinze chances sur cent que la vraie valeur soit entre quarante-neuf et cinquante-cinq.
+
+00:02:38.747 --> 00:02:43.274
+Une fois l'anneau tombé, il entoure le piquet, ou il ne l'entoure pas.
+
+00:02:43.274 --> 00:02:47.801
+Les quatre-vingt-quinze pour cent décrivent la méthode, pas ce lancer.
+
+00:02:48.501 --> 00:02:52.596
+Autre piège : un échantillon qui ne ressemble pas à la population.
+
+00:02:52.596 --> 00:03:01.221
+En mille neuf cent trente-six, un magazine américain reçoit plus de deux millions de réponses, et annonce la victoire du mauvais candidat.
+
+00:03:01.221 --> 00:03:04.820
+Son anneau était tout petit, mais lancé à côté du piquet.
+
+00:03:06.070 --> 00:03:12.584
+Dans MathWord, la commande intervalle confiance donne l'intervalle, et l'option détails écrit le calcul.
+
+00:03:12.584 --> 00:03:19.286
+Remplacez la taille de l'échantillon par la lettre n : la commande trouve combien de personnes interroger.
+
+00:03:20.536 --> 00:03:25.173
+Retenez cette image : le piquet ne bouge pas, c'est l'anneau que l'on lance.
+
+00:03:25.173 --> 00:03:29.384
+Et, environ quatre-vingt-quinze fois sur cent, il entoure le piquet.
+
