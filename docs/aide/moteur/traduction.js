@@ -6123,7 +6123,7 @@
       symetrique: 'symétrique', isocele: 'isocèle', equilateral: 'équilatéral', alignes: 'alignés', differents: 'différents', proprietes: 'propriétés', repartition: 'répartition', derivee: 'dérivée', integrale: 'intégrale', densite: 'densité', donnes: 'donnés', decoupe: 'découpe', definition: 'définition', etude: 'étude', continuite: 'continuité', isole: 'isolé', egales: 'égales', egale: 'égale', differente: 'différente', differentes: 'différentes',
       probabilites: 'probabilités', probabilite: 'probabilité', serie: 'série', series: 'séries', general: 'général', superieur: 'supérieur', egal: 'égal', geometriques: 'géométriques', isolees: 'isolées', determinee: 'déterminée', separe: 'sépare', engendree: 'engendrée', reduite: 'réduite', meme: 'même',
       arithmetique: 'arithmétique', geometrique: 'géométrique', 'arithmetico-geometrique': 'arithmético-géométrique', definie: 'définie', derivable: 'dérivable', traitee: 'traitée', a: 'à',
-      propriete: 'propriété', Heredite: 'Hérédité', inegalite: 'inégalité', evenement: 'événement', entraine: 'entraîne', 'Bienayme-Tchebychev': 'Bienaymé-Tchebychev', parametre: 'paramètre', parametres: 'paramètres', esperance: 'espérance', negative: 'négative', cote: 'côté', oppose: 'opposé', heredite: 'hérédité', hereditaire: 'héréditaire', methode: 'méthode', verifie: 'vérifie',
+      propriete: 'propriété', Heredite: 'Hérédité', inegalite: 'inégalité', evenement: 'événement', entraine: 'entraîne', 'Bienayme-Tchebychev': 'Bienaymé-Tchebychev', parametre: 'paramètre', parametres: 'paramètres', esperance: 'espérance', negative: 'négative', cote: 'côté', oppose: 'opposé', heredite: 'hérédité', hereditaire: 'héréditaire', methode: 'méthode', verifie: 'vérifie', verifiee: 'vérifiée', verifiees: 'vérifiées',
       premiere: 'première', deuxieme: 'deuxième', determinant: 'déterminant', colineaires: 'colinéaires', paralleles: 'parallèles', coordonnees: 'coordonnées', secantes: 'sécantes', systeme: 'système', resout: 'résout', reel: 'réel', reels: 'réels', degres: 'degrés', interdite: 'interdite',
       // loi normale (densite), loi de Y=h(X) (loiimage)
       reconnait: 'reconnaît', apparaitre: 'apparaître', centree: 'centrée',
@@ -6160,7 +6160,7 @@
     const decouperPhrase = x => {
       const morceaux = [];
       let cour = [];
-      x.p.forEach((w, i) => { cour.push(w); if ((w === ':' && i < x.p.length - 1) || (x.p[i + 1] === 'qui' && x.p[i + 2] === 'transforme')) { morceaux.push(cour); cour = []; } });
+      x.p.forEach((w, i) => { cour.push(w); if ((w === ':' && i < x.p.length - 1) || (x.p[i + 1] === 'qui' && x.p[i + 2] === 'transforme') || (x.p[0] === 'donc' && x.p[2] === 'point' && x.p[i + 1] === (x.p.includes('n') ? 'n' : 'appartient'))) { morceaux.push(cour); cour = []; } });
       if (cour.length) morceaux.push(cour);
       if (x.p.reduce((n, w) => n + longueur(w), 0) <= 45) return [x];
       const res = [];
@@ -6587,11 +6587,129 @@
   // matrice([(74/7)],[(-73/7)]) -> matrice([74/7],[-73/7])
   const vrfCases = t => t.replace(/([\[,])\(([^()\[\],]*)\)(?=[\],])/g, '$1$2');
   const vrfX = sub => (sub.length === 1 ? sub[0].a[0].v + '=' + etS(sub[0].a[1]) : '(' + sub.map(q => etS(q.a[1])).join(';') + ')');
-  ETAPES.verifier = a => {
-    if (a.length !== 2) etErreur('verifier(equation, x=a), par exemple verifier(x^2=4, x=2)');
+  /* ----- verifier avec des nombres complexes ou une figure (equations.mac, vrf_point, vrf_compare, 30/12/2026) -----
+     verifier(z^2-2*z+2=0, 1+i) ; verifier(cercle(Z,R), z) : l'équation de la figure est écrite, puis vérifiée au point d'affixe z */
+  const VRF_FIG = { cercle: ['du cercle', 'au cercle'], cerclecirconscrit: ['du cercle circonscrit', 'au cercle circonscrit'], cercleinscrit: ['du cercle inscrit', 'au cercle inscrit'],
+    cercleosculateur: ['du cercle osculateur', 'au cercle osculateur'], droite: ['de la droite', 'a la droite'], droite2D: ['de la droite', 'a la droite'], droite3D: ['de la droite', 'a la droite'],
+    mediatrice: ['de la mediatrice', 'a la mediatrice'], droitemediane: ['de la mediane', 'a la mediane'], hauteur: ['de la hauteur', 'a la hauteur'], bissectrice: ['de la bissectrice', 'a la bissectrice'],
+    tangente: ['de la tangente', 'a la tangente'], perpendiculaire: ['de la perpendiculaire', 'a la perpendiculaire'], parallele: ['de la parallele', 'a la parallele'],
+    sphere: ['de la sphere', 'a la sphere'], plan: ['du plan', 'au plan'], planmediateur: ['du plan mediateur', 'au plan mediateur'], planbissecteur: ['du plan bissecteur', 'au plan bissecteur'], plantangent: ['du plan tangent', 'au plan tangent'] };
+  const VRF_ESPACE = ['sphere', 'plan', 'planmediateur', 'planbissecteur', 'plantangent', 'droite3D'];
+  const vrfFig = e => (e.k === 'call' && [e.f, ALIAS[e.f]].find(f => Object.prototype.hasOwnProperty.call(VRF_FIG, f))) || null;
+  const VRF_REL = ['=', '<', '<=', '>', '>='];
+  const vrfRel = e => !!e && e.k === 'op' && VRF_REL.includes(e.o);
+  const vrfCx = e => (e.k === 'list' ? e.a.some(vrfCx) : vrfRel(e) ? vrfCx(sansPar(e.a[1])) : cgAff(e));
+  // i écrit comme une lettre -> %i
+  const vrfI = e => (e.k === 'sym' && e.v === 'i' && !iEstVariable ? { k: 'sym', v: '%i' } : Array.isArray(e.a) ? { ...e, a: e.a.map(vrfI) } : e);
+  const vrfLettres = s => [...etVars(s)].filter(v => !/^%/.test(v) && v !== 'e' && v !== 'pi' && v !== 'i');
+  // phrase dont un mot est toujours une formule : une lettre seule (a, e…) n'est pas un mot
+  const vrfPhrase = (...l) => ({ p: l.flatMap(x => (typeof x === 'string' ? etPhrase(x).p : [x])) });
+  const vrfParenthese = s => (etAtome(s) || (/^[A-Za-z%]\w*\(.*\)$/.test(s) && etOp(s) === null) ? s : '(' + s + ')');
+  // une relation : lignes, conclusion (true, false ou 'condition' s'il reste des lettres), différence des membres ; sub : [nom, valeur, texte]
+  function vrfComparer(q, sub, cx) {
+    const env = new Map(sub.map(s => [s[0], s[1]])), L = [];
+    const [g, d] = q.a.map(m => { const G = versGiac(etSubst(m, env)); return cx ? trCt(trC(G)) : etCourt(G); });
+    const [sg, sd] = q.a.map(m => { let t = etBrut(m); for (const s of sub) { const v = vrfParenthese(s[2]); t = etRemplacer(t, s[0], v); if (v.startsWith('(')) t = t.split('(' + v + ')').join(v); } return vrfCases(t); });
+    if (g === 'und' || d === 'und') etErreur('verifier : impossible de comparer les deux membres');
+    if (sg !== g) L.push({ m: sg + '=' + g });
+    if (sd !== d) L.push({ m: sd + '=' + d });
+    const diff = `(${etG(g)})-(${etG(d)})`;
+    let t;
+    if (vrfLettres(g + '-(' + d + ')').length) t = etM(`simplify(${diff})`) === '0' ? true : 'condition';
+    else {
+      const f = parseFloat(caseval(q.o === '=' ? `evalf(abs(${diff}))` : `evalf(${diff})`));
+      if (!Number.isFinite(f) || (q.o !== '=' && /i/.test(caseval(`evalf(im(${diff}))`).replace(/^0(\.0*)?$/, '')))) etErreur('verifier : impossible de comparer les deux membres');
+      t = q.o === '=' ? f < 1e-9 : q.o === '<' ? f < 0 : q.o === '<=' ? f <= 1e-12 : q.o === '>' ? f > 0 : f >= -1e-12;
+    }
+    L.push({ m: g + (t ? q.o : { '=': '#', '<': '>=', '<=': '>', '>': '<=', '>=': '<' }[q.o]) + d });
+    return { L, t, diff };
+  }
+  // une figure (ou une équation en x et y) et un point ; n : [de la figure, à la figure] ; fig : l'appel tapé, ou null
+  function vrfPoint(eqs, V, n, fig) {
+    const vs = new Set(); eqs.forEach(q => ggVars(q, vs));
+    const nom = fig && vrfFig(fig), d3 = VRF_ESPACE.includes(nom) || vs.has('z') || (!!fig && eqs.length > 1), noms = d3 ? ['x', 'y', 'z'] : ['x', 'y'];
+    if (vrfRel(V) && !(V.a[0].k === 'sym' && noms.includes(V.a[0].v))) V = sansPar(V.a[1]);
+    if (V.k === 'list' && V.a.length && V.a.every(vrfRel)) { const m = new Map(V.a.map(q => [q.a[0].v, sansPar(q.a[1])])); V = { k: 'list', a: noms.map(v => m.get(v) || { k: 'sym', v }) }; }
+    if (V.k === 'call' && !cgAff(V) || estMatrice(V)) { const r = vrfValeur(V); V = r.k === 'list' ? { ...r, a: r.a.flatMap(x => (x.k === 'list' ? x.a : [x])) } : r.k === 'call' && /^matri/.test(r.f) ? { k: 'list', a: r.a.flatMap(x => x.a) } : r; }
+    const L = [];
+    let P, X;
+    if (cgVal(V)) {
+      if (d3) etErreur('verifier : dans l espace, le point s ecrit [a,b,c]');
+      const p = cgPt(vrfI(V)); if (p.k !== 'list') etErreur('verifier : donner un seul point, [a,b] ou a+i*b');
+      P = p.a; X = [' d affixe ', { m: trCt(P.map(etS)) }];
+    } else {
+      if (V.k !== 'list' || V.a.length !== noms.length || !V.a.every(cgVal) || vrfCx(V)) etErreur(d3 ? 'verifier : donner un seul point [a,b,c]' : 'verifier : donner un seul point, [a,b] ou a+i*b');
+      P = V.a;
+    }
+    const T = P.map(etS), M = { m: '(' + T.join(';') + ')' };
+    if (fig) L.push(etPhrase(`equation${eqs.length > 1 ? 's' : ''} ${n[0]} :`), ...eqs.map(q => ({ m: etBrut(q.a[0]) + q.o + etBrut(q.a[1]) })));
+    if (X) L.push(vrfPhrase(X[1], 'est l affixe du point', M));
+    const R = eqs.map(q => vrfComparer(q, noms.map((v, i) => [v, P[i], T[i]]), false));
+    R.forEach(r => L.push(...r.L));
+    const tete = ['donc le point', ...(X || [M])];
+    if (R.some(r => r.t === false)) return [...L, vrfPhrase(...tete, 'n appartient pas ' + n[1])];
+    if (R.every(r => r.t === true)) return [...L, vrfPhrase(...tete, 'appartient ' + n[1])];
+    // des lettres : une seule, ses valeurs réelles (positives pour un rayon) ; plusieurs, la condition
+    const C = R.filter(r => r.t === 'condition'), l = [...new Set(C.flatMap(r => vrfLettres(etM(r.diff))))];
+    if (l.length === 1 && eqs.every(q => q.o === '=')) {
+      const v = l[0], vg = versGiac({ k: 'sym', v });
+      let S = null;
+      try { const r = depuisGiac(caseval(`solve(simplify(${C[0].diff})=0,${vg})`)); if (r.k === 'list') S = r.a.map(x => sansPar(vrfRel(x) ? x.a[1] : x)); } catch (x) { S = null; }
+      if (S && S.every(x => ![...ggVars(x)].some(w => !/^%/.test(w) && w !== 'e' && w !== 'pi'))) {
+        S = S.map(versGiac).filter(x => C.every(r => Math.abs(parseFloat(caseval(`evalf(abs(subst(${r.diff},${vg}=${x})))`))) < 1e-9));
+        const dernier = fig && fig.a[fig.a.length - 1];
+        if (['cercle', 'sphere'].includes(nom) && dernier.k === 'sym' && dernier.v === v) S = S.filter(x => parseFloat(caseval(`evalf(${x})`)) > 0);
+        S.sort((x, y) => parseFloat(caseval(`evalf(${x})`)) - parseFloat(caseval(`evalf(${y})`)));
+        if (!S.length) return [...L, vrfPhrase(...tete, `n appartient ${n[1]} pour aucune valeur de`, { m: v })];
+        return [...L, vrfPhrase(...tete, `appartient ${n[1]} pour`, ...S.flatMap((x, i) => [...(i ? ['ou'] : []), { m: v + '=' + etCourt(x) }]))];
+      }
+    }
+    return [...L, vrfPhrase(...tete, `appartient ${n[1]} si et seulement si ${C.length > 1 ? 'ces conditions sont verifiees' : 'cette condition est verifiee'}`)];
+  }
+  // valeur d'un appel (cercle(…), droite(…), milieu(…)), lue comme une saisie
+  function vrfValeur(e) {
+    const garde = [ARBRE_TAPE, iEstVariable];
+    try { return sansPar(lire(calculerArbre(e).maxima.replace(/ = /g, '='), { giac: true })); } finally { [ARBRE_TAPE, iEstVariable] = garde; }
+  }
+  // figures et nombres complexes ; null : verifier habituel
+  function vrfNouveau(a) {
+    const A = sansPar(a[0]), V = sansPar(a[1]), f = vrfFig(A);
+    if (f) {
+      let r = null; try { r = vrfValeur(A); } catch (x) { r = null; }
+      const eqs = r && r.k === 'list' ? r.a.map(sansPar) : [r];
+      if (!r || !eqs.length || !eqs.every(vrfRel)) etErreur('verifier : la figure n est pas calculable, donner des coordonnees ou des affixes a ses points');
+      return vrfPoint(eqs, V, VRF_FIG[f], A);
+    }
+    const eqs = (A.k === 'list' ? A.a : [A]).map(sansPar);
+    if (!eqs.length || !eqs.every(vrfRel)) return null;
+    const s = new Set(); eqs.forEach(q => ggVars(q, s));
+    const vs = [...s].filter(v => !/^%/.test(v) && v !== 'e' && v !== 'pi' && (v !== 'i' || iEstVariable)), cx = vrfCx(V);
+    const nomV = vrfRel(V) && V.a[0].k === 'sym' ? V.a[0].v : null;
+    if (cx && V.k !== 'list' && vs.includes('x') && vs.includes('y') && !vs.includes('z') && !(nomV && vs.includes(nomV)))
+      return vrfPoint(eqs, V, eqs.length === 1 && eqs[0].o === '=' ? ['de la courbe', 'a la courbe'] : ['de l ensemble', 'a l ensemble'], null);
+    let sub;
+    if (vs.length === 1 && vs[0] === 'z' && V.k === 'list' && V.a.length === 2 && V.a.every(cgVal)) sub = [['z', { k: 'op', o: '+', a: [V.a[0], { k: 'op', o: '*', a: [{ k: 'sym', v: '%i' }, { k: 'par', a: [V.a[1]] }] }] }]];
+    else if (!cx) return null;
+    else if (nomV) sub = [[nomV, V.a[1]]];
+    else if (V.k === 'list' && V.a.every(q => vrfRel(q) && q.a[0].k === 'sym')) sub = V.a.map(q => [q.a[0].v, q.a[1]]);
+    else {
+      const l = V.k === 'list' ? V.a : [V], ordre = ['x', 'y', 'z'].filter(v => vs.includes(v)).concat(vs.filter(v => !['x', 'y', 'z'].includes(v)));
+      if (l.length > ordre.length) etErreur('verifier : les valeurs s ecrivent x=a ou [x=a,y=b] ou [a,b]');
+      sub = l.map((x, i) => [ordre[i], x]);
+    }
+    // une seule lettre inconnue : ses valeurs sont cherchées par verifierParametres
+    if (vs.filter(v => !sub.some(q => q[0] === v) && !sub.some(q => ggVars(q[1]).has(v))).length === 1 && eqs.every(q => q.o === '=')) return null;
+    sub = sub.map(([v, x]) => { const y = vrfI(x); return [v, y, trCt(trC(versGiac(y)))]; });
+    const R = eqs.map(q => vrfComparer(vrfI(q), sub, true)), L = R.flatMap(r => r.L);
+    const X = { m: sub.length === 1 ? sub[0][0] + '=' + sub[0][2] : '(' + sub.map(q => q[2]).join(';') + ')' };
+    return [...L, vrfPhrase('donc', X, R.some(r => r.t === false) ? 'n est pas solution' : R.every(r => r.t === true) ? 'est solution' : 'est solution si et seulement si cette condition est verifiee')];
+  }  ETAPES.verifier = a => {
+    if (a.length === 3 && diOption(a[2])) a = a.slice(0, 2);
+    if (a.length !== 2) etErreur('verifier : deux arguments, par exemple verifier(x^2=4,x=2) ou verifier(cercle(A,R),M)');
+    { const r = vrfNouveau(a); if (r) return r; }
     const REL = ['=', '<', '<=', '>', '>='];
     const eqs = a[0].k === 'list' ? a[0].a : [a[0]];
-    if (!eqs.every(q => q.k === 'op' && REL.includes(q.o))) etErreur('verifier : le premier argument est une equation, par exemple verifier(x^2=4,x=2)');
+    if (!eqs.every(q => q.k === 'op' && REL.includes(q.o))) etErreur('verifier : le premier argument est une equation, par exemple verifier(x^2=4,x=2), ou une figure, par exemple verifier(cercle(A,R),M)');
     const vs = new Set(); eqs.forEach(q => ggVars(q, vs));
     const tous = [...vs].filter(s => !s.startsWith('%') && s !== 'e');
     const ordre = ['x', 'y', 'z'].filter(v => tous.includes(v)).concat(tous.filter(v => !['x', 'y', 'z'].includes(v)));
