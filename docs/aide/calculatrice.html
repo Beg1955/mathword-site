@@ -1058,6 +1058,7 @@ mover.conjugue > mo { visibility: hidden; }
 <ul class="syntaxes"><li>equationtangente(f(x),a) ou equationtangente(f(x),a,[xA,yA]) où xA et yA sont les coordonnées d’un point du plan dont on teste s’il appartient ou pas à la tangente</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="equationtangente" title="Insérer equationtangente( ) à l'endroit du curseur, sans effacer la saisie">equationtangente( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="equationtangente(x^2-3*x+1,2)">equationtangente(x^2-3*x+1,2)</button><button type="button" class="ex" data-saisie="equationtangente(1/x,2)">equationtangente(1/x,2)</button><button type="button" class="ex" data-saisie="equationtangente(sqrt(x),4)">equationtangente(sqrt(x),4)</button><button type="button" class="ex" data-saisie="equationtangente(ln(x),1)">equationtangente(ln(x),1)</button><button type="button" class="ex" data-saisie="equationtangente(x^3-2*x,-1,[0,2])">equationtangente(x^3-2*x,-1,[0,2])</button><button type="button" class="ex" data-saisie="equationtangente(e^(2*x)-1,0,[3,3])">equationtangente(e^(2*x)-1,0,[3,3])</button></div>
+<p class="lien-video"><a href="analyse/calcul-differentiel/tangente-a-une-courbe.html#video">▶ Voir la vidéo : le radar, la pierre et la boîte (3 min 42)</a></p>
 <p class="lien-video lien-animation"><a href="animations/derivee.html?etape=1">▶ Voir l'animation : Le nombre dérivé, en mouvement</a></p>
 <p class="lien-video lien-animation"><a href="animations/convexite.html?f=x^3-3*x^2&amp;min=-1.5&amp;max=3.5&amp;a=2.5&amp;etape=1">▶ Voir l'animation : Convexité et position des tangentes</a></p>
 <p class="lien-video lien-animation"><a href="animations/developpement-limite.html?f=cos(x)&amp;a=1&amp;etape=4">▶ Voir l'animation : Développement limité et approximation locale</a></p>
@@ -5636,7 +5637,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=0a85e02fcb').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=7c2b068ed2').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

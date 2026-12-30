@@ -1,0 +1,158 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.572
+Sur l'autoroute, un radar tronçon vous photographie au début et à la fin d'un parcours.
+
+00:00:05.572 --> 00:00:07.858
+Que sait-il vraiment de votre vitesse ?
+
+00:00:07.858 --> 00:00:12.944
+Une pierre tombe d'un pont : quelle est sa vitesse, exactement deux secondes plus tard ?
+
+00:00:12.944 --> 00:00:17.402
+Et comment découper une feuille de carton pour obtenir la plus grande boîte ?
+
+00:00:18.102 --> 00:00:23.718
+Une seule idée répond à ces trois questions : la dérivée, c'est-à-dire la pente de la tangente.
+
+00:00:24.968 --> 00:00:29.268
+Traçons la distance parcourue par une voiture en fonction du temps.
+
+00:00:29.268 --> 00:00:32.156
+Quand elle roule vite, la courbe monte fort.
+
+00:00:32.156 --> 00:00:35.237
+Quand elle ralentit, la courbe monte doucement.
+
+00:00:35.237 --> 00:00:37.034
+La vitesse, c'est la pente.
+
+00:00:37.734 --> 00:00:41.418
+Prenons deux points de la courbe, et la droite qui les joint.
+
+00:00:41.418 --> 00:00:45.887
+Sa pente est la distance divisée par la durée : c'est la vitesse moyenne.
+
+00:00:46.587 --> 00:00:49.764
+Rapprochons maintenant le second point du premier.
+
+00:00:49.764 --> 00:00:54.149
+La droite pivote, et s'approche d'une position limite : la tangente.
+
+00:00:54.149 --> 00:00:57.072
+Sa pente est la vitesse à cet instant précis.
+
+00:00:57.072 --> 00:00:58.216
+C'est la dérivée.
+
+00:00:59.466 --> 00:01:00.895
+Voici le radar tronçon.
+
+00:01:00.895 --> 00:01:06.363
+Six kilomètres en trois minutes : cela fait cent vingt kilomètres à l'heure de moyenne.
+
+00:01:07.063 --> 00:01:10.902
+Pourtant, vous avez pu rouler à cent cinquante, puis ralentir.
+
+00:01:10.902 --> 00:01:14.679
+Le radar ne connaît que la droite qui joint les deux points.
+
+00:01:14.679 --> 00:01:18.023
+Votre compteur, lui, indique la pente de la tangente.
+
+00:01:18.723 --> 00:01:26.977
+Et il y a toujours un instant où la tangente est parallèle à cette droite : à cet instant, vous rouliez exactement à la vitesse moyenne.
+
+00:01:26.977 --> 00:01:31.226
+Si la moyenne dépasse la limite, vous l'avez donc forcément dépassée.
+
+00:01:32.476 --> 00:01:33.729
+Passons à la pierre.
+
+00:01:33.729 --> 00:01:38.117
+Au bout de t secondes, elle est tombée d'environ cinq t carré mètres.
+
+00:01:38.117 --> 00:01:45.388
+Entre deux et trois secondes, elle parcourt vingt-cinq mètres : c'est une moyenne de vingt-cinq mètres par seconde.
+
+00:01:46.088 --> 00:01:47.727
+Raccourcissons la durée.
+
+00:01:47.727 --> 00:01:52.163
+Sur un dixième de seconde, la moyenne est de vingt virgule cinq.
+
+00:01:52.163 --> 00:01:55.849
+Sur un centième, elle est de vingt virgule zéro cinq.
+
+00:01:55.849 --> 00:01:57.487
+On s'approche de vingt.
+
+00:01:58.187 --> 00:02:03.169
+Le calcul le confirme : sur une durée h, la moyenne vaut vingt plus cinq h.
+
+00:02:03.169 --> 00:02:09.879
+Quand h tend vers zéro, il reste vingt mètres par seconde, soit soixante-douze kilomètres à l'heure.
+
+00:02:11.129 --> 00:02:11.972
+Et la boîte ?
+
+00:02:11.972 --> 00:02:19.817
+Dans une feuille carrée de trente centimètres de côté, on enlève un petit carré à chaque coin, puis on relève les bords.
+
+00:02:19.817 --> 00:02:23.707
+Avec de petits carrés, la boîte est large, mais très basse.
+
+00:02:23.707 --> 00:02:27.143
+Avec de grands carrés, elle est haute, mais étroite.
+
+00:02:27.843 --> 00:02:31.303
+Traçons le volume en fonction du côté des carrés.
+
+00:02:31.303 --> 00:02:35.115
+La tangente monte, devient horizontale, puis descend.
+
+00:02:35.115 --> 00:02:38.928
+Au sommet, sa pente est nulle : la dérivée vaut zéro.
+
+00:02:39.628 --> 00:02:42.064
+On trouve des carrés de cinq centimètres.
+
+00:02:42.064 --> 00:02:46.819
+La boîte contient alors deux mille centimètres cubes, c'est-à-dire deux litres.
+
+00:02:48.069 --> 00:02:52.549
+Attention : une tangente horizontale n'annonce pas toujours un sommet.
+
+00:02:52.549 --> 00:02:57.604
+Pour x cube, en zéro, la courbe s'aplatit un instant, puis continue de monter.
+
+00:02:57.604 --> 00:03:01.188
+Il faut regarder le signe de la dérivée avant et après.
+
+00:03:01.888 --> 00:03:05.161
+Autre piège : parfois, la tangente n'existe pas.
+
+00:03:05.161 --> 00:03:08.912
+En zéro, la courbe de la valeur absolue fait un angle.
+
+00:03:08.912 --> 00:03:11.162
+À gauche, la pente est moins un.
+
+00:03:11.162 --> 00:03:13.072
+À droite, elle est plus un.
+
+00:03:13.072 --> 00:03:15.118
+Il n'y a donc pas de dérivée.
+
+00:03:16.368 --> 00:03:22.105
+Dans MathWord, la commande équation tangente donne l'équation de la tangente en un point.
+
+00:03:22.105 --> 00:03:27.714
+Et la commande extremums trouve les maximums et les minimums, comme celui de la boîte.
+
+00:03:28.964 --> 00:03:33.829
+Retenez cette image : deux points donnent une droite, et une vitesse moyenne.
+
+00:03:33.829 --> 00:03:40.337
+Quand les deux points se rapprochent, la droite devient la tangente, et la moyenne devient la dérivée.
+

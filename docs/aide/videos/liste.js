@@ -19,6 +19,15 @@ window.MW_VIDEOS = {
    }
   ]
  },
+ "analyse/calcul-differentiel/tangente-a-une-courbe.html": {
+  "mp4": "videos/analyse/calcul-differentiel/tangente-a-une-courbe-le-radar-la-pierre-et-la-boite.mp4",
+  "v": "062bfd1af6",
+  "titre": "Tangente à une courbe",
+  "sousTitre": "le radar, la pierre et la boîte",
+  "duree": 222,
+  "affiche": "videos/analyse/calcul-differentiel/tangente-a-une-courbe-le-radar-la-pierre-et-la-boite.jpg",
+  "sousTitres": "videos/analyse/calcul-differentiel/tangente-a-une-courbe-le-radar-la-pierre-et-la-boite.vtt"
+ },
  "analyse/calcul-integral/integrer.html": {
   "mp4": "videos/analyse/calcul-integral/integrer-la-voiture-le-tunnel-et-le-cone.mp4",
   "v": "dc1ed1dc1f",
