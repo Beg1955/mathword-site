@@ -1,0 +1,140 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.100
+Où attacher le fil d'un mobile pour qu'il reste horizontal ?
+
+00:00:04.100 --> 00:00:09.817
+Comment un sauteur peut-il franchir une barre, alors que son centre de gravité passe en dessous ?
+
+00:00:09.817 --> 00:00:13.609
+Et comment un ordinateur dessine-t-il les courbes d'une lettre ?
+
+00:00:14.309 --> 00:00:19.949
+Une seule idée répond à ces trois questions : le barycentre, c'est-à-dire le point d'équilibre.
+
+00:00:21.199 --> 00:00:24.280
+Prenons une tige légère, avec un poids à chaque bout.
+
+00:00:24.280 --> 00:00:28.350
+Si les deux poids sont égaux, elle tient en équilibre sur son milieu.
+
+00:00:29.050 --> 00:00:31.799
+Alourdissons le côté droit : la tige penche.
+
+00:00:31.799 --> 00:00:36.361
+Pour retrouver l'équilibre, il faut déplacer l'appui vers le plus lourd.
+
+00:00:37.061 --> 00:00:43.279
+La règle est simple : de chaque côté, le poids multiplié par la distance donne le même résultat.
+
+00:00:43.279 --> 00:00:45.870
+Ce point d'équilibre est le barycentre.
+
+00:00:47.120 --> 00:00:47.997
+Voici le mobile.
+
+00:00:47.997 --> 00:00:54.572
+Une étoile de cent grammes et une lune de trois cents grammes sont fixées aux bouts d'une tige de quarante centimètres.
+
+00:00:54.572 --> 00:00:59.120
+La lune est trois fois plus lourde : le fil doit être trois fois plus près d'elle.
+
+00:00:59.820 --> 00:01:04.310
+On l'attache donc à trente centimètres de l'étoile, et à dix centimètres de la lune.
+
+00:01:05.010 --> 00:01:06.054
+Ajoutons un étage.
+
+00:01:06.054 --> 00:01:11.680
+Pour la tige du dessus, tout le petit mobile compte comme un seul poids de quatre cents grammes.
+
+00:01:11.680 --> 00:01:16.087
+Avec un soleil de quatre cents grammes en face, le fil s'attache au milieu.
+
+00:01:17.337 --> 00:01:21.918
+Cette astuce marche aussi pour un triangle, avec le même poids à chaque sommet.
+
+00:01:21.918 --> 00:01:25.455
+On remplace deux sommets par leur milieu, qui compte double.
+
+00:01:26.155 --> 00:01:31.038
+L'équilibre se trouve alors aux deux tiers du chemin, en partant du troisième sommet.
+
+00:01:31.038 --> 00:01:36.841
+C'est le centre de gravité du triangle : découpé dans du carton, il tient sur la pointe d'un crayon.
+
+00:01:38.091 --> 00:01:39.891
+Passons au saut en hauteur.
+
+00:01:39.891 --> 00:01:43.891
+Le sauteur passe sur le dos, le corps courbé comme un pont.
+
+00:01:43.891 --> 00:01:49.891
+Simplifions : un poids pour la tête et les bras, deux pour le bassin, un pour les jambes.
+
+00:01:50.591 --> 00:01:57.138
+Si le bassin est trente centimètres plus haut que le reste, le barycentre est quinze centimètres sous le bassin.
+
+00:01:57.138 --> 00:01:58.775
+Il est en dehors du corps !
+
+00:01:59.475 --> 00:02:06.494
+Le corps passe donc au-dessus de la barre, morceau par morceau, alors que son centre de gravité peut passer juste en dessous.
+
+00:02:07.744 --> 00:02:08.700
+Et la lettre ?
+
+00:02:08.700 --> 00:02:11.636
+L'ordinateur ne garde que quelques points.
+
+00:02:11.636 --> 00:02:12.865
+Prenons-en trois.
+
+00:02:12.865 --> 00:02:15.870
+Au début, tout le poids est sur le premier.
+
+00:02:15.870 --> 00:02:20.718
+Puis il glisse peu à peu vers le deuxième, et enfin vers le troisième.
+
+00:02:21.418 --> 00:02:29.113
+Pendant ce temps, le barycentre se déplace, et il trace une courbe bien lisse : c'est une courbe de Bézier.
+
+00:02:29.113 --> 00:02:34.866
+À mi-chemin, les poids sont un, deux, un : exactement comme pour notre sauteur.
+
+00:02:36.116 --> 00:02:38.085
+Un poids peut-il être négatif ?
+
+00:02:38.085 --> 00:02:40.942
+Oui : c'est un ballon qui tire vers le haut.
+
+00:02:40.942 --> 00:02:45.197
+Remplaçons l'étoile par un ballon, qui tire autant qu'elle pesait.
+
+00:02:45.197 --> 00:02:50.086
+Le point d'équilibre sort alors de la tige, vingt centimètres après la lune.
+
+00:02:50.786 --> 00:02:56.430
+Mais attention : si le ballon tire autant que la lune pèse, la somme des poids est nulle.
+
+00:02:56.430 --> 00:02:59.791
+La tige tourne, et aucun point ne peut l'équilibrer.
+
+00:02:59.791 --> 00:03:01.567
+Il n'y a pas de barycentre.
+
+00:03:02.817 --> 00:03:08.058
+Dans MathWord, la commande barycentre demande la liste des points, puis celle des poids.
+
+00:03:08.058 --> 00:03:12.584
+Elle fonctionne dans le plan, dans l'espace, et avec des nombres complexes.
+
+00:03:12.584 --> 00:03:16.098
+Si la somme des poids est nulle, elle répond : impossible.
+
+00:03:17.348 --> 00:03:22.468
+Retenez cette image : une tige, des poids, et un doigt qui cherche l'équilibre.
+
+00:03:22.468 --> 00:03:25.902
+Le barycentre est toujours attiré par le plus lourd.
+

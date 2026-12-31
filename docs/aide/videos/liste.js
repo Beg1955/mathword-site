@@ -64,6 +64,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.jpg",
   "sousTitres": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.vtt"
  },
+ "geometrie/points/barycentre.html": {
+  "mp4": "videos/geometrie/points/barycentre-le-mobile-le-sauteur-et-la-lettre.mp4",
+  "v": "ff5de8d61a",
+  "titre": "Barycentre",
+  "sousTitre": "le mobile, le sauteur et la lettre",
+  "duree": 208,
+  "affiche": "videos/geometrie/points/barycentre-le-mobile-le-sauteur-et-la-lettre.jpg",
+  "sousTitres": "videos/geometrie/points/barycentre-le-mobile-le-sauteur-et-la-lettre.vtt"
+ },
  "geometrie/transformations/projete-orthogonal.html": {
   "mp4": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.mp4",
   "v": "621ab6229c",
