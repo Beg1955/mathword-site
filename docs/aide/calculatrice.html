@@ -2689,6 +2689,7 @@ mover.conjugue > mo { visibility: hidden; }
 <ul class="syntaxes"><li>Deux ou plusieurs entiers : PGCD(a,b) ou PGCD(n1,…,nm)</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="PGCD" title="Insérer PGCD( ) à l'endroit du curseur, sans effacer la saisie">PGCD( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="PGCD(34,86)">PGCD(34,86)</button><button type="button" class="ex" data-saisie="PGCD(640,120,70)">PGCD(640,120,70)</button><button type="button" class="ex" data-saisie="PGCD(-45,30)">PGCD(-45,30)</button><button type="button" class="ex" data-saisie="PGCD(36,60,details)">PGCD(36,60,details)</button><button type="button" class="ex" data-saisie="PGCD(36,60,facteurs)">PGCD(36,60,facteurs)</button><button type="button" class="ex" data-saisie="PGCD(84,36,euclide)">PGCD(84,36,euclide)</button><button type="button" class="ex" data-saisie="PGCD(84,36,30,euclide)">PGCD(84,36,30,euclide)</button><button type="button" class="ex" data-saisie="PGCD((x+1)*(x+2),x^2-1)">PGCD((x+1)*(x+2),x^2-1)</button><button type="button" class="ex" data-saisie="PGCD((x+1)*(x+2),x^2-1,details)">PGCD((x+1)*(x+2),x^2-1,details)</button><button type="button" class="ex" data-saisie="PGCD(x^3-1,(x+2)*(x+1),(x+2)^2)">PGCD(x^3-1,(x+2)*(x+1),(x+2)^2)</button><button type="button" class="ex" data-saisie="PGCD(x^3-1,x^2-1,euclide)">PGCD(x^3-1,x^2-1,euclide)</button></div>
+<p class="lien-video"><a href="nombres/arithmetique/pgcd.html#video">▶ Voir la vidéo : le carrelage, les cigales et les seaux (3 min 20)</a></p>
 <p class="lien-video lien-animation"><a href="animations/pgcd-euclide.html?a=1071&amp;b=462&amp;etape=1">▶ Voir l'animation : Le PGCD par l'algorithme d'Euclide</a></p>
 <p class="lien-video lien-animation"><a href="animations/bezout.html?a=6&amp;b=10&amp;etape=2">▶ Voir l'animation : L'égalité de Bézout</a></p>
 <p class="lien"><a href="nombres/arithmetique/pgcd.html">Ouvrir la fiche d'aide ›</a></p>
@@ -5638,7 +5639,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=6bf0711b50').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=1a174cffb1').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

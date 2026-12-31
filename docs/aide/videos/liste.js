@@ -82,6 +82,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.jpg",
   "sousTitres": "videos/geometrie/transformations/projete-orthogonal-la-maison-la-plante-et-le-son.vtt"
  },
+ "nombres/arithmetique/pgcd.html": {
+  "mp4": "videos/nombres/arithmetique/pgcd-le-carrelage-les-cigales-et-les-seaux.mp4",
+  "v": "d0ff07b9b3",
+  "titre": "PGCD",
+  "sousTitre": "le carrelage, les cigales et les seaux",
+  "duree": 200,
+  "affiche": "videos/nombres/arithmetique/pgcd-le-carrelage-les-cigales-et-les-seaux.jpg",
+  "sousTitres": "videos/nombres/arithmetique/pgcd-le-carrelage-les-cigales-et-les-seaux.vtt"
+ },
  "nombres/espaces-quotients/puissance-modulo-n.html": {
   "mp4": "videos/nombres/espaces-quotients/puissance-modulo-n-l-horloge-le-code-barres-et-le-message-secret.mp4",
   "v": "67a917e8cf",

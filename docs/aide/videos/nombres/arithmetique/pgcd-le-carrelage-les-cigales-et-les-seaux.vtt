@@ -1,0 +1,137 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.077
+Quels sont les plus grands carreaux qui recouvrent un couloir sans aucune découpe ?
+
+00:00:05.077 --> 00:00:10.039
+Pourquoi certaines cigales ne se rencontrent-elles que tous les deux cent vingt et un ans ?
+
+00:00:10.039 --> 00:00:14.677
+Et comment mesurer un litre, avec un seau de trois litres et un seau de cinq litres ?
+
+00:00:15.377 --> 00:00:21.699
+Une seule idée répond à ces trois questions : le plus grand diviseur commun, ou PGCD.
+
+00:00:22.949 --> 00:00:27.606
+Voici le couloir : quatre cent quatre-vingts centimètres sur cent quatre-vingts.
+
+00:00:27.606 --> 00:00:31.855
+On veut des carreaux carrés, tous identiques, les plus grands possibles.
+
+00:00:32.555 --> 00:00:36.335
+Posons d'abord les plus grands carrés qui tiennent dans le couloir.
+
+00:00:36.335 --> 00:00:39.324
+On en place deux, de cent quatre-vingts centimètres.
+
+00:00:39.324 --> 00:00:41.919
+Il reste une bande de cent vingt centimètres.
+
+00:00:42.619 --> 00:00:47.636
+On recommence dans cette bande : un carré de cent vingt, puis deux carrés de soixante.
+
+00:00:47.636 --> 00:00:49.386
+Cette fois, il ne reste rien.
+
+00:00:50.086 --> 00:00:54.649
+Le dernier carré donne la réponse : des carreaux de soixante centimètres.
+
+00:00:54.649 --> 00:00:59.400
+Le PGCD de quatre cent quatre-vingts et de cent quatre-vingts est soixante.
+
+00:01:00.650 --> 00:01:02.611
+Pourquoi est-ce que cela marche ?
+
+00:01:02.611 --> 00:01:07.068
+Un carreau qui convient pour le couloir recouvre aussi chaque grand carré.
+
+00:01:07.068 --> 00:01:09.623
+Il recouvre donc aussi la bande qui reste.
+
+00:01:10.323 --> 00:01:15.547
+On peut donc oublier les grands carrés, et chercher seulement dans la bande, qui est plus petite.
+
+00:01:15.547 --> 00:01:18.509
+Chaque étape est une division, dont on garde le reste.
+
+00:01:18.509 --> 00:01:21.902
+C'est l'algorithme d'Euclide, vieux de plus de deux mille ans.
+
+00:01:23.152 --> 00:01:24.430
+Passons aux cigales.
+
+00:01:24.430 --> 00:01:30.758
+Aux États-Unis, certaines sortent de terre tous les treize ans, et d'autres tous les dix-sept ans.
+
+00:01:30.758 --> 00:01:34.338
+En 2024, deux de ces groupes sont sortis la même année.
+
+00:01:35.038 --> 00:01:38.953
+Treize et dix-sept n'ont que un comme diviseur commun.
+
+00:01:38.953 --> 00:01:44.464
+Il faut donc attendre treize fois dix-sept, soit deux cent vingt et un ans.
+
+00:01:44.464 --> 00:01:47.220
+La fois précédente, c'était en 1803 !
+
+00:01:47.920 --> 00:01:51.966
+Avec des cycles de douze et dix-huit ans, le PGCD serait six.
+
+00:01:51.966 --> 00:01:57.537
+On diviserait le produit par six : elles se retrouveraient tous les trente-six ans.
+
+00:01:58.787 --> 00:01:59.696
+Et les seaux ?
+
+00:01:59.696 --> 00:02:04.303
+On remplit le seau de trois litres, et on le verse dans celui de cinq.
+
+00:02:04.303 --> 00:02:08.391
+On le remplit une deuxième fois, et on complète le grand seau.
+
+00:02:08.391 --> 00:02:10.338
+Il reste exactement un litre.
+
+00:02:11.038 --> 00:02:14.345
+En calcul : deux fois trois, moins cinq, égale un.
+
+00:02:14.345 --> 00:02:16.262
+C'est une égalité de Bézout.
+
+00:02:16.262 --> 00:02:22.479
+On peut toujours obtenir le PGCD de cette façon, en ajoutant et en retirant les deux nombres.
+
+00:02:23.729 --> 00:02:30.545
+Mais attention : avec un seau de six litres et un seau de quatre litres, on n'obtiendra jamais un litre.
+
+00:02:30.545 --> 00:02:34.085
+On ajoute et on retire toujours des quantités paires.
+
+00:02:34.785 --> 00:02:40.624
+La plus petite quantité que l'on peut mesurer est deux litres : c'est encore le PGCD.
+
+00:02:41.874 --> 00:02:44.041
+Cette méthode est aussi très rapide.
+
+00:02:44.041 --> 00:02:48.554
+Pour deux nombres de cent chiffres, il faut moins de cinq cents divisions.
+
+00:02:48.554 --> 00:02:54.452
+Un ordinateur le fait en un instant, et il s'en sert pour préparer les clés des messages secrets.
+
+00:02:55.702 --> 00:03:01.397
+Dans MathWord, la commande PGCD accepte deux nombres ou plus, et même des polynômes.
+
+00:03:01.397 --> 00:03:05.193
+Avec l'option euclide, elle écrit toutes les divisions.
+
+00:03:05.193 --> 00:03:08.785
+La commande bezout, elle, donne l'égalité des seaux.
+
+00:03:10.035 --> 00:03:15.015
+Retenez cette image : un rectangle que l'on remplit avec des carrés de plus en plus petits.
+
+00:03:15.015 --> 00:03:17.860
+Le dernier carré est le plus grand diviseur commun.
+
