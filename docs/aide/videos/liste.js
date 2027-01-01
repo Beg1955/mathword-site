@@ -64,6 +64,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.jpg",
   "sousTitres": "videos/calcul-matriciel/elements-propres/valeurs-propres-la-ville-les-lapins-et-le-web.vtt"
  },
+ "calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes.html": {
+  "mp4": "videos/calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes-les-tickets-les-gerbes-et-le-scanner.mp4",
+  "v": "a0e009bcb1",
+  "titre": "Opérations sur les lignes",
+  "sousTitre": "les tickets, les gerbes et le scanner",
+  "duree": 195,
+  "affiche": "videos/calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes-les-tickets-les-gerbes-et-le-scanner.jpg",
+  "sousTitres": "videos/calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes-les-tickets-les-gerbes-et-le-scanner.vtt"
+ },
  "geometrie/points/barycentre.html": {
   "mp4": "videos/geometrie/points/barycentre-le-mobile-le-sauteur-et-la-lettre.mp4",
   "v": "ff5de8d61a",

@@ -1696,6 +1696,7 @@ mover.conjugue > mo { visibility: hidden; }
 <ul class="syntaxes"><li>oplignes(matrice, Li, aLi+bLj) avec a non nul, ou</li></ul>
 <div class="inserer"><button type="button" class="ins" data-nom="oplignes" title="Insérer oplignes( ) à l'endroit du curseur, sans effacer la saisie">oplignes( )</button></div>
 <div class="exemples"><button type="button" class="ex" data-saisie="oplignes(((matrice([2,3,-1,2],[1,3,1,5],[0,-2,0,3],[-3,0,1,4]))),L2,2*L2-L1)">oplignes(((matrice([2,3,-1,2],[1,3,1,5],[0,-2,0,3],[-3,0,1,4]))),L2,2*L2-L1)</button><button type="button" class="ex" data-saisie="oplignes(((matrice([2,3,-1,2],[1,3,1,5],[0,-2,0,3],[-3,0,1,4]))),[L2,L4],[2*L2-L1,2*L4+3*L1])">oplignes(((matrice([2,3,-1,2],[1,3,1,5],[0,-2,0,3],[-3,0,1,4]))),[L2,L4],[2*L2-L1,2*L4+3*L1])</button><button type="button" class="ex" data-saisie="oplignes((matrice([2,3,-1,2],[0,3,3,8],[0,-2,0,3],[0,9,-1,14])),[L3,L4],[3*L3+2*L2,L4-3*L2])">oplignes((matrice([2,3,-1,2],[0,3,3,8],[0,-2,0,3],[0,9,-1,14])),[L3,L4],[3*L3+2*L2,L4-3*L2])</button><button type="button" class="ex" data-saisie="oplignes((matrice([5,10,15],[2,3,1],[9,-1,4])),L1,L1/5)">oplignes((matrice([5,10,15],[2,3,1],[9,-1,4])),L1,L1/5)</button></div>
+<p class="lien-video"><a href="calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes.html#video">▶ Voir la vidéo : les tickets, les gerbes et le scanner (3 min 15)</a></p>
 <p class="lien"><a href="calcul-matriciel/pivot-de-gauss/operations-sur-les-lignes.html">Ouvrir la fiche d'aide ›</a></p>
 </div>
 </details>
@@ -5639,7 +5640,7 @@ les calculs sont faits dans votre navigateur par <a href="licence.html">Giac (li
   }
   // application installable (uniquement sur le site : pas en ouvrant le fichier depuis le disque)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js?v=1a174cffb1').then(() => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js?v=61180f55e9').then(() => navigator.serviceWorker.ready).then(reg => {
       // fichiers déjà chargés par cette page, puis toutes les fiches d'aide du menu : gardés pour l'usage hors ligne
       const charges = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       const fiches = [...document.querySelectorAll('.lien a')].map(a => a.href);

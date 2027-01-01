@@ -1,0 +1,137 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.030
+Comment retrouver le prix d'un café avec deux tickets de caisse ?
+
+00:00:05.030 --> 00:00:08.437
+Combien de grain y a-t-il dans une gerbe de blé ?
+
+00:00:08.437 --> 00:00:12.186
+Et comment voir l'intérieur d'un corps sans l'ouvrir ?
+
+00:00:12.886 --> 00:00:17.803
+Une seule méthode répond à ces trois questions : le pivot de Gauss.
+
+00:00:19.053 --> 00:00:23.172
+Premier ticket : deux cafés et un gâteau coûtent sept euros.
+
+00:00:23.172 --> 00:00:28.253
+Deuxième ticket : quatre cafés et cinq gâteaux coûtent vingt-trois euros.
+
+00:00:28.953 --> 00:00:34.314
+Doublons le premier ticket : quatre cafés et deux gâteaux, pour quatorze euros.
+
+00:00:34.314 --> 00:00:36.011
+Retirons-le du deuxième.
+
+00:00:36.011 --> 00:00:37.708
+Les cafés disparaissent.
+
+00:00:38.408 --> 00:00:41.072
+Il reste trois gâteaux pour neuf euros.
+
+00:00:41.072 --> 00:00:43.394
+Un gâteau coûte donc trois euros.
+
+00:00:43.394 --> 00:00:47.288
+On revient au premier ticket : un café coûte deux euros.
+
+00:00:48.538 --> 00:00:50.450
+Que se passe-t-il sur un dessin ?
+
+00:00:50.450 --> 00:00:52.421
+Chaque ticket devient une droite.
+
+00:00:52.421 --> 00:00:55.319
+Le point où elles se coupent donne les deux prix.
+
+00:00:56.019 --> 00:01:01.542
+Quand on retire un multiple du premier ticket, la deuxième droite tourne autour de ce point.
+
+00:01:01.542 --> 00:01:05.924
+On s'arrête quand elle est horizontale : on lit alors le prix du gâteau.
+
+00:01:06.624 --> 00:01:10.962
+On fait ensuite tourner la première droite, jusqu'à ce qu'elle soit verticale.
+
+00:01:10.962 --> 00:01:14.465
+Les droites ont changé, mais le point commun n'a jamais bougé.
+
+00:01:15.715 --> 00:01:20.107
+Voici maintenant un problème chinois, vieux d'environ deux mille ans.
+
+00:01:20.107 --> 00:01:27.364
+On a trois sortes de gerbes, des bonnes, des moyennes et des petites, et trois récoltes dont on connaît le total.
+
+00:01:28.064 --> 00:01:32.255
+La première ligne sert à effacer les bonnes gerbes dans les deux autres.
+
+00:01:32.255 --> 00:01:36.445
+La deuxième ligne sert ensuite à effacer les moyennes dans la dernière.
+
+00:01:36.445 --> 00:01:37.842
+On obtient un escalier.
+
+00:01:38.542 --> 00:01:47.291
+La dernière ligne n'a plus qu'une inconnue : trente-six petites gerbes donnent quatre-vingt-dix-neuf mesures, soit deux mesures trois quarts pour une gerbe.
+
+00:01:47.291 --> 00:01:50.095
+On remonte alors l'escalier, marche après marche.
+
+00:01:51.345 --> 00:01:52.629
+Passons au scanner.
+
+00:01:52.629 --> 00:01:55.196
+Un corps est découpé en quatre cases.
+
+00:01:55.196 --> 00:01:59.655
+Chaque rayon traverse deux cases, et mesure seulement leur total.
+
+00:01:59.655 --> 00:02:05.803
+Deux rayons horizontaux et deux verticaux donnent quatre équations, pour quatre inconnues.
+
+00:02:06.503 --> 00:02:11.105
+Surprise : avec le pivot, la dernière ligne devient zéro égale zéro.
+
+00:02:11.105 --> 00:02:17.331
+Le quatrième rayon n'apprend rien de nouveau, et plusieurs corps donnent les mêmes mesures.
+
+00:02:18.031 --> 00:02:19.858
+Il faut un rayon en diagonale.
+
+00:02:19.858 --> 00:02:22.417
+Cette fois, une seule image est possible.
+
+00:02:22.417 --> 00:02:25.584
+C'est pourquoi un scanner tourne autour du patient.
+
+00:02:26.834 --> 00:02:28.627
+Et si une mesure est fausse ?
+
+00:02:28.627 --> 00:02:31.595
+La dernière ligne peut devenir zéro égale deux.
+
+00:02:31.595 --> 00:02:34.871
+C'est impossible : aucun corps ne donne ces mesures.
+
+00:02:34.871 --> 00:02:38.395
+Le pivot de Gauss signale donc aussi les contradictions.
+
+00:02:39.645 --> 00:02:42.638
+Cette méthode convient parfaitement aux ordinateurs.
+
+00:02:42.638 --> 00:02:49.719
+Avec mille équations et mille inconnues, il faut environ sept cents millions d'opérations : moins d'une seconde de calcul.
+
+00:02:50.969 --> 00:02:58.214
+Dans MathWord, la commande oplignes effectue l'opération que vous choisissez sur les lignes d'une matrice.
+
+00:02:58.214 --> 00:03:02.929
+La commande formeechelonneereduite va directement au résultat final.
+
+00:03:04.179 --> 00:03:08.251
+Retenez cette image : des droites qui tournent autour d'un point fixe.
+
+00:03:08.251 --> 00:03:13.312
+À chaque étape, les équations deviennent plus simples, mais la solution ne change pas.
+
