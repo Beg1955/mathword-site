@@ -1,0 +1,125 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.975
+Comment être sûr qu'une rangée infinie de dominos tombera tout entière ?
+
+00:00:04.975 --> 00:00:09.593
+Pourquoi la somme des premiers nombres impairs est-elle toujours un carré ?
+
+00:00:09.593 --> 00:00:14.454
+Et combien de temps faut-il pour déplacer une tour de soixante-quatre disques ?
+
+00:00:15.154 --> 00:00:20.153
+Une seule idée répond à ces trois questions : le raisonnement par récurrence.
+
+00:00:21.403 --> 00:00:24.356
+Voici une rangée de dominos, qui ne s'arrête jamais.
+
+00:00:24.356 --> 00:00:28.160
+On ne peut pas les regarder tomber un par un : ce serait sans fin.
+
+00:00:28.860 --> 00:00:31.642
+Il suffit pourtant de vérifier deux choses.
+
+00:00:31.642 --> 00:00:33.841
+D'abord, le premier domino tombe.
+
+00:00:33.841 --> 00:00:35.393
+C'est l'initialisation.
+
+00:00:36.093 --> 00:00:39.437
+Ensuite, chaque domino qui tombe fait tomber le suivant.
+
+00:00:39.437 --> 00:00:40.512
+C'est l'hérédité.
+
+00:00:40.512 --> 00:00:44.095
+Alors, tous les dominos tombent, aussi loin que l'on aille.
+
+00:00:45.345 --> 00:00:47.522
+Les deux conditions sont nécessaires.
+
+00:00:47.522 --> 00:00:50.816
+Si personne ne pousse le premier domino, rien ne bouge.
+
+00:00:50.816 --> 00:00:54.051
+Et s'il y a un trou dans la rangée, la chute s'arrête.
+
+00:00:55.301 --> 00:00:57.257
+Passons aux nombres impairs.
+
+00:00:57.257 --> 00:00:58.445
+Un est un carré.
+
+00:00:58.445 --> 00:01:04.312
+Un plus trois égale quatre, un plus trois plus cinq égale neuf : encore des carrés.
+
+00:01:04.312 --> 00:01:05.918
+Est-ce toujours vrai ?
+
+00:01:06.618 --> 00:01:08.515
+Regardons un carré de côté n.
+
+00:01:08.515 --> 00:01:16.102
+Pour obtenir le carré suivant, on ajoute une bordure : n cases à droite, n cases en haut, et une case dans le coin.
+
+00:01:16.802 --> 00:01:22.094
+Cette bordure contient deux n plus un cases : c'est exactement le nombre impair suivant.
+
+00:01:22.094 --> 00:01:25.642
+Chaque carré donne donc le carré suivant, comme un domino.
+
+00:01:25.642 --> 00:01:28.408
+La propriété est vraie pour tous les entiers.
+
+00:01:29.658 --> 00:01:31.953
+Voici maintenant les tours de Hanoï.
+
+00:01:31.953 --> 00:01:38.584
+On déplace une pile de disques, un seul à la fois, sans jamais poser un grand disque sur un plus petit.
+
+00:01:39.284 --> 00:01:44.020
+Pour déplacer une tour, on déplace d'abord tous les disques sauf le plus grand.
+
+00:01:44.020 --> 00:01:48.037
+On déplace ensuite le plus grand, puis on remet les autres dessus.
+
+00:01:48.737 --> 00:01:56.234
+À chaque nouveau disque, le nombre de coups double, et on en ajoute un : un, trois, sept, quinze, trente et un.
+
+00:01:56.234 --> 00:02:00.151
+Par récurrence, il faut deux puissance n, moins un coups.
+
+00:02:00.851 --> 00:02:06.905
+Avec soixante-quatre disques, et un coup par seconde, il faudrait plus de cinq cents milliards d'années !
+
+00:02:08.155 --> 00:02:11.655
+Mais attention : quelques exemples ne suffisent pas.
+
+00:02:11.655 --> 00:02:15.358
+Plaçons des points sur un cercle, et relions-les tous.
+
+00:02:15.358 --> 00:02:19.128
+On compte les régions : une, deux, quatre, huit, seize.
+
+00:02:19.128 --> 00:02:20.946
+On s'attend à trente-deux.
+
+00:02:21.646 --> 00:02:26.414
+Et pourtant, avec six points, on n'en trouve jamais plus de trente et une !
+
+00:02:26.414 --> 00:02:30.037
+Sans l'hérédité, une belle régularité peut nous tromper.
+
+00:02:31.287 --> 00:02:38.767
+Dans MathWord, la commande recurrence rédige tout le raisonnement : l'initialisation, l'hérédité, puis la conclusion.
+
+00:02:38.767 --> 00:02:41.452
+Et si la formule est fausse, elle le dit.
+
+00:02:42.702 --> 00:02:47.577
+Retenez cette image : le premier domino tombe, et chacun fait tomber le suivant.
+
+00:02:47.577 --> 00:02:51.660
+Deux vérifications suffisent alors pour une infinité de résultats.
+

@@ -154,6 +154,15 @@ window.MW_VIDEOS = {
   "affiche": "videos/suites/graphiques/escalier-le-medicament-le-pret-et-les-poissons.jpg",
   "sousTitres": "videos/suites/graphiques/escalier-le-medicament-le-pret-et-les-poissons.vtt"
  },
+ "suites/raisonnement-par-recurrence/raisonnement-par-recurrence.html": {
+  "mp4": "videos/suites/raisonnement-par-recurrence/raisonnement-par-recurrence-les-dominos-les-carres-et-les-tours-de-hanoi.mp4",
+  "v": "2dd0afb0bd",
+  "titre": "Raisonnement par récurrence",
+  "sousTitre": "les dominos, les carrés et les tours de Hanoï",
+  "duree": 174,
+  "affiche": "videos/suites/raisonnement-par-recurrence/raisonnement-par-recurrence-les-dominos-les-carres-et-les-tours-de-hanoi.jpg",
+  "sousTitres": "videos/suites/raisonnement-par-recurrence/raisonnement-par-recurrence-les-dominos-les-carres-et-les-tours-de-hanoi.vtt"
+ },
  "suites/sommes/somme-des-termes-d-une-suite-recurrente.html": {
   "mp4": "videos/suites/sommes/somme-des-termes-d-une-suite-recurrente.mp4",
   "v": "e279d9f8b7",
